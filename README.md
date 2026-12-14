@@ -4,6 +4,16 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.6 — Builds
+
+- **Constructor de builds** para warframes, primarias, secundarias y cuerpo a cuerpo, con 1,031 mods.
+- **Ranuras como en el juego**: aura (warframes) o postura (cuerpo a cuerpo), exilus y 8 ranuras, con las polaridades de fábrica de cada objeto.
+- **Solo mods compatibles**: por tipo de arma (rifle, escopeta, arco, francotirador…), aumentos de cada warframe y mods de exilus.
+- **Capacidad real**: reactor o catalizador, bonus de aura o postura, rango de cada mod, polaridad igual (mitad de costo) o distinta (+25 %).
+- **Forma**: cambia la polaridad de cualquier ranura y cuenta cuántas Forma lleva la build.
+- **Guardar, renombrar, duplicar y borrar** builds. Van en el respaldo.
+- Se limpiaron etiquetas de color del juego que salían en algunas descripciones.
+
 ## Versión 0.0.5 — Recompensas de fisura
 
 - **Lector de EE.log** (apagado por defecto; se enciende en Apariencia): lee el registro que el propio Warframe escribe en tu PC, **solo en modo lectura**, y solo busca la pantalla de recompensas de fisuras. No toca el juego, su memoria ni tu cuenta.

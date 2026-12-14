@@ -87,6 +87,18 @@ function buildRelics(raw) {
   }).sort((a, b) => (ERA[a.e] ?? 9) - (ERA[b.e] ?? 9) || a.n.localeCompare(b.n, 'en', { numeric: true }));
 }
 
+const MOD_TYPES = new Set(['Warframe Mod', 'Primary Mod', 'Shotgun Mod', 'Secondary Mod', 'Melee Mod', 'Stance Mod']);
+function buildMods(raw) {
+  const seen = new Set(), out = [];
+  const mods = raw.filter(m => MOD_TYPES.has(m.type) && m.baseDrain != null && !(m.name || '').includes('Riven')).map(m => {
+    const stats = (m.levelStats || [{}]).at(-1)?.stats || [];
+    return { u: m.uniqueName, n: m.name, ty: m.type, cn: m.compatName ?? null, pol: m.polarity || 'universal', d: m.baseDrain,
+      r: m.fusionLimit || 0, ra: m.rarity, img: m.imageName, ex: !!m.isUtility, aug: !!m.isAugment, st: stats.join(' · ').replace(/<[^>]+>/g, '').slice(0, 160) };
+  }).sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0) || b.r - a.r || a.u.includes('Beginner') - b.u.includes('Beginner'));
+  for (const m of mods) { const k = m.n + '|' + m.ty; if (!seen.has(k)) { seen.add(k); out.push(m); } }
+  return out;
+}
+
 async function build(version) {
   const get = async name => (await fetch(`${CDN}${version}/data/json/${name}.json`)).json();
   const lookup = new Map();
@@ -98,9 +110,9 @@ async function build(version) {
       if (!x.masterable || seen.has(x.uniqueName)) continue;
       seen.add(x.uniqueName);
       items.push({
-        u: x.uniqueName, n: x.name, c: id, t: x.type, img: x.imageName, desc: (x.description || '').slice(0, 400),
+        u: x.uniqueName, n: x.name, c: id, t: x.type, img: x.imageName, desc: (x.description || '').replace(/<[^>]+>/g, '').slice(0, 400),
         mr: x.masteryReq || 0, bt: x.buildTime || 0, bp: x.buildPrice || 0, prime: !!x.isPrime, vault: !!x.vaulted,
-        rel: x.releaseDate,
+        rel: x.releaseDate, pol: x.polarities || [], aura: x.aura || x.auraPolarity || null, stp: x.stancePolarity || null, exp: x.exilusPolarity || null,
         parts: (x.components || []).map(c => {
           const info = lookup.get(c.uniqueName) || {};
           return {
@@ -113,7 +125,7 @@ async function build(version) {
     }
   }
   items.sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n));
-  return { version, categories: labels, items, relics: buildRelics(await get('Relics')) };
+  return { version, categories: labels, items, relics: buildRelics(await get('Relics')), mods: buildMods(await get('Mods')) };
 }
 
 /** Revisa (máx. una vez al día) si hay datos nuevos. Devuelve el catálogo nuevo o null. */

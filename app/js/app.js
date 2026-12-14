@@ -7,6 +7,7 @@ import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
 import { loadCatalog, checkForUpdate } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
+import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { reader, startReader, stopReader, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -41,6 +42,7 @@ function useCatalog(c) {
   catalog = c;
   byId = new Map(catalog.items.map(i => [i.u, i]));
   indexRelics(catalog);
+  indexBuilds(catalog);
   resetRewardIndex();
 }
 async function load() { useCatalog(await loadCatalog()); }
@@ -205,6 +207,7 @@ function refresh() {
   if (ui.view === 'foundry') renderFoundry();
   if (ui.view === 'world') renderWorld($('#world'));
   if (ui.view === 'relics') renderRelics($('#relics'));
+  if (ui.view === 'builds') renderBuilds($('#builds'));
   if (ui.open) openDrawer(ui.open);
 }
 
@@ -329,6 +332,60 @@ function bind() {
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
   if (store.setting('eelog')) eeToggle(true); else eeStatus();
+  // ---------- Builds ----------
+  const bEl = $('#builds');
+  const bRender = keep => {
+    const pos = keep && document.activeElement?.id === keep ? document.activeElement.selectionStart : null;
+    renderBuilds(bEl);
+    if (pos !== null) { const f = document.getElementById(keep); f.focus(); f.setSelectionRange(pos, pos); }
+  };
+  const bOpen = id => { bui.open = id; bui.slot = null; bui.q = ''; bRender(); bEl.closest('.main')?.scrollTo?.(0, 0); };
+  bEl.addEventListener('input', e => {
+    if (e.target.id === 'build-q') { bui.pickQ = e.target.value; bRender('build-q'); }
+    if (e.target.id === 'mod-q') { bui.q = e.target.value; bRender('mod-q'); }
+    if (e.target.id === 'build-name') updateBuild(bui.open, b => ({ ...b, name: e.target.value.slice(0, 80) || 'Build' }));
+  });
+  bEl.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'build-boost') updateBuild(bui.open, b => ({ ...b, boost: t.checked }));
+    else if (t.id === 'slot-pol') updateBuild(bui.open, b => { b.slots[bui.slot].pol = t.value || null; return b; });
+    else if (t.dataset.rank) updateBuild(bui.open, b => { b.slots[+t.dataset.rank].rank = +t.value; return b; });
+    else return;
+    bRender();
+  });
+  bEl.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('select, label.slot-rank')) return;
+    const nw = t.closest('[data-new]');
+    if (nw) { const b = newBuild(byId.get(nw.dataset.new)); bui.pickQ = ''; toast('Build creada'); return bOpen(b.id); }
+    const row = t.closest('[data-build]');
+    if (row) return bOpen(row.dataset.build);
+    if (t.id === 'build-back') { bui.open = null; return bRender(); }
+    if (t.id === 'build-dup') { const c = duplicateBuild(bui.open); toast('Build duplicada'); return bOpen(c.id); }
+    if (t.id === 'build-del') {
+      // Confirmación dentro de la app: el primer toque pide confirmar; el segundo (en 4 s) borra.
+      if (!t.dataset.armed) {
+        t.dataset.armed = '1'; t.textContent = '¿Seguro? Toca otra vez';
+        setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Borrar'; } }, 4000);
+        return;
+      }
+      deleteBuild(bui.open); bui.open = null; toast('Build borrada'); return bRender();
+    }
+    if (t.id === 'slot-clear') { updateBuild(bui.open, b => { b.slots[bui.slot].mod = null; b.slots[bui.slot].rank = null; return b; }); return bRender(); }
+    const opt = t.closest('[data-mod]');
+    if (opt) {
+      updateBuild(bui.open, b => { b.slots[bui.slot].mod = opt.dataset.mod; b.slots[bui.slot].rank = null; return b; });
+      const b = getBuild(bui.open); const next = b.slots.findIndex((s, i) => i > bui.slot && !s.mod && s.kind === 'mod');
+      bui.slot = next >= 0 ? next : null; bui.q = '';
+      return bRender();
+    }
+    const slot = t.closest('[data-slot]');
+    if (slot) { bui.slot = +slot.dataset.slot === bui.slot ? null : +slot.dataset.slot; bui.q = ''; bRender(); }
+  });
+  bEl.addEventListener('keydown', e => {
+    const s = e.target.closest?.('[data-slot], [data-build]');
+    if (s && (e.key === 'Enter' || e.key === ' ') && e.target === s) { e.preventDefault(); s.click(); }
+  });
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
   $('#relics').addEventListener('click', e => {

@@ -85,6 +85,31 @@ def build_relics(raw):
     return out
 
 
+MOD_TYPES = {"Warframe Mod", "Primary Mod", "Shotgun Mod", "Secondary Mod", "Melee Mod", "Stance Mod"}
+
+
+def build_mods(raw):
+    """Mods que se pueden poner en warframes y armas, con lo necesario para el constructor de builds."""
+    mods = []
+    for m in raw:
+        if m.get("type") not in MOD_TYPES or m.get("baseDrain") is None or "Riven" in m.get("name", ""):
+            continue
+        stats = (m.get("levelStats") or [{}])[-1].get("stats") or []
+        mods.append({
+            "u": m["uniqueName"], "n": m["name"], "ty": m["type"], "cn": m.get("compatName"),
+            "pol": m.get("polarity") or "universal", "d": m["baseDrain"], "r": m.get("fusionLimit") or 0,
+            "ra": m.get("rarity"), "img": m.get("imageName"), "ex": bool(m.get("isUtility")),
+            "aug": bool(m.get("isAugment")), "st": re.sub(r"<[^>]+>", "", " · ".join(stats))[:160],
+        })
+    seen, out = set(), []
+    # Un nombre, una entrada: hay copias de principiante o de eventos; se queda la de más rangos.
+    for m in sorted(mods, key=lambda m: (m["n"], -m["r"], "Beginner" in m["u"])):
+        key = (m["n"], m["ty"])
+        if key not in seen:
+            seen.add(key); out.append(m)
+    return out
+
+
 def main(src: Path, out: Path, version: str = "0"):
     lookup = {}
     for name in LOOKUP_FILES:
@@ -116,7 +141,7 @@ def main(src: Path, out: Path, version: str = "0"):
                 "c": cat_id,
                 "t": x.get("type"),
                 "img": x.get("imageName"),
-                "desc": (x.get("description") or "")[:400],
+                "desc": re.sub(r"<[^>]+>", "", x.get("description") or "")[:400],
                 "mr": x.get("masteryReq") or 0,
                 "bt": x.get("buildTime") or 0,
                 "bp": x.get("buildPrice") or 0,
@@ -125,6 +150,10 @@ def main(src: Path, out: Path, version: str = "0"):
                 "rel": x.get("releaseDate"),
                 "parts": parts,
                 "d": slim_drops(x.get("drops"), 3),
+                "pol": x.get("polarities") or [],
+                "aura": x.get("aura") or x.get("auraPolarity"),
+                "stp": x.get("stancePolarity"),
+                "exp": x.get("exilusPolarity"),
             })
 
     items.sort(key=lambda i: (i["c"], i["n"]))
@@ -132,7 +161,7 @@ def main(src: Path, out: Path, version: str = "0"):
     for cat_id, label in CATEGORIES.values():
         labels[cat_id] = label
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"version": version, "categories": labels, "items": items, "relics": build_relics(load(src, "Relics"))}, ensure_ascii=False, separators=(",", ":")),
+    out.write_text(json.dumps({"version": version, "categories": labels, "items": items, "relics": build_relics(load(src, "Relics")), "mods": build_mods(load(src, "Mods"))}, ensure_ascii=False, separators=(",", ":")),
                    encoding="utf8")
     print(f"{len(items)} objetos y reliquias -> {out}")
 
