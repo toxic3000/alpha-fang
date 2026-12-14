@@ -1,0 +1,32 @@
+# Alpha Fang
+
+Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cuánto le falta a la fundición y qué necesitas para conseguir cada Warframe, arma, compañero o Archwing.
+
+> Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
+
+## Versión 0.0.1
+- Catálogo de 807 objetos que dan maestría: Warframes, primarias, secundarias, cuerpo a cuerpo, compañeros, armas de compañero y Archwing.
+- Buscador (atajo `/`), filtros por categoría, estado y Prime, y orden por nombre, novedad o maestría.
+- Estados: **Lo tengo**, **Haciendo**, **Me falta**.
+- Ficha de cada objeto con sus piezas, la cantidad de cada una y dónde se consiguen. Puedes marcar las piezas que ya tienes.
+- Fundición con cronómetro y aviso cuando algo termina.
+- 8 temas espaciales y personalización de colores, brillo, esquinas, tamaño de tarjetas, estrellas y animaciones.
+- Todo se guarda solo en tu PC. Puedes exportar e importar un respaldo.
+
+**Seguridad de tu cuenta:** Alpha Fang no toca el juego, no lee su memoria y no inicia sesión en nada. Tú marcas lo que tienes.
+
+## Probarla
+```
+py -3.11 -m http.server 5178 --directory app
+```
+Y abre http://localhost:5178.
+
+## Actualizar el catálogo
+1. Baja los JSON de `@wfcd/items` (`https://cdn.jsdelivr.net/npm/@wfcd/items@latest/data/json/<Categoria>.json`) a una carpeta.
+2. Ejecuta `py -3.11 -I tools/build_catalog.py <carpeta> app/data/catalog.json`.
+
+## Créditos de datos
+- Catálogo e imágenes: [WFCD / warframe-items](https://github.com/WFCD/warframe-items) (MIT), basado en el Public Export de Digital Extremes.
+
+## Licencia
+MIT

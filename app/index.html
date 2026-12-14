@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpha Fang</title>
+  <link rel="icon" href="img/fang.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <img src="img/fang.svg" alt="" class="brand-logo">
+        <div>
+          <div class="brand-name">Alpha Fang</div>
+          <div class="brand-ver">v0.0.1</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
+        <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
+        <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
+        <button class="nav-btn" data-view="settings"><span class="ico">✦</span>Apariencia</button>
+      </nav>
+      <div class="side-foot">
+        <div class="mastery">
+          <div class="mastery-label">Colección total</div>
+          <div class="bar"><div class="bar-fill" id="total-bar"></div></div>
+          <div class="mastery-num" id="total-num">—</div>
+        </div>
+        <p class="legal">Proyecto de fans. Sin relación con Digital Extremes. Warframe es marca de Digital Extremes Ltd.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Arsenal -->
+      <section class="view active" id="view-arsenal">
+        <header class="view-head">
+          <h1>Arsenal</h1>
+          <div class="search">
+            <input id="q" type="search" placeholder="Buscar Warframe, arma, compañero…" autocomplete="off">
+          </div>
+        </header>
+        <div class="toolbar">
+          <div class="chips" id="cats"></div>
+          <div class="filters">
+            <select id="f-status" aria-label="Filtrar por estado">
+              <option value="all">Todos</option>
+              <option value="owned">Lo tengo</option>
+              <option value="building">Haciendo</option>
+              <option value="want">Me falta</option>
+              <option value="none">Sin marcar</option>
+            </select>
+            <select id="f-sort" aria-label="Ordenar">
+              <option value="name">Nombre</option>
+              <option value="new">Más nuevos</option>
+              <option value="mr">Maestría requerida</option>
+            </select>
+            <label class="check"><input type="checkbox" id="f-prime"> Solo Prime</label>
+          </div>
+        </div>
+        <div class="progress-row">
+          <div class="bar"><div class="bar-fill" id="cat-bar"></div></div>
+          <span id="cat-num"></span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="grid-empty" hidden>No hay nada con ese filtro.</div>
+      </section>
+
+      <!-- Metas -->
+      <section class="view" id="view-goals">
+        <header class="view-head"><h1>Mis metas</h1></header>
+        <p class="hint">Lo que marcaste como «Me falta» o «Haciendo», con las piezas que ya juntaste.</p>
+        <div class="list" id="goals"></div>
+      </section>
+
+      <!-- Fundición -->
+      <section class="view" id="view-foundry">
+        <header class="view-head"><h1>Fundición</h1></header>
+        <p class="hint">Cuando empieces algo en el juego, pulsa «Empezar en fundición» en su ficha. Aquí ves cuánto falta.</p>
+        <div class="list" id="foundry"></div>
+      </section>
+
+      <!-- Apariencia -->
+      <section class="view" id="view-settings">
+        <header class="view-head"><h1>Apariencia</h1></header>
+        <h2>Temas</h2>
+        <div class="themes" id="themes"></div>
+
+        <h2>Personalizar</h2>
+        <div class="custom">
+          <label class="field"><span>Color principal</span><input type="color" id="c-accent"></label>
+          <label class="field"><span>Color secundario</span><input type="color" id="c-accent2"></label>
+          <label class="field"><span>Brillo del espacio</span><input type="range" id="c-glow" min="0" max="100"></label>
+          <label class="field"><span>Esquinas</span><input type="range" id="c-radius" min="0" max="20"></label>
+          <label class="field"><span>Tamaño de tarjetas</span><input type="range" id="c-card" min="130" max="240" step="10"></label>
+          <label class="field check"><input type="checkbox" id="c-stars"> Estrellas de fondo</label>
+          <label class="field check"><input type="checkbox" id="c-motion"> Animaciones</label>
+          <div class="field-row">
+            <button class="btn ghost" id="c-reset">Volver al tema original</button>
+          </div>
+        </div>
+
+        <h2>Tus datos</h2>
+        <p class="hint">Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.</p>
+        <div class="field-row">
+          <button class="btn" id="export">Exportar respaldo</button>
+          <label class="btn ghost">Importar respaldo<input type="file" id="import" accept="application/json" hidden></label>
+        </div>
+      </section>
+    </main>
+
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <button class="drawer-close" id="drawer-close" aria-label="Cerrar">✕</button>
+      <div id="drawer-body"></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

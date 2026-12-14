@@ -1,0 +1,44 @@
+// Guardado local. Todo vive en esta PC; nada se envía a ningún servidor.
+import { DEFAULT_LOOK } from './themes.js';
+
+const KEY = 'alphafang.v1';
+
+// items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK } });
+
+function read() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if (raw && raw.version === 1) return { ...empty(), ...raw, look: { ...DEFAULT_LOOK, ...raw.look } };
+  } catch { /* datos dañados: se empieza de cero */ }
+  return empty();
+}
+
+export const store = {
+  data: read(),
+  save() { localStorage.setItem(KEY, JSON.stringify(this.data)); },
+  get(u) { return this.data.items[u] || { st: 'none', parts: {} }; },
+  status(u) { return this.get(u).st || 'none'; },
+  patch(u, change) {
+    const cur = { ...this.get(u), ...change };
+    if (cur.st === 'none' && !Object.keys(cur.parts || {}).length) delete this.data.items[u];
+    else this.data.items[u] = cur;
+    this.save();
+  },
+  togglePart(u, part) {
+    const cur = this.get(u);
+    const parts = { ...cur.parts };
+    if (parts[part]) delete parts[part]; else parts[part] = true;
+    this.patch(u, { parts });
+  },
+  setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
+  export() {
+    return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
+  },
+  import(text) {
+    const raw = JSON.parse(text);
+    if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
+    this.data = { version: 1, items: raw.items, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.save();
+  },
+};

@@ -1,0 +1,107 @@
+"""Genera app/data/catalog.json a partir de los JSON de @wfcd/items.
+
+Uso:  py -3.11 -I tools/build_catalog.py <carpeta_con_los_json> <salida.json>
+
+Los JSON se bajan de https://cdn.jsdelivr.net/npm/@wfcd/items@<versión>/data/json/<Categoria>.json
+(Warframes, Primary, Secondary, Melee, Sentinels, SentinelWeapons, Pets, Archwing,
+Arch-Gun, Arch-Melee, Components, Resources, Misc).
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+# categoría de @wfcd/items -> (id interno, nombre en la app)
+CATEGORIES = {
+    "Warframes": ("warframes", "Warframes"),
+    "Primary": ("primary", "Primarias"),
+    "Secondary": ("secondary", "Secundarias"),
+    "Melee": ("melee", "Cuerpo a cuerpo"),
+    "Sentinels": ("companions", "Compañeros"),
+    "Pets": ("companions", "Compañeros"),
+    "SentinelWeapons": ("companion_weapons", "Armas de compañero"),
+    "Archwing": ("archwing", "Archwing"),
+    "Arch-Gun": ("archwing", "Archwing"),
+    "Arch-Melee": ("archwing", "Archwing"),
+}
+LOOKUP_FILES = ["Components", "Resources", "Misc"]
+
+
+def load(folder: Path, name: str):
+    path = folder / f"{name}.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+def name_from_path(unique: str) -> str:
+    tail = unique.rstrip("/").split("/")[-1]
+    tail = re.sub(r"(Blueprint|Component)$", "", tail)
+    return re.sub(r"(?<!^)(?=[A-Z])", " ", tail).strip() or tail
+
+
+def slim_drops(drops, limit=4):
+    """Junta drops por lugar (quita el refinamiento de reliquias) y deja los mejores."""
+    best = {}
+    for d in drops or []:
+        loc = re.sub(r"\s*\((Intact|Exceptional|Flawless|Radiant)\)", "", d.get("location", ""))
+        chance = d.get("chance") or 0
+        if loc not in best or chance > best[loc]["c"]:
+            best[loc] = {"l": loc, "c": round(chance, 2), "r": d.get("rarity", "")}
+    return sorted(best.values(), key=lambda x: -x["c"])[:limit]
+
+
+def main(src: Path, out: Path):
+    lookup = {}
+    for name in LOOKUP_FILES:
+        for x in load(src, name):
+            lookup[x["uniqueName"]] = x
+
+    items, seen = [], set()
+    for src_cat, (cat_id, _) in CATEGORIES.items():
+        for x in load(src, src_cat):
+            if not x.get("masterable"):
+                continue
+            if x["uniqueName"] in seen:
+                continue
+            seen.add(x["uniqueName"])
+            parts = []
+            for c in x.get("components") or []:
+                info = lookup.get(c["uniqueName"], {})
+                parts.append({
+                    "u": c["uniqueName"],
+                    "n": info.get("name") or name_from_path(c["uniqueName"]),
+                    "q": c.get("itemCount", 1),
+                    "img": info.get("imageName"),
+                    "res": info.get("category") in ("Resources", "Misc") or "/Recipes/" not in c["uniqueName"],
+                    "d": slim_drops(info.get("drops")),
+                })
+            items.append({
+                "u": x["uniqueName"],
+                "n": x["name"],
+                "c": cat_id,
+                "t": x.get("type"),
+                "img": x.get("imageName"),
+                "desc": (x.get("description") or "")[:400],
+                "mr": x.get("masteryReq") or 0,
+                "bt": x.get("buildTime") or 0,
+                "bp": x.get("buildPrice") or 0,
+                "prime": bool(x.get("isPrime")),
+                "vault": bool(x.get("vaulted")),
+                "rel": x.get("releaseDate"),
+                "parts": parts,
+                "d": slim_drops(x.get("drops"), 3),
+            })
+
+    items.sort(key=lambda i: (i["c"], i["n"]))
+    labels = {}
+    for cat_id, label in CATEGORIES.values():
+        labels[cat_id] = label
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"categories": labels, "items": items}, ensure_ascii=False, separators=(",", ":")),
+                   encoding="utf8")
+    print(f"{len(items)} objetos -> {out}")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

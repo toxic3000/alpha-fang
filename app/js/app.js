@@ -1,0 +1,307 @@
+import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
+import { store } from './store.js';
+
+const IMG = 'https://cdn.warframestat.us/img/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ST_LABEL = { owned: 'Lo tengo', building: 'Haciendo', want: 'Me falta', none: 'Sin marcar' };
+
+let catalog = { categories: {}, items: [] };
+let byId = new Map();
+const ui = { view: 'arsenal', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, open: null };
+
+/* ---------- utilidades ---------- */
+function img(name, cls = '') {
+  return name ? `<img class="${cls}" src="${IMG}${encodeURIComponent(name)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : '';
+}
+function fmtDuration(sec) {
+  if (sec <= 0) return 'Listo';
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60);
+  if (d) return `${d}d ${h}h ${m}m`;
+  if (h) return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+  return `${m}m ${String(s).padStart(2, '0')}s`;
+}
+const fmtNum = n => n.toLocaleString('es-MX');
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- carga ---------- */
+async function load() {
+  const res = await fetch('data/catalog.json');
+  catalog = await res.json();
+  byId = new Map(catalog.items.map(i => [i.u, i]));
+}
+
+/* ---------- arsenal ---------- */
+function renderCats() {
+  const counts = {};
+  for (const i of catalog.items) counts[i.c] = (counts[i.c] || 0) + 1;
+  const cats = [['all', 'Todo', catalog.items.length], ...Object.entries(catalog.categories)
+    .filter(([id], idx, arr) => arr.findIndex(a => a[0] === id) === idx).map(([id, label]) => [id, label, counts[id] || 0])];
+  $('#cats').innerHTML = cats.map(([id, label, n]) =>
+    `<button class="chip ${ui.cat === id ? 'active' : ''}" data-cat="${id}">${esc(label)} <small>${n}</small></button>`).join('');
+}
+
+function filtered() {
+  const q = ui.q.trim().toLowerCase();
+  let list = catalog.items.filter(i =>
+    (ui.cat === 'all' || i.c === ui.cat) &&
+    (!ui.prime || i.prime) &&
+    (!q || i.n.toLowerCase().includes(q) || (i.t || '').toLowerCase().includes(q)) &&
+    (ui.status === 'all' || store.status(i.u) === ui.status));
+  if (ui.sort === 'new') list = [...list].sort((a, b) => (b.rel || '').localeCompare(a.rel || ''));
+  else if (ui.sort === 'mr') list = [...list].sort((a, b) => b.mr - a.mr || a.n.localeCompare(b.n));
+  else list = [...list].sort((a, b) => a.n.localeCompare(b.n));
+  return list;
+}
+
+function cardHtml(i) {
+  const st = store.status(i.u);
+  return `<article class="card" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
+    ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
+    <div class="card-img">${img(i.img)}</div>
+    <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}</div></div>
+  </article>`;
+}
+
+function renderGrid() {
+  const list = filtered();
+  $('#grid').innerHTML = list.map(cardHtml).join('');
+  $('#grid-empty').hidden = list.length > 0;
+  const scope = catalog.items.filter(i => ui.cat === 'all' || i.c === ui.cat);
+  const owned = scope.filter(i => store.status(i.u) === 'owned').length;
+  $('#cat-bar').style.width = (scope.length ? owned / scope.length * 100 : 0) + '%';
+  $('#cat-num').textContent = `${owned} de ${scope.length} en tu colección · mostrando ${list.length}`;
+}
+
+function renderTotals() {
+  const total = catalog.items.length;
+  let owned = 0, goals = 0, building = 0;
+  for (const i of catalog.items) {
+    const st = store.status(i.u);
+    if (st === 'owned') owned++;
+    if (st === 'want' || st === 'building') goals++;
+    if (st === 'building') building++;
+  }
+  $('#total-bar').style.width = (owned / total * 100) + '%';
+  $('#total-num').textContent = `${owned} de ${total} · ${Math.round(owned / total * 100)} %`;
+  $('#badge-goals').textContent = goals || '';
+  $('#badge-foundry').textContent = building || '';
+}
+
+/* ---------- ficha de detalle ---------- */
+function dropsHtml(d) {
+  if (!d?.length) return '';
+  return `<div class="drops"><ul>${d.map(x => `<li>${esc(x.l)} <em>${x.c} %</em></li>`).join('')}</ul></div>`;
+}
+
+function openDrawer(u) {
+  const i = byId.get(u); if (!i) return;
+  ui.open = u;
+  const s = store.get(u);
+  const st = s.st || 'none';
+  const parts = i.parts || [];
+  const got = parts.filter(p => s.parts?.[p.u]).length;
+  const building = st === 'building' && s.end;
+  $('#drawer-body').innerHTML = `
+    <div class="d-hero">${img(i.img)}</div>
+    <h2 class="d-name">${esc(i.n)}</h2>
+    <div class="d-tags">
+      <span class="tag vault">${esc(catalog.categories[i.c] || i.c)}</span>
+      ${i.t ? `<span class="tag vault">${esc(i.t)}</span>` : ''}
+      ${i.prime ? '<span class="tag prime">Prime</span>' : ''}
+      ${i.vault ? '<span class="tag vault">En la bóveda</span>' : ''}
+    </div>
+    <p class="d-desc">${esc(i.desc)}</p>
+    <div class="status">
+      ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}">${ST_LABEL[k]}</button>`).join('')}
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${i.mr}</b><span>Maestría req.</span></div>
+      <div class="stat"><b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
+      <div class="stat"><b>${i.bp ? fmtNum(i.bp) : '—'}</b><span>Créditos</span></div>
+    </div>
+    ${building ? `<div class="stat" style="margin-bottom:12px"><b class="timer ${s.end <= Date.now() ? 'done' : ''}" data-end="${s.end}">${fmtDuration((s.end - Date.now()) / 1000)}</b><span>Termina ${new Date(s.end).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>
+      <div class="field-row" style="margin-bottom:16px"><button class="btn wide" data-act="claim">Ya lo reclamé</button><button class="btn ghost" data-act="cancel">Cancelar</button></div>`
+      : (st !== 'owned' && i.bt ? `<button class="btn alt wide" data-act="start" style="margin-bottom:16px">Empezar en fundición</button>` : '')}
+    ${parts.length ? `<h2>Qué necesita · ${got} de ${parts.length}</h2>
+    <div class="parts">${parts.map(p => `
+      <label class="part ${s.parts?.[p.u] ? 'got' : ''}">
+        <input type="checkbox" data-part="${esc(p.u)}" ${s.parts?.[p.u] ? 'checked' : ''}>
+        ${img(p.img) || '<span></span>'}
+        <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span>${dropsHtml(p.d)}</div>
+      </label>`).join('')}</div>` : ''}
+    ${i.d?.length ? `<h2>Dónde se consigue</h2>${dropsHtml(i.d)}` : ''}
+  `;
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+}
+
+function closeDrawer() {
+  ui.open = null;
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+}
+
+function refresh() {
+  renderTotals();
+  if (ui.view === 'arsenal') renderGrid();
+  if (ui.view === 'goals') renderGoals();
+  if (ui.view === 'foundry') renderFoundry();
+  if (ui.open) openDrawer(ui.open);
+}
+
+/* ---------- metas y fundición ---------- */
+function rowHtml(i, right, sub) {
+  return `<div class="row" data-u="${esc(i.u)}">${img(i.img)}<div><div class="row-name">${esc(i.n)}</div><div class="row-sub">${sub}</div></div><div class="row-right">${right}</div></div>`;
+}
+
+function renderGoals() {
+  const list = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
+  $('#goals').innerHTML = list.length ? list.map(i => {
+    const s = store.get(i.u); const n = i.parts.length; const got = i.parts.filter(p => s.parts?.[p.u]).length;
+    const pct = n ? Math.round(got / n * 100) : 0;
+    return rowHtml(i, `<div class="row-sub">${got} de ${n} piezas</div><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`,
+      `${ST_LABEL[s.st]} · ${esc(catalog.categories[i.c])}`);
+  }).join('') : '<div class="empty">Aún no tienes metas. Abre cualquier objeto del Arsenal y márcalo como «Me falta».</div>';
+}
+
+function renderFoundry() {
+  const list = catalog.items.filter(i => store.status(i.u) === 'building' && store.get(i.u).end)
+    .sort((a, b) => store.get(a.u).end - store.get(b.u).end);
+  $('#foundry').innerHTML = list.length ? list.map(i => {
+    const end = store.get(i.u).end;
+    return rowHtml(i, `<div class="timer ${end <= Date.now() ? 'done' : ''}" data-end="${end}">${fmtDuration((end - Date.now()) / 1000)}</div>`,
+      `Termina ${new Date(end).toLocaleString('es-MX', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`);
+  }).join('') : '<div class="empty">No hay nada en la fundición.</div>';
+}
+
+// Cronómetros: se actualizan cada segundo y avisan cuando algo termina.
+const notified = new Set();
+function tick() {
+  for (const el of document.querySelectorAll('.timer[data-end]')) {
+    const left = (Number(el.dataset.end) - Date.now()) / 1000;
+    el.textContent = fmtDuration(left);
+    el.classList.toggle('done', left <= 0);
+  }
+  for (const [u, s] of Object.entries(store.data.items)) {
+    if (s.st === 'building' && s.end && s.end <= Date.now() && !notified.has(u)) {
+      notified.add(u);
+      const name = byId.get(u)?.n || 'Un objeto';
+      if (s.end > Date.now() - 5000) { // terminó justo ahora, no al abrir la app
+        toast(`${name} está listo en la fundición`);
+        if ('Notification' in window && Notification.permission === 'granted') new Notification('Alpha Fang', { body: `${name} está listo en la fundición` });
+      }
+    }
+  }
+}
+
+/* ---------- apariencia ---------- */
+function renderThemes() {
+  const look = store.data.look;
+  $('#themes').innerHTML = THEMES.map(t => `
+    <button class="theme ${look.theme === t.id ? 'active' : ''}" data-theme="${t.id}">
+      <div class="theme-prev" style="background:radial-gradient(circle at 75% 20%, ${t.accent2}55, transparent 60%), radial-gradient(circle at 15% 90%, ${t.accent}44, transparent 60%), linear-gradient(180deg, ${t.bg}, ${t.bg2})">
+        <i style="left:12px;background:${t.accent}"></i><i style="left:44px;background:${t.accent2}"></i><i style="left:76px;background:${t.surface2}"></i>
+      </div>
+      <div class="theme-meta"><div class="theme-name">${esc(t.name)}</div><div class="theme-desc">${esc(t.desc)}</div></div>
+    </button>`).join('');
+  const { accent, accent2 } = applyLook(look);
+  $('#c-accent').value = accent; $('#c-accent2').value = accent2;
+  $('#c-glow').value = look.glow; $('#c-radius').value = look.radius; $('#c-card').value = look.card;
+  $('#c-stars').checked = look.stars; $('#c-motion').checked = look.motion;
+}
+
+function setLook(change) { store.setLook(change); renderThemes(); }
+
+/* ---------- eventos ---------- */
+function bind() {
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
+    ui.view = b.dataset.view;
+    document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + ui.view));
+    document.querySelector('.main').scrollTop = 0;
+    if (ui.view === 'foundry' && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    refresh();
+  }));
+  $('#cats').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    ui.cat = b.dataset.cat; renderCats(); renderGrid();
+  });
+  let qTimer;
+  $('#q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { ui.q = e.target.value; renderGrid(); }, 120); });
+  $('#f-status').addEventListener('change', e => { ui.status = e.target.value; renderGrid(); });
+  $('#f-sort').addEventListener('change', e => { ui.sort = e.target.value; renderGrid(); });
+  $('#f-prime').addEventListener('change', e => { ui.prime = e.target.checked; renderGrid(); });
+
+  document.addEventListener('click', e => {
+    const card = e.target.closest('.card[data-u], .row[data-u]');
+    if (card) openDrawer(card.dataset.u);
+  });
+  $('#drawer-close').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeDrawer();
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus(); }
+  });
+
+  $('#drawer-body').addEventListener('click', e => {
+    const u = ui.open; if (!u) return;
+    const stBtn = e.target.closest('.st-btn');
+    if (stBtn) {
+      const cur = store.status(u); const next = cur === stBtn.dataset.st ? 'none' : stBtn.dataset.st;
+      const change = { st: next };
+      if (next !== 'building') { change.start = undefined; change.end = undefined; }
+      store.patch(u, change); toast(`${byId.get(u).n}: ${ST_LABEL[next]}`); refresh(); return;
+    }
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'start') {
+      const i = byId.get(u); const now = Date.now();
+      store.patch(u, { st: 'building', start: now, end: now + i.bt * 1000 });
+      toast(`${i.n} en la fundición: ${fmtDuration(i.bt)}`); refresh();
+    } else if (act === 'claim') {
+      store.patch(u, { st: 'owned', start: undefined, end: undefined }); toast(`${byId.get(u).n} agregado a tu colección`); refresh();
+    } else if (act === 'cancel') {
+      store.patch(u, { st: 'want', start: undefined, end: undefined }); refresh();
+    }
+  });
+  $('#drawer-body').addEventListener('change', e => {
+    const p = e.target.dataset.part; if (p && ui.open) { store.togglePart(ui.open, p); refresh(); }
+  });
+
+  $('#themes').addEventListener('click', e => {
+    const b = e.target.closest('[data-theme]'); if (b) setLook({ theme: b.dataset.theme, accent: null, accent2: null });
+  });
+  $('#c-accent').addEventListener('input', e => setLook({ accent: e.target.value }));
+  $('#c-accent2').addEventListener('input', e => setLook({ accent2: e.target.value }));
+  $('#c-glow').addEventListener('input', e => setLook({ glow: +e.target.value }));
+  $('#c-radius').addEventListener('input', e => setLook({ radius: +e.target.value }));
+  $('#c-card').addEventListener('input', e => setLook({ card: +e.target.value }));
+  $('#c-stars').addEventListener('change', e => setLook({ stars: e.target.checked }));
+  $('#c-motion').addEventListener('change', e => setLook({ motion: e.target.checked }));
+  $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme }));
+
+  $('#export').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([store.export()], { type: 'application/json' }));
+    a.download = `alpha-fang-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href); toast('Respaldo exportado');
+  });
+  $('#import').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { store.import(await f.text()); renderThemes(); refresh(); toast('Respaldo importado'); }
+    catch (err) { toast(err.message); }
+    e.target.value = '';
+  });
+}
+
+/* ---------- inicio ---------- */
+applyLook(store.data.look);
+await load();
+renderCats();
+renderThemes();
+bind();
+refresh();
+setInterval(tick, 1000);
