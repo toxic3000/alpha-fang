@@ -4,7 +4,7 @@ Uso:  py -3.11 -I tools/build_catalog.py <carpeta_con_los_json> <salida.json> <v
 
 Los JSON se bajan de https://cdn.jsdelivr.net/npm/@wfcd/items@<versión>/data/json/<Categoria>.json
 (Warframes, Primary, Secondary, Melee, Sentinels, SentinelWeapons, Pets, Archwing,
-Arch-Gun, Arch-Melee, Components, Resources, Misc).
+Arch-Gun, Arch-Melee, Components, Resources, Misc, Relics).
 """
 import json
 import re
@@ -51,6 +51,40 @@ def slim_drops(drops, limit=4):
     return sorted(best.values(), key=lambda x: -x["c"])[:limit]
 
 
+REFINES = ["Intact", "Exceptional", "Flawless", "Radiant"]
+RARITY = {"Common": "C", "Uncommon": "U", "Rare": "R"}
+
+
+def build_relics(raw):
+    """Una entrada por reliquia (no por refinamiento) con la probabilidad de cada recompensa en los 4 niveles."""
+    relics = {}
+    for r in raw:
+        parts = r["name"].split()
+        if len(parts) != 3 or parts[2] not in REFINES:
+            continue
+        name, refine = " ".join(parts[:2]), REFINES.index(parts[2])
+        rel = relics.setdefault(name, {"n": name, "e": parts[0], "v": bool(r.get("vaulted")), "img": r.get("imageName"),
+                                       "r": {}, "loc": []})
+        if refine == 0:
+            rel["loc"] = slim_drops(r.get("locations"), 4)
+        for w in r.get("rewards") or []:
+            it = w.get("item") or {}
+            u = it.get("uniqueName") or it.get("name")
+            e = rel["r"].setdefault(u, {"u": u, "n": it.get("name", ""), "ra": RARITY.get(w.get("rarity"), "C"), "c": [0, 0, 0, 0]})
+            e["c"][refine] = w.get("chance") or 0
+    order = {"Lith": 0, "Meso": 1, "Neo": 2, "Axi": 3, "Requiem": 4}
+    out = []
+    for rel in relics.values():
+        for x in rel["r"].values():  # la rareza se deduce de la probabilidad Intact (25.33 / 11 / 2)
+            c0 = x["c"][0]
+            x["ra"] = "C" if c0 >= 20 else "U" if c0 >= 8 else "R"
+        rel["r"] = sorted(rel["r"].values(), key=lambda x: ("RUC".index(x["ra"]), x["n"]))
+        out.append(rel)
+    natural = lambda n: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", n)]
+    out.sort(key=lambda x: (order.get(x["e"], 9), natural(x["n"])))
+    return out
+
+
 def main(src: Path, out: Path, version: str = "0"):
     lookup = {}
     for name in LOOKUP_FILES:
@@ -74,7 +108,7 @@ def main(src: Path, out: Path, version: str = "0"):
                     "q": c.get("itemCount", 1),
                     "img": info.get("imageName"),
                     "res": info.get("category") in ("Resources", "Misc") or "/Recipes/" not in c["uniqueName"],
-                    "d": slim_drops(info.get("drops")),
+                    "d": slim_drops(info.get("drops"), 12),
                 })
             items.append({
                 "u": x["uniqueName"],
@@ -98,9 +132,9 @@ def main(src: Path, out: Path, version: str = "0"):
     for cat_id, label in CATEGORIES.values():
         labels[cat_id] = label
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"version": version, "categories": labels, "items": items}, ensure_ascii=False, separators=(",", ":")),
+    out.write_text(json.dumps({"version": version, "categories": labels, "items": items, "relics": build_relics(load(src, "Relics"))}, ensure_ascii=False, separators=(",", ":")),
                    encoding="utf8")
-    print(f"{len(items)} objetos -> {out}")
+    print(f"{len(items)} objetos y reliquias -> {out}")
 
 
 if __name__ == "__main__":

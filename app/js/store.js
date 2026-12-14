@@ -31,6 +31,12 @@ export const store = {
     if (parts[part]) delete parts[part]; else parts[part] = true;
     this.patch(u, { parts });
   },
+  relicCount(name) { return this.data.relics?.[name] || 0; },
+  setRelic(name, n) {
+    this.data.relics = { ...(this.data.relics || {}) };
+    if (n > 0) this.data.relics[name] = n; else delete this.data.relics[name];
+    this.save();
+  },
   setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
   export() {
     return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
@@ -38,7 +44,7 @@ export const store = {
   import(text) {
     const raw = JSON.parse(text);
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
-    this.data = { version: 1, items: raw.items, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
     this.save();
   },
 };

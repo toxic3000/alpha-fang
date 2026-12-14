@@ -15,11 +15,12 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.0.2</div>
+          <div class="brand-ver">v0.0.3</div>
         </div>
       </div>
       <nav class="nav">
         <button class="nav-btn active" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
+        <button class="nav-btn" data-view="relics"><span class="ico">⬡</span>Reliquias</button>
         <button class="nav-btn" data-view="world"><span class="ico">◐</span>Mundo en vivo</button>
         <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
         <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
@@ -72,6 +73,14 @@
         </div>
         <div class="grid" id="grid"></div>
         <div class="empty" id="grid-empty" hidden>No hay nada con ese filtro.</div>
+      </section>
+
+      <!-- Reliquias -->
+      <section class="view" id="view-relics">
+        <header class="view-head"><h1>Reliquias</h1>
+          <div class="search"><input id="rq" type="search" placeholder="Buscar reliquia o pieza (ej. Axi R1, Rhino Prime)…" autocomplete="off"></div>
+        </header>
+        <div id="relics"></div>
       </section>
 
       <!-- Mundo -->

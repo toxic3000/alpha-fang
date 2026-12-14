@@ -5,6 +5,7 @@ import { world, loadWorld, renderWorld } from './world.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
 import { loadCatalog, checkForUpdate } from './catalog.js';
+import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -37,6 +38,7 @@ function toast(msg) {
 function useCatalog(c) {
   catalog = c;
   byId = new Map(catalog.items.map(i => [i.u, i]));
+  indexRelics(catalog);
 }
 async function load() { useCatalog(await loadCatalog()); }
 
@@ -106,7 +108,15 @@ function renderTotals() {
 /* ---------- ficha de detalle ---------- */
 function dropsHtml(d) {
   if (!d?.length) return '';
-  return `<div class="drops"><ul>${d.map(x => `<li>${esc(x.l)} <em>${x.c} %</em></li>`).join('')}</ul></div>`;
+  // Reliquias que se consiguen hoy primero; como máximo 5 lugares.
+  const avail = x => { const r = relicByName(x.l.replace(/ Relic$/, '')); return r ? (r.v ? 1 : 0) : 0; };
+  d = [...d].sort((a, b) => avail(a) - avail(b) || b.c - a.c).slice(0, 5);
+  return `<div class="drops"><ul>${d.map(x => {
+    const rel = relicByName(x.l.replace(/ Relic$/, ''));
+    const extra = rel ? (rel.v ? ' <span class="tag vault">bóveda</span>' : ' <span class="tag avail">se consigue</span>')
+      + (store.relicCount(rel.n) ? ` <span class="tag meta">tienes ${store.relicCount(rel.n)}</span>` : '') : '';
+    return `<li>${esc(x.l)} <em>${x.c} %</em>${extra}</li>`;
+  }).join('')}</ul></div>`;
 }
 
 function openDrawer(u) {
@@ -191,6 +201,7 @@ function refresh() {
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
   if (ui.view === 'world') renderWorld($('#world'));
+  if (ui.view === 'relics') renderRelics($('#relics'));
   if (ui.open) openDrawer(ui.open);
 }
 
@@ -268,6 +279,31 @@ function bind() {
     if (ui.view === 'world' && Date.now() - world.at > 60000) loadWorld().then(() => ui.view === 'world' && renderWorld($('#world')));
     refresh();
   }));
+  let rqTimer;
+  $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
+  $('#relics').addEventListener('click', e => {
+    const era = e.target.closest('[data-era]');
+    if (era) { rui.era = era.dataset.era; renderRelics($('#relics')); return; }
+    const rc = e.target.closest('[data-rc]');
+    if (rc) {
+      const name = rc.closest('[data-relic]').dataset.relic;
+      store.setRelic(name, Math.max(0, store.relicCount(name) + Number(rc.dataset.rc)));
+      renderRelics($('#relics')); return;
+    }
+    const jump = e.target.closest('[data-jump]');
+    if (jump) {
+      rui.q = jump.dataset.jump; rui.era = 'all'; $('#rq').value = rui.q; renderRelics($('#relics')); return;
+    }
+    const open = e.target.closest('[data-open]');
+    if (open) openDrawer(open.dataset.open);
+  });
+  $('#relics').addEventListener('change', e => {
+    if (e.target.id === 'r-refine') rui.refine = Number(e.target.value);
+    if (e.target.id === 'r-avail') rui.avail = e.target.checked;
+    if (e.target.id === 'r-mine') rui.mine = e.target.checked;
+    if (e.target.id === 'r-useful') rui.useful = e.target.checked;
+    renderRelics($('#relics'));
+  });
   $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
   $('#world').addEventListener('click', e => {
     const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }
@@ -283,6 +319,7 @@ function bind() {
   $('#f-prime').addEventListener('change', e => { ui.prime = e.target.checked; renderGrid(); });
 
   document.addEventListener('click', e => {
+    if (e.target.closest('#relics')) return;
     const card = e.target.closest('.card[data-u], .row[data-u]');
     if (card) openDrawer(card.dataset.u);
   });

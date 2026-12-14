@@ -253,3 +253,39 @@ input[type=range] { accent-color: var(--accent); width: 130px; }
 .part-price { color: var(--accent); font-size: 12px; margin-left: 6px; font-weight: 600; }
 .price > span:first-child { white-space: nowrap; }
 .price a { white-space: nowrap; }
+
+/* 0.0.3 — reliquias. Rarezas: bronce, plata y oro (sin verdes) */
+:root { --r-c: #cd8a4f; --r-u: #c3ccdc; --r-r: #f0cf7a; }
+.tag.avail { background: var(--a2-soft); color: var(--accent2); border: 1px solid color-mix(in oklab, var(--accent2) 40%, transparent); }
+.tag.meta { background: var(--a-soft); color: var(--accent); border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); }
+.pick { margin-bottom: 18px; }
+.pick h2 { margin-top: 0; }
+.pick-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.pick-card { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; border-radius: var(--radius); border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--border)); background: linear-gradient(160deg, var(--a-soft), var(--surface)); cursor: pointer; transition: transform var(--speed); }
+.pick-card:hover { transform: translateY(-2px); }
+.pick-card b { font: 700 16px/1.2 var(--display); }
+.pick-card span { color: var(--accent); font-weight: 600; }
+.pick-card small { color: var(--muted); }
+.relics { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.relic { border-radius: var(--radius); background: color-mix(in oklab, var(--surface) 88%, transparent); border: 1px solid var(--border); padding: 12px; content-visibility: auto; contain-intrinsic-size: 260px; }
+.relic.useful { border-color: color-mix(in oklab, var(--accent) 55%, var(--border)); }
+.relic header { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+.relic header img { width: 44px; height: 44px; object-fit: contain; }
+.relic-name { font: 700 16px/1.1 var(--display); }
+.relic-sub { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.counter { display: flex; align-items: center; gap: 2px; background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 2px; }
+.counter button { width: 24px; height: 24px; border-radius: 50%; border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; }
+.counter button:hover { background: var(--a-soft); color: var(--text); }
+.counter span { min-width: 20px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rewards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.rw { display: grid; grid-template-columns: 8px 1fr auto auto; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 8px; font-size: 13px; }
+.rw[data-open] { cursor: pointer; }
+.rw[data-open]:hover { background: var(--surface2); }
+.rw i { width: 8px; height: 8px; border-radius: 50%; }
+.rw.C i { background: var(--r-c); } .rw.U i { background: var(--r-u); } .rw.R i { background: var(--r-r); box-shadow: 0 0 8px var(--r-r); }
+.rw em { color: var(--muted); font-style: normal; font-variant-numeric: tabular-nums; }
+.rw b { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.rw b.ok { color: var(--muted); }
+.rw.need { background: var(--a-soft); }
+.rw.have span { color: var(--muted); }
+.relic-loc { color: var(--muted); font-size: 11px; margin-top: 8px; }

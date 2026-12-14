@@ -4,6 +4,16 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.3 — Reliquias
+
+- **Reliquias**: las 839 reliquias del Vacío con sus recompensas y probabilidades en los cuatro refinamientos (Intacta a Radiante).
+- **Bóveda**: cada reliquia dice si está en la bóveda o se consigue hoy, y dónde.
+- **Las que tienes**: un contador por reliquia, guardado en tu equipo.
+- **Qué abrir**: según lo que marcaste como «Me falta», te dice qué reliquias abrir primero (las tuyas, luego las que se consiguen) y con qué probabilidad.
+- **En cada ficha**: cada pieza Prime muestra sus reliquias, las que se consiguen primero, y cuántas tienes.
+- Buscador por reliquia o pieza, filtros por era, bóveda, las tuyas y útiles para tus metas.
+- Nuevo `tools/build.ps1`: compila el instalador en un paso.
+
 ## Versión 0.0.2
 - **Mundo en vivo:** ciclos (Eidolon, Orb Vallis, Cambion, Zariman, Tierra, Duviri), Baro Ki'Teer, incursión, Caza de Arconte y fisuras del Vacío (normales, Camino de Acero y Tormentas).
 - **Precios de warframe.market** en cada ficha: venta más baja de jugadores en línea, mejor oferta de compra y precio de cada pieza. Solo lectura.

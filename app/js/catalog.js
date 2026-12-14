@@ -62,6 +62,31 @@ function slimDrops(drops, limit = 4) {
   return Object.values(best).sort((a, b) => b.c - a.c).slice(0, limit);
 }
 
+const REFINES = ['Intact', 'Exceptional', 'Flawless', 'Radiant'];
+const ERA = { Lith: 0, Meso: 1, Neo: 2, Axi: 3, Requiem: 4 };
+function buildRelics(raw) {
+  const relics = new Map();
+  for (const r of raw) {
+    const p = r.name.split(' ');
+    if (p.length !== 3 || !REFINES.includes(p[2])) continue;
+    const name = p[0] + ' ' + p[1], ref = REFINES.indexOf(p[2]);
+    if (!relics.has(name)) relics.set(name, { n: name, e: p[0], v: !!r.vaulted, img: r.imageName, r: new Map(), loc: [] });
+    const rel = relics.get(name);
+    if (ref === 0) rel.loc = slimDrops(r.locations, 4);
+    for (const w of r.rewards || []) {
+      const it = w.item || {}, u = it.uniqueName || it.name;
+      if (!rel.r.has(u)) rel.r.set(u, { u, n: it.name || '', ra: 'C', c: [0, 0, 0, 0] });
+      rel.r.get(u).c[ref] = w.chance || 0;
+    }
+  }
+  return [...relics.values()].map(rel => {
+    const r = [...rel.r.values()];
+    for (const x of r) x.ra = x.c[0] >= 20 ? 'C' : x.c[0] >= 8 ? 'U' : 'R';
+    r.sort((a, b) => 'RUC'.indexOf(a.ra) - 'RUC'.indexOf(b.ra) || a.n.localeCompare(b.n));
+    return { ...rel, r };
+  }).sort((a, b) => (ERA[a.e] ?? 9) - (ERA[b.e] ?? 9) || a.n.localeCompare(b.n, 'en', { numeric: true }));
+}
+
 async function build(version) {
   const get = async name => (await fetch(`${CDN}${version}/data/json/${name}.json`)).json();
   const lookup = new Map();
@@ -80,7 +105,7 @@ async function build(version) {
           const info = lookup.get(c.uniqueName) || {};
           return {
             u: c.uniqueName, n: info.name || nameFromPath(c.uniqueName), q: c.itemCount || 1, img: info.imageName,
-            res: ['Resources', 'Misc'].includes(info.category) || !c.uniqueName.includes('/Recipes/'), d: slimDrops(info.drops),
+            res: ['Resources', 'Misc'].includes(info.category) || !c.uniqueName.includes('/Recipes/'), d: slimDrops(info.drops, 12),
           };
         }),
         d: slimDrops(x.drops, 3),
@@ -88,7 +113,7 @@ async function build(version) {
     }
   }
   items.sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n));
-  return { version, categories: labels, items };
+  return { version, categories: labels, items, relics: buildRelics(await get('Relics')) };
 }
 
 /** Revisa (máx. una vez al día) si hay datos nuevos. Devuelve el catálogo nuevo o null. */
