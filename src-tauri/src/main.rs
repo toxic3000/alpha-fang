@@ -17,7 +17,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.0.6")
+            .set("User-Agent", "AlphaFang/0.0.7")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -26,6 +26,24 @@ async fn wfm_get(path: String) -> Result<String, String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Abre un objeto de warframe.market en el navegador de la persona. Solo acepta slugs (letras, números, _ y -).
+/// ALPHAFANG_OPEN_LOG permite probar sin abrir el navegador: escribe la dirección en ese archivo.
+#[tauri::command]
+fn open_market(slug: String) -> Result<(), String> {
+    let ok = !slug.is_empty() && slug.len() <= 120
+        && slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-');
+    if !ok { return Err("enlace no permitido".into()); }
+    let url = format!("https://warframe.market/items/{slug}");
+    if let Ok(log) = std::env::var("ALPHAFANG_OPEN_LOG") {
+        return std::fs::write(log, &url).map_err(|e| e.to_string());
+    }
+    std::process::Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", &url])
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 /// Aviso de Windows (por ejemplo, cuando algo termina en la fundición).
@@ -87,7 +105,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wfm_get, notify, copy_text, eelog_poll])
+        .invoke_handler(tauri::generate_handler![wfm_get, notify, copy_text, eelog_poll, open_market])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }

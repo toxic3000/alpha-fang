@@ -32,6 +32,12 @@ export async function copyText(text) {
   return navigator.clipboard.writeText(text);
 }
 
+/** Abre un objeto en warframe.market: en el programa, con tu navegador; en el navegador, en otra pestaña. */
+export function openMarket(slug) {
+  if (isDesktop) return tauri.core.invoke('open_market', { slug });
+  window.open('https://warframe.market/items/' + encodeURIComponent(slug), '_blank', 'noopener');
+}
+
 export async function askNotifyPermission() {
   if (!isDesktop && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
 }

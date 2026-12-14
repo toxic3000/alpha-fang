@@ -1,8 +1,9 @@
 import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
-import { notify, askNotifyPermission, copyText } from './net.js';
+import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
 import { world, loadWorld, renderWorld } from './world.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
+import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
 import { loadCatalog, checkForUpdate } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
@@ -43,6 +44,7 @@ function useCatalog(c) {
   byId = new Map(catalog.items.map(i => [i.u, i]));
   indexRelics(catalog);
   indexBuilds(catalog);
+  resetTradeIndex();
   resetRewardIndex();
 }
 async function load() { useCatalog(await loadCatalog()); }
@@ -168,6 +170,8 @@ function openDrawer(u) {
   $('#drawer').setAttribute('aria-hidden', 'false');
 }
 
+const watchBtn = slug => `<button class="btn small ghost" data-dwatch="${esc(slug)}">${isWatched(slug) ? '★ Siguiendo precio' : '☆ Seguir precio'}</button>`;
+
 // Precios: el del objeto (o su set) y el de cada pieza que se pueda comerciar.
 async function loadPrices(i) {
   const box = $('#price');
@@ -180,8 +184,8 @@ async function loadPrices(i) {
       const p = await priceOf(slug);
       if (!stillOpen()) return;
       box.innerHTML = p.sell != null
-        ? `<span><span class="plat"></span><b>${p.sell}</b> pl</span><span class="wcard-s">venta más baja en línea${p.buy != null ? ` · compran a ${p.buy}` : ''}</span><a href="${marketUrl(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>`
-        : `<span class="wcard-s">Nadie lo vende en línea ahora.</span><a href="${marketUrl(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>`;
+        ? `<span><span class="plat"></span><b>${p.sell}</b> pl</span><span class="wcard-s">venta más baja en línea${p.buy != null ? ` · compran a ${p.buy}` : ''}</span><a href="${marketUrl(slug)}" data-wfm="${esc(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>${watchBtn(slug)}`
+        : `<span class="wcard-s">Nadie lo vende en línea ahora.</span><a href="${marketUrl(slug)}" data-wfm="${esc(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>${watchBtn(slug)}`;
     }
     for (const el of document.querySelectorAll('.part-price[data-pu]')) {
       const ps = await slugFor(el.dataset.pu, el.dataset.pn);
@@ -208,6 +212,7 @@ function refresh() {
   if (ui.view === 'world') renderWorld($('#world'));
   if (ui.view === 'relics') renderRelics($('#relics'));
   if (ui.view === 'builds') renderBuilds($('#builds'));
+  if (ui.view === 'market') renderMarket($('#market'), catalog);
   if (ui.open) openDrawer(ui.open);
 }
 
@@ -385,6 +390,42 @@ function bind() {
   bEl.addEventListener('keydown', e => {
     const s = e.target.closest?.('[data-slot], [data-build]');
     if (s && (e.key === 'Enter' || e.key === ' ') && e.target === s) { e.preventDefault(); s.click(); }
+  });
+  // ---------- Market ----------
+  // Enlaces a warframe.market: en el programa se abren en tu navegador.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-wfm]');
+    if (!a) return;
+    e.preventDefault();
+    Promise.resolve(openMarket(a.dataset.wfm)).catch(() => toast('No se pudo abrir el navegador'));
+  });
+  $('#drawer').addEventListener('click', e => {
+    const b = e.target.closest('[data-dwatch]');
+    if (!b) return;
+    const i = byId.get(ui.open);
+    toggleWatch({ slug: b.dataset.dwatch, n: i?.n || b.dataset.dwatch, img: i?.img });
+    b.textContent = isWatched(b.dataset.dwatch) ? '★ Siguiendo precio' : '☆ Seguir precio';
+    toast(isWatched(b.dataset.dwatch) ? 'Precio en seguimiento (sección Market)' : 'Dejaste de seguir el precio');
+  });
+  const mEl = $('#market');
+  mEl.addEventListener('input', e => {
+    if (e.target.id === 'mk-q') { tui.q = e.target.value; renderResults($('#mk-results')); }
+  });
+  mEl.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.id === 'mk-refresh') { t.disabled = true; t.textContent = 'Actualizando…'; return fillPrices(mEl).finally(() => { t.disabled = false; t.textContent = 'Actualizar precios'; toast('Precios actualizados'); renderMarket(mEl, catalog); }); }
+    if (t.dataset.add) { const c = findCand(t.dataset.add); addSpare(c); tui.q = ''; toast(`${c.n}: agregado`); return renderMarket(mEl, catalog); }
+    if (t.dataset.sugg) { addSpare(findCand(t.dataset.sugg) || { slug: t.dataset.sugg, n: t.dataset.n }); toast(`${t.dataset.n}: agregado`); return renderMarket(mEl, catalog); }
+    if (t.dataset.watch) { toggleWatch(findCand(t.dataset.watch)); return renderMarket(mEl, catalog); }
+    if (t.dataset.qty) {
+      const row = t.closest('[data-row]'), s = store.data.spare.find(x => x.slug === row.dataset.row);
+      setSpareQty(s.slug, s.q + +t.dataset.qty);
+      return renderMarket(mEl, catalog);
+    }
+  });
+  mEl.addEventListener('keydown', e => {
+    if (e.target.id === 'mk-q' && e.key === 'Enter') $('#mk-results [data-add]')?.click();
   });
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });

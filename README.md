@@ -4,6 +4,15 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.7 — Market avanzado
+
+- **Nueva sección Market.**
+- **Lo que tienes para vender:** agrega piezas, sets, mods o reliquias que te sobran (o tómalos de tu historial de fisuras), con cantidad.
+- **Cuánto vale:** suma en platino al precio de venta más bajo y lo que te darían si vendes ya a quien compra; ordenado de más caro a más barato.
+- **Seguir precios:** marca ☆ en el Market o en la ficha de un objeto; ves gráfica, tendencia de la semana, mínimo y máximo.
+- **Historial de precios:** se guarda en esta PC cada vez que consultas un precio.
+- **Abrir en warframe.market:** desde el programa se abre en tu navegador. Solo se leen precios públicos; nada se publica ni se compra.
+
 ## Versión 0.0.6 — Builds
 
 - **Constructor de builds** para warframes, primarias, secundarias y cuerpo a cuerpo, con 1,031 mods.
