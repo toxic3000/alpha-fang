@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.1.2 — Recompensas de fin de misión
+
+- Al terminar una misión (EE.log avisa cuando extraes), Alpha Fang lee la pantalla de fin de misión con el OCR de Windows durante un minuto y marca solas las piezas de tus metas que aparezcan ahí. Te avisa y se puede deshacer.
+- Solo cuenta un renglón si trae el nombre completo de la pieza y nada más; el plano principal tiene que decir «plano» o «blueprint». Los recursos (Célula orokin, etc.) no se marcan.
+- Si la misión falla o la abandonas, no lee nada.
+
 ## Versión 0.1.1 — Recompensas leídas de la pantalla y nombres en español
 
 - **Lee la pantalla de recompensas de fisura** con el OCR que trae Windows (nada que instalar). Cuando EE.log dice que se abrió la pantalla, Alpha Fang captura la ventana de Warframe, reconoce las 4 recompensas (juego en español o inglés) y te muestra cuál te falta, cuánto vale cada una y cuál te recomienda. La imagen no se guarda ni sale de tu PC; se puede apagar en Apariencia.

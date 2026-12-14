@@ -4,7 +4,7 @@
 import { store } from './store.js';
 import { hay } from './catalog.js';
 import { eelogPoll, notify, rewardOcr } from './net.js';
-import { matchRewards } from './ocr-match.js';
+import { matchRewards, matchMissionParts } from './ocr-match.js';
 import { slugSync, priceOf, ensureIndex } from './market.js';
 import { rewardTarget, neededParts } from './relics.js';
 import { locale } from './i18n.js';
@@ -15,7 +15,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // ---------- Lector ----------
 export const reader = { on: false, found: null, offset: null, lastScreen: null, timer: null };
 
-export function startReader(onScreen, onStatus, onPicked = () => {}) {
+export function startReader(onScreen, onStatus, onPicked = () => {}, onMission = () => {}) {
   stopReader();
   reader.on = true; reader.offset = null;
   const poll = async () => {
@@ -24,6 +24,8 @@ export function startReader(onScreen, onStatus, onPicked = () => {}) {
       reader.found = found; reader.offset = found ? off : null;
       if (events.includes('screen')) { reader.lastScreen = Date.now(); onScreen(); }
       if (events.includes('picked')) onPicked();
+      if (events.includes('failed')) cancelMissionScan();
+      else if (events.includes('mission')) onMission();
     } catch { reader.found = false; }
     onStatus();
   };
@@ -178,4 +180,38 @@ export function renderHistory(el) {
 
 export function rewardNotify() {
   notify('Recompensas de fisura', 'Abre Alpha Fang y toca lo que te salió para marcarlo.');
+}
+
+// ---------- Fin de misión ----------
+// EE.log avisa cuando extraes, pero no dice qué te tocó. La pantalla de fin de misión sale unos segundos
+// (o hasta un minuto) después, así que se lee la pantalla cada pocos segundos buscando piezas que te faltan.
+export const mission = { scanning: false, at: 0, run: 0, lastAt: 0 };
+export function cancelMissionScan() { mission.run++; mission.scanning = false; }
+
+/** Lee la pantalla de fin de misión y devuelve las piezas de tus metas que aparecen (sin marcarlas). */
+export async function scanMission(catalog, { tries = 20, every = 4000, first = 6000 } = {}) {
+  if (mission.scanning && Date.now() - mission.lastAt < 120000) return [];
+  const run = ++mission.run;
+  mission.scanning = true; mission.at = mission.lastAt = Date.now();
+  let found = [];
+  try {
+    for (let k = 0; k < tries; k++) {
+      await new Promise(r => setTimeout(r, k ? every : first));
+      if (run !== mission.run) return [];
+      let lines;
+      try { lines = await rewardOcr(); } catch { continue; }     // juego minimizado o pantalla de carga
+      const need = neededParts();
+      const parts = [];
+      for (const i of catalog.items) for (const p of i.parts) if (!p.res && need.has(p.u) && !store.get(i.u).parts?.[p.u]) parts.push({ i, p });
+      if (!parts.length) return [];
+      const hit = matchMissionParts(parts, lines);
+      if (hit.length) {
+        // Una lectura más para no perder lo que estaba apareciendo.
+        await new Promise(r => setTimeout(r, 2000));
+        try { for (const h of matchMissionParts(parts, await rewardOcr())) if (!hit.includes(h)) hit.push(h); } catch { /* ya basta con lo leído */ }
+        found = hit; break;
+      }
+    }
+  } finally { if (run === mission.run) mission.scanning = false; }
+  return found;
 }

@@ -10,7 +10,7 @@ import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { resetOcrIndex } from './ocr-match.js';
-import { reader, startReader, stopReader, scanScreen, renderSeen, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
+import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
@@ -382,7 +382,7 @@ function bind() {
     if (!reader.on) el.textContent = 'Apagado.';
     else if (reader.found === null) el.textContent = 'Buscando EE.log…';
     else if (!reader.found) el.textContent = 'No encontré EE.log. Se crea cuando abres Warframe; el lector lo detectará solo.';
-    else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString(locale())}.` : ' Esperando una fisura.');
+    else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString(locale())}.` : ' Esperando una fisura.') + (reader.lastMission ? ` Última misión terminada: ${new Date(reader.lastMission).toLocaleTimeString(locale())}.` : '');
   };
   const ocrOn = () => store.setting('ocr') !== false;
   const onScreen = () => {
@@ -399,10 +399,23 @@ function bind() {
     notify('Alpha Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Reliquias.`);
     refresh();
   };
-  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus, onPicked) : stopReader(); eeStatus(); };
+  // Fin de misión: si en la pantalla de recompensas sale una pieza que te falta, se marca sola.
+  const onMission = async () => {
+    if (!ocrOn()) return;
+    reader.lastMission = Date.now(); eeStatus();
+    const hits = await scanMission(catalog);
+    if (!hits.length) return;
+    const names = hits.map(h => recordReward(catalog, h.i.u, h.p.u)).filter(Boolean);
+    const list = names.join(', ');
+    toast(`Marcado: ${list}`);
+    notify('Alpha Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Reliquias.`);
+    refresh();
+  };
+  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus, onPicked, onMission) : stopReader(); eeStatus(); };
   $('#ocr-on').checked = ocrOn();
   $('#ocr-on').addEventListener('change', e => store.setSetting('ocr', e.target.checked));
   window.__scanTest = () => { openRewardPicker(catalog); return scanScreen(catalog, renderSeen); };   // pruebas
+  window.__missionTest = o => scanMission(catalog, o);   // pruebas
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
   if (store.setting('eelog')) eeToggle(true); else eeStatus();

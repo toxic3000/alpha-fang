@@ -79,3 +79,31 @@ export function matchRewards(catalog, lines) {
   }
   return found.sort((a, b) => a.x - b.x).slice(0, 4);
 }
+
+/**
+ * Fin de misión: busca en lo que se leyó de la pantalla las piezas que te faltan ({ i, p }).
+ * Los nombres salen uno por renglón (a veces partidos en dos), así que se prueba cada renglón y
+ * cada par de renglones seguidos. Hace falta que estén todas las palabras de la pieza.
+ */
+export function matchMissionParts(parts, lines) {
+  const ls = lines.map(([text, x, y, w, h]) => ({ text, x, y, w, h })).sort((a, b) => a.y - b.y || a.x - b.x);
+  const groups = ls.map(l => tokens(l.text));
+  const raw = ls.map(l => norm(l.text));
+  for (let k = 0; k + 1 < ls.length; k++) {
+    const a = ls[k], b = ls[k + 1];
+    if (Math.abs(a.x - b.x) < 0.05 && b.y - (a.y + a.h) < a.h * 1.2) { groups.push([...groups[k], ...groups[k + 1]]); raw.push(raw[k] + ' ' + raw[k + 1]); }
+  }
+  const out = [];
+  for (const c of parts) {
+    const names = [...new Set([c.p.fn, c.p.efn])].map(tokens).filter(t => t.length >= 2);
+    // Todas las palabras de la pieza están en el renglón y el renglón no trae otras (salvo cantidades):
+    // así «Neurópticas de Rhino Prime» no cuenta como «Rhino Prime (plano)».
+    // El plano principal se llama igual que el objeto («Rhino Prime»): ese renglón debe decir «plano»/«blueprint».
+    const mainBp = / Blueprint$/.test(c.p.efn);
+    const ok = names.some(nt => groups.some((g, k) => nt.every(t => g.some(b => lev1(t, b)))
+      && g.filter(w => !/^\d/.test(w)).every(b => nt.some(t => lev1(t, b)))
+      && (!mainBp || /\b(blueprint|plano)\b/.test(raw[k]))));
+    if (ok) out.push(c);
+  }
+  return out;
+}
