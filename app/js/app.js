@@ -11,6 +11,8 @@ import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { reader, startReader, stopReader, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
+import { renderHome } from './home.js';
+import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -19,7 +21,7 @@ const ST_LABEL = { owned: 'Lo tengo', building: 'Haciendo', want: 'Me falta', no
 
 let catalog = { categories: {}, items: [] };
 let byId = new Map();
-const ui = { view: 'arsenal', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, open: null };
+const ui = { view: 'home', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, open: null };
 
 /* ---------- utilidades ---------- */
 function img(name, cls = '') {
@@ -207,12 +209,14 @@ function closeDrawer() {
 
 function refresh() {
   renderTotals();
+  if (ui.view === 'home') renderHome($('#home'), catalog);
   if (ui.view === 'arsenal') renderGrid();
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
   if (ui.view === 'world') renderWorld($('#world'));
   if (ui.view === 'relics') renderRelics($('#relics'));
   if (ui.view === 'builds') renderBuilds($('#builds'));
+  if (ui.view === 'settings') renderBackups($('#backups'));
   if (ui.view === 'market') renderMarket($('#market'), catalog);
   if (ui.open) openDrawer(ui.open);
 }
@@ -293,6 +297,30 @@ function bind() {
   const langSel = $('#lang');
   langSel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${v}</option>`).join('');
   langSel.addEventListener('change', () => setLang(langSel.value));
+  // Respaldo automático
+  $('#backups').addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    try {
+      if (b.id === 'bk-now') { await autoBackup(true); toast('Respaldo guardado'); return renderBackups($('#backups')); }
+      if (b.id === 'bk-folder') return await openBackupFolder();
+      if (b.dataset.restore) {
+        if (!b.dataset.armed) {
+          b.dataset.armed = '1'; b.textContent = '¿Seguro? Toca otra vez';
+          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Restaurar'; } }, 4000);
+          return;
+        }
+        await restoreBackup(b.dataset.restore);
+        toast('Respaldo restaurado');
+        setTimeout(() => location.reload(), 700);
+      }
+    } catch (err) { toast(String(err.message || err)); }
+  });
+  // Accesos de Inicio: llevan a la sección que corresponde.
+  $('#home').addEventListener('click', e => {
+    const j = e.target.closest('[data-jump]');
+    if (j) document.querySelector(`.nav-btn[data-view="${j.dataset.jump}"]`)?.click();
+  });
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
     ui.view = b.dataset.view;
     document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
@@ -538,6 +566,10 @@ function bind() {
 }
 
 /* ---------- inicio ---------- */
+// Mientras juegas (ventana sin foco o minimizada) se pausan las animaciones para no gastar GPU.
+const away = () => document.documentElement.classList.toggle('away', document.hidden || !document.hasFocus());
+window.addEventListener('blur', away); window.addEventListener('focus', away); document.addEventListener('visibilitychange', away);
+away();
 startI18n();
 applyLook(store.data.look);
 await load();
@@ -546,8 +578,13 @@ renderThemes();
 bind();
 refresh();
 setInterval(tick, 1000);
-loadWorld();
-setInterval(() => loadWorld().then(() => ui.view === 'world' && renderWorld($('#world'))), 5 * 60000);
+// Respaldo automático: al rato de abrir y luego cada 30 min (solo si algo cambió).
+const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
+setTimeout(safeBackup, 8000);
+setInterval(safeBackup, 30 * 60000);
+const worldViews = () => { if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
+loadWorld().then(worldViews);
+setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 checkForUpdate(catalog).then(fresh => {
   if (!fresh) return;
   useCatalog(fresh); renderCats(); refresh();

@@ -17,7 +17,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.0.8")
+            .set("User-Agent", "AlphaFang/0.0.9")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -28,6 +28,66 @@ async fn wfm_get(path: String) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// Carpeta de respaldos automáticos: %APPDATA%\AlphaFang\respaldos (ALPHAFANG_BACKUP_DIR para pruebas).
+fn backup_dir() -> Result<std::path::PathBuf, String> {
+    let dir = match std::env::var("ALPHAFANG_BACKUP_DIR") {
+        Ok(p) => std::path::PathBuf::from(p),
+        Err(_) => std::path::PathBuf::from(std::env::var("APPDATA").map_err(|e| e.to_string())?).join("AlphaFang").join("respaldos"),
+    };
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+/// Solo nombres propios de respaldo: alpha-fang-<fecha>[...].json, sin rutas.
+fn backup_name_ok(name: &str) -> bool {
+    name.starts_with("alpha-fang-") && name.ends_with(".json") && name.len() <= 80
+        && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '.')
+        && !name.contains("..")
+}
+const BACKUP_KEEP: usize = 14;
+
+/// Guarda un respaldo y deja solo los 14 más recientes.
+#[tauri::command]
+fn backup_write(name: String, text: String) -> Result<(), String> {
+    if !backup_name_ok(&name) { return Err("nombre no permitido".into()); }
+    if text.len() > 20_000_000 { return Err("respaldo demasiado grande".into()); }
+    let dir = backup_dir()?;
+    let tmp = dir.join(format!("{name}.tmp"));
+    std::fs::write(&tmp, text).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, dir.join(&name)).map_err(|e| e.to_string())?;
+    let mut all: Vec<_> = backup_files(&dir);
+    all.sort_by(|a, b| b.2.cmp(&a.2));
+    for (n, _, _) in all.into_iter().skip(BACKUP_KEEP) { let _ = std::fs::remove_file(dir.join(n)); }
+    Ok(())
+}
+fn backup_files(dir: &std::path::Path) -> Vec<(String, u64, u64)> {
+    std::fs::read_dir(dir).map(|it| it.filter_map(|e| {
+        let e = e.ok()?;
+        let name = e.file_name().into_string().ok()?;
+        if !backup_name_ok(&name) { return None; }
+        let m = e.metadata().ok()?;
+        let t = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as u64;
+        Some((name, m.len(), t))
+    }).collect()).unwrap_or_default()
+}
+/// Respaldos guardados: (nombre, tamaño, fecha en ms), del más nuevo al más viejo.
+#[tauri::command]
+fn backup_list() -> Result<Vec<(String, u64, u64)>, String> {
+    let mut all = backup_files(&backup_dir()?);
+    all.sort_by(|a, b| b.2.cmp(&a.2));
+    Ok(all)
+}
+#[tauri::command]
+fn backup_read(name: String) -> Result<String, String> {
+    if !backup_name_ok(&name) { return Err("nombre no permitido".into()); }
+    std::fs::read_to_string(backup_dir()?.join(name)).map_err(|e| e.to_string())
+}
+/// Abre la carpeta de respaldos en el Explorador.
+#[tauri::command]
+fn backup_open() -> Result<(), String> {
+    let dir = backup_dir()?;
+    std::process::Command::new("explorer").arg(dir).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 /// Mundo en vivo (datos públicos de la comunidad, api.warframestat.us). Solo lectura.
 /// Lo pide el programa porque el servicio rechaza pedidos que vienen de una página web (cabecera Origin).
 #[tauri::command]
@@ -35,7 +95,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.0.8")
+            .set("User-Agent", "AlphaFang/0.0.9")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
@@ -123,7 +183,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }

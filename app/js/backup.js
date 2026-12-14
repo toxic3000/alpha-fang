@@ -1,0 +1,64 @@
+// Respaldo automático: una copia al día de tus datos en tu PC (los 14 más recientes).
+// En el programa va a %APPDATA%\AlphaFang\respaldos; en el navegador de desarrollo, a localStorage.
+import { store } from './store.js';
+import { isDesktop } from './net.js';
+import { locale } from './i18n.js';
+
+const tauri = window.__TAURI__;
+const LS = 'alphafang.backups', HASH = 'alphafang.bk.last';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; }
+
+async function write(name, text) {
+  if (isDesktop) return tauri.core.invoke('backup_write', { name, text });
+  const all = JSON.parse(localStorage.getItem(LS) || '{}');
+  all[name] = { text, t: Date.now() };
+  const keep = Object.entries(all).sort((a, b) => b[1].t - a[1].t).slice(0, 14);
+  localStorage.setItem(LS, JSON.stringify(Object.fromEntries(keep)));
+}
+export async function listBackups() {
+  if (isDesktop) return (await tauri.core.invoke('backup_list')).map(([n, size, t]) => ({ n, size, t }));
+  return Object.entries(JSON.parse(localStorage.getItem(LS) || '{}')).map(([n, v]) => ({ n, size: v.text.length, t: v.t })).sort((a, b) => b.t - a.t);
+}
+async function read(name) {
+  if (isDesktop) return tauri.core.invoke('backup_read', { name });
+  return JSON.parse(localStorage.getItem(LS) || '{}')[name]?.text;
+}
+
+/** Hace el respaldo del día si tus datos cambiaron desde el último. Devuelve true si escribió. */
+export async function autoBackup(force = false) {
+  const text = store.export();
+  const h = hash(text.replace(/"exported": "[^"]*",?/, ''));
+  const last = JSON.parse(localStorage.getItem(HASH) || '{}');
+  // Sin cambios y con el respaldo de hoy ya en la carpeta: no hace falta otro.
+  if (!force && last.h === h && (await listBackups()).some(b => b.n === `alpha-fang-${today()}.json`)) return false;
+  await write(`alpha-fang-${today()}.json`, text);
+  localStorage.setItem(HASH, JSON.stringify({ h, t: Date.now() }));
+  return true;
+}
+export const lastBackupAt = () => JSON.parse(localStorage.getItem(HASH) || '{}').t || null;
+
+/** Vuelve a un respaldo. Antes guarda tus datos de ahora, por si te arrepientes. */
+export async function restoreBackup(name) {
+  const text = await read(name);
+  if (!text) throw new Error('No se pudo leer ese respaldo.');
+  JSON.parse(text);                                       // que sea JSON válido antes de tocar nada
+  await write(`alpha-fang-${today()}-antes-de-restaurar.json`, store.export());
+  store.import(text);
+  localStorage.removeItem(HASH);
+}
+export const openBackupFolder = () => isDesktop && tauri.core.invoke('backup_open');
+
+export async function renderBackups(el) {
+  let list = [];
+  try { list = await listBackups(); } catch { el.innerHTML = '<p class="hint small">No se pudo leer la carpeta de respaldos.</p>'; return; }
+  const when = t => new Date(t).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const last = lastBackupAt();
+  el.innerHTML = `
+    <p class="hint small"><span>Cada día que usas Alpha Fang se guarda una copia de tus datos en tu PC; se quedan los 14 más recientes.</span>
+      ${last ? `<span>Último respaldo:</span> <b>${when(last)}</b>` : '<span>Aún no hay respaldo automático.</span>'}</p>
+    ${list.length ? `<div class="bk-list">${list.map(b => `
+      <div class="bk-row"><span><b>${b.n.includes('antes-de-restaurar') ? 'Antes de restaurar' : 'Respaldo del día'}</b><small>${when(b.t)} · ${Math.max(1, Math.round(b.size / 1024))} KB</small></span>
+        <button class="btn small ghost" data-restore="${b.n}">Restaurar</button></div>`).join('')}</div>` : ''}
+    <div class="field-row"><button class="btn ghost" id="bk-now">Respaldar ahora</button>${isDesktop ? '<button class="btn ghost" id="bk-folder">Abrir carpeta</button>' : ''}</div>`;
+}

@@ -51,7 +51,7 @@ export function shoppingList(catalog) {
   return { goals, rows, credits, missing };
 }
 
-function whereText(src) {
+export function whereText(src) {
   if (!src.where) return '';
   return src.where.map(x => {
     const tag = x.rel ? (x.rel.v ? ' (bóveda)' : '') : '';

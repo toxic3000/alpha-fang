@@ -1,0 +1,126 @@
+// Inicio: resumen del día y qué conviene hacer hoy, con tus metas y el mundo en vivo.
+import { store } from './store.js';
+import { world, ends, missionName } from './world.js';
+import { neededParts, usefulChance, rewardTarget } from './relics.js';
+import { shoppingList, whereText } from './shopping.js';
+import { priceHistory } from './market.js';
+import { locale } from './i18n.js';
+
+const IMG = 'https://cdn.warframestat.us/img/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => n.toLocaleString(locale());
+const ERA = { Lith: 1, Meso: 2, Neo: 3, Axi: 4, Requiem: 5 };
+
+/** Fisura normal activa de esa era que dure más (para que te dé tiempo). */
+function fissureFor(era) {
+  const now = Date.now();
+  return (world.data?.fissures || [])
+    .filter(f => f.tier === era && !f.isStorm && !f.isHard && Date.parse(f.expiry) - now > 4 * 6e4)
+    .sort((a, b) => Date.parse(b.expiry) - Date.parse(a.expiry))[0] || null;
+}
+
+/** Para qué meta sirve una reliquia (la pieza más probable). */
+function relicFor(rel, need) {
+  let best = null;
+  for (const w of rel.r) {
+    const t = rewardTarget(w.u);
+    if (t && need.has(t.part) && (!best || w.c[0] > best.c)) best = { n: `${t.item.n} ${t.item.parts.find(p => p.u === t.part)?.n || ''}`.trim(), c: w.c[0] };
+  }
+  return best;
+}
+
+/** Lista de sugerencias para hoy, de la más urgente a la menos. */
+export function todayTips(catalog) {
+  const tips = [];
+  const now = Date.now();
+  // 1. Lo que ya terminó en la fundición.
+  const ready = catalog.items.filter(i => store.status(i.u) === 'building' && store.get(i.u).end <= now);
+  if (ready.length) tips.push({ ico: '⧗', jump: 'foundry', hot: true,
+    title: ready.length === 1 ? `Reclama ${ready[0].n} en la fundición` : `Reclama ${ready.length} cosas en la fundición`,
+    sub: ready.slice(0, 3).map(i => i.n).join(' · ') });
+
+  const need = neededParts();
+  const goals = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
+  if (!goals.length) {
+    tips.push({ ico: '◎', jump: 'arsenal', title: 'Elige qué quieres conseguir', sub: 'Marca algo como «Me falta» en el Arsenal y aquí verás qué hacer cada día.' });
+  } else if (need.size) {
+    // 2. Reliquias tuyas que te sirven, con una fisura abierta ahora.
+    const rels = (catalog.relics || []).map(r => ({ r, c: usefulChance(r, need, 0) })).filter(x => x.c > 0);
+    const mine = rels.filter(x => store.relicCount(x.r.n) > 0).sort((a, b) => b.c - a.c);
+    const shown = new Set();
+    for (const { r, c } of mine) {
+      const f = fissureFor(r.e);
+      if (!f || shown.has(r.e)) continue;
+      shown.add(r.e);
+      const goal = relicFor(r, need);
+      tips.push({ ico: '⬡', jump: 'relics',
+        title: `Abre tu ${r.n} (${Math.round(c)} % para tus metas)`,
+        sub: `Fisura ${r.e} ahora: ${esc(missionName(f.missionType))} en ${esc(f.node)}, termina en ${ends(f.expiry)}${goal ? ` · puede salir ${esc(goal.n)}` : ''}`, html: true });
+      if (shown.size >= 2) break;
+    }
+    if (mine.length && !shown.size) tips.push({ ico: '⬡', jump: 'world',
+      title: `Tienes ${mine.length} reliquia${mine.length > 1 ? 's' : ''} que te sirve${mine.length > 1 ? 'n' : ''}`,
+      sub: `Ahora no hay fisura ${[...new Set(mine.map(x => x.r.e))].join(' / ')} abierta; revisa Mundo en vivo más tarde.` });
+    // 3. Si no tienes reliquias útiles: cuál conseguir.
+    if (!mine.length) {
+      const farm = rels.filter(x => !x.r.v && x.r.loc?.length).sort((a, b) => b.c - a.c)[0];
+      if (farm) tips.push({ ico: '⬡', jump: 'relics',
+        title: `Consigue la reliquia ${farm.r.n} (${Math.round(farm.c)} % para tus metas)`,
+        sub: `Sale en ${farm.r.loc[0].l} (${farm.r.loc[0].c} %)` });
+    }
+    // 4. Piezas que se consiguen en misiones (no en reliquias).
+    const shop = shoppingList(catalog);
+    const m = shop.rows.mission[0];
+    if (m) tips.push({ ico: '◈', jump: 'goals', title: `Busca ${m.i.n} ${m.p.n}`, sub: whereText(m.src) || 'Revisa dónde cae en su ficha.' });
+    const res = shop.rows.resource[0];
+    if (res && tips.length < 5) tips.push({ ico: '◈', jump: 'goals', title: `Junta ${res.p.n} ×${num(res.q)}`, sub: `Para ${[...new Set(res.for.map(x => x.i.n))].join(', ')}` });
+  } else {
+    tips.push({ ico: '⧗', jump: 'goals', title: 'Ya tienes todas las piezas de tus metas', sub: 'Ve a Mis metas y empieza a construir en la fundición.' });
+  }
+
+  // 5. Baro Ki'Teer.
+  const baro = world.data?.voidTrader;
+  if (baro && Date.parse(baro.activation) <= now && Date.parse(baro.expiry) > now) tips.push({ ico: '◐', jump: 'world',
+    title: `Baro Ki'Teer está en ${baro.location}`, sub: `Se va en ${ends(baro.expiry)}`, html: true });
+
+  // 6. Lo que te sobra (con los últimos precios que viste, sin consultar nada).
+  let pl = 0;
+  for (const s of store.data.spare || []) { const last = priceHistory(s.slug).at(-1); if (last?.[1]) pl += last[1] * s.q; }
+  if (pl > 0) tips.push({ ico: '◇', jump: 'market', title: `Lo que te sobra vale unos ${num(pl)} pl`, sub: 'Con los últimos precios que consultaste. Ábrelo para actualizarlos.' });
+  return tips;
+}
+
+function tile(label, value, sub, jump) {
+  return `<button class="h-tile" data-jump="${jump}"><small>${label}</small><b>${value}</b><span>${sub}</span></button>`;
+}
+
+export function renderHome(el, catalog) {
+  const now = Date.now();
+  const items = catalog.items;
+  const goals = items.filter(i => ['want', 'building'].includes(store.status(i.u)));
+  const building = items.filter(i => store.status(i.u) === 'building');
+  const ready = building.filter(i => store.get(i.u).end <= now).length;
+  const owned = items.filter(i => store.status(i.u) === 'owned').length;
+  const need = neededParts();
+  const myRelics = Object.values(store.data.relics || {}).reduce((a, b) => a + b, 0);
+  const date = new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const tips = todayTips(catalog);
+  const d = world.data;
+  const cyc = d ? [['Llanuras de Eidolon', d.cetusCycle, s => s === 'day' ? 'Día' : 'Noche'], ['Orb Vallis', d.vallisCycle, s => s === 'warm' ? 'Cálido' : 'Frío'], ['Deriva Cambion', d.cambionCycle, s => s === 'fass' ? 'Fass' : 'Vome']]
+    .filter(c => c[1]) : [];
+  el.innerHTML = `
+    <p class="h-date">${esc(date)}</p>
+    <div class="h-tiles">
+      ${tile('Mis metas', goals.length, goals.length ? `${need.size} piezas por conseguir` : 'Ninguna todavía', 'goals')}
+      ${tile('Fundición', building.length, ready ? `${ready} listo${ready > 1 ? 's' : ''} para reclamar` : building.length ? 'construyendo' : 'Nada construyendo', 'foundry')}
+      ${tile('Colección', `${owned} / ${items.length}`, `${Math.round(owned / items.length * 100)} % del arsenal`, 'arsenal')}
+      ${tile('Reliquias', myRelics, myRelics ? 'en tu inventario' : 'Anota las que tienes', 'relics')}
+    </div>
+    <h2>Qué hacer hoy</h2>
+    <div class="h-tips">${tips.map(x => `
+      <button class="h-tip ${x.hot ? 'hot' : ''}" data-jump="${x.jump}"><span class="h-ico">${x.ico}</span>
+        <span><b>${esc(x.title)}</b><small>${x.html ? x.sub : esc(x.sub)}</small></span><span class="h-go">›</span></button>`).join('')}</div>
+    ${cyc.length ? `<h2>Ciclos ahora</h2><div class="h-cycles">${cyc.map(([n, c, f]) => `<div class="h-cyc"><small>${n}</small><b>${f(c.state)}</b><span>cambia en ${ends(c.expiry)}</span></div>`).join('')}</div>`
+      : !d ? `<p class="hint">${world.error ? 'No se pudo leer el mundo en vivo. Revisa tu conexión.' : 'Cargando el mundo en vivo…'}</p>` : ''}
+  `;
+}

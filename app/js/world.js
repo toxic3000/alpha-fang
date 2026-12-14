@@ -36,11 +36,12 @@ export async function loadWorld() {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const t = s => MISSION[s] || s;
+export const missionName = t;
 function left(ms) {
   const sec = Math.max(0, ms / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = Math.floor(sec % 60);
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${String(m).padStart(2, '0')}m ${String(x).padStart(2, '0')}s` : `${m}m ${String(x).padStart(2, '0')}s`;
 }
-const ends = iso => `<span class="timer" data-end="${Date.parse(iso)}">${left(Date.parse(iso) - Date.now())}</span>`;
+export const ends = iso => `<span class="timer" data-end="${Date.parse(iso)}">${left(Date.parse(iso) - Date.now())}</span>`;
 
 export function renderWorld(el) {
   if (!world.data) {

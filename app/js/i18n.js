@@ -38,7 +38,10 @@ export function tr(s, depth = 0) {
   for (const p of patterns) {
     const m = p.re.exec(s);
     if (!m) continue;
-    return p.en.replace(/\{(\d)\}/g, (_, n) => keepSpace(m[p.order.indexOf(+n) + 1] ?? '', depth + 1));
+    // Si un pedazo sigue en español sin traducción, esta plantilla no era la buena (p. ej. «{1} de {2}» en una frase larga).
+    const caps = m.slice(1).map(c => keepSpace(c ?? '', depth + 1));
+    if (m.slice(1).some((c, i) => c && SPANISH.test(c) && caps[i] === c)) continue;
+    return p.en.replace(/\{(\d)\}/g, (_, n) => caps[p.order.indexOf(+n)] ?? '');
   }
   // Textos compuestos («Soma — Sin marcar», «Rifle · En la bóveda»): se traduce cada pedazo.
   for (const sep of [' — ', ' · ', ', ', ': ']) {

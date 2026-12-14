@@ -4,6 +4,14 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.9 — Inicio y respaldo automático
+
+- **Nueva pantalla de Inicio** (la primera al abrir): metas, fundición, colección y reliquias de un vistazo.
+- **Qué hacer hoy:** reclamar lo que terminó en la fundición, qué reliquia tuya abrir con la fisura que está abierta ahora (y qué pieza puede salir), cuál reliquia conseguir, qué recurso juntar, si Baro Ki'Teer está y cuánto vale lo que te sobra.
+- **Ciclos ahora:** Cetus, Orb Vallis y Deriva Cambion.
+- **Respaldo automático:** una copia al día en `%APPDATA%\AlphaFang\respaldos` (los 14 más recientes). En Apariencia puedes respaldar al momento, abrir la carpeta o restaurar; antes de restaurar se guarda una copia de cómo estaba.
+- **Rendimiento:** el Arsenal ya no dibuja las tarjetas que no se ven, y las animaciones se pausan mientras la ventana no está al frente (por ejemplo, mientras juegas).
+
 ## Versión 0.0.8 — Idiomas
 
 - **La app en español e inglés.** Se elige en Apariencia → Idioma y se recuerda. Si tu Windows está en inglés, arranca en inglés.

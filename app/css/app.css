@@ -420,3 +420,35 @@ dialog.reward footer { display: flex; justify-content: flex-end; margin-top: 8px
 #drawer [data-dwatch] { flex: 1 0 100%; margin-top: 4px; }
 @media (max-width: 1000px) { .mk-row, .mk-row.watch { grid-template-columns: 36px 1fr auto; } .mk-sub, .mk-range, .mk-spark { display: none; } }
 .muted { color: var(--muted); }
+
+/* 0.0.9 — inicio */
+.h-date { color: var(--muted); margin: -6px 0 16px; }
+.h-date::first-letter { text-transform: uppercase; }
+.h-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.h-tile { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: border-color var(--speed); }
+.h-tile:hover, .h-tip:hover { border-color: var(--accent); }
+.h-tile small { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.h-tile b { font: 700 26px/1.1 var(--display); color: var(--accent); }
+.h-tile span { font-size: 12px; color: var(--muted); }
+.h-tips { display: flex; flex-direction: column; gap: 8px; }
+.h-tip { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: border-color var(--speed); }
+.h-tip.hot { border-color: var(--accent); box-shadow: 0 0 24px -12px var(--accent); }
+.h-ico { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--a-soft); color: var(--accent); font-size: 18px; }
+.h-tip b { display: block; }
+.h-tip small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.h-tip .timer { color: var(--accent2); font: inherit; font-weight: 600; }
+.h-go { color: var(--muted); font-size: 22px; }
+.h-cycles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.h-cyc { padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+.h-cyc small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.h-cyc b { display: block; font-size: 17px; margin: 2px 0; }
+.h-cyc span { font-size: 12px; color: var(--muted); }
+
+/* 0.0.9 — rendimiento: no dibujar tarjetas fuera de pantalla; sin animaciones mientras la ventana no está al frente */
+.card { content-visibility: auto; contain-intrinsic-size: auto 250px; }
+:root.away .stars::after { animation-play-state: paused; }
+:root.away * { transition: none !important; }
+.bk-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; max-width: 560px; }
+.bk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.bk-row b { display: block; font-size: 14px; }
+.bk-row small { color: var(--muted); font-size: 12px; }

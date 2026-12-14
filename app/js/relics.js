@@ -49,7 +49,7 @@ function rewardState(w, need) {
 }
 
 /** Probabilidad de sacar al menos una pieza que necesitas al abrir esa reliquia. */
-function usefulChance(rel, need, refine) {
+export function usefulChance(rel, need, refine) {
   let c = 0;
   for (const w of rel.r) { const t = rewardTarget(w.u); if (t && need.has(t.part)) c += w.c[refine]; }
   return c;

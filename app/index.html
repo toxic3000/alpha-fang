@@ -15,11 +15,12 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.0.8</div>
+          <div class="brand-ver">v0.0.9</div>
         </div>
       </div>
       <nav class="nav">
-        <button class="nav-btn active" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
+        <button class="nav-btn active" data-view="home"><span class="ico">⌂</span>Inicio</button>
+        <button class="nav-btn" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
         <button class="nav-btn" data-view="relics"><span class="ico">⬡</span>Reliquias</button>
         <button class="nav-btn" data-view="world"><span class="ico">◐</span>Mundo en vivo</button>
         <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
@@ -44,7 +45,13 @@
 
     <main class="main">
       <!-- Arsenal -->
-      <section class="view active" id="view-arsenal">
+      <!-- Inicio -->
+      <section class="view active" id="view-home">
+        <header class="view-head"><h1>Inicio</h1></header>
+        <div id="home"></div>
+      </section>
+
+      <section class="view" id="view-arsenal">
         <header class="view-head">
           <h1>Arsenal</h1>
           <div class="search">
@@ -159,6 +166,9 @@
           <button class="btn" id="export">Exportar respaldo</button>
           <label class="btn ghost">Importar respaldo<input type="file" id="import" accept="application/json" hidden></label>
         </div>
+
+        <h2>Respaldo automático</h2>
+        <div id="backups"></div>
       </section>
     </main>
 
