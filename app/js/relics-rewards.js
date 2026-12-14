@@ -1,0 +1,121 @@
+// Recompensas de fisura: el lector de EE.log avisa cuándo sale la pantalla de recompensas
+// y aquí marcas en un clic lo que te salió. EE.log no dice qué objeto tocó: por eso eliges tú.
+import { store } from './store.js';
+import { eelogPoll, notify } from './net.js';
+import { rewardTarget, neededParts } from './relics.js';
+
+const IMG = 'https://cdn.warframestat.us/img/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- Lector ----------
+export const reader = { on: false, found: null, offset: null, lastScreen: null, timer: null };
+
+export function startReader(onScreen, onStatus) {
+  stopReader();
+  reader.on = true; reader.offset = null;
+  const poll = async () => {
+    try {
+      const [found, off, events] = await eelogPoll(reader.offset);
+      reader.found = found; reader.offset = found ? off : null;
+      if (events.includes('screen')) { reader.lastScreen = Date.now(); onScreen(); }
+    } catch { reader.found = false; }
+    onStatus();
+  };
+  poll();
+  reader.timer = setInterval(poll, 2000);
+}
+
+export function stopReader() {
+  clearInterval(reader.timer);
+  Object.assign(reader, { on: false, found: null, offset: null, timer: null });
+}
+
+// ---------- Ventanita «¿Qué te salió?» ----------
+/** Piezas de tus metas que salen de reliquias (lo que más probablemente te tocó). */
+function goalChoices(catalog) {
+  const need = neededParts();
+  const out = [];
+  for (const i of catalog.items) for (const p of i.parts) {
+    if (need.has(p.u) && (p.d || []).some(x => / Relic$/.test(x.l))) out.push({ i, p });
+  }
+  return out;
+}
+
+/** Todas las recompensas de reliquias que existen en el catálogo, para el buscador. */
+let allRewards = null;
+function rewardIndex(catalog) {
+  if (allRewards) return allRewards;
+  const seen = new Map();
+  for (const r of catalog.relics || []) for (const w of r.r) {
+    const t = rewardTarget(w.u);
+    const p = t && t.item.parts.find(p => p.u === t.part);
+    const key = p ? t.part : w.n;
+    if (!seen.has(key)) seen.set(key, p ? { i: t.item, p, name: `${t.item.n} ${p.n}` } : { name: w.n });
+  }
+  return (allRewards = [...seen.values()]);
+}
+export function resetRewardIndex() { allRewards = null; }
+
+const choiceBtn = ({ i, p, name }) => i ? `
+  <button class="pick-reward" data-ru="${esc(i.u)}" data-rp="${esc(p.u)}">
+    <img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <span><b>${esc(i.n)}</b> ${esc(p.n)}${store.get(i.u).parts?.[p.u] ? ' <em>ya la tenías</em>' : ''}</span>
+  </button>` : `
+  <button class="pick-reward" data-rn="${esc(name)}"><span class="noimg">⬡</span><span><b>${esc(name)}</b> <em>solo historial</em></span></button>`;
+
+export function openRewardPicker(catalog) {
+  const dlg = document.getElementById('reward');
+  const goals = goalChoices(catalog);
+  dlg.querySelector('#reward-goals').innerHTML = goals.length
+    ? goals.map(choiceBtn).join('')
+    : '<p class="hint">Ninguna pieza de tus metas sale de reliquias. Usa el buscador si te tocó algo que quieras guardar.</p>';
+  dlg.querySelector('#reward-q').value = '';
+  dlg.querySelector('#reward-results').innerHTML = '';
+  if (!dlg.open) dlg.showModal();
+}
+
+export function searchRewards(catalog, q) {
+  q = q.trim().toLowerCase();
+  const el = document.getElementById('reward-results');
+  if (q.length < 2) { el.innerHTML = ''; return; }
+  const hits = rewardIndex(catalog).filter(x => x.name.toLowerCase().includes(q)).slice(0, 8);
+  el.innerHTML = hits.length ? hits.map(choiceBtn).join('') : '<p class="hint small">Nada con ese nombre.</p>';
+}
+
+/** Registra lo que te salió: lo marca como conseguido y lo guarda en el historial. */
+export function recordReward(catalog, itemU, partU, name) {
+  if (name) { store.addHistory({ t: Date.now(), n: name, marked: false }); return name; }
+  const i = catalog.items.find(x => x.u === itemU);
+  const p = i?.parts.find(x => x.u === partU);
+  if (!p) return null;
+  const was = !!store.get(itemU).parts?.[partU];
+  if (!was) store.togglePart(itemU, partU);
+  store.addHistory({ t: Date.now(), u: itemU, pu: partU, n: `${i.n} ${p.n}`, marked: !was });
+  return `${i.n} ${p.n}`;
+}
+
+export function undoReward(t) {
+  const h = (store.data.history || []).find(x => x.t === t);
+  if (!h) return;
+  if (h.marked && store.get(h.u).parts?.[h.pu]) store.togglePart(h.u, h.pu);
+  store.removeHistory(t);
+}
+
+// ---------- Historial ----------
+export function renderHistory(el) {
+  const list = (store.data.history || []);
+  const today = new Date().toDateString();
+  const todays = list.filter(h => new Date(h.t).toDateString() === today);
+  el.innerHTML = `
+    <div class="shop-head"><h2>Recompensas registradas</h2>
+      <span class="shop-stats"><span><b>${todays.length}</b> hoy</span><span><b>${list.length}</b> en total</span></span>
+      <button class="btn ghost" id="reward-open">Registrar una recompensa</button></div>
+    ${list.length ? `<div class="history">${list.slice(0, 25).map(h => `
+      <div class="hist-row"><time>${new Date(h.t).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
+        <span>${esc(h.n)}</span><button class="link" data-undo="${h.t}">Deshacer</button></div>`).join('')}</div>`
+      : '<p class="hint">Cuando abras reliquias con el lector de EE.log encendido (en Apariencia), aquí quedará lo que te salió.</p>'}`;
+}
+
+export function rewardNotify() {
+  notify('Recompensas de fisura', 'Abre Alpha Fang y toca lo que te salió para marcarlo.');
+}

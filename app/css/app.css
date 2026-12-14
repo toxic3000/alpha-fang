@@ -308,3 +308,28 @@ input[type=range] { accent-color: var(--accent); width: 130px; }
 .shop-name small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .shop-name em { color: var(--accent2); font-style: normal; }
 .shop-row.done { opacity: .35; text-decoration: line-through; }
+
+/* 0.0.5 — recompensas de fisura */
+#history { margin-top: 28px; }
+.history { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.hist-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: center; padding: 7px 10px; border-radius: 8px; }
+.hist-row:hover { background: var(--surface2); }
+.hist-row time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+button.link { background: none; border: 0; color: var(--accent2); cursor: pointer; font-size: 12px; }
+button.link:hover { text-decoration: underline; }
+dialog.reward { width: min(560px, 92vw); max-height: 86vh; overflow: auto; padding: 20px 22px; border-radius: calc(var(--radius) + 4px);
+  background: var(--bg2); color: var(--text); border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--border));
+  box-shadow: 0 20px 60px #0009, 0 0 40px color-mix(in oklab, var(--accent) calc(var(--glow) * .4%), transparent); }
+dialog.reward::backdrop { background: #02030899; backdrop-filter: blur(3px); }
+dialog.reward header { display: flex; align-items: center; justify-content: space-between; }
+dialog.reward h2 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 20px; color: var(--text); }
+dialog.reward .drawer-close { position: static; }
+.reward-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.pick-reward { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; transition: border-color var(--speed), transform var(--speed); }
+.pick-reward:hover, .pick-reward:focus-visible { border-color: var(--accent); transform: translateX(2px); }
+.pick-reward img { width: 40px; height: 40px; object-fit: contain; }
+.pick-reward em { color: var(--muted); font-style: normal; font-size: 12px; }
+#reward-q { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+dialog.reward footer { display: flex; justify-content: flex-end; margin-top: 8px; }
+.pick-reward .noimg { width: 40px; text-align: center; font-size: 22px; color: var(--accent); }

@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.0.4</div>
+          <div class="brand-ver">v0.0.5</div>
         </div>
       </div>
       <nav class="nav">
@@ -95,6 +95,7 @@
         <p class="hint">Lo que marcaste como «Me falta» o «Haciendo», con las piezas que ya juntaste.</p>
         <div class="list" id="goals"></div>
         <div id="shopping"></div>
+        <div id="history"></div>
       </section>
 
       <!-- Fundición -->
@@ -128,6 +129,13 @@
         <p class="hint">Alpha Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.</p>
         <div class="field-row"><button class="btn ghost" id="test-notify">Enviar aviso de prueba</button></div>
 
+        <h2>Lector de EE.log</h2>
+        <p class="hint">Mientras juegas, Alpha Fang lee el registro que el propio Warframe escribe en tu PC (EE.log), <b>solo en modo lectura</b>.
+          Cuando aparece la pantalla de recompensas de una fisura te avisa y abre una ventanita para que marques en un clic lo que te salió.
+          No toca el juego, su memoria ni tu cuenta. El registro no dice qué objeto te tocó; por eso lo eliges tú.</p>
+        <label class="field check"><input type="checkbox" id="eelog-on"> Activar el lector de EE.log</label>
+        <p class="hint small" id="eelog-status"></p>
+
         <h2>Tus datos</h2>
         <p class="hint">Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.</p>
         <div class="field-row">
@@ -136,6 +144,15 @@
         </div>
       </section>
     </main>
+
+    <dialog class="reward" id="reward" aria-labelledby="reward-title">
+      <header><h2 id="reward-title">¿Qué te salió?</h2><button class="drawer-close" id="reward-close" aria-label="Cerrar">✕</button></header>
+      <p class="hint">Piezas de tus metas que salen de reliquias. Toca la tuya y queda marcada.</p>
+      <div class="reward-list" id="reward-goals"></div>
+      <input id="reward-q" type="search" placeholder="¿Otra cosa? Búscala (ej. Forma, Braton Prime)…" autocomplete="off">
+      <div class="reward-list" id="reward-results"></div>
+      <footer><button class="btn ghost" id="reward-none">Nada que guardar</button></footer>
+    </dialog>
 
     <aside class="drawer" id="drawer" aria-hidden="true">
       <button class="drawer-close" id="drawer-close" aria-label="Cerrar">✕</button>

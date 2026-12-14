@@ -11,6 +11,13 @@ export async function wfm(path) {
   return res.json();
 }
 
+/** Lo nuevo de EE.log (solo lectura): [encontrado, offset, eventos]. */
+export async function eelogPoll(offset) {
+  if (isDesktop) return tauri.core.invoke('eelog_poll', { offset: offset ?? null });
+  const res = await fetch('/eelog?offset=' + (offset ?? ''));
+  return res.json();
+}
+
 /** Aviso del sistema. */
 export async function notify(title, body) {
   try {

@@ -4,7 +4,7 @@ import { DEFAULT_LOOK } from './themes.js';
 const KEY = 'alphafang.v1';
 
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
-const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK } });
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [] });
 
 function read() {
   try {
@@ -37,6 +37,10 @@ export const store = {
     if (n > 0) this.data.relics[name] = n; else delete this.data.relics[name];
     this.save();
   },
+  setting(k) { return this.data.settings?.[k]; },
+  setSetting(k, v) { this.data.settings = { ...(this.data.settings || {}), [k]: v }; this.save(); },
+  addHistory(entry) { this.data.history = [entry, ...(this.data.history || [])].slice(0, 300); this.save(); },
+  removeHistory(t) { this.data.history = (this.data.history || []).filter(h => h.t !== t); this.save(); },
   setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
   export() {
     return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
@@ -44,7 +48,7 @@ export const store = {
   import(text) {
     const raw = JSON.parse(text);
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
-    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], look: { ...DEFAULT_LOOK, ...raw.look } };
     this.save();
   },
 };

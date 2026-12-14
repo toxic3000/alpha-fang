@@ -7,6 +7,7 @@ import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
 import { loadCatalog, checkForUpdate } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
+import { reader, startReader, stopReader, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -40,6 +41,7 @@ function useCatalog(c) {
   catalog = c;
   byId = new Map(catalog.items.map(i => [i.u, i]));
   indexRelics(catalog);
+  resetRewardIndex();
 }
 async function load() { useCatalog(await loadCatalog()); }
 
@@ -220,6 +222,7 @@ function renderGoals() {
       `${ST_LABEL[s.st]} · ${esc(catalog.categories[i.c])}`);
   }).join('') : '<div class="empty">Aún no tienes metas. Abre cualquier objeto del Arsenal y márcalo como «Me falta».</div>';
   renderShopping($('#shopping'), catalog);
+  renderHistory($('#history'));
   const copy = $('#shop-copy');
   if (copy) copy.addEventListener('click', async () => {
     try { await copyText(shoppingText(catalog)); copy.textContent = '¡Copiada!'; toast('Lista copiada. Pégala donde quieras.'); }
@@ -295,6 +298,37 @@ function bind() {
     cb.closest('.shop-row').classList.add('done');
     setTimeout(refresh, 350); // deja ver la palomita antes de quitarla de la lista
   });
+  // Recompensas: ventanita «¿Qué te salió?», historial y lector de EE.log.
+  const reward = $('#reward');
+  reward.addEventListener('click', e => {
+    const b = e.target.closest('[data-rp], [data-rn]');
+    if (b) {
+      const name = recordReward(catalog, b.dataset.ru, b.dataset.rp, b.dataset.rn);
+      reward.close();
+      if (name) toast(`Marcado: ${name}`);
+      refresh(); return;
+    }
+    if (e.target.id === 'reward-close' || e.target.id === 'reward-none' || e.target === reward) reward.close();
+  });
+  let rwTimer;
+  $('#reward-q').addEventListener('input', e => { clearTimeout(rwTimer); rwTimer = setTimeout(() => searchRewards(catalog, e.target.value), 120); });
+  $('#history').addEventListener('click', e => {
+    if (e.target.id === 'reward-open') return openRewardPicker(catalog);
+    const u = e.target.closest('[data-undo]');
+    if (u) { undoReward(Number(u.dataset.undo)); toast('Recompensa deshecha'); refresh(); }
+  });
+  const eeStatus = () => {
+    const el = $('#eelog-status');
+    if (!reader.on) el.textContent = 'Apagado.';
+    else if (reader.found === null) el.textContent = 'Buscando EE.log…';
+    else if (!reader.found) el.textContent = 'No encontré EE.log. Se crea cuando abres Warframe; el lector lo detectará solo.';
+    else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString('es-MX')}.` : ' Esperando una fisura.');
+  };
+  const onScreen = () => { rewardNotify(); openRewardPicker(catalog); };
+  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus) : stopReader(); eeStatus(); };
+  $('#eelog-on').checked = !!store.setting('eelog');
+  $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
+  if (store.setting('eelog')) eeToggle(true); else eeStatus();
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
   $('#relics').addEventListener('click', e => {

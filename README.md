@@ -4,6 +4,14 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.5 — Recompensas de fisura
+
+- **Lector de EE.log** (apagado por defecto; se enciende en Apariencia): lee el registro que el propio Warframe escribe en tu PC, **solo en modo lectura**, y solo busca la pantalla de recompensas de fisuras. No toca el juego, su memoria ni tu cuenta.
+- **«¿Qué te salió?»**: al salir la pantalla de recompensas te avisa y abre una ventanita con las piezas de tus metas que salen de reliquias. Un clic y queda marcada. EE.log no dice qué objeto tocó; por eso eliges tú.
+- **Buscador** para registrar cualquier otra recompensa de reliquia (Forma, piezas que no son meta…).
+- **Historial** de recompensas en «Mis metas», con «Deshacer». También puedes registrar una a mano.
+- Para probar sin el juego: `ALPHAFANG_EELOG=<ruta de un archivo de prueba>`.
+
 ## Versión 0.0.4 — Lista de compras
 
 - **Lista de compras** en «Mis metas»: todo lo que te falta de todas tus metas en un solo lugar.
