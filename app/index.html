@@ -15,18 +15,23 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.0.1</div>
+          <div class="brand-ver">v0.0.2</div>
         </div>
       </div>
       <nav class="nav">
         <button class="nav-btn active" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
+        <button class="nav-btn" data-view="world"><span class="ico">◐</span>Mundo en vivo</button>
         <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
         <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
         <button class="nav-btn" data-view="settings"><span class="ico">✦</span>Apariencia</button>
       </nav>
       <div class="side-foot">
         <div class="mastery">
-          <div class="mastery-label">Colección total</div>
+          <div class="mastery-label">Maestría por tu equipo</div>
+          <div class="mastery-rank" id="mr-rank">—</div>
+          <div class="bar"><div class="bar-fill" id="mr-bar"></div></div>
+          <div class="mastery-num" id="mr-num">—</div>
+          <div class="mastery-label" style="margin-top:12px">Colección</div>
           <div class="bar"><div class="bar-fill" id="total-bar"></div></div>
           <div class="mastery-num" id="total-num">—</div>
         </div>
@@ -69,6 +74,12 @@
         <div class="empty" id="grid-empty" hidden>No hay nada con ese filtro.</div>
       </section>
 
+      <!-- Mundo -->
+      <section class="view" id="view-world">
+        <header class="view-head"><h1>Mundo en vivo</h1><button class="btn ghost" id="world-refresh" style="margin-left:auto">Actualizar</button></header>
+        <div id="world"></div>
+      </section>
+
       <!-- Metas -->
       <section class="view" id="view-goals">
         <header class="view-head"><h1>Mis metas</h1></header>
@@ -102,6 +113,10 @@
             <button class="btn ghost" id="c-reset">Volver al tema original</button>
           </div>
         </div>
+
+        <h2>Avisos</h2>
+        <p class="hint">Alpha Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.</p>
+        <div class="field-row"><button class="btn ghost" id="test-notify">Enviar aviso de prueba</button></div>
 
         <h2>Tus datos</h2>
         <p class="hint">Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.</p>

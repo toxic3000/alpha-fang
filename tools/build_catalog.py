@@ -1,6 +1,6 @@
 """Genera app/data/catalog.json a partir de los JSON de @wfcd/items.
 
-Uso:  py -3.11 -I tools/build_catalog.py <carpeta_con_los_json> <salida.json>
+Uso:  py -3.11 -I tools/build_catalog.py <carpeta_con_los_json> <salida.json> <versión de @wfcd/items>
 
 Los JSON se bajan de https://cdn.jsdelivr.net/npm/@wfcd/items@<versión>/data/json/<Categoria>.json
 (Warframes, Primary, Secondary, Melee, Sentinels, SentinelWeapons, Pets, Archwing,
@@ -51,7 +51,7 @@ def slim_drops(drops, limit=4):
     return sorted(best.values(), key=lambda x: -x["c"])[:limit]
 
 
-def main(src: Path, out: Path):
+def main(src: Path, out: Path, version: str = "0"):
     lookup = {}
     for name in LOOKUP_FILES:
         for x in load(src, name):
@@ -98,10 +98,10 @@ def main(src: Path, out: Path):
     for cat_id, label in CATEGORIES.values():
         labels[cat_id] = label
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"categories": labels, "items": items}, ensure_ascii=False, separators=(",", ":")),
+    out.write_text(json.dumps({"version": version, "categories": labels, "items": items}, ensure_ascii=False, separators=(",", ":")),
                    encoding="utf8")
     print(f"{len(items)} objetos -> {out}")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "0")

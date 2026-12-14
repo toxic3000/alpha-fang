@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Alpha Fang",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "identifier": "com.alphafang.desktop",
   "build": {
     "frontendDist": "../app"
@@ -20,12 +20,15 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' https://cdn.warframestat.us https://raw.githubusercontent.com data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
-    }
+      "csp": "default-src 'self'; img-src 'self' https://cdn.warframestat.us https://raw.githubusercontent.com https://warframe.market data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.warframestat.us https://cdn.jsdelivr.net https://data.jsdelivr.com"
+    },
+    "withGlobalTauri": true
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "publisher": "Alpha Fang",
     "copyright": "© 2026 Alpha Fang. Proyecto de fans, sin relación con Digital Extremes.",
     "category": "Utility",
@@ -42,7 +45,10 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Spanish", "English"],
+        "languages": [
+          "Spanish",
+          "English"
+        ],
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico"
       }

@@ -1,0 +1,89 @@
+// Mundo en vivo: datos públicos de api.warframestat.us (comunidad WFCD).
+const URL = 'https://api.warframestat.us/pc/?language=en';
+
+const MISSION = {
+  Survival: 'Supervivencia', Defense: 'Defensa', 'Mobile Defense': 'Defensa móvil', Exterminate: 'Exterminio',
+  Capture: 'Captura', Rescue: 'Rescate', Sabotage: 'Sabotaje', Spy: 'Espionaje', Interception: 'Intercepción',
+  Excavation: 'Excavación', Disruption: 'Disrupción', Hijack: 'Secuestro', 'Assassination': 'Asesinato',
+  Alchemy: 'Alquimia', Cascade: 'Cascada', Flood: 'Inundación', Void: 'Vacío', 'Void Cascade': 'Cascada del Vacío',
+  'Void Flood': 'Inundación del Vacío', 'Void Armageddon': 'Armagedón del Vacío', Skirmish: 'Escaramuza',
+  Volatile: 'Volátil', Orphix: 'Orphix', Assault: 'Asalto', Defection: 'Deserción', Netracells: 'Netracells',
+  'Infested Salvage': 'Rescate infestado', 'Mirror Defense': 'Defensa espejo', 'Free Roam': 'Mundo abierto',
+};
+const TIERS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem', 'Omnia'];
+const CYCLES = [
+  ['cetusCycle', 'Llanuras de Eidolon', s => s === 'day' ? 'Día' : 'Noche'],
+  ['vallisCycle', 'Orb Vallis', s => s === 'warm' ? 'Cálido' : 'Frío'],
+  ['cambionCycle', 'Deriva Cambion', s => s === 'fass' ? 'Fass' : 'Vome'],
+  ['zarimanCycle', 'Zariman', s => s === 'corpus' ? 'Corpus' : 'Grineer'],
+  ['earthCycle', 'Tierra', s => s === 'day' ? 'Día' : 'Noche'],
+  ['duviriCycle', 'Duviri', s => ({ joy: 'Alegría', anger: 'Ira', envy: 'Envidia', sorrow: 'Tristeza', fear: 'Miedo' }[s] || s)],
+];
+
+export const world = { data: null, error: null, at: 0, filter: 'normal' };
+
+export async function loadWorld() {
+  try {
+    const res = await fetch(URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('respuesta ' + res.status);
+    world.data = await res.json();
+    world.error = null;
+    world.at = Date.now();
+  } catch (e) {
+    world.error = 'No se pudo leer el mundo en vivo. Revisa tu conexión.';
+  }
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const t = s => MISSION[s] || s;
+function left(ms) {
+  const sec = Math.max(0, ms / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = Math.floor(sec % 60);
+  return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${String(m).padStart(2, '0')}m ${String(x).padStart(2, '0')}s` : `${m}m ${String(x).padStart(2, '0')}s`;
+}
+const ends = iso => `<span class="timer" data-end="${Date.parse(iso)}">${left(Date.parse(iso) - Date.now())}</span>`;
+
+export function renderWorld(el) {
+  if (!world.data) {
+    el.innerHTML = `<div class="empty">${world.error || 'Cargando el mundo en vivo…'}</div>`;
+    return;
+  }
+  const d = world.data;
+  const cycles = CYCLES.filter(([k]) => d[k]).map(([k, name, label]) => `
+    <div class="wcard"><div class="wcard-k">${name}</div><div class="wcard-v">${esc(label(d[k].state))}</div>
+    <div class="wcard-s">cambia en ${ends(d[k].expiry)}</div></div>`).join('');
+
+  const baro = d.voidTrader;
+  const baroActive = baro && baro.active;
+  const baroHtml = baro ? `
+    <div class="wcard wide ${baroActive ? 'hot' : ''}">
+      <div class="wcard-k">${esc(baro.character)}</div>
+      <div class="wcard-v">${baroActive ? 'Está aquí' : 'Llega en ' + ends(baro.activation)}</div>
+      <div class="wcard-s">${esc(baro.location)}${baroActive ? ' · se va en ' + ends(baro.expiry) : ''}</div>
+      ${baroActive && baro.inventory?.length ? `<ul class="baro">${baro.inventory.map(i =>
+        `<li>${esc(i.item)} <em>${i.ducats} ducados · ${(i.credits || 0).toLocaleString('es-MX')} cr</em></li>`).join('')}</ul>` : ''}
+    </div>` : '';
+
+  const boss = (o, label) => o?.boss ? `<div class="wcard"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
+    <div class="wcard-s">${esc(o.faction)} · termina en ${ends(o.expiry)}</div></div>` : '';
+
+  const f = world.filter;
+  const fis = (d.fissures || [])
+    .filter(x => Date.parse(x.expiry) > Date.now())
+    .filter(x => f === 'storm' ? x.isStorm : f === 'hard' ? x.isHard && !x.isStorm : !x.isHard && !x.isStorm)
+    .sort((a, b) => (a.tierNum - b.tierNum) || Date.parse(a.expiry) - Date.parse(b.expiry));
+  const byTier = TIERS.map(tier => [tier, fis.filter(x => x.tier === tier)]).filter(([, l]) => l.length);
+
+  el.innerHTML = `
+    <h2>Ciclos</h2><div class="wgrid">${cycles}</div>
+    <h2>Comerciante y jefes</h2><div class="wgrid">${baroHtml}${boss(d.sortie, 'Incursión (sortie)')}${boss(d.archonHunt, 'Caza de Arconte')}</div>
+    <h2>Fisuras del Vacío</h2>
+    <div class="chips" id="fis-filter">
+      ${[['normal', 'Normales'], ['hard', 'Camino de Acero'], ['storm', 'Tormentas del Vacío']].map(([k, l]) =>
+        `<button class="chip ${f === k ? 'active' : ''}" data-fis="${k}">${l}</button>`).join('')}
+    </div>
+    <div class="fis">${byTier.length ? byTier.map(([tier, l]) => `
+      <div class="fis-col"><div class="fis-tier">${tier} <small>${l.length}</small></div>
+      ${l.map(x => `<div class="fis-row"><div><b>${esc(t(x.missionType))}</b><div class="wcard-s">${esc(x.node)} · ${esc(x.enemy)}</div></div>${ends(x.expiry)}</div>`).join('')}
+      </div>`).join('') : '<div class="empty">No hay fisuras de este tipo ahora.</div>'}</div>
+    <p class="hint small">Actualizado ${new Date(world.at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })} · datos de la comunidad (warframestat.us)</p>`;
+}

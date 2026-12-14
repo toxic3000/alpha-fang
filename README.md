@@ -4,6 +4,14 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.2
+- **Mundo en vivo:** ciclos (Eidolon, Orb Vallis, Cambion, Zariman, Tierra, Duviri), Baro Ki'Teer, incursión, Caza de Arconte y fisuras del Vacío (normales, Camino de Acero y Tormentas).
+- **Precios de warframe.market** en cada ficha: venta más baja de jugadores en línea, mejor oferta de compra y precio de cada pieza. Solo lectura.
+- **Maestría:** rango y puntos que te da tu equipo marcado como «Lo tengo».
+- **Avisos de Windows** cuando algo termina en la fundición.
+- **Catálogo que se actualiza solo** una vez al día cuando salen objetos nuevos.
+- Tarjetas accesibles con teclado (Tab y Enter).
+
 ## Versión 0.0.1
 - Catálogo de 807 objetos que dan maestría: Warframes, primarias, secundarias, cuerpo a cuerpo, compañeros, armas de compañero y Archwing.
 - Buscador (atajo `/`), filtros por categoría, estado y Prime, y orden por nombre, novedad o maestría.
@@ -17,9 +25,9 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 ## Probarla
 ```
-py -3.11 -m http.server 5178 --directory app
+py -3.11 tools/dev_server.py
 ```
-Y abre http://localhost:5178.
+Y abre http://localhost:5178 (el servidor también reenvía las consultas a warframe.market).
 
 ## Actualizar el catálogo
 1. Baja los JSON de `@wfcd/items` (`https://cdn.jsdelivr.net/npm/@wfcd/items@latest/data/json/<Categoria>.json`) a una carpeta.

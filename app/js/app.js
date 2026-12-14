@@ -1,5 +1,10 @@
 import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
+import { notify, askNotifyPermission } from './net.js';
+import { world, loadWorld, renderWorld } from './world.js';
+import { slugFor, priceOf, marketUrl } from './market.js';
+import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
+import { loadCatalog, checkForUpdate } from './catalog.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -29,11 +34,11 @@ function toast(msg) {
 }
 
 /* ---------- carga ---------- */
-async function load() {
-  const res = await fetch('data/catalog.json');
-  catalog = await res.json();
+function useCatalog(c) {
+  catalog = c;
   byId = new Map(catalog.items.map(i => [i.u, i]));
 }
+async function load() { useCatalog(await loadCatalog()); }
 
 /* ---------- arsenal ---------- */
 function renderCats() {
@@ -60,7 +65,7 @@ function filtered() {
 
 function cardHtml(i) {
   const st = store.status(i.u);
-  return `<article class="card" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
+  return `<article class="card" role="button" tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
     ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
     <div class="card-img">${img(i.img)}</div>
     <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}</div></div>
@@ -86,6 +91,12 @@ function renderTotals() {
     if (st === 'want' || st === 'building') goals++;
     if (st === 'building') building++;
   }
+  let xp = 0;
+  for (const i of catalog.items) if (store.status(i.u) === 'owned') xp += masteryPoints(i);
+  const r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1);
+  $('#mr-rank').textContent = rankName(r);
+  $('#mr-bar').style.width = ((xp - lo) / (hi - lo) * 100) + '%';
+  $('#mr-num').textContent = `${fmtNum(xp)} de ${fmtNum(hi)} para ${rankName(r + 1)}`;
   $('#total-bar').style.width = (owned / total * 100) + '%';
   $('#total-num').textContent = `${owned} de ${total} · ${Math.round(owned / total * 100)} %`;
   $('#badge-goals').textContent = goals || '';
@@ -116,6 +127,7 @@ function openDrawer(u) {
       ${i.vault ? '<span class="tag vault">En la bóveda</span>' : ''}
     </div>
     <p class="d-desc">${esc(i.desc)}</p>
+    <div class="price" id="price" data-u="${esc(i.u)}"><span class="wcard-s">Buscando precio en warframe.market…</span></div>
     <div class="status">
       ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}">${ST_LABEL[k]}</button>`).join('')}
     </div>
@@ -132,12 +144,39 @@ function openDrawer(u) {
       <label class="part ${s.parts?.[p.u] ? 'got' : ''}">
         <input type="checkbox" data-part="${esc(p.u)}" ${s.parts?.[p.u] ? 'checked' : ''}>
         ${img(p.img) || '<span></span>'}
-        <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span>${dropsHtml(p.d)}</div>
+        <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span><span class="part-price" data-pu="${esc(p.u)}" data-pn="${esc(i.n + ' ' + p.n)}"></span>${dropsHtml(p.d)}</div>
       </label>`).join('')}</div>` : ''}
     ${i.d?.length ? `<h2>Dónde se consigue</h2>${dropsHtml(i.d)}` : ''}
   `;
   $('#drawer').classList.add('open');
+  loadPrices(i);
   $('#drawer').setAttribute('aria-hidden', 'false');
+}
+
+// Precios: el del objeto (o su set) y el de cada pieza que se pueda comerciar.
+async function loadPrices(i) {
+  const box = $('#price');
+  const stillOpen = () => ui.open === i.u && document.body.contains(box);
+  try {
+    const slug = await slugFor(i.u, i.n);
+    if (!stillOpen()) return;
+    if (!slug) { box.innerHTML = '<span class="wcard-s">No se comercia en warframe.market.</span>'; }
+    else {
+      const p = await priceOf(slug);
+      if (!stillOpen()) return;
+      box.innerHTML = p.sell != null
+        ? `<span><span class="plat"></span><b>${p.sell}</b> pl</span><span class="wcard-s">venta más baja en línea${p.buy != null ? ` · compran a ${p.buy}` : ''}</span><a href="${marketUrl(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>`
+        : `<span class="wcard-s">Nadie lo vende en línea ahora.</span><a href="${marketUrl(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>`;
+    }
+    for (const el of document.querySelectorAll('.part-price[data-pu]')) {
+      const ps = await slugFor(el.dataset.pu, el.dataset.pn);
+      if (!ps || !stillOpen()) continue;
+      const pp = await priceOf(ps);
+      if (stillOpen() && pp.sell != null) el.textContent = pp.sell + ' pl';
+    }
+  } catch (e) {
+    if (stillOpen()) box.innerHTML = '<span class="wcard-s">No se pudo consultar warframe.market ahora.</span>';
+  }
 }
 
 function closeDrawer() {
@@ -151,12 +190,13 @@ function refresh() {
   if (ui.view === 'arsenal') renderGrid();
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
+  if (ui.view === 'world') renderWorld($('#world'));
   if (ui.open) openDrawer(ui.open);
 }
 
 /* ---------- metas y fundición ---------- */
 function rowHtml(i, right, sub) {
-  return `<div class="row" data-u="${esc(i.u)}">${img(i.img)}<div><div class="row-name">${esc(i.n)}</div><div class="row-sub">${sub}</div></div><div class="row-right">${right}</div></div>`;
+  return `<div class="row" role="button" tabindex="0" aria-label="${esc(i.n)}" data-u="${esc(i.u)}">${img(i.img)}<div><div class="row-name">${esc(i.n)}</div><div class="row-sub">${sub}</div></div><div class="row-right">${right}</div></div>`;
 }
 
 function renderGoals() {
@@ -193,7 +233,7 @@ function tick() {
       const name = byId.get(u)?.n || 'Un objeto';
       if (s.end > Date.now() - 5000) { // terminó justo ahora, no al abrir la app
         toast(`${name} está listo en la fundición`);
-        if ('Notification' in window && Notification.permission === 'granted') new Notification('Alpha Fang', { body: `${name} está listo en la fundición` });
+        notify('Alpha Fang', `${name} está listo en la fundición`);
       }
     }
   }
@@ -224,9 +264,14 @@ function bind() {
     document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + ui.view));
     document.querySelector('.main').scrollTop = 0;
-    if (ui.view === 'foundry' && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    if (ui.view === 'foundry') askNotifyPermission();
+    if (ui.view === 'world' && Date.now() - world.at > 60000) loadWorld().then(() => ui.view === 'world' && renderWorld($('#world')));
     refresh();
   }));
+  $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
+  $('#world').addEventListener('click', e => {
+    const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }
+  });
   $('#cats').addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;
     ui.cat = b.dataset.cat; renderCats(); renderGrid();
@@ -244,6 +289,7 @@ function bind() {
   $('#drawer-close').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeDrawer();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card[data-u], .row[data-u]')) { e.preventDefault(); openDrawer(e.target.dataset.u); }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus(); }
   });
 
@@ -283,6 +329,11 @@ function bind() {
   $('#c-motion').addEventListener('change', e => setLook({ motion: e.target.checked }));
   $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme }));
 
+  $('#test-notify').addEventListener('click', async () => {
+    await askNotifyPermission();
+    await notify('Alpha Fang', 'Así se verán los avisos de la fundición.');
+    toast('Aviso de prueba enviado');
+  });
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([store.export()], { type: 'application/json' }));
@@ -305,3 +356,10 @@ renderThemes();
 bind();
 refresh();
 setInterval(tick, 1000);
+loadWorld();
+setInterval(() => loadWorld().then(() => ui.view === 'world' && renderWorld($('#world'))), 5 * 60000);
+checkForUpdate(catalog).then(fresh => {
+  if (!fresh) return;
+  useCatalog(fresh); renderCats(); refresh();
+  toast(`Catálogo actualizado: ${fresh.items.length} objetos`);
+});

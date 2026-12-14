@@ -1,0 +1,38 @@
+// Red y avisos. En el programa de escritorio usa Rust (window.__TAURI__);
+// en el navegador de desarrollo usa el servidor de tools/dev_server.py.
+const tauri = window.__TAURI__;
+export const isDesktop = !!tauri?.core;
+
+/** GET de solo lectura a warframe.market (ruta "v2/..."). Devuelve el JSON. */
+export async function wfm(path) {
+  if (isDesktop) return JSON.parse(await tauri.core.invoke('wfm_get', { path }));
+  const res = await fetch('/wfm/' + path);
+  if (!res.ok) throw new Error('warframe.market respondió ' + res.status);
+  return res.json();
+}
+
+/** Aviso del sistema. */
+export async function notify(title, body) {
+  try {
+    if (isDesktop) return await tauri.core.invoke('notify', { title, body });
+    if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
+  } catch (e) { console.warn('aviso no enviado', e); }
+}
+
+export async function askNotifyPermission() {
+  if (!isDesktop && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
+}
+
+/** Lee/guarda JSON en localStorage con caducidad (ms). */
+export const cache = {
+  get(key, maxAge) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      if (v && Date.now() - v.t < maxAge) return v.d;
+    } catch { /* nada */ }
+    return null;
+  },
+  set(key, d) {
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch { /* lleno: no se guarda */ }
+  },
+};
