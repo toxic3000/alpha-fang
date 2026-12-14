@@ -3,6 +3,9 @@
 
 use tauri_plugin_notification::NotificationExt;
 
+#[cfg(windows)]
+mod ocr;
+
 /// Consulta de solo lectura a la API pública de warframe.market.
 /// Se hace desde aquí porque su servidor no permite peticiones desde páginas web.
 /// Solo acepta rutas `v2/...` con letras, números, `_`, `-` y `/`: nunca otra dirección.
@@ -17,7 +20,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.1.0")
+            .set("User-Agent", "AlphaFang/0.1.1")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -95,7 +98,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.1.0")
+            .set("User-Agent", "AlphaFang/0.1.1")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
@@ -162,6 +165,15 @@ async fn eelog_poll(offset: Option<u64>) -> Result<(bool, u64, Vec<String>), Str
     }).await.map_err(|e| e.to_string())?
 }
 
+/// Lee los nombres de la pantalla de recompensas (OCR de Windows sobre la ventana de Warframe).
+#[tauri::command]
+async fn reward_ocr() -> Result<Vec<(String, f32, f32, f32, f32)>, String> {
+    #[cfg(windows)]
+    { tauri::async_runtime::spawn_blocking(ocr::read_reward_screen).await.map_err(|e| e.to_string())? }
+    #[cfg(not(windows))]
+    { Err("solo en Windows".into()) }
+}
+
 /// Copia texto al portapapeles de Windows (solo escribe; nunca lo lee).
 #[tauri::command]
 async fn copy_text(text: String) -> Result<(), String> {
@@ -183,7 +195,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }

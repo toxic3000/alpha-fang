@@ -5,11 +5,12 @@ import { world, loadWorld, renderWorld } from './world.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
-import { loadCatalog, checkForUpdate } from './catalog.js';
+import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
-import { reader, startReader, stopReader, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
+import { resetOcrIndex } from './ocr-match.js';
+import { reader, startReader, stopReader, scanScreen, renderSeen, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
@@ -48,9 +49,9 @@ function useCatalog(c) {
   indexRelics(catalog);
   indexBuilds(catalog);
   resetTradeIndex();
-  resetRewardIndex();
+  resetRewardIndex(); resetOcrIndex();
 }
-async function load() { useCatalog(await loadCatalog()); }
+async function load() { useCatalog(await localizeCatalog(await loadCatalog())); }
 
 /* ---------- arsenal ---------- */
 function renderCats() {
@@ -67,7 +68,7 @@ function filtered() {
   let list = catalog.items.filter(i =>
     (ui.cat === 'all' || i.c === ui.cat) &&
     (!ui.prime || i.prime) &&
-    (!q || i.n.toLowerCase().includes(q) || (i.t || '').toLowerCase().includes(q)) &&
+    (!q || hay(i).includes(q) || (i.t || '').toLowerCase().includes(q)) &&
     (ui.status === 'all' || store.status(i.u) === ui.status));
   if (ui.sort === 'new') list = [...list].sort((a, b) => (b.rel || '').localeCompare(a.rel || ''));
   else if (ui.sort === 'mr') list = [...list].sort((a, b) => b.mr - a.mr || a.n.localeCompare(b.n));
@@ -164,7 +165,7 @@ function openDrawer(u) {
       <label class="part ${s.parts?.[p.u] ? 'got' : ''}">
         <input type="checkbox" data-part="${esc(p.u)}" ${s.parts?.[p.u] ? 'checked' : ''}>
         ${img(p.img) || '<span></span>'}
-        <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span><span class="part-price" data-pu="${esc(p.u)}" data-pn="${esc(i.n + ' ' + p.n)}"></span>${dropsHtml(p.d)}</div>
+        <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span><span class="part-price" data-pu="${esc(p.u)}" data-pn="${esc(p.efn)}"></span>${dropsHtml(p.d)}</div>
       </label>`).join('')}</div>` : ''}
     ${i.d?.length ? `<h2>Dónde se consigue</h2>${dropsHtml(i.d)}` : ''}
   `;
@@ -180,7 +181,7 @@ async function loadPrices(i) {
   const box = $('#price');
   const stillOpen = () => ui.open === i.u && document.body.contains(box);
   try {
-    const slug = await slugFor(i.u, i.n);
+    const slug = await slugFor(i.u, i.en || i.n);
     if (!stillOpen()) return;
     if (!slug) { box.innerHTML = '<span class="wcard-s">No se comercia en warframe.market.</span>'; }
     else {
@@ -383,8 +384,25 @@ function bind() {
     else if (!reader.found) el.textContent = 'No encontré EE.log. Se crea cuando abres Warframe; el lector lo detectará solo.';
     else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString(locale())}.` : ' Esperando una fisura.');
   };
-  const onScreen = () => { rewardNotify(); openRewardPicker(catalog); };
-  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus) : stopReader(); eeStatus(); };
+  const ocrOn = () => store.setting('ocr') !== false;
+  const onScreen = () => {
+    rewardNotify(); openRewardPicker(catalog);
+    if (ocrOn()) scanScreen(catalog, renderSeen);
+  };
+  // Al elegir en el juego: si en pantalla había una sola pieza de tus metas, se marca sola.
+  const onPicked = () => {
+    const s = ocrOn() && obviousPick();
+    if (!s) return;
+    const name = recordReward(catalog, s.i.u, s.p.u);
+    if (reward.open) reward.close();
+    toast(`Marcado: ${name}`);
+    notify('Alpha Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Reliquias.`);
+    refresh();
+  };
+  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus, onPicked) : stopReader(); eeStatus(); };
+  $('#ocr-on').checked = ocrOn();
+  $('#ocr-on').addEventListener('change', e => store.setSetting('ocr', e.target.checked));
+  window.__scanTest = () => { openRewardPicker(catalog); return scanScreen(catalog, renderSeen); };   // pruebas
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
   if (store.setting('eelog')) eeToggle(true); else eeStatus();
@@ -606,8 +624,8 @@ setInterval(safeBackup, 30 * 60000);
 const worldViews = () => { if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
 loadWorld().then(worldViews);
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
-checkForUpdate(catalog).then(fresh => {
+checkForUpdate(catalog).then(async fresh => {
   if (!fresh) return;
-  useCatalog(fresh); renderCats(); refresh();
+  useCatalog(await localizeCatalog(fresh)); renderCats(); refresh();
   toast(`Catálogo actualizado: ${fresh.items.length} objetos`);
 });

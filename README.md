@@ -4,6 +4,13 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.1.1 — Recompensas leídas de la pantalla y nombres en español
+
+- **Lee la pantalla de recompensas de fisura** con el OCR que trae Windows (nada que instalar). Cuando EE.log dice que se abrió la pantalla, Alpha Fang captura la ventana de Warframe, reconoce las 4 recompensas (juego en español o inglés) y te muestra cuál te falta, cuánto vale cada una y cuál te recomienda. La imagen no se guarda ni sale de tu PC; se puede apagar en Apariencia.
+- **Marca sola la pieza que te sale:** si en pantalla había una sola pieza de tus metas, al elegir en el juego queda marcada y te avisa (se puede deshacer).
+- **Nombres oficiales en español** de warframes, armas, piezas, recursos, mods y reliquias, con descripciones y efectos de mods. Puedes buscar en español o en inglés.
+- Para regenerar los nombres: `py -3.11 -I tools/build_names_es.py <es.json> app/data/catalog.json app/data/names-es.json` (es.json de `@wfcd/items/data/json/i18n/es.json`).
+
 ## Versión 0.1.0 — Pulido final
 
 - **Bienvenida** la primera vez que abres la app: qué hace cada sección, elegir idioma y empezar en el Arsenal o en Inicio. Se puede volver a ver desde Apariencia.

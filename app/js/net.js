@@ -27,6 +27,13 @@ export async function eelogPoll(offset) {
   return res.json();
 }
 
+/** Lee la pantalla de recompensas con el OCR de Windows: [[texto, x, y, ancho, alto], …] (fracciones de la ventana). */
+export async function rewardOcr() {
+  if (isDesktop) return tauri.core.invoke('reward_ocr');
+  if (window.__fakeOcr) return window.__fakeOcr;   // pruebas en el navegador
+  throw new Error('El OCR solo funciona en el programa.');
+}
+
 /** Aviso del sistema. */
 export async function notify(title, body) {
   title = t(title); body = t(body);

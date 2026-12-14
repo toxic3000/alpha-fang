@@ -1,5 +1,6 @@
 // Constructor de builds: ranuras, polaridades, Forma y capacidad, como en el arsenal del juego.
 import { store } from './store.js';
+import { hay } from './catalog.js';
 import { maxRank } from './mastery.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -119,7 +120,7 @@ function pickerHtml(b, item) {
   if (!s) return '';
   const used = new Set(b.slots.map(x => x.mod).filter(Boolean));
   const q = bui.q.trim().toLowerCase();
-  const list = ctx.mods.filter(m => fits(m, item, s.kind) && !used.has(m.u) && (!q || m.n.toLowerCase().includes(q) || m.st.toLowerCase().includes(q)))
+  const list = ctx.mods.filter(m => fits(m, item, s.kind) && !used.has(m.u) && (!q || hay(m).includes(q) || m.st.toLowerCase().includes(q)))
     .sort((a, b2) => (b2.pol === s.pol) - (a.pol === s.pol) || a.n.localeCompare(b2.n)).slice(0, 80);
   return `<aside class="mod-picker">
     <header><b>${KIND[s.kind] || 'Ranura ' + (bui.slot + 1)}</b>
@@ -139,7 +140,7 @@ export function renderBuilds(el) {
   if (!b || !item) {
     bui.open = null;
     const q = bui.pickQ.trim().toLowerCase();
-    const items = q.length >= 2 ? catalog.items.filter(i => BUILD_CATS.includes(i.c) && i.n.toLowerCase().includes(q)).slice(0, 12) : [];
+    const items = q.length >= 2 ? catalog.items.filter(i => BUILD_CATS.includes(i.c) && hay(i).includes(q)).slice(0, 12) : [];
     el.innerHTML = `
       <div class="build-new"><input id="build-q" type="search" placeholder="Nueva build: busca un warframe o arma (ej. Rhino Prime, Soma)…" value="${esc(bui.pickQ)}" autocomplete="off">
         <div class="build-items">${items.map(i => `<button class="build-item" data-new="${esc(i.u)}"><img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(i.n)}<small>${esc(catalog.categories[i.c])}</small></span></button>`).join('')}</div></div>

@@ -16,17 +16,17 @@ let cands = null, gen = 0;
 function candidates(catalog) {
   if (cands) return cands;
   const seen = new Set(), out = [];
-  const add = (u, n, im, kind) => {
-    const slug = slugSync(u, n);
+  const add = (u, n, im, kind, en = n) => {
+    const slug = slugSync(u, en);
     if (!slug || seen.has(slug)) return;
     seen.add(slug);
-    out.push({ slug, n, img: im, kind, l: n.toLowerCase() });
+    out.push({ slug, n, img: im, kind, l: (n + ' ' + en).toLowerCase() });
   };
   for (const i of catalog.items) {
-    add(i.u, i.n, i.img, 'Set u objeto');
-    for (const p of i.parts || []) if (!p.res) add(p.u, `${i.n} ${p.n}`, p.img || i.img, 'Pieza');
+    add(i.u, i.n, i.img, 'Set u objeto', i.en);
+    for (const p of i.parts || []) if (!p.res) add(p.u, p.fn, p.img || i.img, 'Pieza', p.efn);
   }
-  for (const m of catalog.mods || []) add(m.u, m.n, m.img, 'Mod');
+  for (const m of catalog.mods || []) add(m.u, m.n, m.img, 'Mod', m.en);
   for (const r of catalog.relics || []) add('', `${r.n} Relic`, r.img, 'Reliquia');
   return (cands = out);
 }

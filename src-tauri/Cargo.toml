@@ -1,6 +1,6 @@
 [package]
 name = "alpha-fang"
-version = "0.1.0"
+version = "0.1.1"
 description = "Seguimiento de tu colección de Warframe"
 license = "MIT"
 edition = "2021"
@@ -13,6 +13,13 @@ tauri = { version = "2", features = [] }
 tauri-plugin-notification = "2"
 arboard = { version = "3", default-features = false }
 ureq = "2"
+
+[target.'cfg(windows)'.dependencies]
+# Captura de la ventana de Warframe y OCR de Windows (ya vienen con Windows 10/11).
+windows = { version = "0.62", features = [
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_WinRT",
+  "Foundation", "Foundation_Collections", "Graphics_Imaging", "Media_Ocr", "Storage", "Storage_Streams",
+] }
 
 [profile.release]
 codegen-units = 1

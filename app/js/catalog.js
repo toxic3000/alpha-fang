@@ -2,6 +2,7 @@
 // @wfcd/items publicó datos nuevos (nuevo Warframe, arma, etc.) y se arma uno nuevo aquí mismo.
 // Misma lógica que tools/build_catalog.py.
 import { cache } from './net.js';
+import { lang } from './i18n.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@wfcd/items@';
 const META = 'https://data.jsdelivr.com/v1/package/npm/@wfcd/items';
@@ -47,6 +48,32 @@ export async function loadCatalog() {
   } catch { /* sin IndexedDB: se usa el incluido */ }
   return bundled;
 }
+
+/**
+ * Nombres en el idioma de la app. Siempre deja el nombre completo de cada pieza (p.fn) y su versión
+ * en inglés (p.efn, la que entiende warframe.market). En español usa los nombres oficiales del juego
+ * (data/names-es.json) y guarda el inglés en .en para buscar y consultar precios.
+ */
+export async function localizeCatalog(cat) {
+  for (const i of cat.items) for (const p of i.parts) { p.efn = `${i.n} ${p.n}`; p.fn = p.res ? p.n : p.efn; }
+  if (lang !== 'es') return cat;
+  let es;
+  try { es = await (await fetch('data/names-es.json')).json(); } catch { return cat; }
+  for (const i of cat.items) {
+    i.en = i.n; i.n = es.n[i.u] || i.n; i.desc = es.d[i.u] || i.desc;
+    for (const p of i.parts) {
+      p.en = p.n;
+      if (p.res) { p.n = p.fn = es.n[p.u] || p.n; continue; }
+      p.fn = es.n[p.u] || p.efn;
+      p.n = es.p[p.n] || p.n;
+    }
+  }
+  for (const r of cat.relics) for (const w of r.r) { w.en = w.n; w.n = es.n[w.u] || w.n; }
+  for (const m of cat.mods) { m.en = m.n; m.n = es.n[m.u] || m.n; m.st = es.st[m.u] || m.st; }
+  return cat;
+}
+/** Texto donde buscar: el nombre que ves y, si es otro, el original en inglés. */
+export const hay = x => (x.n + ' ' + (x.en || '')).toLowerCase();
 
 function nameFromPath(u) {
   const tail = u.replace(/\/$/, '').split('/').pop().replace(/(Blueprint|Component)$/, '');

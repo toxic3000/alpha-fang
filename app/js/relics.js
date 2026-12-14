@@ -1,5 +1,6 @@
 // Reliquias del Vacío: recompensas, bóveda, las que tienes y cuál abrir para tus metas.
 import { store } from './store.js';
+import { hay } from './catalog.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -89,7 +90,7 @@ export function renderRelics(el) {
     (!rui.avail || !r.v) &&
     (!rui.mine || store.relicCount(r.n) > 0) &&
     (!rui.useful || usefulChance(r, need, rui.refine) > 0) &&
-    (!q || r.n.toLowerCase().includes(q) || r.r.some(w => w.n.toLowerCase().includes(q))));
+    (!q || r.n.toLowerCase().includes(q) || r.r.some(w => hay(w).includes(q))));
 
   // Qué abrir: primero las que tienes, luego las que se consiguen hoy; ordenadas por probabilidad útil.
   const pick = (ctx.catalog.relics || [])

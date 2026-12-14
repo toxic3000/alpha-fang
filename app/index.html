@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.1.0</div>
+          <div class="brand-ver">v0.1.1</div>
         </div>
       </div>
       <nav class="nav">
@@ -157,9 +157,12 @@
         <h2>Lector de EE.log</h2>
         <p class="hint">Mientras juegas, Alpha Fang lee el registro que el propio Warframe escribe en tu PC (EE.log), <b>solo en modo lectura</b>.
           Cuando aparece la pantalla de recompensas de una fisura te avisa y abre una ventanita para que marques en un clic lo que te salió.
-          No toca el juego, su memoria ni tu cuenta. El registro no dice qué objeto te tocó; por eso lo eliges tú.</p>
+          No toca el juego, su memoria ni tu cuenta.</p>
         <label class="field check"><input type="checkbox" id="eelog-on"> Activar el lector de EE.log</label>
         <p class="hint small" id="eelog-status"></p>
+        <p class="hint">El registro no dice qué objeto te tocó. Para saberlo, Alpha Fang puede leer los nombres de la pantalla de recompensas con el OCR que trae Windows
+          (como una captura de la ventana de Warframe en ese momento; la imagen no se guarda ni sale de tu PC). Te recomienda una y, si solo una es de tus metas, la marca sola al elegir.</p>
+        <label class="field check"><input type="checkbox" id="ocr-on"> Leer la pantalla de recompensas</label>
 
         <h2>Tus datos</h2>
         <p class="hint">Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.</p>
@@ -192,6 +195,7 @@
 
     <dialog class="reward" id="reward" aria-labelledby="reward-title">
       <header><h2 id="reward-title">¿Qué te salió?</h2><button class="drawer-close" id="reward-close" aria-label="Cerrar">✕</button></header>
+      <div class="reward-list" id="reward-seen"></div>
       <p class="hint">Piezas de tus metas que salen de reliquias. Toca la tuya y queda marcada.</p>
       <div class="reward-list" id="reward-goals"></div>
       <input id="reward-q" type="search" placeholder="¿Otra cosa? Búscala (ej. Forma, Braton Prime)…" autocomplete="off">

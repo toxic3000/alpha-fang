@@ -71,7 +71,7 @@ export function todayTips(catalog) {
     // 4. Piezas que se consiguen en misiones (no en reliquias).
     const shop = shoppingList(catalog);
     const m = shop.rows.mission[0];
-    if (m) tips.push({ ico: '◈', jump: 'goals', title: `Busca ${m.i.n} ${m.p.n}`, sub: whereText(m.src) || 'Revisa dónde cae en su ficha.' });
+    if (m) tips.push({ ico: '◈', jump: 'goals', title: `Busca ${m.p.fn}`, sub: whereText(m.src) || 'Revisa dónde cae en su ficha.' });
     const res = shop.rows.resource[0];
     if (res && tips.length < 5) tips.push({ ico: '◈', jump: 'goals', title: `Junta ${res.p.n} ×${num(res.q)}`, sub: `Para ${[...new Set(res.for.map(x => x.i.n))].join(', ')}` });
   } else if (goals.some(i => store.status(i.u) === 'want')) {
