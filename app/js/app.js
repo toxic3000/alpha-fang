@@ -10,6 +10,7 @@ import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { reader, startReader, stopReader, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
+import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -31,7 +32,7 @@ function fmtDuration(sec) {
   if (h) return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
   return `${m}m ${String(s).padStart(2, '0')}s`;
 }
-const fmtNum = n => n.toLocaleString('es-MX');
+const fmtNum = n => n.toLocaleString(locale());
 let toastTimer;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -153,7 +154,7 @@ function openDrawer(u) {
       <div class="stat"><b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
       <div class="stat"><b>${i.bp ? fmtNum(i.bp) : '—'}</b><span>Créditos</span></div>
     </div>
-    ${building ? `<div class="stat" style="margin-bottom:12px"><b class="timer ${s.end <= Date.now() ? 'done' : ''}" data-end="${s.end}">${fmtDuration((s.end - Date.now()) / 1000)}</b><span>Termina ${new Date(s.end).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>
+    ${building ? `<div class="stat" style="margin-bottom:12px"><b class="timer ${s.end <= Date.now() ? 'done' : ''}" data-end="${s.end}">${fmtDuration((s.end - Date.now()) / 1000)}</b><span>Termina ${new Date(s.end).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>
       <div class="field-row" style="margin-bottom:16px"><button class="btn wide" data-act="claim">Ya lo reclamé</button><button class="btn ghost" data-act="cancel">Cancelar</button></div>`
       : (st !== 'owned' && i.bt ? `<button class="btn alt wide" data-act="start" style="margin-bottom:16px">Empezar en fundición</button>` : '')}
     ${parts.length ? `<h2>Qué necesita · ${got} de ${parts.length}</h2>
@@ -245,7 +246,7 @@ function renderFoundry() {
   $('#foundry').innerHTML = list.length ? list.map(i => {
     const end = store.get(i.u).end;
     return rowHtml(i, `<div class="timer ${end <= Date.now() ? 'done' : ''}" data-end="${end}">${fmtDuration((end - Date.now()) / 1000)}</div>`,
-      `Termina ${new Date(end).toLocaleString('es-MX', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`);
+      `Termina ${new Date(end).toLocaleString(locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`);
   }).join('') : '<div class="empty">No hay nada en la fundición.</div>';
 }
 
@@ -289,6 +290,9 @@ function setLook(change) { store.setLook(change); renderThemes(); }
 
 /* ---------- eventos ---------- */
 function bind() {
+  const langSel = $('#lang');
+  langSel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${v}</option>`).join('');
+  langSel.addEventListener('change', () => setLang(langSel.value));
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
     ui.view = b.dataset.view;
     document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
@@ -330,7 +334,7 @@ function bind() {
     if (!reader.on) el.textContent = 'Apagado.';
     else if (reader.found === null) el.textContent = 'Buscando EE.log…';
     else if (!reader.found) el.textContent = 'No encontré EE.log. Se crea cuando abres Warframe; el lector lo detectará solo.';
-    else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString('es-MX')}.` : ' Esperando una fisura.');
+    else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString(locale())}.` : ' Esperando una fisura.');
   };
   const onScreen = () => { rewardNotify(); openRewardPicker(catalog); };
   const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus) : stopReader(); eeStatus(); };
@@ -534,6 +538,7 @@ function bind() {
 }
 
 /* ---------- inicio ---------- */
+startI18n();
 applyLook(store.data.look);
 await load();
 renderCats();

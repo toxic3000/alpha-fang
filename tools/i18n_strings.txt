@@ -1,0 +1,227 @@
+app.js	Listo
+app.js	· En la bóveda
+app.js	{1} de {2} en tu colección · mostrando {3}
+app.js	{1} de {2} para {3}
+app.js	{1} de {2} · {3} %
+app.js	bóveda
+app.js	se consigue
+app.js	En la bóveda
+app.js	Ya lo reclamé
+app.js	Cancelar
+app.js	Empezar en fundición
+app.js	Qué necesita · {1} de {2}
+app.js	Dónde se consigue
+app.js	Buscando precio en warframe.market…
+app.js	Maestría req.
+app.js	Fundición
+app.js	Créditos
+app.js	☆ Seguir precio
+app.js	No se comercia en warframe.market.
+app.js	venta más baja en línea{1}
+app.js	Ver en warframe.market ↗
+app.js	Nadie lo vende en línea ahora.
+app.js	No se pudo consultar warframe.market ahora.
+app.js	{1} de {2} piezas
+app.js	Aún no tienes metas. Abre cualquier objeto del Arsenal y márcalo como «Me falta».
+app.js	¡Copiada!
+app.js	Lista copiada. Pégala donde quieras.
+app.js	No se pudo copiar
+app.js	No se pudo copiar la lista:
+app.js	Copiar la lista
+app.js	No hay nada en la fundición.
+app.js	{1} está listo en la fundición
+app.js	Recompensa deshecha
+app.js	Apagado.
+app.js	No encontré EE.log. Se crea cuando abres Warframe; el lector lo detectará solo.
+app.js	Encendido: leyendo EE.log.
+app.js	Última pantalla de recompensas: {1}.
+app.js	Esperando una fisura.
+app.js	¿Seguro? Toca otra vez
+app.js	Borrar
+app.js	No se pudo abrir el navegador
+app.js	Precio en seguimiento (sección Market)
+app.js	Dejaste de seguir el precio
+app.js	Actualizar precios
+app.js	Mundo actualizado
+app.js	{1} en la fundición: {2}
+app.js	{1} agregado a tu colección
+app.js	Así se verán los avisos de la fundición.
+app.js	Aviso de prueba enviado
+app.js	Respaldo exportado
+app.js	Respaldo importado
+app.js	Catálogo actualizado: {1} objetos
+builds.js	Aura
+builds.js	Postura
+builds.js	Ranura
+builds.js	, vacía
+builds.js	Con Forma
+builds.js	Rango
+builds.js	de {1} {2}
+builds.js	+ Elegir mod
+builds.js	Ninguna
+builds.js	No hay mods que coincidan.
+builds.js	{1} · {2} mods · {3} Forma
+builds.js	Aún no tienes builds. Busca arriba un warframe o arma para empezar.
+builds.js	Nueva build: busca un warframe o arma (ej. Rhino Prime, Soma)…
+builds.js	({1} + {2} de {3})
+builds.js	Te pasas por {1} de capacidad. Pon Forma en las ranuras (polaridad igual al mod), baja rangos o quita mods.
+builds.js	Nombre de la build
+builds.js	Duplicar
+builds.js	libre de {1}{2}
+builds.js	Forma
+catalog.js	Primarias
+catalog.js	Secundarias
+catalog.js	Cuerpo a cuerpo
+catalog.js	Compañeros
+catalog.js	Armas de compañero
+catalog.js	en
+catalog.js	Mods
+catalog.js	no se pudo actualizar el catálogo
+mastery.js	Rango {1}
+net.js	warframe.market respondió
+net.js	aviso no enviado
+relics-rewards.js	ya la tenías
+relics-rewards.js	Ninguna pieza de tus metas sale de reliquias. Usa el buscador si te tocó algo que quieras guardar.
+relics-rewards.js	Nada con ese nombre.
+relics-rewards.js	Deshacer
+relics-rewards.js	Cuando abras reliquias con el lector de EE.log encendido (en Apariencia), aquí quedará lo que te salió.
+relics-rewards.js	Recompensas registradas
+relics-rewards.js	hoy
+relics-rewards.js	en total
+relics-rewards.js	Registrar una recompensa
+relics-rewards.js	Recompensas de fisura
+relics-rewards.js	Abre Alpha Fang y toca lo que te salió para marcarlo.
+relics.js	Común
+relics.js	Poco común
+relics.js	{1} % para tus metas
+relics.js	Se consigue en: {1}
+relics.js	Cuántas tienes
+relics.js	Quitar una
+relics.js	Agregar una
+relics.js	Marca algo como «Me falta» en el Arsenal y aquí verás qué reliquias te sirven.
+relics.js	Tienes {1}
+relics.js	Ninguna reliquia disponible o tuya da las piezas que te faltan. Puede que estén en la bóveda: búscalas en el market.
+relics.js	Todas
+relics.js	Mostrando 240 de {1}. Usa el buscador o los filtros.
+relics.js	No hay reliquias con ese filtro.
+relics.js	Qué abrir para tus metas
+relics.js	Fuera de bóveda
+relics.js	Las que tengo ({1})
+relics.js	Útiles para mis metas
+shopping.js	Reliquias del Vacío
+shopping.js	Ábrelas en fisuras. Primero las que se consiguen hoy.
+shopping.js	Misiones y jefes
+shopping.js	Donde cae la pieza, con su probabilidad.
+shopping.js	Planos que no caen en misiones.
+shopping.js	Recursos
+shopping.js	Sumados entre todas tus metas.
+shopping.js	(bóveda)
+shopping.js	todas en la bóveda: búscala en el market
+shopping.js	Ya tienes todo lo de tus metas. ¡A la fundición!
+shopping.js	Lista de compras
+shopping.js	cosas por conseguir
+shopping.js	créditos para construir
+shopping.js	Alpha Fang · Lista de compras ({1})
+shopping.js	{1} cosas por conseguir · {2} créditos
+store.js	El archivo no es un respaldo de Alpha Fang.
+themes.js	Vacío Orokin
+themes.js	Corona de sol, ámbar
+themes.js	Rojo carmesí
+themes.js	Índigo casi negro
+themes.js	no-stars
+themes.js	no-motion
+trade.js	Pieza
+trade.js	ya lo tenías
+trade.js	no es de tus metas
+trade.js	Aún sin historial
+trade.js	Abrir en warframe.market
+trade.js	+ Tengo de sobra
+trade.js	Nada que se comercie con ese nombre.
+trade.js	Cargando la lista de warframe.market…
+trade.js	No se pudo conectar con warframe.market ahora. Prueba en un rato.
+trade.js	De tu historial de fisuras:
+trade.js	Uno más
+trade.js	Seguir su precio
+trade.js	Aún no agregas nada. Búscalo arriba o tómalo de tu historial de fisuras.
+trade.js	Dejar de seguir
+trade.js	No sigues ningún precio. Toca ☆ en algo para ver cómo cambia con el tiempo.
+trade.js	Agrega lo que te sobra: pieza, set, mod o reliquia…
+trade.js	Lo que te sobra vale
+trade.js	Lo que tienes para vender
+trade.js	Precios que sigues
+trade.js	Precio = venta más baja de jugadores en línea; «compran a» = mejor oferta de compra. El historial se guarda en esta PC cada vez que consultas un precio.
+trade.js	Sin conexión
+trade.js	mín {1} · máx {2}
+trade.js	· {1} sin precio
+trade.js	· {1} si lo vendes ya a quien compra{2}
+world.js	Defensa móvil
+world.js	Intercepción
+world.js	Excavación
+world.js	Disrupción
+world.js	Inundación
+world.js	Vacío
+world.js	Cascada del Vacío
+world.js	Inundación del Vacío
+world.js	Armagedón del Vacío
+world.js	Volátil
+world.js	Deserción
+world.js	Mundo abierto
+world.js	Llanuras de Eidolon
+world.js	Día
+world.js	Noche
+world.js	Cálido
+world.js	Frío
+world.js	Alegría
+world.js	no-store
+world.js	No se pudo leer el mundo en vivo. Revisa tu conexión.
+world.js	Cargando el mundo en vivo…
+world.js	cambia en {1}
+world.js	Está aquí
+world.js	Llega en
+world.js	· se va en
+world.js	{1} · termina en {2}
+world.js	Incursión (sortie)
+world.js	Caza de Arconte
+world.js	Camino de Acero
+world.js	Tormentas del Vacío
+world.js	No hay fisuras de este tipo ahora.
+world.js	Comerciante y jefes
+world.js	Fisuras del Vacío
+world.js	Actualizado {1} · datos de la comunidad (warframestat.us)
+index.html	Buscar Warframe, arma, compañero…
+index.html	Filtrar por estado
+index.html	Ordenar
+index.html	Cerrar
+index.html	¿Otra cosa? Búscala (ej. Forma, Braton Prime)…
+index.html	Arsenal
+index.html	Reliquias
+index.html	Mundo en vivo
+index.html	Apariencia
+index.html	Maestría por tu equipo
+index.html	Colección
+index.html	Proyecto de fans. Sin relación con Digital Extremes. Warframe es marca de Digital Extremes Ltd.
+index.html	Todos
+index.html	Nombre
+index.html	Más nuevos
+index.html	Maestría requerida
+index.html	No hay nada con ese filtro.
+index.html	Actualizar
+index.html	Lo que marcaste como «Me falta» o «Haciendo», con las piezas que ya juntaste.
+index.html	Cuando empieces algo en el juego, pulsa «Empezar en fundición» en su ficha. Aquí ves cuánto falta.
+index.html	Brillo del espacio
+index.html	Esquinas
+index.html	Tamaño de tarjetas
+index.html	Estrellas de fondo
+index.html	Animaciones
+index.html	Alpha Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.
+index.html	Enviar aviso de prueba
+index.html	Lector de EE.log
+index.html	Mientras juegas, Alpha Fang lee el registro que el propio Warframe escribe en tu PC (EE.log),
+index.html	solo en modo lectura
+index.html	Activar el lector de EE.log
+index.html	Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.
+index.html	Exportar respaldo
+index.html	Importar respaldo
+index.html	¿Qué te salió?
+index.html	Piezas de tus metas que salen de reliquias. Toca la tuya y queda marcada.
+index.html	Nada que guardar

@@ -1,10 +1,11 @@
 // Lista de compras: todo lo que falta en tus metas, sumado y agrupado por dónde se consigue.
 import { store } from './store.js';
 import { relicByName } from './relics.js';
+import { locale, t } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const num = n => n.toLocaleString('es-MX');
+const num = n => n.toLocaleString(locale());
 
 const GROUPS = [
   ['relic', 'Reliquias del Vacío', 'Ábrelas en fisuras. Primero las que se consiguen hoy.'],
@@ -95,7 +96,7 @@ export function renderShopping(el, catalog) {
 /** La lista como texto, para pegarla donde quieras. */
 export function shoppingText(catalog) {
   const { rows, credits, missing } = shoppingList(catalog);
-  const out = [`Alpha Fang · Lista de compras (${new Date().toLocaleDateString('es-MX')})`, `${missing} cosas por conseguir · ${num(credits)} créditos`, ''];
+  const out = [`Alpha Fang · Lista de compras (${new Date().toLocaleDateString(locale())})`, `${missing} cosas por conseguir · ${num(credits)} créditos`, ''];
   for (const [k, title] of GROUPS) {
     const list = rows[k];
     if (!list.length) continue;
@@ -104,7 +105,7 @@ export function shoppingText(catalog) {
     else for (const x of list) { const w = whereText(x.src); out.push(`[ ] ${x.i.n} ${x.p.n}${x.p.q > 1 ? ` ×${x.p.q}` : ''}${w ? ` — ${w}` : ''}`); }
     out.push('');
   }
-  return out.join('\n');
+  return out.map(l => l.startsWith('[ ]') ? l : t(l)).join('\n');
 }
 
 /** Marca como conseguido un recurso en todas las metas que lo piden. */

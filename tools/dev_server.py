@@ -54,6 +54,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path == "/world":
+            req = urllib.request.Request("https://api.warframestat.us/pc/?language=en", headers={"User-Agent": "AlphaFang-dev"})
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    body = r.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception as e:  # noqa: BLE001
+                self.send_error(502, str(e)[:100])
+            return
         if self.path.startswith("/wfm/"):
             path = self.path[5:].split("?")[0]
             if not SAFE.match(path):

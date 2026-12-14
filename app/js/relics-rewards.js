@@ -3,6 +3,7 @@
 import { store } from './store.js';
 import { eelogPoll, notify } from './net.js';
 import { rewardTarget, neededParts } from './relics.js';
+import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -111,7 +112,7 @@ export function renderHistory(el) {
       <span class="shop-stats"><span><b>${todays.length}</b> hoy</span><span><b>${list.length}</b> en total</span></span>
       <button class="btn ghost" id="reward-open">Registrar una recompensa</button></div>
     ${list.length ? `<div class="history">${list.slice(0, 25).map(h => `
-      <div class="hist-row"><time>${new Date(h.t).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
+      <div class="hist-row"><time>${new Date(h.t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
         <span>${esc(h.n)}</span><button class="link" data-undo="${h.t}">Deshacer</button></div>`).join('')}</div>`
       : '<p class="hint">Cuando abras reliquias con el lector de EE.log encendido (en Apariencia), aquí quedará lo que te salió.</p>'}`;
 }

@@ -1,5 +1,7 @@
 // Mundo en vivo: datos públicos de api.warframestat.us (comunidad WFCD).
-const URL = 'https://api.warframestat.us/pc/?language=en';
+import { locale } from './i18n.js';
+import { worldGet } from './net.js';
+
 
 const MISSION = {
   Survival: 'Supervivencia', Defense: 'Defensa', 'Mobile Defense': 'Defensa móvil', Exterminate: 'Exterminio',
@@ -24,9 +26,7 @@ export const world = { data: null, error: null, at: 0, filter: 'normal' };
 
 export async function loadWorld() {
   try {
-    const res = await fetch(URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error('respuesta ' + res.status);
-    world.data = await res.json();
+    world.data = await worldGet();
     world.error = null;
     world.at = Date.now();
   } catch (e) {
@@ -60,7 +60,7 @@ export function renderWorld(el) {
       <div class="wcard-v">${baroActive ? 'Está aquí' : 'Llega en ' + ends(baro.activation)}</div>
       <div class="wcard-s">${esc(baro.location)}${baroActive ? ' · se va en ' + ends(baro.expiry) : ''}</div>
       ${baroActive && baro.inventory?.length ? `<ul class="baro">${baro.inventory.map(i =>
-        `<li>${esc(i.item)} <em>${i.ducats} ducados · ${(i.credits || 0).toLocaleString('es-MX')} cr</em></li>`).join('')}</ul>` : ''}
+        `<li>${esc(i.item)} <em>${i.ducats} ducados · ${(i.credits || 0).toLocaleString(locale())} cr</em></li>`).join('')}</ul>` : ''}
     </div>` : '';
 
   const boss = (o, label) => o?.boss ? `<div class="wcard"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
@@ -85,5 +85,5 @@ export function renderWorld(el) {
       <div class="fis-col"><div class="fis-tier">${tier} <small>${l.length}</small></div>
       ${l.map(x => `<div class="fis-row"><div><b>${esc(t(x.missionType))}</b><div class="wcard-s">${esc(x.node)} · ${esc(x.enemy)}</div></div>${ends(x.expiry)}</div>`).join('')}
       </div>`).join('') : '<div class="empty">No hay fisuras de este tipo ahora.</div>'}</div>
-    <p class="hint small">Actualizado ${new Date(world.at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })} · datos de la comunidad (warframestat.us)</p>`;
+    <p class="hint small">Actualizado ${new Date(world.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} · datos de la comunidad (warframestat.us)</p>`;
 }

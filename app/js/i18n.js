@@ -1,0 +1,94 @@
+// Idiomas. La app está escrita en español; el inglés vive en ../i18n/en.js (todos los textos en un solo lugar).
+// En inglés, un traductor revisa cada texto que aparece en pantalla y lo cambia por su versión del diccionario.
+import { EN } from '../i18n/en.js';
+
+const KEY = 'alphafang.lang';
+export const LANGS = { es: 'Español', en: 'English' };
+export let lang = localStorage.getItem(KEY) || ((navigator.language || 'es').startsWith('es') ? 'es' : 'en');
+if (!LANGS[lang]) lang = 'es';
+/** Formato de fechas y números según el idioma. */
+export const locale = () => (lang === 'en' ? 'en-US' : 'es-MX');
+
+export function setLang(l) {
+  if (!LANGS[l] || l === lang) return;
+  localStorage.setItem(KEY, l);
+  location.reload();
+}
+
+// Diccionario: textos fijos y plantillas con {1}, {2}… (lo que va en {n} también se traduce).
+const exact = new Map(), patterns = [];
+for (const [es, en] of Object.entries(EN)) {
+  if (/\{\d\}/.test(es)) {
+    const order = [];
+    const src = es.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\d)\}/g, (_, n) => { order.push(+n); return '([\\s\\S]*?)'; });
+    patterns.push({ re: new RegExp('^' + src + '$'), order, en, lit: es.replace(/\{\d\}/g, '').length });
+  } else exact.set(es, en);
+}
+patterns.sort((a, b) => b.lit - a.lit);   // las plantillas más específicas primero
+
+const missing = new Set();
+const SPANISH = /[áéíóúñ¿¡]|\b(de|la|el|los|las|que|para|con|sin|tu|tus|ya|se|lo|en|un|una|por|hay|aún)\b/i;
+
+/** Traduce un texto (sin espacios a los lados). Devuelve el mismo texto si no hay traducción. */
+export function tr(s, depth = 0) {
+  if (lang === 'es' || !s || depth > 4) return s;
+  const hit = exact.get(s);
+  if (hit !== undefined) return hit;
+  if (!/[A-Za-zÁÉÍÓÚáéíóúñ]/.test(s)) return s;
+  for (const p of patterns) {
+    const m = p.re.exec(s);
+    if (!m) continue;
+    return p.en.replace(/\{(\d)\}/g, (_, n) => keepSpace(m[p.order.indexOf(+n) + 1] ?? '', depth + 1));
+  }
+  // Textos compuestos («Soma — Sin marcar», «Rifle · En la bóveda»): se traduce cada pedazo.
+  for (const sep of [' — ', ' · ', ', ', ': ']) {
+    if (!s.includes(sep)) continue;
+    const parts = s.split(sep), out = parts.map(p => tr(p, depth + 1));
+    if (out.some((p, i) => p !== parts[i])) return out.join(sep);
+  }
+  if (SPANISH.test(s)) missing.add(s);
+  return s;
+}
+const keepSpace = (s, depth) => {
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+  return m[1] + tr(m[2], depth) + m[3];
+};
+/** Para textos que no van a pantalla (avisos de Windows, portapapeles, preguntas). */
+export const t = s => keepSpace(String(s), 0);
+
+const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+function translateTree(root) {
+  if (root.nodeType === 3) { fixText(root); return; }
+  if (root.nodeType !== 1 || root.closest?.('script, style, textarea, [data-no-tr]')) return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = root; n; n = walk.nextNode()) {
+    if (n.nodeType === 3) fixText(n);
+    else {
+      if (n.matches('script, style, textarea, [data-no-tr]')) continue;
+      for (const a of ATTRS) if (n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
+      if (n.tagName === 'OPTION' || (n.tagName === 'INPUT' && n.type === 'button')) { /* su texto es un nodo de texto */ }
+    }
+  }
+}
+function fixText(node) {
+  const v = node.nodeValue;
+  if (!v || !v.trim() || node.parentElement?.closest('script, style, textarea, [data-no-tr]')) return;
+  const w = t(v.replace(/\s+/g, ' '));
+  if (w !== v.replace(/\s+/g, ' ')) node.nodeValue = w;
+}
+
+/** Arranca el traductor: traduce lo que ya hay y lo que se vaya dibujando. */
+export function startI18n() {
+  document.documentElement.lang = lang;
+  if (lang === 'es') return;
+  document.title = t(document.title);
+  translateTree(document.body);
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'characterData') fixText(m.target);
+      else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName); const w = v && t(v); if (w && w !== v) m.target.setAttribute(m.attributeName, w); }
+      else m.addedNodes.forEach(translateTree);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  window.__i18nMissing = missing;   // para revisar textos sin traducir
+}

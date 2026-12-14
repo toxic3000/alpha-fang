@@ -2,11 +2,12 @@
 // Solo lee warframe.market (precios públicos); no publica ni compra nada.
 import { store } from './store.js';
 import { ensureIndex, slugSync, priceOf, priceHistory, marketUrl } from './market.js';
+import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = n => n ? `<img src="${IMG}${encodeURIComponent(n)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span></span>';
-const pl = v => v == null ? '—' : `${v.toLocaleString('es-MX')} pl`;
+const pl = v => v == null ? '—' : `${v.toLocaleString(locale())} pl`;
 
 export const tui = { q: '' };
 let cands = null, gen = 0;
@@ -87,7 +88,7 @@ function trend(slug, now) {
   const old = priceHistory(slug).find(p => p[0] >= week && p[1] != null);
   if (!old || now == null || old[1] === now) return '';
   const d = now - old[1];
-  return `<span class="mk-trend ${d > 0 ? 'up' : 'down'}" title="Desde ${new Date(old[0]).toLocaleDateString('es-MX')}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</span>`;
+  return `<span class="mk-trend ${d > 0 ? 'up' : 'down'}" title="Desde ${new Date(old[0]).toLocaleDateString(locale())}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</span>`;
 }
 const openLink = slug => `<a class="mk-open" href="${marketUrl(slug)}" data-wfm="${esc(slug)}" target="_blank" rel="noopener" title="Abrir en warframe.market">warframe.market ↗</a>`;
 

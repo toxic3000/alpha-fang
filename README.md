@@ -4,6 +4,14 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.8 — Idiomas
+
+- **La app en español e inglés.** Se elige en Apariencia → Idioma y se recuerda. Si tu Windows está en inglés, arranca en inglés.
+- **Todos los textos en un solo lugar:** `app/i18n/en.js` (clave = texto en español).
+- **Fechas y números** con el formato de cada idioma.
+- **Mundo en vivo arreglado:** el servicio de la comunidad empezó a rechazar pedidos hechos desde una página; ahora los hace el programa.
+- Los nombres de objetos y mods siguen en inglés, como en los datos de la comunidad.
+
 ## Versión 0.0.7 — Market avanzado
 
 - **Nueva sección Market.**

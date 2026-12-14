@@ -1,5 +1,6 @@
 // Red y avisos. En el programa de escritorio usa Rust (window.__TAURI__);
 // en el navegador de desarrollo usa el servidor de tools/dev_server.py.
+import { t } from './i18n.js';
 const tauri = window.__TAURI__;
 export const isDesktop = !!tauri?.core;
 
@@ -8,6 +9,14 @@ export async function wfm(path) {
   if (isDesktop) return JSON.parse(await tauri.core.invoke('wfm_get', { path }));
   const res = await fetch('/wfm/' + path);
   if (!res.ok) throw new Error('warframe.market respondió ' + res.status);
+  return res.json();
+}
+
+/** Mundo en vivo (api.warframestat.us). Lo pide el programa, no la página: el servicio rechaza pedidos de páginas web. */
+export async function worldGet() {
+  if (isDesktop) return JSON.parse(await tauri.core.invoke('world_get'));
+  const res = await fetch('/world');
+  if (!res.ok) throw new Error('respuesta ' + res.status);
   return res.json();
 }
 
@@ -20,6 +29,7 @@ export async function eelogPoll(offset) {
 
 /** Aviso del sistema. */
 export async function notify(title, body) {
+  title = t(title); body = t(body);
   try {
     if (isDesktop) return await tauri.core.invoke('notify', { title, body });
     if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
