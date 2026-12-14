@@ -1,0 +1,16 @@
+{
+  "name": "alpha-fang",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Seguimiento de tu colección de Warframe. Proyecto de fans.",
+  "license": "MIT",
+  "scripts": {
+    "web": "py -3.11 -m http.server 5178 --directory app",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon app/img/fang-1024.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

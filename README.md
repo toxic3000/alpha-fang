@@ -30,3 +30,11 @@ Y abre http://localhost:5178.
 
 ## Licencia
 MIT
+
+## Programa de escritorio (Windows)
+Hecho con [Tauri 2](https://tauri.app). Requisitos: Node LTS, Rust y Visual Studio Build Tools (C++).
+```
+npm install
+npm run build
+```
+El instalador sale en `src-tauri/target/release/bundle/nsis/`. Si la carpeta del proyecto tiene una ruta muy larga, compila con una carpeta corta: `$env:CARGO_TARGET_DIR = "C:\af-target"`.

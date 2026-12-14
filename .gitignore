@@ -1,5 +1,8 @@
-node_modules/
-dist/
-target/
 *.log
 .claude/settings.local.json
+build.log
+dist/
+node_modules/
+src-tauri/gen/
+src-tauri/target/
+target/
