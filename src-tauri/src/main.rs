@@ -17,7 +17,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.0.3")
+            .set("User-Agent", "AlphaFang/0.0.4")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -29,6 +29,14 @@ async fn wfm_get(path: String) -> Result<String, String> {
 }
 
 /// Aviso de Windows (por ejemplo, cuando algo termina en la fundición).
+/// Copia texto al portapapeles de Windows (solo escribe; nunca lo lee).
+#[tauri::command]
+async fn copy_text(text: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        arboard::Clipboard::new().and_then(|mut c| c.set_text(text)).map_err(|e| e.to_string())
+    }).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), String> {
     app.notification()
@@ -42,7 +50,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wfm_get, notify])
+        .invoke_handler(tauri::generate_handler![wfm_get, notify, copy_text])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }

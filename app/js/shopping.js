@@ -1,0 +1,115 @@
+// Lista de compras: todo lo que falta en tus metas, sumado y agrupado por dónde se consigue.
+import { store } from './store.js';
+import { relicByName } from './relics.js';
+
+const IMG = 'https://cdn.warframestat.us/img/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => n.toLocaleString('es-MX');
+
+const GROUPS = [
+  ['relic', 'Reliquias del Vacío', 'Ábrelas en fisuras. Primero las que se consiguen hoy.'],
+  ['mission', 'Misiones y jefes', 'Donde cae la pieza, con su probabilidad.'],
+  ['market', 'Mercado del juego, laboratorios del clan o eventos', 'Planos que no caen en misiones.'],
+  ['resource', 'Recursos', 'Sumados entre todas tus metas.'],
+];
+
+/** Dónde se consigue una pieza, según sus fuentes. */
+function sourceOf(p) {
+  if (p.res) return { g: 'resource' };
+  const d = p.d || [];
+  const relics = d.filter(x => / Relic$/.test(x.l)).map(x => ({ ...x, rel: relicByName(x.l.replace(/ Relic$/, '')) }));
+  if (relics.length) {
+    relics.sort((a, b) => (a.rel?.v ? 1 : 0) - (b.rel?.v ? 1 : 0) || b.c - a.c);
+    const avail = relics.filter(x => x.rel && !x.rel.v);
+    return { g: 'relic', where: relics.slice(0, 3), vaulted: avail.length === 0 };
+  }
+  if (d.length) return { g: 'mission', where: [...d].sort((a, b) => b.c - a.c).slice(0, 2) };
+  return { g: 'market' };
+}
+
+/** Calcula la lista a partir del catálogo y de lo que marcaste. */
+export function shoppingList(catalog) {
+  const goals = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
+  const rows = { relic: [], mission: [], market: [], resource: new Map() };
+  let credits = 0, missing = 0;
+  for (const i of goals) {
+    const s = store.get(i.u);
+    if (s.st === 'want') credits += i.bp || 0;
+    for (const p of i.parts) {
+      if (s.parts?.[p.u]) continue;
+      missing++;
+      const src = sourceOf(p);
+      if (src.g === 'resource') {
+        const r = rows.resource.get(p.u) || { p, q: 0, for: [] };
+        r.q += p.q || 1; r.for.push({ i, p });
+        rows.resource.set(p.u, r);
+      } else rows[src.g].push({ i, p, src });
+    }
+  }
+  rows.resource = [...rows.resource.values()].sort((a, b) => a.p.n.localeCompare(b.p.n));
+  return { goals, rows, credits, missing };
+}
+
+function whereText(src) {
+  if (!src.where) return '';
+  return src.where.map(x => {
+    const tag = x.rel ? (x.rel.v ? ' (bóveda)' : '') : '';
+    return `${x.l.replace(/ Relic$/, '')}${tag} ${x.c} %`;
+  }).join(' · ');
+}
+
+export function renderShopping(el, catalog) {
+  const { goals, rows, credits, missing } = shoppingList(catalog);
+  if (!goals.length) { el.innerHTML = ''; return; }
+  const part = ({ i, p, src }) => `
+    <label class="shop-row">
+      <input type="checkbox" data-shop="${esc(i.u)}" data-part="${esc(p.u)}">
+      <img src="${IMG}${encodeURIComponent(p.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <span class="shop-name"><b>${esc(i.n)}</b> ${esc(p.n)}${p.q > 1 ? ` ×${p.q}` : ''}
+        <small>${esc(whereText(src))}${src.vaulted ? ' · <em>todas en la bóveda: búscala en el market</em>' : ''}</small></span>
+    </label>`;
+  const res = r => `
+    <label class="shop-row">
+      <input type="checkbox" data-res="${esc(r.p.u)}">
+      <img src="${IMG}${encodeURIComponent(r.p.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <span class="shop-name"><b>${esc(r.p.n)}</b> ×${num(r.q)}<small>Para ${esc([...new Set(r.for.map(f => f.i.n))].join(', '))}</small></span>
+    </label>`;
+  el.innerHTML = `
+    <div class="shop-head">
+      <h2>Lista de compras</h2>
+      <div class="shop-stats">
+        <span><b>${missing}</b> cosas por conseguir</span>
+        <span><b>${num(credits)}</b> créditos para construir</span>
+      </div>
+      <button class="btn ghost" id="shop-copy">Copiar la lista</button>
+    </div>
+    ${missing === 0 ? '<div class="empty">Ya tienes todo lo de tus metas. ¡A la fundición!</div>' : ''}
+    ${GROUPS.map(([k, title, hint]) => {
+      const list = rows[k];
+      if (!list.length) return '';
+      return `<section class="shop-group"><h3>${title} <span class="pill">${list.length}</span></h3><p class="hint small">${hint}</p>
+        ${k === 'resource' ? list.map(res).join('') : list.map(part).join('')}</section>`;
+    }).join('')}`;
+}
+
+/** La lista como texto, para pegarla donde quieras. */
+export function shoppingText(catalog) {
+  const { rows, credits, missing } = shoppingList(catalog);
+  const out = [`Alpha Fang · Lista de compras (${new Date().toLocaleDateString('es-MX')})`, `${missing} cosas por conseguir · ${num(credits)} créditos`, ''];
+  for (const [k, title] of GROUPS) {
+    const list = rows[k];
+    if (!list.length) continue;
+    out.push(`== ${title} ==`);
+    if (k === 'resource') for (const r of list) out.push(`[ ] ${r.p.n} ×${num(r.q)}`);
+    else for (const x of list) { const w = whereText(x.src); out.push(`[ ] ${x.i.n} ${x.p.n}${x.p.q > 1 ? ` ×${x.p.q}` : ''}${w ? ` — ${w}` : ''}`); }
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+/** Marca como conseguido un recurso en todas las metas que lo piden. */
+export function markResource(catalog, resU) {
+  const { rows } = shoppingList(catalog);
+  const r = rows.resource.find(x => x.p.u === resU);
+  if (r) for (const f of r.for) store.togglePart(f.i.u, f.p.u);
+}

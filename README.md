@@ -4,6 +4,15 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.0.4 — Lista de compras
+
+- **Lista de compras** en «Mis metas»: todo lo que te falta de todas tus metas en un solo lugar.
+- **Agrupada por dónde se consigue**: reliquias (primero las que se consiguen hoy), misiones y jefes, mercado o laboratorios del clan, y recursos.
+- **Recursos sumados** entre todas tus metas (por ejemplo, Orokin Cell ×8 para Gauss y Gyre Prime) y los **créditos** para construir.
+- **Marca desde la lista**: al palomear una pieza o un recurso se marca en todas las metas que lo piden.
+- **Copiar la lista** para pegarla en Discord, notas o donde quieras.
+- `tools/open_secondary.ps1`: abre el programa en el monitor secundario sin quitar el foco.
+
 ## Versión 0.0.3 — Reliquias
 
 - **Reliquias**: las 839 reliquias del Vacío con sus recompensas y probabilidades en los cuatro refinamientos (Intacta a Radiante).

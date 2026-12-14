@@ -289,3 +289,22 @@ input[type=range] { accent-color: var(--accent); width: 130px; }
 .rw.need { background: var(--a-soft); }
 .rw.have span { color: var(--muted); }
 .relic-loc { color: var(--muted); font-size: 11px; margin-top: 8px; }
+
+/* 0.0.4 — lista de compras */
+#shopping { margin-top: 28px; }
+.shop-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.shop-head h2 { margin: 0; }
+.shop-stats { display: flex; gap: 16px; color: var(--muted); }
+.shop-stats b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.shop-head .btn { margin-left: auto; }
+.shop-group { margin-top: 18px; }
+.shop-group h3 { margin: 0 0 2px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.shop-group .pill { position: static; }
+.shop-row { display: grid; grid-template-columns: 18px 36px 1fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: opacity var(--speed), background var(--speed); }
+.shop-row:hover { background: var(--surface2); }
+.shop-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+.shop-row img { width: 36px; height: 36px; object-fit: contain; }
+.shop-name { font-size: 14px; }
+.shop-name small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.shop-name em { color: var(--accent2); font-style: normal; }
+.shop-row.done { opacity: .35; text-decoration: line-through; }

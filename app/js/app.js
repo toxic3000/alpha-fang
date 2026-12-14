@@ -1,11 +1,12 @@
 import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
-import { notify, askNotifyPermission } from './net.js';
+import { notify, askNotifyPermission, copyText } from './net.js';
 import { world, loadWorld, renderWorld } from './world.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
 import { loadCatalog, checkForUpdate } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
+import { renderShopping, shoppingText, markResource } from './shopping.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -218,6 +219,13 @@ function renderGoals() {
     return rowHtml(i, `<div class="row-sub">${got} de ${n} piezas</div><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`,
       `${ST_LABEL[s.st]} · ${esc(catalog.categories[i.c])}`);
   }).join('') : '<div class="empty">Aún no tienes metas. Abre cualquier objeto del Arsenal y márcalo como «Me falta».</div>';
+  renderShopping($('#shopping'), catalog);
+  const copy = $('#shop-copy');
+  if (copy) copy.addEventListener('click', async () => {
+    try { await copyText(shoppingText(catalog)); copy.textContent = '¡Copiada!'; toast('Lista copiada. Pégala donde quieras.'); }
+    catch (err) { copy.textContent = 'No se pudo copiar'; copy.title = String(err); toast('No se pudo copiar la lista: ' + err); }
+    setTimeout(() => { copy.textContent = 'Copiar la lista'; }, 2500);
+  });
 }
 
 function renderFoundry() {
@@ -279,6 +287,14 @@ function bind() {
     if (ui.view === 'world' && Date.now() - world.at > 60000) loadWorld().then(() => ui.view === 'world' && renderWorld($('#world')));
     refresh();
   }));
+  $('#shopping').addEventListener('change', e => {
+    const cb = e.target;
+    if (cb.dataset.shop) store.togglePart(cb.dataset.shop, cb.dataset.part);
+    else if (cb.dataset.res) markResource(catalog, cb.dataset.res);
+    else return;
+    cb.closest('.shop-row').classList.add('done');
+    setTimeout(refresh, 350); // deja ver la palomita antes de quitarla de la lista
+  });
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
   $('#relics').addEventListener('click', e => {
