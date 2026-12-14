@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.0.9</div>
+          <div class="brand-ver">v0.1.0</div>
         </div>
       </div>
       <nav class="nav">
@@ -146,6 +146,7 @@
           <label class="field check"><input type="checkbox" id="c-motion"> Animaciones</label>
           <div class="field-row">
             <button class="btn ghost" id="c-reset">Volver al tema original</button>
+            <button class="btn ghost" id="show-welcome">Ver la bienvenida</button>
           </div>
         </div>
 
@@ -171,6 +172,23 @@
         <div id="backups"></div>
       </section>
     </main>
+
+    <dialog class="reward welcome" id="welcome" aria-labelledby="welcome-title">
+      <img class="w-logo" src="img/fang.svg" alt="">
+      <h2 id="welcome-title">Bienvenido a Alpha Fang</h2>
+      <p class="w-lead">Tu compañero para Warframe: qué te falta, cómo conseguirlo y cuánto vale.</p>
+      <ol class="w-steps">
+        <li><b>Marca lo que quieres.</b> En el Arsenal abre cualquier warframe o arma y toca «Me falta». Si ya lo tienes, «Lo tengo».</li>
+        <li><b>Mira Inicio cada día.</b> Te dice qué reliquia abrir con la fisura de ahora, qué reclamar en la fundición y qué farmear.</li>
+        <li><b>Anota tus reliquias.</b> Y si quieres, enciende el lector de EE.log en Apariencia: te avisa cuando sale la pantalla de recompensas para marcar lo que te tocó en un clic.</li>
+        <li><b>Market y Builds.</b> Cuánto vale lo que te sobra y tus builds con su capacidad y Forma.</li>
+      </ol>
+      <p class="w-safe">Alpha Fang no toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC y se respaldan solos.</p>
+      <div class="w-foot">
+        <label class="field" data-no-tr><span>Idioma · Language</span><select id="welcome-lang"></select></label>
+        <span class="w-btns"><button class="btn ghost" id="welcome-home">Ir a Inicio</button><button class="btn" id="welcome-go">Empezar en el Arsenal</button></span>
+      </div>
+    </dialog>
 
     <dialog class="reward" id="reward" aria-labelledby="reward-title">
       <header><h2 id="reward-title">¿Qué te salió?</h2><button class="drawer-close" id="reward-close" aria-label="Cerrar">✕</button></header>

@@ -169,5 +169,5 @@ export async function fillPrices(el, my = gen, fresh = true) {
   [...list.querySelectorAll('[data-row]')].sort((a, b) => b.dataset.price - a.dataset.price).forEach(r => list.appendChild(r));
   el.querySelector('#mk-total').textContent = spare.length ? pl(total) : '0 pl';
   el.querySelector('#mk-fast').textContent = spare.length
-    ? ` · ${pl(fast)} si lo vendes ya a quien compra${missing ? ` · ${missing} sin precio` : ''}` : '';
+    ? `${fast ? ` · ${pl(fast)} si lo vendes ya a quien compra` : " · ahora nadie está comprando"}${missing ? ` · ${missing} sin precio` : ""}` : "";
 }

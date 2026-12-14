@@ -1,6 +1,6 @@
 // Inicio: resumen del día y qué conviene hacer hoy, con tus metas y el mundo en vivo.
 import { store } from './store.js';
-import { world, ends, missionName } from './world.js';
+import { world, ends, missionName, freshCycles } from './world.js';
 import { neededParts, usefulChance, rewardTarget } from './relics.js';
 import { shoppingList, whereText } from './shopping.js';
 import { priceHistory } from './market.js';
@@ -74,7 +74,7 @@ export function todayTips(catalog) {
     if (m) tips.push({ ico: '◈', jump: 'goals', title: `Busca ${m.i.n} ${m.p.n}`, sub: whereText(m.src) || 'Revisa dónde cae en su ficha.' });
     const res = shop.rows.resource[0];
     if (res && tips.length < 5) tips.push({ ico: '◈', jump: 'goals', title: `Junta ${res.p.n} ×${num(res.q)}`, sub: `Para ${[...new Set(res.for.map(x => x.i.n))].join(', ')}` });
-  } else {
+  } else if (goals.some(i => store.status(i.u) === 'want')) {
     tips.push({ ico: '⧗', jump: 'goals', title: 'Ya tienes todas las piezas de tus metas', sub: 'Ve a Mis metas y empieza a construir en la fundición.' });
   }
 
@@ -87,6 +87,13 @@ export function todayTips(catalog) {
   let pl = 0;
   for (const s of store.data.spare || []) { const last = priceHistory(s.slug).at(-1); if (last?.[1]) pl += last[1] * s.q; }
   if (pl > 0) tips.push({ ico: '◇', jump: 'market', title: `Lo que te sobra vale unos ${num(pl)} pl`, sub: 'Con los últimos precios que consultaste. Ábrelo para actualizarlos.' });
+  // Nada pendiente: lo que se está construyendo, o una invitación a elegir otra meta.
+  if (!tips.length) {
+    const next = catalog.items.filter(i => store.status(i.u) === 'building').sort((a, b) => store.get(a.u).end - store.get(b.u).end)[0];
+    tips.push(next
+      ? { ico: '⧗', jump: 'foundry', title: `Todo en marcha: ${next.n} está en la fundición`, sub: `Termina en <span class="timer" data-end="${store.get(next.u).end}"></span>`, html: true }
+      : { ico: '✦', jump: 'arsenal', title: 'Nada pendiente hoy', sub: 'Elige otra meta en el Arsenal.' });
+  }
   return tips;
 }
 
@@ -105,13 +112,14 @@ export function renderHome(el, catalog) {
   const myRelics = Object.values(store.data.relics || {}).reduce((a, b) => a + b, 0);
   const date = new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
   const tips = todayTips(catalog);
+  freshCycles();
   const d = world.data;
   const cyc = d ? [['Llanuras de Eidolon', d.cetusCycle, s => s === 'day' ? 'Día' : 'Noche'], ['Orb Vallis', d.vallisCycle, s => s === 'warm' ? 'Cálido' : 'Frío'], ['Deriva Cambion', d.cambionCycle, s => s === 'fass' ? 'Fass' : 'Vome']]
     .filter(c => c[1]) : [];
   el.innerHTML = `
     <p class="h-date">${esc(date)}</p>
     <div class="h-tiles">
-      ${tile('Mis metas', goals.length, goals.length ? `${need.size} piezas por conseguir` : 'Ninguna todavía', 'goals')}
+      ${tile('Mis metas', goals.length, goals.length ? (need.size ? `${need.size} piezas por conseguir` : 'todo en la fundición') : 'Ninguna todavía', 'goals')}
       ${tile('Fundición', building.length, ready ? `${ready} listo${ready > 1 ? 's' : ''} para reclamar` : building.length ? 'construyendo' : 'Nada construyendo', 'foundry')}
       ${tile('Colección', `${owned} / ${items.length}`, `${Math.round(owned / items.length * 100)} % del arsenal`, 'arsenal')}
       ${tile('Reliquias', myRelics, myRelics ? 'en tu inventario' : 'Anota las que tienes', 'relics')}

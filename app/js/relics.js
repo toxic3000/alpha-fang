@@ -33,7 +33,7 @@ export function neededParts() {
   const need = new Set();
   for (const i of ctx.catalog.items) {
     const s = store.get(i.u);
-    if (s.st !== 'want' && s.st !== 'building') continue;
+    if (s.st !== 'want') continue;   // en la fundición ya gastó sus piezas
     for (const p of i.parts) if (!s.parts?.[p.u]) need.add(p.u);
   }
   return need;

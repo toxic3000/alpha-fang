@@ -256,11 +256,18 @@ function renderFoundry() {
 
 // Cronómetros: se actualizan cada segundo y avisan cuando algo termina.
 const notified = new Set();
+let worldExpired = false, lastWorldPaint = 0;
 function tick() {
   for (const el of document.querySelectorAll('.timer[data-end]')) {
     const left = (Number(el.dataset.end) - Date.now()) / 1000;
-    el.textContent = fmtDuration(left);
+    el.textContent = left <= 0 && 'world' in el.dataset ? 'cambiando…' : fmtDuration(left);
     el.classList.toggle('done', left <= 0);
+    if (left <= 0 && 'world' in el.dataset) worldExpired = true;
+  }
+  // Un ciclo o fisura terminó: recarga el mundo (como mucho una vez por minuto).
+  if (worldExpired && Date.now() - lastWorldPaint > 10000) {
+    worldExpired = false; lastWorldPaint = Date.now();
+    if (Date.now() - world.at > 60000) loadWorld().then(worldViews); else worldViews();   // los ciclos se recalculan al pintar
   }
   for (const [u, s] of Object.entries(store.data.items)) {
     if (s.st === 'building' && s.end && s.end <= Date.now() && !notified.has(u)) {
@@ -297,6 +304,17 @@ function bind() {
   const langSel = $('#lang');
   langSel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${v}</option>`).join('');
   langSel.addEventListener('change', () => setLang(langSel.value));
+  // Bienvenida
+  const wl = $('#welcome-lang');
+  wl.innerHTML = langSel.innerHTML;
+  wl.value = lang;
+  wl.addEventListener('change', () => setLang(wl.value));
+  const closeWelcome = view => { store.setSetting('welcomed', true); $('#welcome').close(); document.querySelector(`.nav-btn[data-view="${view}"]`)?.click(); };
+  $('#welcome-go').addEventListener('click', () => closeWelcome('arsenal'));
+  $('#welcome-home').addEventListener('click', () => closeWelcome('home'));
+  $('#welcome').addEventListener('cancel', () => store.setSetting('welcomed', true));
+  $('#show-welcome').addEventListener('click', () => $('#welcome').showModal());
+
   // Respaldo automático
   $('#backups').addEventListener('click', async e => {
     const b = e.target.closest('button');
@@ -323,6 +341,7 @@ function bind() {
   });
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
     ui.view = b.dataset.view;
+    closeDrawer();
     document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + ui.view));
     document.querySelector('.main').scrollTop = 0;
@@ -579,6 +598,8 @@ bind();
 refresh();
 setInterval(tick, 1000);
 // Respaldo automático: al rato de abrir y luego cada 30 min (solo si algo cambió).
+// Primera vez: bienvenida (también si cambiaste el idioma desde ella y se recargó).
+if (!store.setting('welcomed') && !Object.keys(store.data.items).length) $('#welcome').showModal();
 const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);

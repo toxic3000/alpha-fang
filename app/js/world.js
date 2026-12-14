@@ -24,11 +24,35 @@ const CYCLES = [
 
 export const world = { data: null, error: null, at: 0, filter: 'normal' };
 
+// Los ciclos se repiten con duración fija. Si la API llega atrasada (el ciclo ya terminó),
+// se calcula el estado de ahora en vez de mostrar «cambiando…».
+const M = 60000;
+const CYCLE_RULES = {
+  cetusCycle: { day: ['night', 50 * M], night: ['day', 100 * M] },
+  cambionCycle: { fass: ['vome', 50 * M], vome: ['fass', 100 * M] },
+  vallisCycle: { warm: ['cold', 800000], cold: ['warm', 400000] },
+  earthCycle: { day: ['night', 240 * M], night: ['day', 240 * M] },
+  zarimanCycle: { corpus: ['grineer', 150 * M], grineer: ['corpus', 150 * M] },
+};
+export function freshCycles() {
+  const d = world.data;
+  if (!d) return;
+  const now = Date.now();
+  for (const [k, rule] of Object.entries(CYCLE_RULES)) {
+    const c = d[k];
+    if (!c?.expiry || !rule[c.state]) continue;
+    let end = Date.parse(c.expiry), state = c.state, n = 0;
+    while (end <= now && n++ < 50) { const [next, dur] = rule[state]; state = next; end += dur; }
+    if (n) d[k] = { ...c, state, expiry: new Date(end).toISOString() };
+  }
+}
+
 export async function loadWorld() {
   try {
     world.data = await worldGet();
     world.error = null;
     world.at = Date.now();
+    freshCycles();
   } catch (e) {
     world.error = 'No se pudo leer el mundo en vivo. Revisa tu conexión.';
   }
@@ -41,9 +65,10 @@ function left(ms) {
   const sec = Math.max(0, ms / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = Math.floor(sec % 60);
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${String(m).padStart(2, '0')}m ${String(x).padStart(2, '0')}s` : `${m}m ${String(x).padStart(2, '0')}s`;
 }
-export const ends = iso => `<span class="timer" data-end="${Date.parse(iso)}">${left(Date.parse(iso) - Date.now())}</span>`;
+export const ends = iso => `<span class="timer" data-world data-end="${Date.parse(iso)}">${left(Date.parse(iso) - Date.now())}</span>`;
 
 export function renderWorld(el) {
+  freshCycles();
   if (!world.data) {
     el.innerHTML = `<div class="empty">${world.error || 'Cargando el mundo en vivo…'}</div>`;
     return;

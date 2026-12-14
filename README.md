@@ -4,6 +4,15 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.1.0 — Pulido final
+
+- **Bienvenida** la primera vez que abres la app: qué hace cada sección, elegir idioma y empezar en el Arsenal o en Inicio. Se puede volver a ver desde Apariencia.
+- Al cambiar de sección se cierra la ficha que tenías abierta.
+- Inicio ya no te pide piezas de lo que ya está en la fundición; si todo está en marcha te dice cuánto falta.
+- Los ciclos del mundo se calculan solos aunque los datos de la comunidad lleguen atrasados.
+- Market avisa cuando ahora nadie está comprando, en vez de mostrar «0 pl».
+- Prueba completa de todas las secciones en el programa, en español e inglés.
+
 ## Versión 0.0.9 — Inicio y respaldo automático
 
 - **Nueva pantalla de Inicio** (la primera al abrir): metas, fundición, colección y reliquias de un vistazo.

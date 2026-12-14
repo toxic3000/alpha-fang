@@ -36,6 +36,7 @@ export function shoppingList(catalog) {
   for (const i of goals) {
     const s = store.get(i.u);
     if (s.st === 'want') credits += i.bp || 0;
+    if (s.st === 'building') continue;   // en la fundición ya gastó sus piezas
     for (const p of i.parts) {
       if (s.parts?.[p.u]) continue;
       missing++;
