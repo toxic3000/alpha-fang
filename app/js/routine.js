@@ -1,7 +1,8 @@
 // Rutina: lo que conviene hacer hoy y esta semana, para palomear. Cada palomita se borra sola cuando el juego se reinicia.
 import { store } from './store.js';
 import { world, ends, missionName } from './world.js';
-import { resetAt } from './routine-core.js';
+import { resetAt, nightwaveActs } from './routine-core.js';
+import { lang, locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const alive = o => !!o && Date.parse(o.expiry) > Date.now();
@@ -37,6 +38,15 @@ const isDone = t => count(t) >= (t.max || 1);
 
 const list = week => TASKS.filter(t => (t.p === 'week') === week);
 
+let actsEs = null, asking = false;
+function acts() {
+  if (lang === 'es' && !actsEs && !asking) {
+    asking = true;
+    fetch('data/acts-es.json').then(r => r.json()).then(j => { actsEs = j; hooks.repaint?.(); }).catch(() => {});
+  }
+  return nightwaveActs(world.data?.nightwave, now(), lang === 'es' ? actsEs : null);
+}
+
 function row(t, sub, rawName) {
   const done = isDone(t);
   return `<div class="rt-row ${done ? 'done' : ''}"><label><input type="checkbox" data-rt="${esc(t.id)}" ${done ? 'checked' : ''}>
@@ -55,15 +65,23 @@ function group(title, tasks, p) {
     <div class="rt-list">${tasks.map(taskRow).join('')}</div>`;
 }
 
+const KIND = ['Diario', 'Semanal', 'Semanal de élite'];
+function nightwaveHtml() {
+  const l = acts();
+  if (!l.length) return '';
+  return `<div class="rt-head"><h2>Onda Nocturna</h2><span>Actos de ahora</span></div>
+    <div class="rt-list">${l.map(a => row(a, `${a.desc ? `<span data-no-tr>${esc(a.desc)}</span> · ` : ''}<span>${KIND[a.kind]}</span> · ${a.rep.toLocaleString(locale())} <span>de reputación</span> · <span>termina en</span> ${ends(new Date(a.until).toISOString())}`, true)).join('')}</div>`;
+}
+
 export function renderRoutine(el) {
   const keep = el.contains(document.activeElement) ? ['rt', 'rtMore', 'rtLess'].map(k => [k, document.activeElement.dataset[k]]).find(x => x[1]) : null;
-  el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week')
+  el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week') + nightwaveHtml()
     + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alpha Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
   if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
 }
 
 let hooks = {};
-const find = id => TASKS.find(t => t.id === id);
+const find = id => TASKS.find(t => t.id === id) || acts().find(t => t.id === id);
 const mark = (t, n) => store.setRoutineDone(t.id, n, until(t));
 
 /** h: {toast, refresh, repaint} */

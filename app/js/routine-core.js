@@ -19,3 +19,16 @@ export function resetAt(p, now, sortieEnd = 0) {
   if (p === 'sortie') return sortieEnd > now && sortieEnd - now <= 25 * HOUR ? sortieEnd : nextSortie(now);
   return (day + 1) * DAY;
 }
+
+/** Actos activos de Onda Nocturna, con su texto oficial en español si lo hay (es: {clave: [nombre, descripción]}). */
+export function nightwaveActs(nw, now, es) {
+  const kind = c => (c.isDaily ? 0 : c.isElite ? 2 : 1);
+  return (nw?.activeChallenges || []).filter(c => Date.parse(c.expiry) > now).map(c => {
+    const k = c.id.replace(/^\d+/, ''), hit = es?.[k] || es?.[k.replace(/\d+$/, '')];
+    // A veces los datos llegan sin terminar («[PH] …»): esa descripción no se muestra.
+    const raw = /\[PH\]/.test(c.desc || '') ? '' : c.desc || '';
+    const n = /\d[\d,]*/.exec(raw)?.[0];
+    const desc = hit ? hit[1].replace(/\|COUNT\|\s*/g, n ? n + ' ' : '').replace(/\|[A-Z_]+\|\s*/g, '') : raw;
+    return { id: 'nw:' + c.id, n: hit?.[0] || c.title, desc, kind: kind(c), until: Date.parse(c.expiry), rep: c.reputation || 0, official: !!hit };
+  }).sort((a, b) => a.kind - b.kind || a.until - b.until);
+}

@@ -22,3 +22,13 @@ test('incursión: manda la hora en vivo, salvo que sea vieja', () => {
   assert.equal(iso(core.resetAt('sortie', at('2026-12-16T12:00Z'), at('2026-12-16T16:59Z'))), '2026-12-16T16:59');
   assert.equal(iso(core.resetAt('sortie', at('2026-12-16T18:00Z'), at('2026-12-16T17:00Z'))), '2026-12-17T17:00');
 });
+
+test('Onda Nocturna: texto oficial, cantidades y datos sin terminar', () => {
+  const c = (id, title, desc, more = {}) => ({ id, title, desc, expiry: '2026-12-21T00:00Z', reputation: 4500, ...more });
+  const es = { kill: ['Tiro', 'Mata |COUNT| enemigos.'], rifle: ['Ataque con rifle', 'Mata |COUNT| enemigos con un rifle.'] };
+  const nw = { activeChallenges: [c('179kill19', 'Shot XIX', 'Kill 500 Enemies'), c('179rifle', 'Rifle', '[PH] Rifle Desc'), c('179nuevo', 'New one', 'Do it', { isDaily: true }), c('179viejo', 'Old', 'x', { expiry: '2026-12-01T00:00Z' })] };
+  const now = at('2026-12-16T00:00Z'), r = core.nightwaveActs(nw, now, es);
+  assert.deepEqual(r.map(a => [a.n, a.desc]), [['New one', 'Do it'], ['Tiro', 'Mata 500 enemigos.'], ['Ataque con rifle', 'Mata enemigos con un rifle.']]);
+  assert.deepEqual(core.nightwaveActs(nw, now, null).map(a => a.desc), ['Do it', 'Kill 500 Enemies', '']);
+  assert.deepEqual(core.nightwaveActs(undefined, now, es), []);
+});

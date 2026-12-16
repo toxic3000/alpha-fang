@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.2.3 — Onda Nocturna
+
+- Los actos diarios, semanales y de élite de ahora, con cuánta reputación dan y cuándo terminan.
+- Con el texto oficial en español cuando existe.
+
 ## Versión 0.2.2 — Datos en vivo en la Rutina
 
 - La incursión y la Caza de Arconte muestran el jefe y las misiones de ahora.
