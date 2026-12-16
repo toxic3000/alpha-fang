@@ -37,8 +37,9 @@ const count = t => { const d = store.routine().done[t.id]; return d && d.until >
 const isDone = t => count(t) >= (t.max || 1);
 
 const off = t => store.routine().hidden.includes(t.id);
+const mine = () => store.routine().mine.map(m => ({ ...m, own: true }));
 
-const list = week => TASKS.filter(t => (t.p === 'week') === week && !off(t));
+const list = week => [...TASKS.filter(t => !off(t)), ...mine()].filter(t => (t.p === 'week') === week);
 
 let actsEs = null, asking = false;
 function acts() {
@@ -59,8 +60,9 @@ function row(t, sub, rawName) {
 function taskRow(t) {
   let sub = `<span>${esc(t.s || '')}</span>`;
   try { const l = world.data && t.live?.(world.data); if (l) sub = `<span>${esc(l)}</span>`; } catch { /* datos raros: queda la explicación fija */ }
+  if (t.own) sub = '<span>Tarea tuya</span>';
   if (t.p === 'sortie') sub += ` <span>· cambia en</span> ${ends(new Date(until(t)).toISOString())}`;
-  return row(t, sub);
+  return row(t, sub, t.own);
 }
 function group(title, tasks, p) {
   const end = new Date(resetAt(p, now())).toISOString();
@@ -78,15 +80,19 @@ function nightwaveHtml() {
 
 export function renderRoutine(el) {
   const keep = el.contains(document.activeElement) ? ['rt', 'rtMore', 'rtLess'].map(k => [k, document.activeElement.dataset[k]]).find(x => x[1]) : null;
+  const draft = el.querySelector('#rt-new')?.value || '', per = el.querySelector('#rt-per')?.value || 'day', typing = document.activeElement?.id === 'rt-new';
   const gone = TASKS.filter(off);
   el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week') + nightwaveHtml()
+    + `<h2>Agrega una tarea tuya</h2><form class="rt-add" id="rt-add"><input id="rt-new" maxlength="80" placeholder="Ej. Subir la Soma a rango 30" aria-label="Nombre de la tarea" value="${esc(draft)}">
+      <select id="rt-per" aria-label="Cada cuánto"><option value="day">Cada día</option><option value="week" ${per === 'week' ? 'selected' : ''}>Cada semana</option></select><button class="btn">Agregar</button></form>`
     + (gone.length ? `<h2>Las que no haces · ${gone.length}</h2><p class="hint">Toca una para volver a verla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}">${esc(t.n)}</button>`).join('')}</div>` : '')
     + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alpha Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
   if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
+  if (typing) { const i = el.querySelector('#rt-new'); i.focus({ preventScroll: true }); i.setSelectionRange(draft.length, draft.length); }
 }
 
 let hooks = {};
-const find = id => TASKS.find(t => t.id === id) || acts().find(t => t.id === id);
+const find = id => TASKS.find(t => t.id === id) || mine().find(t => t.id === id) || acts().find(t => t.id === id);
 const mark = (t, n) => store.setRoutineDone(t.id, n, until(t));
 
 /** h: {toast, refresh, repaint} */
@@ -101,9 +107,17 @@ export function bindRoutine(el, h) {
     if (!b) return;
     const t = find(b.dataset.rtOff || b.dataset.rtOn);
     if (!t) return;
+    if (t.own) { store.setRoutine({ mine: store.routine().mine.filter(m => m.id !== t.id) }); h.toast('Tarea borrada'); return h.refresh(); }
     const show = !!b.dataset.rtOn, flip = (l, put) => (put ? [...new Set([...l, t.id])] : l.filter(x => x !== t.id));
     store.setRoutine({ hidden: flip(store.routine().hidden, !show) });
     h.toast(show ? 'Tarea agregada' : 'Quitada. Está abajo por si la quieres de vuelta.');
     h.refresh();
+  });
+  el.addEventListener('submit', e => {
+    e.preventDefault();
+    const i = el.querySelector('#rt-new'), n = i.value.trim();
+    if (!n) return;
+    store.setRoutine({ mine: [...store.routine().mine, { id: 'my:' + Date.now(), n, p: el.querySelector('#rt-per').value }].slice(-100) });
+    i.value = ''; h.toast('Tarea agregada'); h.refresh();
   });
 }
