@@ -29,6 +29,12 @@ const TASKS = [
   { id: 'bird3', p: 'week', n: 'Fragmento de Arconte de Bird 3', s: 'Se compra con reputación de los Cavia.' },
   { id: 'calendar', p: 'week', n: 'Calendario de 1999', s: 'Tareas y premios de la temporada, en Höllvania.' },
   { id: 'descendia', p: 'week', n: 'Descendia', s: 'Los premios se renuevan cada semana.' },
+  { id: 'clan', p: 'week', off: true, n: 'Iniciativa semanal del clan', s: 'Suma puntos con tu clan.',
+    live: d => alive(d.clanWeeklyInitiative) && d.clanWeeklyInitiative.bonusRegion && `Región con bono: ${d.clanWeeklyInitiative.bonusRegion}` },
+  { id: 'yonta', p: 'week', off: true, n: 'Kuva de Yonta', s: '35,000 de kuva por 5 plumas del Vacío, en el Zariman.' },
+  { id: 'palladino', p: 'week', off: true, n: 'Ofertas de Palladino', s: 'Se pagan con Fragmentos de Agrietado, en Estela de Hierro.' },
+  { id: 'acrithis', p: 'week', off: true, n: 'Ofertas de Acrithis', s: 'Catalizador, reactor o Forma, en Duviri.' },
+  { id: 'nightcap', p: 'week', off: true, n: 'Kuva de Nightcap', s: 'Hasta 3 compras por semana, en Fortuna.' },
 ];
 
 const now = () => Date.now();
@@ -36,7 +42,8 @@ const until = t => t.until || resetAt(t.p, now(), Date.parse(world.data?.sortie?
 const count = t => { const d = store.routine().done[t.id]; return d && d.until > now() ? d.n : 0; };
 const isDone = t => count(t) >= (t.max || 1);
 
-const off = t => store.routine().hidden.includes(t.id);
+// Lo que quitaste no cuenta ni se ve; las tareas extra están quitadas hasta que tú las agregues.
+const off = t => (t.off ? !store.routine().shown.includes(t.id) : store.routine().hidden.includes(t.id));
 const mine = () => store.routine().mine.map(m => ({ ...m, own: true }));
 
 const list = week => [...TASKS.filter(t => !off(t)), ...mine()].filter(t => (t.p === 'week') === week);
@@ -93,7 +100,7 @@ export function renderRoutine(el) {
   el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week') + nightwaveHtml()
     + `<h2>Agrega una tarea tuya</h2><form class="rt-add" id="rt-add"><input id="rt-new" maxlength="80" placeholder="Ej. Subir la Soma a rango 30" aria-label="Nombre de la tarea" value="${esc(draft)}">
       <select id="rt-per" aria-label="Cada cuánto"><option value="day">Cada día</option><option value="week" ${per === 'week' ? 'selected' : ''}>Cada semana</option></select><button class="btn">Agregar</button></form>`
-    + (gone.length ? `<h2>Las que no haces · ${gone.length}</h2><p class="hint">Toca una para volver a verla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}">${esc(t.n)}</button>`).join('')}</div>` : '')
+    + (gone.length ? `<h2>Más tareas · ${gone.length}</h2><p class="hint">Las que quitaste y otras opcionales. Toca una para agregarla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}" title="${esc(t.s)}">+ <span>${esc(t.n)}</span></button>`).join('')}</div>` : '')
     + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alpha Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
   if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
   if (typing) { const i = el.querySelector('#rt-new'); i.focus({ preventScroll: true }); i.setSelectionRange(draft.length, draft.length); }
@@ -119,7 +126,7 @@ export function bindRoutine(el, h) {
     if (!t) return;
     if (t.own) { store.setRoutine({ mine: store.routine().mine.filter(m => m.id !== t.id) }); h.toast('Tarea borrada'); return h.refresh(); }
     const show = !!b.dataset.rtOn, flip = (l, put) => (put ? [...new Set([...l, t.id])] : l.filter(x => x !== t.id));
-    store.setRoutine({ hidden: flip(store.routine().hidden, !show) });
+    store.setRoutine(t.off ? { shown: flip(store.routine().shown, show) } : { hidden: flip(store.routine().hidden, !show) });
     h.toast(show ? 'Tarea agregada' : 'Quitada. Está abajo por si la quieres de vuelta.');
     h.refresh();
   });
