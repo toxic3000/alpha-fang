@@ -61,6 +61,9 @@ export const store = {
     if (n > 0) done[id] = { until, n }; else delete done[id];
     this.setRoutine({ done });
   },
+  // Qué sigue: hidden = lo que no te interesa, quests = aventuras hechas (por su nombre en inglés)
+  next() { return { hidden: [], quests: [], ...this.data.next }; },
+  setNext(change) { this.data.next = { ...this.next(), ...change }; this.save(); },
   togglePart(u, part) {
     const cur = this.get(u);
     const parts = { ...cur.parts };

@@ -538,6 +538,7 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .nx-row .nx-meta { margin-top: 3px; opacity: .8; }
 .nx-name { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; cursor: pointer; }
 .nx-act { flex: none; display: flex; align-items: center; gap: 6px; }
+.nx-act .rt-x { margin: 0; }
 @media (max-width: 1000px) { .nx-list { grid-template-columns: 1fr; } }
 .nx-rank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; color: var(--muted); font-size: 13px; }
 .nx-rank select { margin-left: 6px; color: var(--text); }
@@ -547,3 +548,5 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .nx-more { align-self: center; color: var(--muted); font-size: 13px; }
 .d-how { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
 .d-how b { display: block; color: var(--text); }
+.nx-hidden { margin: 14px 0; }
+.nx-hidden summary { cursor: pointer; color: var(--muted); margin-bottom: 8px; }

@@ -46,3 +46,7 @@ test('ya casi lo tienes: la mitad de las piezas, sin contar recursos', () => {
   const r = core.almost(items, get(3));
   assert.deepEqual([r.length, r[0].got, r[0].total, r[0].miss.length], [1, 3, 4, 1]);
 });
+
+test('lo que quitaste no se recomienda', () => {
+  assert.ok(!core.recommend(all, { status: () => 'none', hidden: [item('Hek').u] }).includes(a('Hek')));
+});

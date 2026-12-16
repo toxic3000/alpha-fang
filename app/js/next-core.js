@@ -52,8 +52,8 @@ export function analyze(i, ctx) {
 export const canRecommend = a => a.way in BASE;
 
 /** Lo que conviene conseguir, del menor esfuerzo por punto de maestría al mayor. */
-export function recommend(list, { status, rank = null }) {
-  return list.filter(a => canRecommend(a) && status(a.i.u) === 'none' && (rank == null || a.i.mr <= rank))
+export function recommend(list, { status, rank = null, hidden = [] }) {
+  return list.filter(a => canRecommend(a) && status(a.i.u) === 'none' && (rank == null || a.i.mr <= rank) && !hidden.includes(a.i.u))
     .sort((a, b) => a.score - b.score || a.i.mr - b.i.mr || a.i.n.localeCompare(b.i.n));
 }
 

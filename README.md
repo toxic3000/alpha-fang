@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.3.6 — Quita lo que no te interesa
+
+- El ✕ quita una recomendación: porque no te interesa o porque ya la subiste y la vendiste.
+- Las que quitaste quedan abajo y vuelven con un toque.
+
 ## Versión 0.3.5 — Ya casi lo tienes
 
 - Lo que ya tiene la mitad o más de sus piezas sale primero, con lo que le falta y dónde cae.

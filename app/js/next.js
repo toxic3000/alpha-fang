@@ -64,14 +64,14 @@ const nui = { n: PAGE, cat: 'all', way: 'all' };
 /** Tu rango: el que escribiste, o null si no lo has dicho. */
 const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
 const gearXp = () => catalog.items.reduce((s, i) => s + (store.status(i.u) === 'owned' ? masteryPoints(i) : 0), 0);
-const opts = () => ({ status: u => store.status(u), rank: myRank() });
+const opts = () => ({ status: u => store.status(u), rank: myRank(), hidden: store.next().hidden });
 
 const row = (i, body, side = '') => `<article class="nx-row" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
 
 function recRow(a) {
   const u = esc(a.i.u);
   return row(a.i, `<small>${how(a)}</small><small class="nx-meta"><span>${`${num(a.pts)} puntos de maestría`}</span>${a.i.mr ? ` · <span>${`pide rango ${a.i.mr}`}</span>` : ''}</small>`,
-    `<button class="btn small" data-want="${u}">Me falta</button><button class="btn small ghost" data-own="${u}">Lo tengo</button>`);
+    `<button class="btn small" data-want="${u}">Me falta</button><button class="btn small ghost" data-own="${u}">Lo tengo</button><button class="rt-x" data-nohide="${u}" title="No me interesa o ya lo subí" aria-label="No me interesa o ya lo subí">✕</button>`);
 }
 
 function rankHtml() {
@@ -98,11 +98,16 @@ function filterHtml() {
 const isVault = d => (relicByName(d.l.replace(/ Relic$/, ''))?.v ? 1 : 0);
 const bestPlace = p => [...p.d].sort((a, b) => isVault(a) - isVault(b) || b.c - a.c)[0]?.l.replace(/ Relic$/, '');
 function almostHtml() {
-  const l = almost(catalog.items, u => store.get(u));
+  const l = almost(catalog.items, u => store.get(u)).filter(x => !store.next().hidden.includes(x.i.u));
   if (!l.length) return '';
   return `<section><h2>Ya casi lo tienes</h2><div class="nx-list">${l.slice(0, 6).map(x => row(x.i, `<small>${x.miss.length
     ? `<span>Te falta</span> ${x.miss.slice(0, 3).map(p => { const b = bestPlace(p); return raw(p.fn + (b ? ` (${place(b)})` : '')); }).join(' · ')}`
     : '<span>Ya tienes todas las piezas: constrúyelo en la fundición.</span>'}</small>`, `<b>${x.got} de ${x.total}</b>`)).join('')}</div></section>`;
+}
+
+function hiddenHtml() {
+  const h = store.next().hidden.map(u => ctx.byId.get(u)).filter(Boolean);
+  return h.length ? `<details class="nx-hidden"><summary>${`Las que quitaste · ${h.length}`}</summary><div class="chips">${h.map(i => `<button class="chip" data-unhide="${esc(i.u)}" title="Volver a verla">+ ${raw(i.n)}</button>`).join('')}</div></details>` : '';
 }
 
 function getHtml() {
@@ -118,13 +123,16 @@ function getHtml() {
     ${filterHtml()}
     ${list.length ? `<div class="nx-list">${list.slice(0, nui.n).map(recRow).join('')}</div>` : '<div class="empty">No queda nada aquí que puedas conseguir por tu cuenta.</div>'}
     ${list.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(list.length - nui.n)}`}</button>` : ''}
+    ${hiddenHtml()}
     <p class="hint small">Primero lo que da más maestría con menos esfuerzo: planos de créditos, luego clan, misiones, aventuras, reliquias y reputación. No toma en cuenta cuántos recursos tienes.</p>
     ${rest ? `<p class="hint small">${`Quedan fuera ${num(rest)} que están en la bóveda o dependen de Baro, un lich, un evento o algo que no tengo seguro.`}</p>` : ''}`;
 }
 
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
+  const open = el.querySelector('.nx-hidden')?.open;
   el.innerHTML = getHtml();
+  if (open && el.querySelector('.nx-hidden')) el.querySelector('.nx-hidden').open = true;
 }
 
 /** h: {toast, refresh, open(u), collect()} */
@@ -141,6 +149,8 @@ export function bindNext(el, h) {
       if ('more' in d) { nui.n += PAGE; return h.refresh(); }
       if ('collect' in d) return h.collect();
       if (d.ncat) { nui.cat = d.ncat; nui.n = PAGE; return h.refresh(); }
+      if (d.nohide) { store.setNext({ hidden: [...new Set([...store.next().hidden, d.nohide])] }); h.toast('Quitada. Está abajo por si la quieres de vuelta.'); return h.refresh(); }
+      if (d.unhide) { store.setNext({ hidden: store.next().hidden.filter(u => u !== d.unhide) }); return h.refresh(); }
     }
     const o = e.target.closest('[data-open]');
     if (o) h.open(o.dataset.open);
