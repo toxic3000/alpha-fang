@@ -550,3 +550,5 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .d-how b { display: block; color: var(--text); }
 .nx-hidden { margin: 14px 0; }
 .nx-hidden summary { cursor: pointer; color: var(--muted); margin-bottom: 8px; }
+.nx-tabs { margin-bottom: 18px; }
+.nx-row button.link { padding: 0; text-align: left; }

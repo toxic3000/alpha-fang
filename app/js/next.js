@@ -4,7 +4,7 @@ import { relicByName } from './relics.js';
 import { missionName } from './world.js';
 import { masteryPoints, rankFromXp, rankName } from './mastery.js';
 import { lang, locale } from './i18n.js';
-import { analyze, recommend, canRecommend, pathToNext, almost } from './next-core.js';
+import { analyze, recommend, canRecommend, pathToNext, almost, keepers } from './next-core.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,7 +59,7 @@ function how(a) {
 export function howFor(u) { const a = all.find(x => x.i.u === u); return a ? how(a) : ''; }
 
 const PAGE = 12;
-const nui = { n: PAGE, cat: 'all', way: 'all' };
+const nui = { n: PAGE, cat: 'all', way: 'all', tab: 'get' };
 
 /** Tu rango: el que escribiste, o null si no lo has dicho. */
 const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
@@ -110,6 +110,13 @@ function hiddenHtml() {
   return h.length ? `<details class="nx-hidden"><summary>${`Las que quitaste · ${h.length}`}</summary><div class="chips">${h.map(i => `<button class="chip" data-unhide="${esc(i.u)}" title="Volver a verla">+ ${raw(i.n)}</button>`).join('')}</div></details>` : '';
 }
 
+function keepHtml() {
+  const l = keepers(catalog.items, ctx.byId, u => store.status(u), store.next().hidden);
+  if (!l.length) return '<div class="empty">Nada de lo que tienes marcado sirve para construir algo que te falte.</div>';
+  return `<p class="hint">Estas armas tuyas se usan para construir otras que no tienes. Súbelas a su rango máximo antes de usarlas: al construir se gastan.</p>
+    <div class="nx-list">${l.map(k => row(k.i, `<small><span>Sirve para</span> ${k.into.map(x => `<button class="link" data-open="${esc(x.i.u)}">${raw(x.i.n + (x.q > 1 ? ` (×${x.q})` : ''))}</button>`).join(' · ')}</small>`)).join('')}</div>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
@@ -131,7 +138,8 @@ function getHtml() {
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   const open = el.querySelector('.nx-hidden')?.open;
-  el.innerHTML = getHtml();
+  const TABS = { get: ['Conseguir', getHtml], keep: ['No lo vendas', keepHtml] };
+  el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${l}</button>`).join('')}</div>${TABS[nui.tab][1]()}`;
   if (open && el.querySelector('.nx-hidden')) el.querySelector('.nx-hidden').open = true;
 }
 
@@ -151,6 +159,7 @@ export function bindNext(el, h) {
       if (d.ncat) { nui.cat = d.ncat; nui.n = PAGE; return h.refresh(); }
       if (d.nohide) { store.setNext({ hidden: [...new Set([...store.next().hidden, d.nohide])] }); h.toast('Quitada. Está abajo por si la quieres de vuelta.'); return h.refresh(); }
       if (d.unhide) { store.setNext({ hidden: store.next().hidden.filter(u => u !== d.unhide) }); return h.refresh(); }
+      if (d.ntab) { nui.tab = d.ntab; return h.refresh(); }
     }
     const o = e.target.closest('[data-open]');
     if (o) h.open(o.dataset.open);

@@ -73,3 +73,18 @@ export function almost(items, get) {
   }).filter(x => ['none', 'want'].includes(x.st) && x.got > 0 && x.got * 2 >= x.total)
     .sort((a, b) => a.miss.length - b.miss.length || b.got - a.got || a.i.n.localeCompare(b.i.n));
 }
+
+/** Lo que tienes y sirve para construir algo que todavía no tienes: [{i, into: [{i, q}]}]. */
+export function keepers(items, byId, status, hidden = []) {
+  const out = new Map();
+  for (const y of items) {
+    if (['owned', 'building'].includes(status(y.u)) || hidden.includes(y.u)) continue;
+    for (const p of y.parts) {
+      if (!byId.has(p.u) || status(p.u) !== 'owned') continue;
+      const k = out.get(p.u) || { i: byId.get(p.u), into: [] }, e = k.into.find(x => x.i === y);
+      if (e) e.q += p.q; else k.into.push({ i: y, q: p.q });
+      out.set(p.u, k);
+    }
+  }
+  return [...out.values()].sort((a, b) => b.into.length - a.into.length || a.i.n.localeCompare(b.i.n));
+}

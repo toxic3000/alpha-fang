@@ -50,3 +50,11 @@ test('ya casi lo tienes: la mitad de las piezas, sin contar recursos', () => {
 test('lo que quitaste no se recomienda', () => {
   assert.ok(!core.recommend(all, { status: () => 'none', hidden: [item('Hek').u] }).includes(a('Hek')));
 });
+
+test('no lo vendas: el Bronco sirve para el Akbronco', () => {
+  const own = new Set([item('Bronco').u]), st = u => (own.has(u) ? 'owned' : 'none');
+  const k = core.keepers(items, byId, st);
+  assert.deepEqual(k.map(x => [x.i.n, x.into.map(y => [y.i.n, y.q])]), [['Bronco', [['Akbronco', 2]]]]);
+  own.add(item('Akbronco').u);
+  assert.ok(!core.keepers(items, byId, st).some(x => x.i.n === 'Bronco'));
+});

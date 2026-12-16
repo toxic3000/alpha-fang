@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.3.7 — No lo vendas
+
+- Avisa qué armas tuyas sirven para construir otras que no tienes.
+
 ## Versión 0.3.6 — Quita lo que no te interesa
 
 - El ✕ quita una recomendación: porque no te interesa o porque ya la subiste y la vendiste.
