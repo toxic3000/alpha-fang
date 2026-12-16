@@ -64,3 +64,12 @@ export function pathToNext(recs, r, xp = null) {
   for (const a of recs) { if (sum >= need) break; take.push(a); sum += a.pts; }
   return { need, take, sum, enough: sum >= need };
 }
+
+/** Objetos con la mitad o más de sus piezas ya marcadas. Los recursos no cuentan como piezas. */
+export function almost(items, get) {
+  return items.map(i => {
+    const s = get(i.u), need = i.parts.filter(p => !p.res), miss = need.filter(p => !s.parts?.[p.u]);
+    return { i, st: s.st || 'none', miss, got: need.length - miss.length, total: need.length };
+  }).filter(x => ['none', 'want'].includes(x.st) && x.got > 0 && x.got * 2 >= x.total)
+    .sort((a, b) => a.miss.length - b.miss.length || b.got - a.got || a.i.n.localeCompare(b.i.n));
+}

@@ -38,3 +38,11 @@ test('camino al siguiente rango', () => {
   assert.equal(core.pathToNext(r, 1, 4000).need, 6000);
   assert.equal(core.pathToNext([], 1).enough, false);
 });
+
+test('ya casi lo tienes: la mitad de las piezas, sin contar recursos', () => {
+  const i = item('Rhino'), need = i.parts.filter(p => !p.res);
+  const get = n => u => (u === i.u ? { st: 'want', parts: Object.fromEntries(need.slice(0, n).map(p => [p.u, true])) } : {});
+  assert.equal(core.almost(items, get(1)).length, 0);
+  const r = core.almost(items, get(3));
+  assert.deepEqual([r.length, r[0].got, r[0].total, r[0].miss.length], [1, 3, 4, 1]);
+});

@@ -4,7 +4,7 @@ import { relicByName } from './relics.js';
 import { missionName } from './world.js';
 import { masteryPoints, rankFromXp, rankName } from './mastery.js';
 import { lang, locale } from './i18n.js';
-import { analyze, recommend, canRecommend, pathToNext } from './next-core.js';
+import { analyze, recommend, canRecommend, pathToNext, almost } from './next-core.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -95,6 +95,16 @@ function filterHtml() {
     <div class="filters"><select id="nx-way" aria-label="Cómo se consigue">${Object.entries(WAYS).map(([k, l]) => `<option value="${k}" ${nui.way === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>`;
 }
 
+const isVault = d => (relicByName(d.l.replace(/ Relic$/, ''))?.v ? 1 : 0);
+const bestPlace = p => [...p.d].sort((a, b) => isVault(a) - isVault(b) || b.c - a.c)[0]?.l.replace(/ Relic$/, '');
+function almostHtml() {
+  const l = almost(catalog.items, u => store.get(u));
+  if (!l.length) return '';
+  return `<section><h2>Ya casi lo tienes</h2><div class="nx-list">${l.slice(0, 6).map(x => row(x.i, `<small>${x.miss.length
+    ? `<span>Te falta</span> ${x.miss.slice(0, 3).map(p => { const b = bestPlace(p); return raw(p.fn + (b ? ` (${place(b)})` : '')); }).join(' · ')}`
+    : '<span>Ya tienes todas las piezas: constrúyelo en la fundición.</span>'}</small>`, `<b>${x.got} de ${x.total}</b>`)).join('')}</div></section>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
@@ -102,6 +112,7 @@ function getHtml() {
   const few = catalog.items.filter(i => store.status(i.u) === 'owned').length < 5;
   return `${few ? '<div class="nx-first"><span><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
     ${rankHtml()}
+    ${almostHtml()}
     ${pathHtml(recs)}
     <h2>Lo más fácil de conseguir</h2>
     ${filterHtml()}
