@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.3.1 — Qué sigue
+
+- Nueva sección Qué sigue: lo que te conviene conseguir, de lo más fácil a lo más difícil, y cómo se consigue.
+- Solo recomienda lo que puedes conseguir por tu cuenta: deja fuera lo de la bóveda, Baro, liches y eventos.
+- Distingue entre plano del mercado del juego, laboratorios del clan, misiones, aventuras, reliquias y reputación.
+
 ## Versión 0.3.0 — Rutina completa
 
 - Cierra la Rutina: revisada completa en español y en inglés.

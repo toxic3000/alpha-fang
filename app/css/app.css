@@ -524,3 +524,18 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .rt-head b { font-size: 13px; color: var(--muted); }
 .rt-head b.all { color: var(--accent); }
 .rt-bar { margin-top: 8px; }
+
+/* Qué sigue */
+.nx-first { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; margin-bottom: 16px; border-radius: 12px; border: 1px solid var(--accent); background: var(--a-soft); }
+.nx-first small { display: block; color: var(--muted); }
+.nx-first .btn { flex: none; }
+.nx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.nx-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; transition: border-color var(--speed); }
+.nx-row:hover { border-color: var(--accent); }
+.nx-row > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.nx-row > div:not(.nx-act) { flex: 1; min-width: 0; }
+.nx-row small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.nx-row .nx-meta { margin-top: 3px; opacity: .8; }
+.nx-name { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; cursor: pointer; }
+.nx-act { flex: none; display: flex; align-items: center; gap: 6px; }
+@media (max-width: 1000px) { .nx-list { grid-template-columns: 1fr; } }

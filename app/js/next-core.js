@@ -1,0 +1,58 @@
+// Qué sigue: con qué facilidad se consigue cada cosa. Sin pantalla, para poder probarlo aparte.
+import { masteryPoints } from './mastery.js';
+
+const isRelic = l => / Relic$/.test(l);
+const isBp = p => (p.en || p.n) === 'Blueprint';
+// Esfuerzo base de cada forma; a eso se le suman los intentos que pide la probabilidad de cada pieza.
+const BASE = { market: 0, dojo: 20, mission: 25, quest: 40, relic: 60, vendor: 90 };
+const ORDER = ['market', 'dojo', 'mission', 'quest', 'relic', 'vendor'];
+
+// Los datos del juego mezclan misiones con compras y eventos. Aquí se separan.
+const EVENT = /^(Operational Supply|Operation: |Fomorian|Galleon Of Ghouls|Ghoul |Duviri Murmur|Wolf Of Saturn|Razorback|Conclave|Cephalon Simaris, Unlock through Daily Tribute)/;
+const QUEST = /^Cephalon Simaris, (Complete|Unlock through) /;
+const SHOP = /^(New Loka|Steel Meridian|Red Veil|Arbiters of Hexis|The Perrin Sequence|Cephalon Suda|Cephalon Simaris|NecraLoid|Solaris United|The Holdfasts|Entrati|Kahl's Garrison|Ventkids|Vox Solaris|The Quills|Ostron|Necraloid|Cavia|The Hex)( \([^)]+\))?(,|$)/;
+export const placeKind = l => (EVENT.test(l) ? 'event' : QUEST.test(l) ? 'quest' : SHOP.test(l) ? 'shop' : 'mission');
+
+/**
+ * Cómo se consigue un objeto. ctx: {where, byId, relic(nombre)}.
+ * way: market | dojo | mission | quest | relic | vendor (recomendable) · vault | baro | lich | sister | zaw | other (no depende solo de ti, o no se sabe).
+ */
+export function analyze(i, ctx) {
+  const w = ctx.where[i.u] || [], ways = new Set(), places = [], relics = [], shops = [], uses = [];
+  let cost = 0, vault = false, unknown = false;
+  // Lo que se compra ya hecho no tiene piezas: cuenta de dónde sale el objeto.
+  for (const p of i.parts.length || w[0] ? i.parts : [{ u: '', n: '', d: i.d || [] }]) {
+    if (ctx.byId.has(p.u)) { uses.push(p.u); continue; }
+    if (p.res) continue;
+    const rel = p.d.filter(d => isRelic(d.l)), mis = p.d.filter(d => !isRelic(d.l) && placeKind(d.l) === 'mission');
+    const quest = p.d.some(d => placeKind(d.l) === 'quest'), shop = p.d.find(d => placeKind(d.l) === 'shop');
+    if (rel.length) {
+      const now = rel.filter(d => { const r = ctx.relic(d.l.replace(/ Relic$/, '')); return r && !r.v; }).sort((a, b) => b.c - a.c)[0];
+      if (!now) { vault = true; continue; }
+      ways.add('relic'); relics.push(now.l.replace(/ Relic$/, '')); cost += 100 / now.c;
+    } else if (mis.length) {
+      const best = mis.reduce((a, b) => (b.c > a.c ? b : a));
+      ways.add('mission'); places.push(best.l); cost += 100 / best.c;
+    } else if (w[0] === 'dojo' || w[0] === 'vendor' || (w[0] === 'market' && isBp(p))) ways.add(w[0]);
+    else if (quest) ways.add('quest');
+    else if (shop) { ways.add('vendor'); shops.push(shop.l.split(/ \(|,/)[0]); }
+    else unknown = true;
+  }
+  if (!i.parts.length && w[0] === 'vendor') ways.add('vendor');
+  // Hecho solo de recursos o de otras armas: cuenta de dónde sale el plano.
+  if (!ways.size && !vault && i.parts.length && ['market', 'dojo', 'vendor'].includes(w[0])) ways.add(w[0]);
+  if (!ways.size) unknown = true;
+  const way = vault ? 'vault' : unknown ? (['baro', 'lich', 'sister', 'zaw'].includes(w[0]) ? w[0] : 'other') : ORDER.filter(k => ways.has(k)).pop();
+  const pts = masteryPoints(i);
+  return {
+    i, way, ways, w, places: [...new Set(places)], relics: [...new Set(relics)], shops: [...new Set(shops)], uses: [...new Set(uses)], pts,
+    score: (BASE[way] + cost + uses.length * 15 + (i.c === 'archwing' ? 25 : 10)) * 3000 / pts,
+  };
+}
+export const canRecommend = a => a.way in BASE;
+
+/** Lo que conviene conseguir, del menor esfuerzo por punto de maestría al mayor. */
+export function recommend(list, { status }) {
+  return list.filter(a => canRecommend(a) && status(a.i.u) === 'none')
+    .sort((a, b) => a.score - b.score || a.i.mr - b.i.mr || a.i.n.localeCompare(b.i.n));
+}

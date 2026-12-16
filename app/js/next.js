@@ -1,0 +1,100 @@
+// Qué sigue: qué te conviene conseguir o hacer después, según lo que marcaste.
+import { store } from './store.js';
+import { relicByName } from './relics.js';
+import { missionName } from './world.js';
+import { lang, locale } from './i18n.js';
+import { analyze, recommend, canRecommend } from './next-core.js';
+
+const IMG = 'https://cdn.warframestat.us/img/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => n.toLocaleString(locale());
+const pic = i => `<img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const raw = s => `<span data-no-tr>${esc(s)}</span>`;
+
+const PLANET = { Mercury: 'Mercurio', Earth: 'Tierra', Mars: 'Marte', Phobos: 'Fobos', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Void: 'Vacío', 'Kuva Fortress': 'Fortaleza Kuva' };
+const VENDOR = {
+  nightcap: 'Lo vende Nightcap, en Fortuna', saya: 'Lo vende Saya, en Cetus', glast: 'Lo vende Ergo Glast, en un repetidor', chipper: 'Lo vende Chipper, en el Campamento del Viajero',
+  eleanor: 'Lo vende Eleanor, en Höllvania', hollvania: 'Se compra en Höllvania', otak: 'Lo vende Otak, en Deimos', ordis: 'Lo vende Ordis, en el repetidor Larunda', sanctum: 'Se compra en el Sanctum Anatomica, en Deimos',
+  yonta: 'Lo vende Yonta, en el Zariman', acrithis: 'Lo vende Acrithis, en Duviri', cathedrale: 'Se compra en La Cathédrale', hunhow: 'Lo vende Hunhow', melica: 'Lo vende Melica', zorba: 'Lo vende Zorba',
+  standing: 'Se compra con reputación de su facción',
+};
+const SPECIAL = { vault: 'En la bóveda: cómpralo a otro jugador', baro: "Lo trae Baro Ki'Teer de vez en cuando", lich: 'De un Lich de Kuva', sister: 'De una Hermana de Parvos', zaw: 'Se arma con Hok, en Cetus', other: 'No tengo el dato seguro: puede ser de un evento, una aventura o la tienda del juego' };
+
+/** «Venus/Fossa (Assassination)» → «Fossa, Venus · Asesinato». En inglés se deja como viene. */
+function place(l) {
+  if (lang !== 'es') return l;
+  const [, where, type, rot] = /^(.*?)(?: \(([^)]+)\))?(?:, Rotation (\w))?$/.exec(l), [planet, node] = where.split('/');
+  const b = /^Level +(\d+) - (\d+) .*Bounty$/.exec(type || '');
+  return (node ? `${missionName(node)}, ${PLANET[planet] || planet}` : where) + (b ? ` · contrato de nivel ${b[1]} a ${b[2]}` : type ? ` · ${type === 'Steel Path' ? 'Camino de Acero' : missionName(type)}` : '') + (rot ? ` (rotación ${rot})` : '');
+}
+
+let ctx = null, all = [], catalog = null;
+export async function indexNext(c) {
+  catalog = c;
+  let where = ctx?.where;
+  try { where ??= await (await fetch('data/where.json')).json(); } catch { where = {}; }
+  if (catalog !== c) return;   // llegó otro catálogo mientras tanto
+  ctx = { where, byId: new Map(c.items.map(i => [i.u, i])), relic: relicByName };
+  all = c.items.map(i => analyze(i, ctx));
+}
+
+/** Cómo se consigue, en una frase con pedazos separados por puntos. */
+function how(a) {
+  if (a.way in SPECIAL) return `<span>${SPECIAL[a.way]}</span>`;
+  const out = [];
+  if (a.ways.has('market')) out.push(`<span>${`Plano en el mercado del juego: ${num(a.w[1])} créditos`}</span>`);
+  if (a.ways.has('dojo')) out.push('<span>Plano en los laboratorios de tu clan</span>');
+  if (a.ways.has('quest')) out.push("<span>Se consigue en su aventura; después lo vende Céfalon Simaris</span>");
+  if (a.shops.length) out.push(`<span>Con reputación de</span> ${raw(a.shops.slice(0, 3).join(', '))}`);
+  else if (a.ways.has('vendor')) out.push(`<span>${VENDOR[a.w[1]]}</span>`);
+  out.push(...a.places.slice(0, 2).map(l => raw(place(l))));
+  if (a.places.length > 2) out.push('<span>y más lugares en su ficha</span>');
+  if (a.relics.length) out.push(`<span>Reliquias</span> ${raw(a.relics.slice(0, 4).join(', '))}`);
+  if (a.uses.length) out.push(`<span>Necesita</span> ${raw(a.uses.map(u => ctx.byId.get(u).n).join(', '))}`);
+  return out.join(' · ');
+}
+
+const PAGE = 12;
+const nui = { n: PAGE };
+const opts = () => ({ status: u => store.status(u) });
+
+const row = (i, body, side = '') => `<article class="nx-row" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
+
+function recRow(a) {
+  const u = esc(a.i.u);
+  return row(a.i, `<small>${how(a)}</small><small class="nx-meta"><span>${`${num(a.pts)} puntos de maestría`}</span>${a.i.mr ? ` · <span>${`pide rango ${a.i.mr}`}</span>` : ''}</small>`,
+    `<button class="btn small" data-want="${u}">Me falta</button><button class="btn small ghost" data-own="${u}">Lo tengo</button>`);
+}
+
+function getHtml() {
+  const recs = recommend(all, opts());
+  const list = recs;
+  const rest = all.filter(a => !canRecommend(a) && store.status(a.i.u) === 'none').length;
+  const few = catalog.items.filter(i => store.status(i.u) === 'owned').length < 5;
+  return `${few ? '<div class="nx-first"><span><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
+    <h2>Lo más fácil de conseguir</h2>
+    ${list.length ? `<div class="nx-list">${list.slice(0, nui.n).map(recRow).join('')}</div>` : '<div class="empty">No queda nada aquí que puedas conseguir por tu cuenta.</div>'}
+    ${list.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(list.length - nui.n)}`}</button>` : ''}
+    <p class="hint small">Primero lo que da más maestría con menos esfuerzo: planos de créditos, luego clan, misiones, aventuras, reliquias y reputación. No toma en cuenta cuántos recursos tienes.</p>
+    ${rest ? `<p class="hint small">${`Quedan fuera ${num(rest)} que están en la bóveda o dependen de Baro, un lich, un evento o algo que no tengo seguro.`}</p>` : ''}`;
+}
+
+export function renderNext(el) {
+  if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
+  el.innerHTML = getHtml();
+}
+
+/** h: {toast, refresh, open(u), collect()} */
+export function bindNext(el, h) {
+  el.addEventListener('click', e => {
+    const d = e.target.closest('button')?.dataset;
+    if (d) {
+      if (d.want) { store.patch(d.want, { st: 'want' }); h.toast('Agregado a Mis metas'); return h.refresh(); }
+      if (d.own) { store.patch(d.own, { st: 'owned' }); h.toast('Agregado a tu colección'); return h.refresh(); }
+      if ('more' in d) { nui.n += PAGE; return h.refresh(); }
+      if ('collect' in d) return h.collect();
+    }
+    const o = e.target.closest('[data-open]');
+    if (o) h.open(o.dataset.open);
+  });
+}

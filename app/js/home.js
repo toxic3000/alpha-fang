@@ -79,6 +79,7 @@ export function todayTips(catalog) {
     tips.push({ ico: '⧗', jump: 'goals', title: 'Ya tienes todas las piezas de tus metas', sub: 'Ve a Mis metas y empieza a construir en la fundición.' });
   }
 
+
   // 5. Baro Ki'Teer.
   const baro = world.data?.voidTrader;
   if (baro && Date.parse(baro.activation) <= now && Date.parse(baro.expiry) > now) tips.push({ ico: '◐', jump: 'world',

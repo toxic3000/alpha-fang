@@ -15,6 +15,7 @@ import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending } from './routine.js';
+import { indexNext, renderNext, bindNext } from './next.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -55,6 +56,7 @@ function useCatalog(c) {
   indexBuilds(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
+  indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); });
 }
 async function load() { useCatalog(await localizeCatalog(await loadCatalog())); }
 
@@ -249,6 +251,7 @@ function refresh() {
   renderTotals();
   if (ui.view === 'home') renderHome($('#home'), catalog);
   if (ui.view === 'routine') renderRoutine($('#routine'));
+  if (ui.view === 'next') renderNext($('#next'));
   if (ui.view === 'arsenal') renderGrid();
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
@@ -617,6 +620,7 @@ function bind() {
     toast(n === 1 ? 'Deshecho: 1 objeto volvió a como estaba' : `Deshecho: ${n} objetos volvieron a como estaban`);
   });
   bindRoutine($('#routine'), { toast, refresh, repaint: () => { if (ui.view === 'routine') renderRoutine($('#routine')); } });
+  bindNext($('#next'), { toast, refresh, open: openDrawer, collect: openCollect });
   bindCollect({ toast, refresh: () => { refresh(); renderMulti(); } });
   $('#collect-open').addEventListener('click', openCollect);
   $('#welcome-collect').addEventListener('click', () => { closeWelcome('arsenal'); openCollect(); });

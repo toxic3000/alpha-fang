@@ -1,0 +1,27 @@
+// Qué sigue: de dónde sale cada cosa y en qué orden se recomienda, con el catálogo real.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as core from '../app/js/next-core.js';
+
+const J = f => JSON.parse(fs.readFileSync(new URL('../app/data/' + f, import.meta.url), 'utf8'));
+const cat = J('catalog.json'), where = J('where.json');
+const items = cat.items.filter(i => !/Doppelganger/.test(i.u));
+const byId = new Map(items.map(i => [i.u, i])), rel = new Map(cat.relics.map(r => [r.n, r]));
+const all = items.map(i => core.analyze(i, { where, byId, relic: n => rel.get(n) }));
+const item = n => items.find(i => i.n === n), a = n => all.find(x => x.i.n === n);
+
+test('de dónde sale cada cosa', () => {
+  const want = { Hek: 'market', Ignis: 'dojo', Volt: 'dojo', Caustacyst: 'dojo', Rhino: 'mission', 'Prisma Gorgon': 'baro', 'Kuva Bramma': 'lich', 'Soma Prime': 'vault', 'Excalibur Prime': 'other', Balla: 'zaw', 'Tenet Envoy': 'sister', Limbo: 'quest', Baruuk: 'vendor', 'Vaykor Hek': 'vendor', Machete: 'other', Strun: 'other' };
+  for (const [n, w] of Object.entries(want)) assert.equal(a(n).way, w, n);
+  assert.deepEqual(a('Rhino').places, ['Venus/Fossa (Assassination)']);
+  assert.ok(a('Rhino').ways.has('market'));
+  assert.deepEqual(a('Akbronco').uses, [item('Bronco').u]);
+});
+test('lo recomendado siempre se puede conseguir, y va de fácil a difícil', () => {
+  const r = core.recommend(all, { status: () => 'none' });
+  assert.ok(r.length > 200);
+  for (const x of r) { assert.ok(core.canRecommend(x)); assert.ok(Number.isFinite(x.score), x.i.n); assert.ok(x.relics.every(n => rel.get(n) && !rel.get(n).v), x.i.n); }
+  for (let k = 1; k < r.length; k++) assert.ok(r[k - 1].score <= r[k].score);
+  assert.ok(!core.recommend(all, { status: u => (u === item('Hek').u ? 'owned' : 'none') }).includes(a('Hek')));
+});
