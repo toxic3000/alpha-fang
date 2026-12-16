@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.3.9 — La historia en orden
+
+- La historia principal en el orden en que se juega, para palomear.
+- Las aventuras aparte que dan acceso a un warframe.
+
 ## Versión 0.3.8 — Un viaje, varias piezas
 
 - Las misiones donde caen varias piezas de lo que te falta. Primero las que ayudan a tus metas.

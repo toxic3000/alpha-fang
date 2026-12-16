@@ -5,6 +5,7 @@ import { missionName } from './world.js';
 import { masteryPoints, rankFromXp, rankName } from './mastery.js';
 import { lang, locale } from './i18n.js';
 import { analyze, recommend, canRecommend, pathToNext, almost, keepers, trips } from './next-core.js';
+import { STORY, SIDE } from './next-data.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -126,6 +127,17 @@ function tripsHtml() {
       ${x.parts.length > 6 ? `<small>${`y ${x.parts.length - 6} más`}</small>` : ''}</div><div class="nx-act"><b>${`${x.parts.length} piezas`}</b></div></article>`).join('')}</div>`;
 }
 
+const questRow = ([es, en, gives], k, done, here) => `<div class="rt-row ${done ? 'done' : ''} ${here ? 'here' : ''}"><label><input type="checkbox" data-quest="${esc(en)}" ${done ? 'checked' : ''}>
+  <span><b data-no-tr>${k ? k + '. ' : ''}${esc(lang === 'es' ? es : en)}</b>${gives ? `<small><span>Da acceso a</span> ${raw(gives)}</small>` : ''}</span></label>
+  ${here ? '<span class="tag meta">Sigue esta</span>' : k && !done ? `<button class="link nx-here" data-here="${k}">Voy aquí</button>` : ''}</div>`;
+function storyHtml() {
+  const done = new Set(store.next().quests), at = STORY.findIndex(q => !done.has(q[1])), n = STORY.filter(q => done.has(q[1])).length;
+  return `<div class="rt-head"><h2>Historia principal</h2><b class="${n === STORY.length ? 'all' : ''}">${n} de ${STORY.length}</b></div><div class="bar rt-bar"><div class="bar-fill" style="width:${n / STORY.length * 100}%"></div></div>
+    <p class="hint">¿Ya llevas camino? Toca «Voy aquí» en la aventura que te toca y las anteriores quedan hechas.</p>
+    <div class="rt-list">${STORY.map((q, k) => questRow(q, k + 1, done.has(q[1]), k === at)).join('')}</div>
+    <div class="rt-head"><h2>Aventuras aparte que dan un warframe</h2></div><div class="rt-list">${SIDE.map(q => questRow(q, 0, done.has(q[1]))).join('')}</div>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
@@ -147,7 +159,7 @@ function getHtml() {
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   const open = el.querySelector('.nx-hidden')?.open;
-  const TABS = { get: ['Conseguir', getHtml], trips: ['Un viaje, varias piezas', tripsHtml], keep: ['No lo vendas', keepHtml] };
+  const TABS = { get: ['Conseguir', getHtml], trips: ['Un viaje, varias piezas', tripsHtml], keep: ['No lo vendas', keepHtml], story: ['Historia', storyHtml] };
   el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${l}</button>`).join('')}</div>${TABS[nui.tab][1]()}`;
   if (open && el.querySelector('.nx-hidden')) el.querySelector('.nx-hidden').open = true;
 }
@@ -157,6 +169,8 @@ export function bindNext(el, h) {
   el.addEventListener('change', e => {
     if (e.target.id === 'nx-rank') { store.setSetting('mr', e.target.value === '' ? null : Number(e.target.value)); nui.n = PAGE; h.refresh(); }
     if (e.target.id === 'nx-way') { nui.way = e.target.value; nui.n = PAGE; h.refresh(); }
+    const q = e.target.dataset.quest;
+    if (q) { const l = store.next().quests.filter(x => x !== q); store.setNext({ quests: e.target.checked ? [...l, q] : l }); h.refresh(); }
   });
   el.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset;
@@ -169,6 +183,7 @@ export function bindNext(el, h) {
       if (d.nohide) { store.setNext({ hidden: [...new Set([...store.next().hidden, d.nohide])] }); h.toast('Quitada. Está abajo por si la quieres de vuelta.'); return h.refresh(); }
       if (d.unhide) { store.setNext({ hidden: store.next().hidden.filter(u => u !== d.unhide) }); return h.refresh(); }
       if (d.ntab) { nui.tab = d.ntab; return h.refresh(); }
+      if (d.here) { const before = STORY.slice(0, d.here - 1).map(q => q[1]); store.setNext({ quests: [...new Set([...store.next().quests, ...before])] }); h.toast('Listo, sigues desde aquí'); return h.refresh(); }
     }
     const o = e.target.closest('[data-open]');
     if (o) h.open(o.dataset.open);

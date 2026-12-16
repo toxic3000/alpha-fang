@@ -555,3 +555,6 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .nx-trip { align-items: flex-start; cursor: default; }
 .nx-trip ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; }
 .nx-trip em { color: var(--muted); font-style: normal; font-size: 12px; }
+.rt-row.here { border-color: var(--accent); }
+.rt-row > .tag { margin-right: 12px; }
+.nx-here { margin-right: 10px; flex: none; opacity: .6; }
