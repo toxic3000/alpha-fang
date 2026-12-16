@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.3.2 — Tu rango de maestría
+
+- Di tu rango en Qué sigue y verás solo lo que ya puedes usar.
+
 ## Versión 0.3.1 — Qué sigue
 
 - Nueva sección Qué sigue: lo que te conviene conseguir, de lo más fácil a lo más difícil, y cómo se consigue.

@@ -2,6 +2,7 @@
 import { store } from './store.js';
 import { relicByName } from './relics.js';
 import { missionName } from './world.js';
+import { rankName } from './mastery.js';
 import { lang, locale } from './i18n.js';
 import { analyze, recommend, canRecommend } from './next-core.js';
 
@@ -56,7 +57,10 @@ function how(a) {
 
 const PAGE = 12;
 const nui = { n: PAGE };
-const opts = () => ({ status: u => store.status(u) });
+
+/** Tu rango: el que escribiste, o null si no lo has dicho. */
+const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
+const opts = () => ({ status: u => store.status(u), rank: myRank() });
 
 const row = (i, body, side = '') => `<article class="nx-row" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
 
@@ -66,12 +70,19 @@ function recRow(a) {
     `<button class="btn small" data-want="${u}">Me falta</button><button class="btn small ghost" data-own="${u}">Lo tengo</button>`);
 }
 
+function rankHtml() {
+  const r = myRank();
+  return `<div class="nx-rank"><label><span>Mi rango de maestría</span> <select id="nx-rank"><option value="">Sin decir</option>${Array.from({ length: 36 }, (_, k) => `<option value="${k}" ${r === k ? 'selected' : ''}>${rankName(k)}</option>`).join('')}</select></label>
+    <span>${r == null ? 'Dilo y verás solo lo que ya puedes usar.' : 'Ves solo lo que ya puedes usar.'}</span></div>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs;
   const rest = all.filter(a => !canRecommend(a) && store.status(a.i.u) === 'none').length;
   const few = catalog.items.filter(i => store.status(i.u) === 'owned').length < 5;
   return `${few ? '<div class="nx-first"><span><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
+    ${rankHtml()}
     <h2>Lo más fácil de conseguir</h2>
     ${list.length ? `<div class="nx-list">${list.slice(0, nui.n).map(recRow).join('')}</div>` : '<div class="empty">No queda nada aquí que puedas conseguir por tu cuenta.</div>'}
     ${list.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(list.length - nui.n)}`}</button>` : ''}
@@ -86,6 +97,9 @@ export function renderNext(el) {
 
 /** h: {toast, refresh, open(u), collect()} */
 export function bindNext(el, h) {
+  el.addEventListener('change', e => {
+    if (e.target.id === 'nx-rank') { store.setSetting('mr', e.target.value === '' ? null : Number(e.target.value)); nui.n = PAGE; h.refresh(); }
+  });
   el.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset;
     if (d) {

@@ -25,3 +25,7 @@ test('lo recomendado siempre se puede conseguir, y va de fácil a difícil', () 
   for (let k = 1; k < r.length; k++) assert.ok(r[k - 1].score <= r[k].score);
   assert.ok(!core.recommend(all, { status: u => (u === item('Hek').u ? 'owned' : 'none') }).includes(a('Hek')));
 });
+
+test('respeta tu rango', () => {
+  assert.ok(core.recommend(all, { status: () => 'none', rank: 3 }).every(x => x.i.mr <= 3));
+});

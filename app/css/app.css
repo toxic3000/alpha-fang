@@ -539,3 +539,5 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .nx-name { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; cursor: pointer; }
 .nx-act { flex: none; display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1000px) { .nx-list { grid-template-columns: 1fr; } }
+.nx-rank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; color: var(--muted); font-size: 13px; }
+.nx-rank select { margin-left: 6px; color: var(--text); }
