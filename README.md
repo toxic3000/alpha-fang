@@ -4,6 +4,16 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.1.3 — Lector confiable
+
+- **Señales de EE.log corregidas** con registros reales de partidas. La 0.1.1 y la 0.1.2 tomaban «Got rewards» como que ya habías elegido, cuando es que la pantalla se abrió.
+- **Lo que soltó tu reliquia sale del registro**, sin depender de leer la pantalla. Si juegas solo, queda registrado al momento; en escuadrón aparece señalado como «tu reliquia».
+- **En escuadrón** Alpha Fang espera a que termine el tiempo para elegir y solo marca una pieza si pudo leer todas las recompensas y una sola es de tus metas.
+- **Fin de misión:** usa la señal correcta, empieza a leer al segundo (la pantalla dura entre 10 y 17 s) y ya no confunde el menú de la nave con una misión abandonada.
+- Si otra ventana tapa a Warframe, no lee nada; así no marca piezas que vio en otra parte.
+- El aviso ahora dice dónde deshacer: en «Mis metas».
+- Pruebas: `node --test tools/*.test.mjs` y `cargo test` (con `ALPHAFANG_REAL_LOG=<EE.log>` recorre un registro completo).
+
 ## Versión 0.1.2 — Recompensas de fin de misión
 
 - Al terminar una misión (EE.log avisa cuando extraes), Alpha Fang lee la pantalla de fin de misión con el OCR de Windows durante un minuto y marca solas las piezas de tus metas que aparezcan ahí. Te avisa y se puede deshacer.

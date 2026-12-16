@@ -10,7 +10,7 @@ import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { resetOcrIndex } from './ocr-match.js';
-import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
+import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
@@ -364,6 +364,7 @@ function bind() {
     const b = e.target.closest('[data-rp], [data-rn]');
     if (b) {
       const name = recordReward(catalog, b.dataset.ru, b.dataset.rp, b.dataset.rn);
+      seen.done = true;   // ya elegiste tú: no se marca nada solo
       reward.close();
       if (name) toast(`Marcado: ${name}`);
       refresh(); return;
@@ -385,18 +386,27 @@ function bind() {
     else el.textContent = 'Encendido: leyendo EE.log.' + (reader.lastScreen ? ` Última pantalla de recompensas: ${new Date(reader.lastScreen).toLocaleTimeString(locale())}.` : ' Esperando una fisura.') + (reader.lastMission ? ` Última misión terminada: ${new Date(reader.lastMission).toLocaleTimeString(locale())}.` : '');
   };
   const ocrOn = () => store.setting('ocr') !== false;
-  const onScreen = () => {
+  // Se abrió la pantalla de recompensas (hay unos 15 s para elegir).
+  const onScreen = round => {
+    const s = sureReward(catalog, round);
+    if (s) {                                  // jugando solo: EE.log ya dice qué te tocó
+      const name = recordReward(catalog, s.i?.u, s.p?.u, s.p ? null : s.n);
+      toast(`Te salió ${name}`);
+      notify('Alpha Fang', `Te salió ${name}. Ya quedó en tu historial.`);
+      refresh(); return;
+    }
+    scanScreen(catalog, round, ocrOn() && !round.ended, renderSeen);
     rewardNotify(); openRewardPicker(catalog);
-    if (ocrOn()) scanScreen(catalog, renderSeen);
   };
-  // Al elegir en el juego: si en pantalla había una sola pieza de tus metas, se marca sola.
-  const onPicked = () => {
-    const s = ocrOn() && obviousPick();
+  // Terminó el tiempo para elegir: si en pantalla había una sola pieza de tus metas, se marca sola.
+  const onEnd = round => {
+    const s = ocrOn() && obviousPick(round);
     if (!s) return;
+    seen.done = true;
     const name = recordReward(catalog, s.i.u, s.p.u);
     if (reward.open) reward.close();
     toast(`Marcado: ${name}`);
-    notify('Alpha Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Reliquias.`);
+    notify('Alpha Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Mis metas.`);
     refresh();
   };
   // Fin de misión: si en la pantalla de recompensas sale una pieza que te falta, se marca sola.
@@ -408,13 +418,12 @@ function bind() {
     const names = hits.map(h => recordReward(catalog, h.i.u, h.p.u)).filter(Boolean);
     const list = names.join(', ');
     toast(`Marcado: ${list}`);
-    notify('Alpha Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Reliquias.`);
+    notify('Alpha Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
     refresh();
   };
-  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader(onScreen, eeStatus, onPicked, onMission) : stopReader(); eeStatus(); };
+  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader({ screen: onScreen, end: onEnd, mission: onMission, status: eeStatus }) : stopReader(); eeStatus(); };
   $('#ocr-on').checked = ocrOn();
   $('#ocr-on').addEventListener('change', e => store.setSetting('ocr', e.target.checked));
-  window.__scanTest = () => { openRewardPicker(catalog); return scanScreen(catalog, renderSeen); };   // pruebas
   window.__missionTest = o => scanMission(catalog, o);   // pruebas
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));

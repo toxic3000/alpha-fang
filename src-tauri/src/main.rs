@@ -3,6 +3,7 @@
 
 use tauri_plugin_notification::NotificationExt;
 
+mod eelog;
 #[cfg(windows)]
 mod ocr;
 
@@ -20,7 +21,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.1.2")
+            .set("User-Agent", "AlphaFang/0.1.3")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -98,7 +99,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.1.2")
+            .set("User-Agent", "AlphaFang/0.1.3")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
@@ -158,11 +159,7 @@ async fn eelog_poll(offset: Option<u64>) -> Result<(bool, u64, Vec<String>), Str
         let text = String::from_utf8_lossy(&buf[..=last]);
         let mut events = vec![];
         for line in text.lines() {
-            if line.contains("Relic rewards initialized") { events.push("screen".to_string()); }
-            else if line.contains("ProjectionRewardChoice.lua: Got rewards") { events.push("picked".to_string()); }
-            // Fin de misión: al extraer (o cuando se abre la pantalla de fin de misión) y misión fallida.
-            else if line.contains("EndOfMatch.lua: Mission Failed") || line.contains("TopMenu.lua: Abort") { events.push("failed".to_string()); }
-            else if line.contains("ExtractionTimer.lua: EOM: All players extracting") || line.contains("EndOfMatch.lua: Initialize") { events.push("mission".to_string()); }
+            if let Some(e) = eelog::classify(line) { events.push(e); }
         }
         Ok((true, start + last as u64 + 1, events))
     }).await.map_err(|e| e.to_string())?

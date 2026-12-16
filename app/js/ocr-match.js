@@ -83,16 +83,18 @@ export function matchRewards(catalog, lines) {
 /**
  * Fin de misión: busca en lo que se leyó de la pantalla las piezas que te faltan ({ i, p }).
  * Los nombres salen uno por renglón (a veces partidos en dos), así que se prueba cada renglón y
- * cada par de renglones seguidos. Hace falta que estén todas las palabras de la pieza.
+ * cada renglón junto con el de abajo. Hace falta que estén todas las palabras de la pieza.
  */
 export function matchMissionParts(parts, lines) {
   const ls = lines.map(([text, x, y, w, h]) => ({ text, x, y, w, h })).sort((a, b) => a.y - b.y || a.x - b.x);
   const groups = ls.map(l => tokens(l.text));
   const raw = ls.map(l => norm(l.text));
-  for (let k = 0; k + 1 < ls.length; k++) {
-    const a = ls[k], b = ls[k + 1];
-    if (Math.abs(a.x - b.x) < 0.05 && b.y - (a.y + a.h) < a.h * 1.2) { groups.push([...groups[k], ...groups[k + 1]]); raw.push(raw[k] + ' ' + raw[k + 1]); }
-  }
+  // Cada renglón con el que tiene justo debajo, en su misma columna (los nombres largos se parten en dos).
+  ls.forEach((a, k) => {
+    const j = ls.findIndex((b, n) => n > k && b.y > a.y + a.h * 0.5 && b.y - (a.y + a.h) < a.h * 1.2
+      && (Math.abs(a.x - b.x) < 0.03 || Math.abs(a.x + a.w / 2 - b.x - b.w / 2) < 0.03));
+    if (j > 0) { groups.push([...groups[k], ...groups[j]]); raw.push(raw[k] + ' ' + raw[j]); }
+  });
   const out = [];
   for (const c of parts) {
     const names = [...new Set([c.p.fn, c.p.efn])].map(tokens).filter(t => t.length >= 2);

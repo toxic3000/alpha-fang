@@ -16,6 +16,29 @@ SAFE = re.compile(r"^v2/[A-Za-z0-9_/\-]+$")
 EELOG = Path(os.environ.get("ALPHAFANG_EELOG") or Path(os.environ.get("LOCALAPPDATA", "")) / "Warframe" / "EE.log")
 
 
+def classify(line):
+    """Lo mismo que src-tauri/src/eelog.rs (ahí está qué significa cada evento)."""
+    line = line.rstrip()
+    if "VoidProjections: " in line:
+        rest = line.split("VoidProjections: ", 1)[1]
+        if rest.startswith("OpenVoidProjectionRewardScreen"):
+            return "open"
+        m = re.match(r"[0-9a-f]{18}([0-9a-f]{6}) gets reward (/Lotus/\S+)$", rest)
+        if m:
+            return f"own:{m[1]}:{m[2]}"
+        m = re.search(r" got reward info from [0-9a-f]{18}([0-9a-f]{6})$", rest)
+        return f"info:{m[1]}" if m else None
+    if line.endswith(("Got rewards", "Relic rewards initialized")):
+        return "screen"
+    if line.endswith("Relic reward screen shut down"):
+        return "closed"
+    if line.endswith("GiveMissionRewards. success=true"):
+        return "mission"
+    if line.endswith("EndOfMatch.lua: Mission Failed") or ("TopMenu.lua: Abort" in line and "in hub" not in line):
+        return "failed"
+    return None
+
+
 def eelog_poll(offset):
     """Igual que el comando de Rust: solo lectura y solo devuelve eventos."""
     try:
@@ -33,10 +56,9 @@ def eelog_poll(offset):
         return [True, start, []]
     events = []
     for line in buf[: last + 1].decode("utf-8", "replace").splitlines():
-        if "Relic rewards initialized" in line:
-            events.append("screen")
-        elif "ProjectionRewardChoice.lua: Got rewards" in line:
-            events.append("picked")
+        e = classify(line)
+        if e:
+            events.append(e)
     return [True, start + last + 1, events]
 
 

@@ -1,12 +1,13 @@
-// Recompensas de fisura: el lector de EE.log avisa cuándo sale la pantalla de recompensas
-// y aquí marcas en un clic lo que te salió. EE.log no dice qué objeto tocó: para saberlo, Alpha Fang
-// lee los nombres de la pantalla con el OCR de Windows (si lo dejaste encendido) y te recomienda uno.
+// Recompensas de fisura: el lector de EE.log avisa cuándo sale la pantalla de recompensas y qué soltó
+// tu reliquia. Si juegas solo, eso basta para registrarla. En escuadrón puedes elegir cualquiera de las 4
+// y EE.log no dice cuál: Alpha Fang lee los nombres con el OCR de Windows (si lo dejaste encendido).
 import { store } from './store.js';
 import { hay } from './catalog.js';
 import { eelogPoll, notify, rewardOcr } from './net.js';
 import { matchRewards, matchMissionParts } from './ocr-match.js';
 import { slugSync, priceOf, ensureIndex } from './market.js';
 import { rewardTarget, neededParts } from './relics.js';
+import { createRounds, certain } from './rounds.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -15,19 +16,31 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // ---------- Lector ----------
 export const reader = { on: false, found: null, offset: null, lastScreen: null, timer: null };
 
-export function startReader(onScreen, onStatus, onPicked = () => {}, onMission = () => {}) {
+/** on: { screen(round), end(round), mission(), status() } */
+export function startReader(on) {
   stopReader();
   reader.on = true; reader.offset = null;
+  const rounds = createRounds();
+  const act = {
+    // Las 4 recompensas para elegir no son lo que te salió: se deja de buscar el fin de misión.
+    screen: a => { cancelMissionScan(); reader.lastScreen = Date.now(); on.screen(a.round); },
+    end: a => on.end(a.round),
+    mission: () => on.mission(),
+    failed: cancelMissionScan,
+  };
+  let busy = false;
   const poll = async () => {
+    if (busy) return;
+    busy = true;
+    let events = [];
     try {
-      const [found, off, events] = await eelogPoll(reader.offset);
-      reader.found = found; reader.offset = found ? off : null;
-      if (events.includes('screen')) { reader.lastScreen = Date.now(); onScreen(); }
-      if (events.includes('picked')) onPicked();
-      if (events.includes('failed')) cancelMissionScan();
-      else if (events.includes('mission')) onMission();
+      const [found, off, ev] = await eelogPoll(reader.offset);
+      reader.found = found; reader.offset = found ? off : null; events = ev;
     } catch { reader.found = false; }
-    onStatus();
+    busy = false;
+    if (!reader.on) return;
+    for (const a of rounds.feed(events)) act[a.type](a);
+    on.status();
   };
   poll();
   reader.timer = setInterval(poll, 2000);
@@ -72,30 +85,60 @@ const choiceBtn = ({ i, p, name }) => i ? `
   <button class="pick-reward" data-rn="${esc(name)}"><span class="noimg">⬡</span><span><b>${esc(name)}</b> <em>solo historial</em></span></button>`;
 
 // ---------- Lo que se ve en la pantalla (OCR) ----------
-export const seen = { list: [], at: 0, status: '' };
+export const seen = { list: [], at: 0, status: '', round: null, read: 0, done: false };
 
-/** Lee la pantalla de recompensas, reconoce las 4 recompensas y elige la recomendada. */
-export async function scanScreen(catalog, onUpdate) {
-  seen.list = []; seen.at = Date.now(); seen.status = 'Leyendo tu pantalla…'; onUpdate();
-  let lines = [];
-  for (const wait of [1500, 2500, 3000]) {      // los nombres tardan un momento en aparecer
-    await new Promise(r => setTimeout(r, wait));
-    try { lines = await rewardOcr(); } catch (e) { seen.status = String(e.message || e); onUpdate(); return; }
-    seen.list = matchRewards(catalog, lines);
-    if (seen.list.length >= 2) break;
-  }
+/** La recompensa de EE.log (/Lotus/StoreItems/…) como recompensa del catálogo, o null. */
+function fromLog(catalog, path) {
+  const u = path.replace('/Lotus/StoreItems/', '/Lotus/');
+  for (const r of catalog.relics || []) for (const w of r.r) if (w.u === u) return { u: w.u, n: w.n, en: w.en || w.n, own: true };
+  return null;
+}
+function fill(list) {
   const need = neededParts();
-  try { await ensureIndex(); } catch { /* sin conexión: sin precios */ }
-  for (const s of seen.list) {
+  for (const s of list) {
     const t = rewardTarget(s.u);
     s.i = t?.item; s.p = t && t.item.parts.find(p => p.u === t.part);
     s.need = !!(s.p && need.has(s.p.u));
-    s.slug = slugSync(s.u, s.p ? s.p.efn : (s.en || s.n));
   }
-  seen.status = seen.list.length ? '' : 'No pude leer los nombres. Marca la tuya abajo.';
+  return list;
+}
+
+/** Jugando solo: la recompensa que seguro te tocó. En escuadrón, null. */
+export function sureReward(catalog, round) {
+  const w = certain(round) && fromLog(catalog, round.own[0].path);
+  return w ? fill([w])[0] : null;
+}
+
+/** Junta lo que dice EE.log (tu reliquia) con lo que se lee en la pantalla y elige la recomendada. */
+export async function scanScreen(catalog, round, useOcr, onUpdate) {
+  const own = round.own.map(o => fromLog(catalog, o.path)).filter(Boolean);
+  Object.assign(seen, { list: fill([...own]), at: Date.now(), round, read: 0, done: false, status: useOcr ? 'Leyendo tu pantalla…' : '' });
   pickBest(); onUpdate();
+  for (const wait of useOcr ? [800, 2000, 2500, 3000] : []) {   // los nombres tardan un momento en aparecer
+    await new Promise(r => setTimeout(r, wait));
+    if (seen.round !== round || round.ended) break;             // ya no están en pantalla
+    let lines;
+    try { lines = await rewardOcr(); } catch (e) { if (seen.round === round) seen.status = String(e.message || e); continue; }
+    if (seen.round !== round) return;
+    const got = matchRewards(catalog, lines);
+    if (got.length <= seen.read) continue;
+    seen.read = got.length; seen.status = '';
+    const mine = new Set(own.map(o => o.u));
+    for (const g of got) g.own = mine.has(g.u);
+    seen.list = fill([...got, ...own.filter(o => !got.some(g => g.u === o.u))]);
+    pickBest(); onUpdate();
+    if (seen.read >= (round.ids.size || 4)) break;
+  }
+  if (seen.round !== round) return;
+  if (useOcr && !seen.read && seen.status === 'Leyendo tu pantalla…') seen.status = 'No pude leer los nombres. Marca la tuya abajo.';
+  onUpdate();
   // Precios para decidir entre lo que no te falta.
-  await Promise.all(seen.list.map(async s => { try { if (s.slug) s.pl = (await priceOf(s.slug))?.sell ?? null; } catch { s.pl = null; } }));
+  const list = seen.list;
+  try { await ensureIndex(); } catch { /* sin conexión: sin precios */ }
+  await Promise.all(list.map(async s => {
+    try { const slug = slugSync(s.u, s.p ? s.p.efn : (s.en || s.n)); if (slug) s.pl = (await priceOf(slug))?.sell ?? null; } catch { s.pl = null; }
+  }));
+  if (seen.round !== round) return;
   pickBest(); onUpdate();
 }
 function pickBest() {
@@ -103,21 +146,26 @@ function pickBest() {
   const best = [...pool].sort((a, b) => (b.pl ?? -1) - (a.pl ?? -1))[0];
   for (const s of seen.list) s.best = s === best;
 }
-/** La única pieza de tus metas que salió en pantalla (la que casi seguro elegiste), si hay una sola. */
-export function obviousPick() {
+/**
+ * La única pieza de tus metas que salió en pantalla (la que casi seguro elegiste). Si faltó leer alguna
+ * recompensa, hay más de una que te sirve o ya marcaste tú, no se adivina: null.
+ */
+export function obviousPick(round) {
+  if (seen.round !== round || seen.done || seen.read < Math.max(2, round.ids.size)) return null;
   const needed = seen.list.filter(s => s.need);
-  return Date.now() - seen.at < 5 * 60000 && new Set(needed.map(s => s.u)).size === 1 ? needed[0] : null;
+  return new Set(needed.map(s => s.u)).size === 1 ? needed[0] : null;
 }
 
 function seenHtml() {
-  if (seen.status && !seen.list.length) return `<p class="hint small">${esc(seen.status)}</p>`;
-  if (!seen.list.length) return '';
-  return `<p class="hint small">En tu pantalla:</p>` + seen.list.map(s => s.p ? `
+  if (Date.now() - seen.at > 5 * 60000) return '';   // de una reliquia anterior
+  const st = seen.status ? `<p class="hint small">${esc(seen.status)}</p>` : '';
+  if (!seen.list.length) return st;
+  return st + `<p class="hint small">En tu pantalla:</p>` + seen.list.map(s => s.p ? `
   <button class="pick-reward${s.best ? ' best' : ''}" data-ru="${esc(s.i.u)}" data-rp="${esc(s.p.u)}">
     <img src="${IMG}${encodeURIComponent(s.i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-    <span><b>${esc(s.p.fn)}</b>${s.need ? ' <em class="need">te falta</em>' : store.get(s.i.u).parts?.[s.p.u] ? ' <em>ya la tenías</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span>
+    <span><b>${esc(s.p.fn)}</b>${s.own ? ' <em>tu reliquia</em>' : ''}${s.need ? ' <em class="need">te falta</em>' : store.get(s.i.u).parts?.[s.p.u] ? ' <em>ya la tenías</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span>
   </button>` : `
-  <button class="pick-reward${s.best ? ' best' : ''}" data-rn="${esc(s.n)}"><span class="noimg">⬡</span><span><b>${esc(s.n)}</b>${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span></button>`).join('');
+  <button class="pick-reward${s.best ? ' best' : ''}" data-rn="${esc(s.n)}"><span class="noimg">⬡</span><span><b>${esc(s.n)}</b>${s.own ? ' <em>tu reliquia</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span></button>`).join('');
 }
 export function renderSeen() {
   const el = document.getElementById('reward-seen');
@@ -183,35 +231,35 @@ export function rewardNotify() {
 }
 
 // ---------- Fin de misión ----------
-// EE.log avisa cuando extraes, pero no dice qué te tocó. La pantalla de fin de misión sale unos segundos
-// (o hasta un minuto) después, así que se lee la pantalla cada pocos segundos buscando piezas que te faltan.
-export const mission = { scanning: false, at: 0, run: 0, lastAt: 0 };
-export function cancelMissionScan() { mission.run++; mission.scanning = false; }
+// EE.log avisa cuando se dan las recompensas, pero no dice cuáles. La pantalla dura entre 10 y 17 segundos
+// (medido en registros reales), así que se lee enseguida y cada 2,5 s. En misiones largas el aviso sale
+// varias veces: cada uno vuelve a empezar la lectura.
+export const mission = { run: 0 };
+export function cancelMissionScan() { mission.run++; }
+
+function missingParts(catalog) {
+  const need = neededParts(), out = [];
+  for (const i of catalog.items) for (const p of i.parts) if (!p.res && need.has(p.u) && !store.get(i.u).parts?.[p.u]) out.push({ i, p });
+  return out;
+}
 
 /** Lee la pantalla de fin de misión y devuelve las piezas de tus metas que aparecen (sin marcarlas). */
-export async function scanMission(catalog, { tries = 20, every = 4000, first = 6000 } = {}) {
-  if (mission.scanning && Date.now() - mission.lastAt < 120000) return [];
+export async function scanMission(catalog, { tries = 10, every = 2500, first = 1000 } = {}) {
   const run = ++mission.run;
-  mission.scanning = true; mission.at = mission.lastAt = Date.now();
-  let found = [];
-  try {
-    for (let k = 0; k < tries; k++) {
-      await new Promise(r => setTimeout(r, k ? every : first));
-      if (run !== mission.run) return [];
-      let lines;
-      try { lines = await rewardOcr(); } catch { continue; }     // juego minimizado o pantalla de carga
-      const need = neededParts();
-      const parts = [];
-      for (const i of catalog.items) for (const p of i.parts) if (!p.res && need.has(p.u) && !store.get(i.u).parts?.[p.u]) parts.push({ i, p });
-      if (!parts.length) return [];
-      const hit = matchMissionParts(parts, lines);
-      if (hit.length) {
-        // Una lectura más para no perder lo que estaba apareciendo.
-        await new Promise(r => setTimeout(r, 2000));
-        try { for (const h of matchMissionParts(parts, await rewardOcr())) if (!hit.includes(h)) hit.push(h); } catch { /* ya basta con lo leído */ }
-        found = hit; break;
-      }
+  const found = new Map();
+  let left = tries;
+  for (let k = 0; k < left; k++) {
+    await new Promise(r => setTimeout(r, k ? every : first));
+    if (run !== mission.run) return [];
+    const parts = missingParts(catalog);
+    if (!parts.length) break;                                  // no te falta nada: ni se mira la pantalla
+    let lines;
+    try { lines = await rewardOcr(); } catch { continue; }     // juego minimizado, tapado o cargando
+    if (run !== mission.run) return [];
+    for (const h of matchMissionParts(parts, lines)) {
+      if (!found.size) left = Math.min(left, k + 3);           // dos lecturas más por si faltaba algo
+      found.set(h.p.u, h);
     }
-  } finally { if (run === mission.run) mission.scanning = false; }
-  return found;
+  }
+  return [...found.values()];
 }

@@ -7,7 +7,7 @@ use windows::Media::Ocr::OcrEngine;
 use windows::Storage::Streams::DataWriter;
 use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::Graphics::Gdi::*;
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetClientRect, IsIconic};
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetAncestor, GetClientRect, GetWindowThreadProcessId, IsIconic, WindowFromPoint, GA_ROOT};
 
 /// Una línea leída: texto y su caja, en fracciones de la ventana (0..1).
 pub type Line = (String, f32, f32, f32, f32);
@@ -23,6 +23,19 @@ fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
         let _ = ClientToScreen(hwnd, &mut tl);
         let (w, h) = (rc.right - rc.left, rc.bottom - rc.top);
         if w < 200 || h < 200 { return Err("ventana demasiado chica".into()); }
+        // Lo que se copia es la pantalla: si otra ventana tapa el juego se leería esa ventana (por ejemplo, tu
+        // propia lista en Alpha Fang) y se marcarían piezas que no te salieron.
+        let (mut other, n) = (0, 8);
+        for gy in 0..n { for gx in 0..n {
+            let p = POINT { x: tl.x + w * (2 * gx + 1) / (2 * n), y: tl.y + h * (2 * gy + 1) / (2 * n) };
+            let top = GetAncestor(WindowFromPoint(p), GA_ROOT);
+            if top == hwnd { continue; }
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(top, Some(&mut pid));
+            if pid == std::process::id() { return Err("Otra ventana tapa a Warframe".into()); }
+            other += 1;
+        } }
+        if other > n * n / 8 { return Err("Otra ventana tapa a Warframe".into()); }
         let screen = GetDC(None);
         let mem = CreateCompatibleDC(Some(screen));
         let bmp = CreateCompatibleBitmap(screen, w, h);
