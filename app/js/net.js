@@ -34,6 +34,13 @@ export async function rewardOcr() {
   throw new Error('El OCR solo funciona en el programa.');
 }
 
+/** Nombres que se ven en la ventana de Warframe (carga rápida). Mismo formato que rewardOcr. */
+export async function namesOcr() {
+  if (isDesktop) return tauri.core.invoke('names_ocr');
+  if (window.__fakeOcr) return window.__fakeOcr;   // pruebas en el navegador
+  throw new Error('El OCR solo funciona en el programa.');
+}
+
 /** Aviso del sistema. */
 export async function notify(title, body) {
   title = t(title); body = t(body);

@@ -13,6 +13,7 @@ import { resetOcrIndex } from './ocr-match.js';
 import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
+import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -22,7 +23,7 @@ const ST_LABEL = { owned: 'Lo tengo', building: 'Haciendo', want: 'Me falta', no
 
 let catalog = { categories: {}, items: [] };
 let byId = new Map();
-const ui = { view: 'home', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, open: null };
+const ui = { view: 'home', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, open: null, multi: null, anchor: null };   // multi: Set de elegidos, o null si está apagado
 
 /* ---------- utilidades ---------- */
 function img(name, cls = '') {
@@ -44,9 +45,12 @@ function toast(msg) {
 
 /* ---------- carga ---------- */
 function useCatalog(c) {
+  // Copias internas del juego (el Grimorio del doble): no se consiguen y contarían dos veces en tu maestría.
+  c.items = c.items.filter(i => !/Doppelganger/.test(i.u));
   catalog = c;
   byId = new Map(catalog.items.map(i => [i.u, i]));
   indexRelics(catalog);
+  indexCollect(catalog);
   indexBuilds(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
@@ -78,7 +82,8 @@ function filtered() {
 
 function cardHtml(i) {
   const st = store.status(i.u);
-  return `<article class="card" role="button" tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
+  const sel = ui.multi?.has(i.u);
+  return `<article class="card${sel ? ' sel' : ''}" role="button" ${ui.multi ? `aria-pressed="${!!sel}"` : ''} tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
     ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
     <div class="card-img">${img(i.img)}</div>
     <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}</div></div>
@@ -94,6 +99,33 @@ function renderGrid() {
   $('#cat-bar').style.width = (scope.length ? owned / scope.length * 100 : 0) + '%';
   $('#cat-num').textContent = `${owned} de ${scope.length} en tu colección · mostrando ${list.length}`;
 }
+
+/* ---------- marcar varios ---------- */
+function renderMulti() {
+  const on = !!ui.multi, n = ui.multi?.size || 0;
+  $('#multi').hidden = !on;
+  $('#multi-on').setAttribute('aria-pressed', on);
+  $('#multi-n').textContent = !n ? 'Toca los que quieras marcar' : n === 1 ? '1 elegido' : `${n} elegidos`;
+  $('#multi-undo').hidden = !store.lastBulk();
+  document.querySelectorAll('[data-multi]').forEach(b => { b.disabled = !n; });
+}
+function setMulti(on) { ui.multi = on ? new Set() : null; ui.anchor = null; closeDrawer(); renderGrid(); renderMulti(); }
+function paintSel() {
+  for (const c of document.querySelectorAll('#grid .card')) { const s = ui.multi.has(c.dataset.u); c.classList.toggle('sel', s); c.setAttribute('aria-pressed', s); }
+  renderMulti();
+}
+// Con Mayús se elige todo lo que hay entre el anterior y este.
+function pick(u, range) {
+  const turnOn = !ui.multi.has(u);
+  let us = [u];
+  if (range && ui.anchor) {
+    const list = filtered().map(i => i.u), a = list.indexOf(ui.anchor), b = list.indexOf(u);
+    if (a >= 0 && b >= 0) us = list.slice(Math.min(a, b), Math.max(a, b) + 1);
+  }
+  for (const x of us) if (turnOn || range) ui.multi.add(x); else ui.multi.delete(x);
+  ui.anchor = u; paintSel();
+}
+const openOrPick = (el, range) => { if (ui.multi && el.closest('#grid')) pick(el.dataset.u, range); else openDrawer(el.dataset.u); };
 
 function renderTotals() {
   const total = catalog.items.length;
@@ -560,13 +592,32 @@ function bind() {
   document.addEventListener('click', e => {
     if (e.target.closest('#relics')) return;
     const card = e.target.closest('.card[data-u], .row[data-u]');
-    if (card) openDrawer(card.dataset.u);
+    if (card) openOrPick(card, e.shiftKey);
   });
+  $('#grid').addEventListener('mousedown', e => { if (ui.multi && e.shiftKey) e.preventDefault(); });   // Mayús no selecciona texto
+  $('#multi-on').addEventListener('click', () => setMulti(!ui.multi));
+  $('#multi-off').addEventListener('click', () => setMulti(false));
+  $('#multi-all').addEventListener('click', () => { for (const i of filtered()) ui.multi.add(i.u); paintSel(); });
+  $('#multi').addEventListener('click', e => {
+    const st = e.target.dataset.multi;
+    if (!st) return;
+    const n = store.bulkStatus([...ui.multi], st);
+    ui.multi.clear(); ui.anchor = null; refresh(); renderMulti();
+    toast(n === 1 ? `1 objeto: ${ST_LABEL[st]}` : `${n} objetos: ${ST_LABEL[st]}`);
+  });
+  $('#multi-undo').addEventListener('click', () => {
+    const n = store.undoBulk();
+    refresh(); renderMulti();
+    toast(n === 1 ? 'Deshecho: 1 objeto volvió a como estaba' : `Deshecho: ${n} objetos volvieron a como estaban`);
+  });
+  bindCollect({ toast, refresh: () => { refresh(); renderMulti(); } });
+  $('#collect-open').addEventListener('click', openCollect);
+  $('#welcome-collect').addEventListener('click', () => { closeWelcome('arsenal'); openCollect(); });
   $('#drawer-close').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeDrawer();
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card[data-u], .row[data-u]')) { e.preventDefault(); openDrawer(e.target.dataset.u); }
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus(); }
+    if (e.key === 'Escape') { if (ui.multi && !ui.open && !document.querySelector('dialog[open]')) setMulti(false); closeDrawer(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card[data-u], .row[data-u]')) { e.preventDefault(); openOrPick(e.target, e.shiftKey); }
+    if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); $('#q').focus(); }
   });
 
   $('#drawer-body').addEventListener('click', e => {

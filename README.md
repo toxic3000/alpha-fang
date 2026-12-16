@@ -4,6 +4,18 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.2.0 — Carga rápida
+
+Llena tu colección sin marcar los objetos uno por uno. En el Arsenal, botón «Carga rápida»:
+
+- **Leer del juego:** abre la lista de tu Arsenal en Warframe y ve bajando; Alpha Fang lee los nombres que se ven (OCR de Windows). Las imágenes no se guardan ni salen de tu PC.
+- **Pegar una lista:** un nombre por renglón, en español o en inglés.
+- Nada se guarda hasta que revisas y confirmas. Lo dudoso sale aparte, sin marcar. El último cambio se puede deshacer.
+- **Marcar varios** en el Arsenal: elige tarjetas (con Mayús, un rango) y márcalas juntas.
+- Solo cuentan nombres completos. Lo que tú renombraste en el juego se marca a mano.
+- Corregido: el Grimorio salía dos veces en el catálogo (una copia interna del juego) y contaba doble en la maestría.
+- Código: `app/js/collect.js` (reconocer), `collect-ui.js` (ventana), `names_ocr` en Rust. Prueba: `tools/collect.test.mjs`.
+
 ## Versión 0.1.3 — Lector confiable
 
 - **Señales de EE.log corregidas** con registros reales de partidas. La 0.1.1 y la 0.1.2 tomaban «Got rewards» como que ya habías elegido, cuando es que la pantalla se abrió.

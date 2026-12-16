@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.1.3</div>
+          <div class="brand-ver">v0.2.0</div>
         </div>
       </div>
       <nav class="nav">
@@ -57,6 +57,7 @@
           <div class="search">
             <input id="q" type="search" placeholder="Buscar Warframe, arma, compañero…" autocomplete="off">
           </div>
+          <span class="head-btns"><button class="btn ghost" id="multi-on" aria-pressed="false">Marcar varios</button><button class="btn" id="collect-open">Carga rápida</button></span>
         </header>
         <div class="toolbar">
           <div class="chips" id="cats"></div>
@@ -79,6 +80,13 @@
         <div class="progress-row">
           <div class="bar"><div class="bar-fill" id="cat-bar"></div></div>
           <span id="cat-num"></span>
+        </div>
+        <div class="multi" id="multi" hidden>
+          <b id="multi-n">Toca los que quieras marcar</b>
+          <button class="btn small ghost" id="multi-all">Elegir todo lo que se ve</button>
+          <button class="btn small ghost" id="multi-undo" hidden>Deshacer lo último</button>
+          <span class="multi-set"><button class="btn small" data-multi="owned">Lo tengo</button><button class="btn small ghost" data-multi="want">Me falta</button><button class="btn small ghost" data-multi="none">Sin marcar</button></span>
+          <button class="btn small ghost" id="multi-off">Terminar</button>
         </div>
         <div class="grid" id="grid"></div>
         <div class="empty" id="grid-empty" hidden>No hay nada con ese filtro.</div>
@@ -190,8 +198,30 @@
       <p class="w-safe">Alpha Fang no toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC y se respaldan solos.</p>
       <div class="w-foot">
         <label class="field" data-no-tr><span>Idioma · Language</span><select id="welcome-lang"></select></label>
-        <span class="w-btns"><button class="btn ghost" id="welcome-home">Ir a Inicio</button><button class="btn" id="welcome-go">Empezar en el Arsenal</button></span>
+        <span class="w-btns"><button class="btn ghost" id="welcome-collect">Carga rápida</button><button class="btn ghost" id="welcome-home">Ir a Inicio</button><button class="btn" id="welcome-go">Empezar en el Arsenal</button></span>
       </div>
+    </dialog>
+
+    <dialog class="reward collect" id="collect" aria-labelledby="cu-title">
+      <header><h2 id="cu-title">Carga rápida</h2><button class="drawer-close" id="cu-close" aria-label="Cerrar">✕</button></header>
+      <p class="hint">Llena tu colección de una vez. Nada se guarda hasta que tú lo confirmes.</p>
+      <div class="chips" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-cutab="read">Leer del juego</button><button class="chip" role="tab" aria-selected="false" data-cutab="paste">Pegar una lista</button></div>
+      <div data-cupane="read">
+        <ol class="cu-steps">
+          <li>En Warframe abre el Arsenal y entra a cambiar tu warframe o un arma: ahí sale la lista de lo que tienes.</li>
+          <li>Toca «Empezar a leer» y vuelve al juego.</li>
+          <li>Baja la lista poco a poco, deteniéndote unos 2 segundos en cada pantalla. Repite con cada tipo de arma y tus compañeros.</li>
+        </ol>
+        <p class="hint">No uses la lista de equipo de tu perfil: ahí también pueden salir cosas que no tienes. Si le pusiste nombre propio a un arma o compañero, márcalo a mano.</p>
+        <div class="cu-run"><button class="btn" id="cu-read">Empezar a leer</button><span id="cu-status" role="status">Mientras lee, deja Warframe a la vista. Las imágenes no se guardan ni salen de tu PC.</span></div>
+      </div>
+      <div data-cupane="paste" hidden>
+        <textarea id="cu-text" rows="6" aria-label="Lista de nombres" placeholder="Un nombre por renglón, en español o en inglés"></textarea>
+        <button class="btn" id="cu-paste">Buscar estos nombres</button>
+      </div>
+      <div id="cu-result"></div>
+      <div class="cu-last" id="cu-last" hidden><span id="cu-last-n"></span> <button class="link" id="cu-undo">Deshacer</button></div>
+      <footer><button class="btn ghost" id="cu-clear" hidden>Vaciar la lista</button><button class="btn" id="cu-save" disabled>Agregar 0 a mi colección</button></footer>
     </dialog>
 
     <dialog class="reward" id="reward" aria-labelledby="reward-title">

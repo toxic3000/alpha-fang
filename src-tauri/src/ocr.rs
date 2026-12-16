@@ -74,8 +74,14 @@ fn bitmap_from_file(path: &str) -> windows::core::Result<SoftwareBitmap> {
     SoftwareBitmap::ConvertWithAlpha(&bmp, BitmapPixelFormat::Bgra8, BitmapAlphaMode::Ignore)
 }
 
+/// Todo lo que se lee en la ventana, para la carga rápida de la colección. Las cuadrículas traen varios nombres
+/// a la misma altura y el OCR los junta en una línea: aquí se separan donde hay un hueco grande.
+pub fn read_names() -> Result<Vec<Line>, String> { read(true) }
+/// Los nombres de la pantalla de recompensas.
+pub fn read_reward_screen() -> Result<Vec<Line>, String> { read(false) }
+
 /// Captura la ventana de Warframe (o la imagen de ALPHAFANG_OCR_IMAGE) y devuelve las líneas de texto.
-pub fn read_reward_screen() -> Result<Vec<Line>, String> {
+fn read(split: bool) -> Result<Vec<Line>, String> {
     unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
     let bmp = match std::env::var("ALPHAFANG_OCR_IMAGE") {
         Ok(p) => bitmap_from_file(&p).map_err(|e| e.to_string())?,
@@ -86,13 +92,27 @@ pub fn read_reward_screen() -> Result<Vec<Line>, String> {
     let res = engine.RecognizeAsync(&bmp).map_err(|e| e.to_string())?.join().map_err(|e| e.to_string())?;
     let mut out = vec![];
     for line in res.Lines().map_err(|e| e.to_string())? {
-        let text = line.Text().map_err(|e| e.to_string())?.to_string();
-        let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, 0f32, 0f32);
+        let empty = || (String::new(), f32::MAX, f32::MAX, 0f32, 0f32);
+        let mut cur = empty();
+        let mut push = |c: (String, f32, f32, f32, f32)| if c.3 > 0.0 { out.push((c.0, c.1 / w, c.2 / h, (c.3 - c.1) / w, (c.4 - c.2) / h)); };
         for word in line.Words().map_err(|e| e.to_string())? {
             let r = word.BoundingRect().map_err(|e| e.to_string())?;
-            x0 = x0.min(r.X); y0 = y0.min(r.Y); x1 = x1.max(r.X + r.Width); y1 = y1.max(r.Y + r.Height);
+            if split && cur.3 > 0.0 && r.X - cur.3 > r.Height.max(cur.4 - cur.2) * 1.1 { push(std::mem::replace(&mut cur, empty())); }
+            if !cur.0.is_empty() { cur.0.push(' '); }
+            cur.0.push_str(&word.Text().map_err(|e| e.to_string())?.to_string());
+            cur.1 = cur.1.min(r.X); cur.2 = cur.2.min(r.Y); cur.3 = cur.3.max(r.X + r.Width); cur.4 = cur.4.max(r.Y + r.Height);
         }
-        if x1 > 0.0 { out.push((text, x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h)); }
+        push(cur);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    /// Imprime lo que se lee de ALPHAFANG_OCR_IMAGE (sin esa variable no hace nada).
+    #[test]
+    fn imagen() {
+        if std::env::var("ALPHAFANG_OCR_IMAGE").is_err() { return; }
+        for (t, x, y, w, h) in super::read_names().unwrap() { println!("LINEA\t{t}\t{x}\t{y}\t{w}\t{h}"); }
+    }
 }

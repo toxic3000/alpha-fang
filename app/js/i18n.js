@@ -67,7 +67,7 @@ function translateTree(root) {
   for (let n = root; n; n = walk.nextNode()) {
     if (n.nodeType === 3) fixText(n);
     else {
-      if (n.matches('script, style, textarea, [data-no-tr]')) continue;
+      if (n.matches('script, style, [data-no-tr]')) continue;   // de un textarea se traduce la pista, no lo que escribes
       for (const a of ATTRS) if (n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
       if (n.tagName === 'OPTION' || (n.tagName === 'INPUT' && n.type === 'button')) { /* su texto es un nodo de texto */ }
     }

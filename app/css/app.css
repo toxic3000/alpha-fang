@@ -471,3 +471,32 @@ dialog.welcome h2 { font: 700 24px/1.2 var(--display); color: var(--text); text-
 .pick-reward.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .pick-reward em.need { color: var(--accent2); font-style: normal; }
 .pick-reward em.rec { color: var(--accent); font-style: normal; font-weight: 600; }
+
+/* Carga rápida y marcar varios */
+.head-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+#multi-on[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.multi { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 14px;
+  border-radius: var(--radius); border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--border)); background: var(--bg2); }
+.multi[hidden] { display: none; }
+.multi b { margin-right: auto; }
+.multi-set { display: flex; gap: 6px; }
+.btn[hidden] { display: none; }
+.btn:disabled { opacity: .45; cursor: default; filter: none; }
+.card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.card.sel .card-body { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+dialog.collect { width: min(760px, 94vw); }
+dialog.collect h3 { margin: 18px 0 6px; font-size: 14px; }
+.cu-steps { margin: 14px 0 8px; padding-left: 20px; display: grid; gap: 6px; }
+.cu-run { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+.cu-run .btn { flex: none; }
+.cu-run span { color: var(--muted); font-size: 13px; }
+#cu-text { width: 100%; margin: 14px 0 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; resize: vertical; }
+.cu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.cu-item { display: grid; grid-template-columns: 16px 32px 1fr; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+.cu-item:hover { border-color: var(--accent); }
+.cu-item img { width: 32px; height: 32px; object-fit: contain; }
+.cu-item em { display: block; color: var(--accent2); font-style: normal; font-size: 12px; }
+.cu-unknown, .cu-last { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.cu-last { margin-top: 14px; }
+.cu-last[hidden] { display: none; }
+dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px 0; background: var(--bg2); }

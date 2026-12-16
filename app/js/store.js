@@ -25,6 +25,34 @@ export const store = {
     else this.data.items[u] = cur;
     this.save();
   },
+  // Cambio en bloque (carga rápida, marcar varios). Guarda cómo estaba cada objeto para poder deshacer el último.
+  bulkStatus(us, st) {
+    const prev = {};
+    for (const u of us) {
+      const cur = this.data.items[u];
+      if ((cur?.st || 'none') === st) continue;
+      prev[u] = cur || null;
+      const next = { ...(cur || { parts: {} }), st };
+      delete next.start; delete next.end;
+      if (st === 'none' && !Object.keys(next.parts || {}).length) delete this.data.items[u]; else this.data.items[u] = next;
+    }
+    const n = Object.keys(prev).length;
+    if (n) { this.data.lastBulk = { t: Date.now(), st, prev }; this.save(); }
+    return n;
+  },
+  lastBulk() { const b = this.data.lastBulk; return b ? { t: b.t, n: Object.keys(b.prev).length } : null; },
+  undoBulk() {
+    const b = this.data.lastBulk;
+    if (!b) return 0;
+    let n = 0;
+    for (const [u, old] of Object.entries(b.prev)) {
+      if (this.status(u) !== b.st) continue;   // lo cambiaste después a mano: se respeta
+      if (old) this.data.items[u] = old; else delete this.data.items[u];
+      n++;
+    }
+    delete this.data.lastBulk; this.save();
+    return n;
+  },
   togglePart(u, part) {
     const cur = this.get(u);
     const parts = { ...cur.parts };

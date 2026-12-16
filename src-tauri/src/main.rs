@@ -21,7 +21,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.1.3")
+            .set("User-Agent", "AlphaFang/0.2.0")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -99,7 +99,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.1.3")
+            .set("User-Agent", "AlphaFang/0.2.0")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
@@ -174,6 +174,15 @@ async fn reward_ocr() -> Result<Vec<(String, f32, f32, f32, f32)>, String> {
     { Err("solo en Windows".into()) }
 }
 
+/// Lee los nombres que se ven en la ventana de Warframe (carga rápida; solo mientras la persona la tiene encendida).
+#[tauri::command]
+async fn names_ocr() -> Result<Vec<(String, f32, f32, f32, f32)>, String> {
+    #[cfg(windows)]
+    { tauri::async_runtime::spawn_blocking(ocr::read_names).await.map_err(|e| e.to_string())? }
+    #[cfg(not(windows))]
+    { Err("solo en Windows".into()) }
+}
+
 /// Copia texto al portapapeles de Windows (solo escribe; nunca lo lee).
 #[tauri::command]
 async fn copy_text(text: String) -> Result<(), String> {
@@ -195,7 +204,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }
