@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.0 — Qué sigue, completo
+
+- Inicio muestra la mejor recomendación del momento.
+- La bienvenida ya explica Qué sigue.
+- Revisado completo en español y en inglés.
+
 ## Versión 0.3.9 — La historia en orden
 
 - La historia principal en el orden en que se juega, para palomear.

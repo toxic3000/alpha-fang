@@ -67,6 +67,12 @@ const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr'
 const gearXp = () => catalog.items.reduce((s, i) => s + (store.status(i.u) === 'owned' ? masteryPoints(i) : 0), 0);
 const opts = () => ({ status: u => store.status(u), rank: myRank(), hidden: store.next().hidden });
 
+/** La mejor recomendación, para Inicio: {n, html} o null. */
+export function topNext() {
+  const a = ctx && recommend(all, opts())[0];
+  return a ? { n: a.i.n, html: how(a) } : null;
+}
+
 const row = (i, body, side = '') => `<article class="nx-row" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
 
 function recRow(a) {

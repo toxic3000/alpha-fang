@@ -5,6 +5,7 @@ import { neededParts, usefulChance, rewardTarget } from './relics.js';
 import { shoppingList, whereText } from './shopping.js';
 import { priceHistory } from './market.js';
 import { pending } from './routine.js';
+import { topNext } from './next.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -79,6 +80,9 @@ export function todayTips(catalog) {
     tips.push({ ico: '⧗', jump: 'goals', title: 'Ya tienes todas las piezas de tus metas', sub: 'Ve a Mis metas y empieza a construir en la fundición.' });
   }
 
+  // Lo más fácil de conseguir de lo que no has marcado.
+  const top = topNext();
+  if (top) tips.push({ ico: '➤', jump: 'next', title: `Sigue con ${top.n}`, sub: top.html, html: true });
 
   // 5. Baro Ki'Teer.
   const baro = world.data?.voidTrader;

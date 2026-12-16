@@ -56,7 +56,7 @@ function useCatalog(c) {
   indexBuilds(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
-  indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); });
+  indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') renderHome($('#home'), catalog); });
 }
 async function load() { useCatalog(await localizeCatalog(await loadCatalog())); }
 
