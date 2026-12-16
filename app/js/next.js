@@ -2,9 +2,9 @@
 import { store } from './store.js';
 import { relicByName } from './relics.js';
 import { missionName } from './world.js';
-import { rankName } from './mastery.js';
+import { masteryPoints, rankFromXp, rankName } from './mastery.js';
 import { lang, locale } from './i18n.js';
-import { analyze, recommend, canRecommend } from './next-core.js';
+import { analyze, recommend, canRecommend, pathToNext } from './next-core.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -60,6 +60,7 @@ const nui = { n: PAGE };
 
 /** Tu rango: el que escribiste, o null si no lo has dicho. */
 const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
+const gearXp = () => catalog.items.reduce((s, i) => s + (store.status(i.u) === 'owned' ? masteryPoints(i) : 0), 0);
 const opts = () => ({ status: u => store.status(u), rank: myRank() });
 
 const row = (i, body, side = '') => `<article class="nx-row" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
@@ -76,6 +77,14 @@ function rankHtml() {
     <span>${r == null ? 'Dilo y verás solo lo que ya puedes usar.' : 'Ves solo lo que ya puedes usar.'}</span></div>`;
 }
 
+function pathHtml(recs) {
+  const said = myRank(), xp = said == null ? gearXp() : null, r = said ?? rankFromXp(xp), p = pathToNext(recs, r, xp);
+  if (!p.take.length) return '';
+  return `<section class="nx-path"><h2>${`Para llegar a ${rankName(r + 1)}`}</h2>
+    <p><span>${said == null ? `Por lo que marcaste, te faltan ${num(p.need)} puntos.` : `De ${rankName(r)} a ${rankName(r + 1)} son ${num(p.need)} puntos.`}</span> <span>${!p.enough ? 'Esto es lo que puedes conseguir ahora:' : p.take.length === 1 ? 'Llegas si subes esto a su rango máximo:' : `Llegas si subes estas ${p.take.length} cosas a su rango máximo:`}</span></p>
+    <div class="chips">${p.take.slice(0, 10).map(a => `<button class="chip" data-open="${esc(a.i.u)}">${esc(a.i.n)} <small>${num(a.pts)}</small></button>`).join('')}${p.take.length > 10 ? `<span class="nx-more">${`y ${p.take.length - 10} más`}</span>` : ''}</div></section>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs;
@@ -83,6 +92,7 @@ function getHtml() {
   const few = catalog.items.filter(i => store.status(i.u) === 'owned').length < 5;
   return `${few ? '<div class="nx-first"><span><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
     ${rankHtml()}
+    ${pathHtml(recs)}
     <h2>Lo más fácil de conseguir</h2>
     ${list.length ? `<div class="nx-list">${list.slice(0, nui.n).map(recRow).join('')}</div>` : '<div class="empty">No queda nada aquí que puedas conseguir por tu cuenta.</div>'}
     ${list.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(list.length - nui.n)}`}</button>` : ''}

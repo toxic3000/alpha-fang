@@ -1,5 +1,5 @@
 // Qué sigue: con qué facilidad se consigue cada cosa. Sin pantalla, para poder probarlo aparte.
-import { masteryPoints } from './mastery.js';
+import { masteryPoints, xpForRank } from './mastery.js';
 
 const isRelic = l => / Relic$/.test(l);
 const isBp = p => (p.en || p.n) === 'Blueprint';
@@ -55,4 +55,12 @@ export const canRecommend = a => a.way in BASE;
 export function recommend(list, { status, rank = null }) {
   return list.filter(a => canRecommend(a) && status(a.i.u) === 'none' && (rank == null || a.i.mr <= rank))
     .sort((a, b) => a.score - b.score || a.i.mr - b.i.mr || a.i.n.localeCompare(b.i.n));
+}
+
+/** Lo primero de la lista que junta los puntos para subir del rango r al siguiente (xp: los que ya llevas, si se saben). */
+export function pathToNext(recs, r, xp = null) {
+  const need = xpForRank(r + 1) - Math.max(xp ?? 0, xpForRank(r)), take = [];
+  let sum = 0;
+  for (const a of recs) { if (sum >= need) break; take.push(a); sum += a.pts; }
+  return { need, take, sum, enough: sum >= need };
 }

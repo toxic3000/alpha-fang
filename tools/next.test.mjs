@@ -29,3 +29,12 @@ test('lo recomendado siempre se puede conseguir, y va de fácil a difícil', () 
 test('respeta tu rango', () => {
   assert.ok(core.recommend(all, { status: () => 'none', rank: 3 }).every(x => x.i.mr <= 3));
 });
+
+test('camino al siguiente rango', () => {
+  const r = core.recommend(all, { status: () => 'none' });
+  const p = core.pathToNext(r, 8);
+  assert.equal(p.need, 42500);
+  assert.ok(p.enough && p.sum >= p.need && p.sum - p.take.at(-1).pts < p.need);
+  assert.equal(core.pathToNext(r, 1, 4000).need, 6000);
+  assert.equal(core.pathToNext([], 1).enough, false);
+});
