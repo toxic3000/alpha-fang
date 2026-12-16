@@ -1,0 +1,70 @@
+// Rutina: lo que conviene hacer hoy y esta semana, para palomear. Cada palomita se borra sola cuando el juego se reinicia.
+import { store } from './store.js';
+import { world, ends } from './world.js';
+import { resetAt } from './routine-core.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// p: cuándo se reinicia · live: detalle de ahora, sacado del mundo en vivo (si no llega, queda la explicación fija)
+const TASKS = [
+  { id: 'sortie', p: 'sortie', n: 'Incursión (sortie)', s: 'Tres misiones seguidas con modificadores.' },
+  { id: 'standing', p: 'day', n: 'Reputación de sindicatos', s: 'Gana el límite diario con tus facciones.' },
+  { id: 'focus', p: 'day', n: 'Enfoque', s: 'Llega al límite diario de Enfoque.' },
+  { id: 'simaris', p: 'day', n: 'Síntesis de Simaris', s: 'Caza el objetivo que te pida en un repetidor.' },
+  { id: 'incursions', p: 'day', n: 'Incursiones del Camino de Acero', s: 'Dan Esencia de Acero.' },
+  { id: 'archon', p: 'week', n: 'Caza de Arconte', s: 'Tres misiones seguidas; da un fragmento de arconte.' },
+  { id: 'pulses', p: 'week', n: 'Pulsos de búsqueda', s: 'Gasta los 5: Netraceldas, Arquimedea Profunda o Temporal.' },
+  { id: 'circuit', p: 'week', n: 'El Circuito', s: 'Warframe de la semana, en Duviri.' },
+  { id: 'circuit-sp', p: 'week', n: 'El Circuito del Camino de Acero', s: 'Adaptadores Incarnon de la semana.' },
+  { id: 'kahl', p: 'week', n: 'Misión de Kahl', s: 'En el Campamento del Viajero.' },
+  { id: 'maroo', p: 'week', n: 'Tesoro Ayatan de Maroo', s: 'En el Bazar de Maroo, en Marte.' },
+  { id: 'teshin', p: 'week', n: 'Oferta de Teshin', s: 'Se paga con Esencia de Acero.' },
+  { id: 'helminth', p: 'week', n: 'Vigorizaciones del Helminto', s: 'Mejoras de la semana para tres warframes.' },
+  { id: 'bird3', p: 'week', n: 'Fragmento de Arconte de Bird 3', s: 'Se compra con reputación de los Cavia.' },
+  { id: 'calendar', p: 'week', n: 'Calendario de 1999', s: 'Tareas y premios de la temporada, en Höllvania.' },
+  { id: 'descendia', p: 'week', n: 'Descendia', s: 'Los premios se renuevan cada semana.' },
+];
+
+const now = () => Date.now();
+const until = t => t.until || resetAt(t.p, now(), Date.parse(world.data?.sortie?.expiry) || 0);
+const count = t => { const d = store.routine().done[t.id]; return d && d.until > now() ? d.n : 0; };
+const isDone = t => count(t) >= (t.max || 1);
+
+const list = week => TASKS.filter(t => (t.p === 'week') === week);
+
+function row(t, sub, rawName) {
+  const done = isDone(t);
+  return `<div class="rt-row ${done ? 'done' : ''}"><label><input type="checkbox" data-rt="${esc(t.id)}" ${done ? 'checked' : ''}>
+    <span><b ${rawName ? 'data-no-tr' : ''}>${esc(t.n)}</b><small>${sub}</small></span></label>
+    </div>`;
+}
+function taskRow(t) {
+  let sub = esc(t.s);
+  if (t.p === 'sortie') sub += ` · cambia en ${ends(new Date(until(t)).toISOString())}`;
+  return row(t, sub);
+}
+function group(title, tasks, p) {
+  const end = new Date(resetAt(p, now())).toISOString();
+  return `<div class="rt-head"><h2>${title}</h2><span>Se reinicia en ${ends(end)}</span></div>
+    <div class="rt-list">${tasks.map(taskRow).join('')}</div>`;
+}
+
+export function renderRoutine(el) {
+  const keep = el.contains(document.activeElement) ? ['rt', 'rtMore', 'rtLess'].map(k => [k, document.activeElement.dataset[k]]).find(x => x[1]) : null;
+  el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week')
+    + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alpha Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
+  if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
+}
+
+let hooks = {};
+const find = id => TASKS.find(t => t.id === id);
+const mark = (t, n) => store.setRoutineDone(t.id, n, until(t));
+
+/** h: {toast, refresh, repaint} */
+export function bindRoutine(el, h) {
+  hooks = h;
+  el.addEventListener('change', e => {
+    const t = find(e.target.dataset.rt);
+    if (t) { mark(t, e.target.checked ? t.max || 1 : 0); h.refresh(); }
+  });
+}

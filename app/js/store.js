@@ -4,7 +4,7 @@ import { DEFAULT_LOOK } from './themes.js';
 const KEY = 'alphafang.v1';
 
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
-const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {} });
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {} });
 
 function read() {
   try {
@@ -53,6 +53,14 @@ export const store = {
     delete this.data.lastBulk; this.save();
     return n;
   },
+  // Rutina: done[id] = {until: ms en que se borra sola, n: cuántas van}
+  routine() { const r = this.data.routine || {}; return { done: {}, hidden: [], shown: [], mine: [], ...r }; },
+  setRoutine(change) { this.data.routine = { ...this.routine(), ...change }; this.save(); },
+  setRoutineDone(id, n, until) {
+    const now = Date.now(), done = Object.fromEntries(Object.entries(this.routine().done).filter(([, d]) => d.until > now));
+    if (n > 0) done[id] = { until, n }; else delete done[id];
+    this.setRoutine({ done });
+  },
   togglePart(u, part) {
     const cur = this.get(u);
     const parts = { ...cur.parts };
@@ -76,7 +84,7 @@ export const store = {
   import(text) {
     const raw = JSON.parse(text);
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
-    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
     this.save();
   },
 };

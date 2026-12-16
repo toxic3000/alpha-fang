@@ -15,11 +15,12 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.2.0</div>
+          <div class="brand-ver">v0.2.1</div>
         </div>
       </div>
       <nav class="nav">
         <button class="nav-btn active" data-view="home"><span class="ico">⌂</span>Inicio</button>
+        <button class="nav-btn" data-view="routine"><span class="ico">☑</span>Rutina</button>
         <button class="nav-btn" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
         <button class="nav-btn" data-view="relics"><span class="ico">⬡</span>Reliquias</button>
         <button class="nav-btn" data-view="world"><span class="ico">◐</span>Mundo en vivo</button>
@@ -49,6 +50,12 @@
       <section class="view active" id="view-home">
         <header class="view-head"><h1>Inicio</h1></header>
         <div id="home"></div>
+      </section>
+
+      <section class="view" id="view-routine">
+        <header class="view-head"><h1>Rutina</h1></header>
+        <p class="hint">Palomea lo que vas haciendo. La lista se limpia sola cuando el juego se reinicia.</p>
+        <div id="routine"></div>
       </section>
 
       <section class="view" id="view-arsenal">

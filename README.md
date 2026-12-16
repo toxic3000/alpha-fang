@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.2.1 — Rutina
+
+- Nueva sección Rutina: lo que conviene hacer hoy y esta semana, para palomear.
+- Cada palomita se borra sola cuando el juego se reinicia: diario a las 00:00 UTC, semanal el lunes a las 00:00 UTC, y la incursión a mediodía de Nueva York (con o sin horario de verano).
+
 ## Versión 0.2.0 — Carga rápida
 
 Llena tu colección sin marcar los objetos uno por uno. En el Arsenal, botón «Carga rápida»:
