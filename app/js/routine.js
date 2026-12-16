@@ -1,24 +1,29 @@
 // Rutina: lo que conviene hacer hoy y esta semana, para palomear. Cada palomita se borra sola cuando el juego se reinicia.
 import { store } from './store.js';
-import { world, ends } from './world.js';
+import { world, ends, missionName } from './world.js';
 import { resetAt } from './routine-core.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const alive = o => !!o && Date.parse(o.expiry) > Date.now();
+const kinds = l => l.map(missionName).join(', ');
 
 // p: cuándo se reinicia · live: detalle de ahora, sacado del mundo en vivo (si no llega, queda la explicación fija)
 const TASKS = [
-  { id: 'sortie', p: 'sortie', n: 'Incursión (sortie)', s: 'Tres misiones seguidas con modificadores.' },
+  { id: 'sortie', p: 'sortie', n: 'Incursión (sortie)', s: 'Tres misiones seguidas con modificadores.',
+    live: d => alive(d.sortie) && `${d.sortie.boss} · ${kinds(d.sortie.variants.map(v => v.missionType))}` },
   { id: 'standing', p: 'day', n: 'Reputación de sindicatos', s: 'Gana el límite diario con tus facciones.' },
   { id: 'focus', p: 'day', n: 'Enfoque', s: 'Llega al límite diario de Enfoque.' },
   { id: 'simaris', p: 'day', n: 'Síntesis de Simaris', s: 'Caza el objetivo que te pida en un repetidor.' },
   { id: 'incursions', p: 'day', n: 'Incursiones del Camino de Acero', s: 'Dan Esencia de Acero.' },
-  { id: 'archon', p: 'week', n: 'Caza de Arconte', s: 'Tres misiones seguidas; da un fragmento de arconte.' },
+  { id: 'archon', p: 'week', n: 'Caza de Arconte', s: 'Tres misiones seguidas; da un fragmento de arconte.',
+    live: d => alive(d.archonHunt) && `${d.archonHunt.boss.replace('Archon', 'Arconte')} · ${kinds(d.archonHunt.missions.map(m => m.type))}` },
   { id: 'pulses', p: 'week', n: 'Pulsos de búsqueda', s: 'Gasta los 5: Netraceldas, Arquimedea Profunda o Temporal.' },
   { id: 'circuit', p: 'week', n: 'El Circuito', s: 'Warframe de la semana, en Duviri.' },
   { id: 'circuit-sp', p: 'week', n: 'El Circuito del Camino de Acero', s: 'Adaptadores Incarnon de la semana.' },
   { id: 'kahl', p: 'week', n: 'Misión de Kahl', s: 'En el Campamento del Viajero.' },
   { id: 'maroo', p: 'week', n: 'Tesoro Ayatan de Maroo', s: 'En el Bazar de Maroo, en Marte.' },
-  { id: 'teshin', p: 'week', n: 'Oferta de Teshin', s: 'Se paga con Esencia de Acero.' },
+  { id: 'teshin', p: 'week', n: 'Oferta de Teshin', s: 'Se paga con Esencia de Acero.',
+    live: d => alive(d.steelPath) && d.steelPath.currentReward && `${d.steelPath.currentReward.name} · ${d.steelPath.currentReward.cost} de Esencia de Acero` },
   { id: 'helminth', p: 'week', n: 'Vigorizaciones del Helminto', s: 'Mejoras de la semana para tres warframes.' },
   { id: 'bird3', p: 'week', n: 'Fragmento de Arconte de Bird 3', s: 'Se compra con reputación de los Cavia.' },
   { id: 'calendar', p: 'week', n: 'Calendario de 1999', s: 'Tareas y premios de la temporada, en Höllvania.' },
@@ -39,8 +44,9 @@ function row(t, sub, rawName) {
     </div>`;
 }
 function taskRow(t) {
-  let sub = esc(t.s);
-  if (t.p === 'sortie') sub += ` · cambia en ${ends(new Date(until(t)).toISOString())}`;
+  let sub = `<span>${esc(t.s || '')}</span>`;
+  try { const l = world.data && t.live?.(world.data); if (l) sub = `<span>${esc(l)}</span>`; } catch { /* datos raros: queda la explicación fija */ }
+  if (t.p === 'sortie') sub += ` <span>· cambia en</span> ${ends(new Date(until(t)).toISOString())}`;
   return row(t, sub);
 }
 function group(title, tasks, p) {

@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.2.2 — Datos en vivo en la Rutina
+
+- La incursión y la Caza de Arconte muestran el jefe y las misiones de ahora.
+- La oferta de Teshin muestra qué vende esta semana y cuánto cuesta.
+- Si no hay conexión, queda la explicación fija.
+
 ## Versión 0.2.1 — Rutina
 
 - Nueva sección Rutina: lo que conviene hacer hoy y esta semana, para palomear.
