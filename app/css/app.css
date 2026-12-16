@@ -521,3 +521,6 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .rt-add input { flex: 1 1 240px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
 .rt-step { flex: none; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .rt-step .btn { padding: 3px 10px; }
+.rt-head b { font-size: 13px; color: var(--muted); }
+.rt-head b.all { color: var(--accent); }
+.rt-bar { margin-top: 8px; }

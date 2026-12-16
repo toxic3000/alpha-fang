@@ -70,7 +70,9 @@ function taskRow(t) {
 }
 function group(title, tasks, p) {
   const end = new Date(resetAt(p, now())).toISOString();
-  return `<div class="rt-head"><h2>${title}</h2><span>Se reinicia en ${ends(end)}</span></div>
+  const n = tasks.filter(isDone).length;
+  return `<div class="rt-head"><h2>${title}</h2><b class="${n === tasks.length ? 'all' : ''}">${n} de ${tasks.length}</b><span>Se reinicia en ${ends(end)}</span></div>
+    <div class="bar rt-bar"><div class="bar-fill" style="width:${tasks.length ? n / tasks.length * 100 : 0}%"></div></div>
     <div class="rt-list">${tasks.map(taskRow).join('') || '<p class="hint">No tienes tareas aquí.</p>'}</div>`;
 }
 
@@ -78,7 +80,9 @@ const KIND = ['Diario', 'Semanal', 'Semanal de élite'];
 function nightwaveHtml() {
   const l = acts();
   if (!l.length) return '';
-  return `<div class="rt-head"><h2>Onda Nocturna</h2><span>Actos de ahora</span></div>
+  const got = l.filter(isDone).length;
+  return `<div class="rt-head"><h2>Onda Nocturna</h2><b class="${got === l.length ? 'all' : ''}">${got} de ${l.length}</b><span>Actos de ahora</span></div>
+    <div class="bar rt-bar"><div class="bar-fill" style="width:${got / l.length * 100}%"></div></div>
     <div class="rt-list">${l.map(a => row(a, `${a.desc ? `<span data-no-tr>${esc(a.desc)}</span> · ` : ''}<span>${KIND[a.kind]}</span> · ${a.rep.toLocaleString(locale())} <span>de reputación</span> · <span>termina en</span> ${ends(new Date(a.until).toISOString())}`, true)).join('')}</div>`;
 }
 

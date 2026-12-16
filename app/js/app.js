@@ -14,7 +14,7 @@ import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, s
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
-import { renderRoutine, bindRoutine } from './routine.js';
+import { renderRoutine, bindRoutine, pending } from './routine.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -147,7 +147,11 @@ function renderTotals() {
   $('#total-num').textContent = `${owned} de ${total} · ${Math.round(owned / total * 100)} %`;
   $('#badge-goals').textContent = goals || '';
   $('#badge-foundry').textContent = building || '';
+  renderRoutineBadge();
 }
+
+// Lo que falta hoy en tu Rutina.
+function renderRoutineBadge() { $('#badge-routine').textContent = pending().day.length || ''; }
 
 /* ---------- ficha de detalle ---------- */
 function dropsHtml(d) {
@@ -697,7 +701,7 @@ if (!store.setting('welcomed') && !Object.keys(store.data.items).length) $('#wel
 const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);
-const worldViews = () => { if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
+const worldViews = () => { renderRoutineBadge(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
 loadWorld().then(worldViews);
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 checkForUpdate(catalog).then(async fresh => {
