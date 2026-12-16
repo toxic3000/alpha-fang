@@ -15,7 +15,7 @@ import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending } from './routine.js';
-import { indexNext, renderNext, bindNext } from './next.js';
+import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -187,6 +187,7 @@ function openDrawer(u) {
       ${i.vault ? '<span class="tag vault">En la bóveda</span>' : ''}
     </div>
     <p class="d-desc">${esc(i.desc)}</p>
+    ${st !== 'owned' && howFor(u) ? `<p class="d-how"><b>Cómo se consigue</b>${howFor(u)}</p>` : ''}
     <div class="price" id="price" data-u="${esc(i.u)}"><span class="wcard-s">Buscando precio en warframe.market…</span></div>
     <div class="status">
       ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}">${ST_LABEL[k]}</button>`).join('')}

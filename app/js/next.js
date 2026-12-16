@@ -55,8 +55,11 @@ function how(a) {
   return out.join(' · ');
 }
 
+/** Para la ficha de un objeto: cómo se consigue. */
+export function howFor(u) { const a = all.find(x => x.i.u === u); return a ? how(a) : ''; }
+
 const PAGE = 12;
-const nui = { n: PAGE };
+const nui = { n: PAGE, cat: 'all', way: 'all' };
 
 /** Tu rango: el que escribiste, o null si no lo has dicho. */
 const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
@@ -85,15 +88,23 @@ function pathHtml(recs) {
     <div class="chips">${p.take.slice(0, 10).map(a => `<button class="chip" data-open="${esc(a.i.u)}">${esc(a.i.n)} <small>${num(a.pts)}</small></button>`).join('')}${p.take.length > 10 ? `<span class="nx-more">${`y ${p.take.length - 10} más`}</span>` : ''}</div></section>`;
 }
 
+const WAYS = { all: 'De cualquier forma', market: 'Mercado del juego', dojo: 'Clan', mission: 'Misiones', quest: 'Aventuras', relic: 'Reliquias', vendor: 'Vendedores' };
+function filterHtml() {
+  const cats = [['all', 'Todo'], ...Object.entries(catalog.categories)];
+  return `<div class="toolbar"><div class="chips">${cats.map(([k, l]) => `<button class="chip ${nui.cat === k ? 'active' : ''}" data-ncat="${k}">${esc(l)}</button>`).join('')}</div>
+    <div class="filters"><select id="nx-way" aria-label="Cómo se consigue">${Object.entries(WAYS).map(([k, l]) => `<option value="${k}" ${nui.way === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
-  const list = recs;
+  const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
   const rest = all.filter(a => !canRecommend(a) && store.status(a.i.u) === 'none').length;
   const few = catalog.items.filter(i => store.status(i.u) === 'owned').length < 5;
   return `${few ? '<div class="nx-first"><span><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
     ${rankHtml()}
     ${pathHtml(recs)}
     <h2>Lo más fácil de conseguir</h2>
+    ${filterHtml()}
     ${list.length ? `<div class="nx-list">${list.slice(0, nui.n).map(recRow).join('')}</div>` : '<div class="empty">No queda nada aquí que puedas conseguir por tu cuenta.</div>'}
     ${list.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(list.length - nui.n)}`}</button>` : ''}
     <p class="hint small">Primero lo que da más maestría con menos esfuerzo: planos de créditos, luego clan, misiones, aventuras, reliquias y reputación. No toma en cuenta cuántos recursos tienes.</p>
@@ -109,6 +120,7 @@ export function renderNext(el) {
 export function bindNext(el, h) {
   el.addEventListener('change', e => {
     if (e.target.id === 'nx-rank') { store.setSetting('mr', e.target.value === '' ? null : Number(e.target.value)); nui.n = PAGE; h.refresh(); }
+    if (e.target.id === 'nx-way') { nui.way = e.target.value; nui.n = PAGE; h.refresh(); }
   });
   el.addEventListener('click', e => {
     const d = e.target.closest('button')?.dataset;
@@ -117,6 +129,7 @@ export function bindNext(el, h) {
       if (d.own) { store.patch(d.own, { st: 'owned' }); h.toast('Agregado a tu colección'); return h.refresh(); }
       if ('more' in d) { nui.n += PAGE; return h.refresh(); }
       if ('collect' in d) return h.collect();
+      if (d.ncat) { nui.cat = d.ncat; nui.n = PAGE; return h.refresh(); }
     }
     const o = e.target.closest('[data-open]');
     if (o) h.open(o.dataset.open);

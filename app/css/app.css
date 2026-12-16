@@ -545,3 +545,5 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .nx-path h2 { margin-top: 0; }
 .nx-path p { margin: 6px 0 10px; color: var(--muted); }
 .nx-more { align-self: center; color: var(--muted); font-size: 13px; }
+.d-how { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.d-how b { display: block; color: var(--text); }
