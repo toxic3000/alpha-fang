@@ -18,7 +18,7 @@ const TASKS = [
   { id: 'incursions', p: 'day', n: 'Incursiones del Camino de Acero', s: 'Dan Esencia de Acero.' },
   { id: 'archon', p: 'week', n: 'Caza de Arconte', s: 'Tres misiones seguidas; da un fragmento de arconte.',
     live: d => alive(d.archonHunt) && `${d.archonHunt.boss.replace('Archon', 'Arconte')} · ${kinds(d.archonHunt.missions.map(m => m.type))}` },
-  { id: 'pulses', p: 'week', n: 'Pulsos de búsqueda', s: 'Gasta los 5: Netraceldas, Arquimedea Profunda o Temporal.' },
+  { id: 'pulses', p: 'week', max: 5, n: 'Pulsos de búsqueda', s: 'Netraceldas (1 pulso), Arquimedea Profunda o Temporal (2).' },
   { id: 'circuit', p: 'week', n: 'El Circuito', s: 'Warframe de la semana, en Duviri.' },
   { id: 'circuit-sp', p: 'week', n: 'El Circuito del Camino de Acero', s: 'Adaptadores Incarnon de la semana.' },
   { id: 'kahl', p: 'week', n: 'Misión de Kahl', s: 'En el Campamento del Viajero.' },
@@ -54,6 +54,7 @@ function row(t, sub, rawName) {
   const done = isDone(t);
   return `<div class="rt-row ${done ? 'done' : ''}"><label><input type="checkbox" data-rt="${esc(t.id)}" ${done ? 'checked' : ''}>
     <span><b ${rawName ? 'data-no-tr' : ''}>${esc(t.n)}</b><small>${sub}</small></span></label>
+    ${t.max ? `<span class="rt-step"><button class="btn small ghost" data-rt-less="${esc(t.id)}" aria-label="Quitar uno" ${count(t) ? '' : 'disabled'}>−</button><span>${count(t)} de ${t.max}</span><button class="btn small ghost" data-rt-more="${esc(t.id)}" aria-label="Sumar uno" ${done ? 'disabled' : ''}>+</button></span>` : ''}
     ${t.until ? '' : `<button class="rt-x" data-rt-off="${esc(t.id)}" title="${t.own ? 'Borrar' : 'No la hago'}" aria-label="${t.own ? 'Borrar' : 'No la hago'}">✕</button>`}
     </div>`;
 }
@@ -105,6 +106,8 @@ export function bindRoutine(el, h) {
   el.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    const { rtMore, rtLess } = b.dataset, c = find(rtMore || rtLess);
+    if (c) { mark(c, Math.max(0, Math.min(c.max, count(c) + (rtMore ? 1 : -1)))); return h.refresh(); }
     const t = find(b.dataset.rtOff || b.dataset.rtOn);
     if (!t) return;
     if (t.own) { store.setRoutine({ mine: store.routine().mine.filter(m => m.id !== t.id) }); h.toast('Tarea borrada'); return h.refresh(); }
