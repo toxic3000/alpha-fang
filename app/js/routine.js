@@ -50,6 +50,9 @@ function acts() {
   return nightwaveActs(world.data?.nightwave, now(), lang === 'es' ? actsEs : null);
 }
 
+/** Lo que falta por hacer: {day: [...], week: [...]}. */
+export const pending = () => ({ day: list(false).filter(t => !isDone(t)), week: list(true).filter(t => !isDone(t)) });
+
 function row(t, sub, rawName) {
   const done = isDone(t);
   return `<div class="rt-row ${done ? 'done' : ''}"><label><input type="checkbox" data-rt="${esc(t.id)}" ${done ? 'checked' : ''}>

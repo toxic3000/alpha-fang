@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.2.7 — La Rutina en Inicio
+
+- Inicio te dice cuántas cosas te faltan hoy; si ya terminaste el día, cuántas te faltan de la semana.
+
 ## Versión 0.2.6 — Contador de pulsos
 
 - Los 5 pulsos de búsqueda de la semana se cuentan uno por uno con − y +.

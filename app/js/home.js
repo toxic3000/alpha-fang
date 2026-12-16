@@ -4,6 +4,7 @@ import { world, ends, missionName, freshCycles } from './world.js';
 import { neededParts, usefulChance, rewardTarget } from './relics.js';
 import { shoppingList, whereText } from './shopping.js';
 import { priceHistory } from './market.js';
+import { pending } from './routine.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -94,6 +95,11 @@ export function todayTips(catalog) {
       ? { ico: '⧗', jump: 'foundry', title: `Todo en marcha: ${next.n} está en la fundición`, sub: `Termina en <span class="timer" data-end="${store.get(next.u).end}"></span>`, html: true }
       : { ico: '✦', jump: 'arsenal', title: 'Nada pendiente hoy', sub: 'Elige otra meta en el Arsenal.' });
   }
+  // 7. Tu rutina: primero lo de hoy; si ya está, lo de la semana.
+  const { day, week } = pending(), left = day.length ? day : week;
+  if (left.length) tips.splice(ready.length ? 1 : 0, 0, { ico: '☑', jump: 'routine',
+    title: day.length ? (day.length === 1 ? 'Te falta 1 cosa de hoy' : `Te faltan ${day.length} cosas de hoy`) : week.length === 1 ? 'Te falta 1 cosa de la semana' : `Te faltan ${week.length} cosas de la semana`,
+    sub: left.slice(0, 3).map(t => `<span ${t.own ? 'data-no-tr' : ''}>${esc(t.n)}</span>`).join(' · ') + (left.length > 3 ? ' …' : ''), html: true });
   return tips;
 }
 
