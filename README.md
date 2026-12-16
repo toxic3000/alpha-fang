@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.2.4 — Quita lo que no haces
+
+- El ✕ de cada tarea la quita de tu lista.
+- Las que quitaste quedan abajo, y vuelven con un toque.
+
 ## Versión 0.2.3 — Onda Nocturna
 
 - Los actos diarios, semanales y de élite de ahora, con cuánta reputación dan y cuándo terminan.

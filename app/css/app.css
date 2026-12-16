@@ -515,3 +515,5 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .rt-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 .rt-row.done { opacity: .5; }
 .rt-row.done b { text-decoration: line-through; }
+.rt-x { flex: none; margin-right: 8px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; opacity: .45; }
+.rt-x:hover, .rt-x:focus-visible { opacity: 1; background: var(--surface2); }

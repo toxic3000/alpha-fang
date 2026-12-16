@@ -36,7 +36,9 @@ const until = t => t.until || resetAt(t.p, now(), Date.parse(world.data?.sortie?
 const count = t => { const d = store.routine().done[t.id]; return d && d.until > now() ? d.n : 0; };
 const isDone = t => count(t) >= (t.max || 1);
 
-const list = week => TASKS.filter(t => (t.p === 'week') === week);
+const off = t => store.routine().hidden.includes(t.id);
+
+const list = week => TASKS.filter(t => (t.p === 'week') === week && !off(t));
 
 let actsEs = null, asking = false;
 function acts() {
@@ -51,6 +53,7 @@ function row(t, sub, rawName) {
   const done = isDone(t);
   return `<div class="rt-row ${done ? 'done' : ''}"><label><input type="checkbox" data-rt="${esc(t.id)}" ${done ? 'checked' : ''}>
     <span><b ${rawName ? 'data-no-tr' : ''}>${esc(t.n)}</b><small>${sub}</small></span></label>
+    ${t.until ? '' : `<button class="rt-x" data-rt-off="${esc(t.id)}" title="${t.own ? 'Borrar' : 'No la hago'}" aria-label="${t.own ? 'Borrar' : 'No la hago'}">✕</button>`}
     </div>`;
 }
 function taskRow(t) {
@@ -62,7 +65,7 @@ function taskRow(t) {
 function group(title, tasks, p) {
   const end = new Date(resetAt(p, now())).toISOString();
   return `<div class="rt-head"><h2>${title}</h2><span>Se reinicia en ${ends(end)}</span></div>
-    <div class="rt-list">${tasks.map(taskRow).join('')}</div>`;
+    <div class="rt-list">${tasks.map(taskRow).join('') || '<p class="hint">No tienes tareas aquí.</p>'}</div>`;
 }
 
 const KIND = ['Diario', 'Semanal', 'Semanal de élite'];
@@ -75,7 +78,9 @@ function nightwaveHtml() {
 
 export function renderRoutine(el) {
   const keep = el.contains(document.activeElement) ? ['rt', 'rtMore', 'rtLess'].map(k => [k, document.activeElement.dataset[k]]).find(x => x[1]) : null;
+  const gone = TASKS.filter(off);
   el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week') + nightwaveHtml()
+    + (gone.length ? `<h2>Las que no haces · ${gone.length}</h2><p class="hint">Toca una para volver a verla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}">${esc(t.n)}</button>`).join('')}</div>` : '')
     + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alpha Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
   if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
 }
@@ -90,5 +95,15 @@ export function bindRoutine(el, h) {
   el.addEventListener('change', e => {
     const t = find(e.target.dataset.rt);
     if (t) { mark(t, e.target.checked ? t.max || 1 : 0); h.refresh(); }
+  });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const t = find(b.dataset.rtOff || b.dataset.rtOn);
+    if (!t) return;
+    const show = !!b.dataset.rtOn, flip = (l, put) => (put ? [...new Set([...l, t.id])] : l.filter(x => x !== t.id));
+    store.setRoutine({ hidden: flip(store.routine().hidden, !show) });
+    h.toast(show ? 'Tarea agregada' : 'Quitada. Está abajo por si la quieres de vuelta.');
+    h.refresh();
   });
 }
