@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.3.8 — Un viaje, varias piezas
+
+- Las misiones donde caen varias piezas de lo que te falta. Primero las que ayudan a tus metas.
+
 ## Versión 0.3.7 — No lo vendas
 
 - Avisa qué armas tuyas sirven para construir otras que no tienes.

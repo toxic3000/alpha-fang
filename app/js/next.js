@@ -4,7 +4,7 @@ import { relicByName } from './relics.js';
 import { missionName } from './world.js';
 import { masteryPoints, rankFromXp, rankName } from './mastery.js';
 import { lang, locale } from './i18n.js';
-import { analyze, recommend, canRecommend, pathToNext, almost, keepers } from './next-core.js';
+import { analyze, recommend, canRecommend, pathToNext, almost, keepers, trips } from './next-core.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -117,6 +117,15 @@ function keepHtml() {
     <div class="nx-list">${l.map(k => row(k.i, `<small><span>Sirve para</span> ${k.into.map(x => `<button class="link" data-open="${esc(x.i.u)}">${raw(x.i.n + (x.q > 1 ? ` (×${x.q})` : ''))}</button>`).join(' · ')}</small>`)).join('')}</div>`;
 }
 
+function tripsHtml() {
+  const l = trips(catalog.items, u => store.get(u), { rank: myRank(), hidden: store.next().hidden }).slice(0, 10);
+  if (!l.length) return '<div class="empty">No hay una misión que dé dos piezas o más de lo que te falta.</div>';
+  return `<p class="hint">Misiones donde caen varias piezas de lo que te falta. Primero las que ayudan a tus metas.</p>
+    <div class="nx-list">${l.map(x => `<article class="nx-row nx-trip"><div><b data-no-tr>${esc(place(x.l))}</b>
+      <ul>${x.parts.slice(0, 6).map(p => `<li><button class="link" data-open="${esc(p.i.u)}">${raw(p.p.fn)}</button> <em>${num(p.c)} %</em>${p.goal ? ' <span class="tag meta">meta</span>' : ''}</li>`).join('')}</ul>
+      ${x.parts.length > 6 ? `<small>${`y ${x.parts.length - 6} más`}</small>` : ''}</div><div class="nx-act"><b>${`${x.parts.length} piezas`}</b></div></article>`).join('')}</div>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
@@ -138,7 +147,7 @@ function getHtml() {
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   const open = el.querySelector('.nx-hidden')?.open;
-  const TABS = { get: ['Conseguir', getHtml], keep: ['No lo vendas', keepHtml] };
+  const TABS = { get: ['Conseguir', getHtml], trips: ['Un viaje, varias piezas', tripsHtml], keep: ['No lo vendas', keepHtml] };
   el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${l}</button>`).join('')}</div>${TABS[nui.tab][1]()}`;
   if (open && el.querySelector('.nx-hidden')) el.querySelector('.nx-hidden').open = true;
 }

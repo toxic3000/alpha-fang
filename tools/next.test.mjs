@@ -58,3 +58,12 @@ test('no lo vendas: el Bronco sirve para el Akbronco', () => {
   own.add(item('Akbronco').u);
   assert.ok(!core.keepers(items, byId, st).some(x => x.i.n === 'Bronco'));
 });
+
+test('un viaje, varias piezas: Fossa da las tres de Rhino, y tus metas van primero', () => {
+  const t = core.trips(items, () => ({}));
+  const f = t.find(x => x.l === 'Venus/Fossa (Assassination)');
+  assert.equal(f.parts.filter(p => p.i.n === 'Rhino').length, 3);
+  assert.ok(t.every(x => x.parts.length > 1 && !/Relic|Bounty|Rotation/.test(x.l)));
+  assert.equal(core.trips(items, u => ({ st: u === item('Rhino').u ? 'want' : 'none' }))[0].parts.some(p => p.goal), true);
+  assert.ok(!core.trips(items, u => ({ st: u === item('Rhino').u ? 'owned' : 'none' })).some(x => x.parts.some(p => p.i.n === 'Rhino')));
+});

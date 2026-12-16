@@ -88,3 +88,23 @@ export function keepers(items, byId, status, hidden = []) {
   }
   return [...out.values()].sort((a, b) => b.into.length - a.into.length || a.i.n.localeCompare(b.i.n));
 }
+
+/** Misiones donde caen dos piezas o más de lo que te falta. Pesan más las de tus metas. */
+export function trips(items, get, { rank = null, hidden = [] } = {}) {
+  const at = new Map();
+  for (const i of items) {
+    const s = get(i.u), st = s.st || 'none';
+    if (!['none', 'want'].includes(st) || hidden.includes(i.u) || (rank != null && i.mr > rank)) continue;
+    for (const p of i.parts) {
+      if (p.res || s.parts?.[p.u]) continue;
+      for (const d of p.d) {
+        const l = d.l.replace(/, Rotation \w+$/, '');
+        if (!/^[^/]+\/[^(]+ \([^)]+\)$/.test(l) || /Bounty/.test(l) || d.c < 3) continue;
+        const m = at.get(l) || at.set(l, new Map()).get(l), old = m.get(p.u);
+        if (!old || old.c < d.c) m.set(p.u, { i, p, c: d.c, goal: st === 'want' });
+      }
+    }
+  }
+  return [...at].map(([l, m]) => ({ l, parts: [...m.values()].sort((a, b) => b.goal - a.goal || b.c - a.c) })).filter(x => x.parts.length > 1)
+    .map(x => ({ ...x, v: x.parts.reduce((s, p) => s + p.c * (p.goal ? 4 : 1), 0) })).sort((a, b) => b.v - a.v);
+}
