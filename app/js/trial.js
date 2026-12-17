@@ -2,6 +2,8 @@
 import { store } from './store.js';
 import { TESTS, lineFor, autoResults, report } from './trial-core.js';
 import { guide } from './trial-core.js';
+import { reviewRows } from './review.js';
+import { errors, clearErrors } from './errors.js';
 import { reader } from './relics-rewards.js';
 import { gameCheck, notify, copyText, namesOcr } from './net.js';
 import { neededParts } from './relics.js';
@@ -123,11 +125,12 @@ const diaryHtml = () => `
 
 // ---------- Informe ----------
 const version = () => document.querySelector('.brand-ver')?.textContent.replace('v', '') || '';
-const reportText = () => report({ version: version(), checks: checks(), results: results(), diary: diary.list }, tr, when);
+const reportText = () => report({ version: version(), checks: checks(), services: reviewRows(), results: results(), diary: diary.list, errors: errors() }, tr, when);
+export const fullReport = reportText;
 let showReport = false;
 const reportHtml = () => `
   <div class="tl-head"><h2>Si algo falló</h2><span class="tl-btns"><button class="btn small" data-tcopy>Copiar el informe</button></span></div>
-  <p class="hint">Copia el informe y pégalo donde lo quieras compartir. Trae tus resultados, el diario y el texto que se leyó de la pantalla, donde pueden salir nombres de tu escuadrón. Revísalo antes; no se envía solo.</p>
+  <p class="hint">Copia el informe y pégalo donde lo quieras compartir. Trae tus resultados, el diario, los errores de la app y el texto que se leyó de la pantalla, donde pueden salir nombres de tu escuadrón. Revísalo antes; no se envía solo.</p>
   <details data-treport ${showReport ? 'open' : ''}><summary>Ver el informe</summary><pre data-no-tr>${showReport ? esc(reportText()) : ''}</pre></details>`;
 
 
@@ -178,7 +181,7 @@ export function bindTrial(root, h) {
     else if ('tmini' in d) return hooks.mini();
     else if ('tempty' in d) { diary.clear(); return; }
     else if ('tcopy' in d) {
-      try { await copyText(reportText()); hooks.toast('Informe copiado'); }
+      try { await copyText(reportText()); clearErrors(); hooks.toast('Informe copiado'); }
       catch { hooks.toast('No se pudo copiar'); }
       return;
     }

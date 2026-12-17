@@ -5,7 +5,6 @@ import { listBackups, readBackup } from './backup.js';
 import { wfm, worldGet, cache } from './net.js';
 import { errors, clearErrors } from './errors.js';
 import { copyText } from './net.js';
-import { t } from './i18n.js';
 import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -52,16 +51,12 @@ async function run() {
   busy = false;
   renderReview();
 }
-/** Para mandarlo si algo falla: sin nombres, sin rutas y sin tus datos. */
-export function reviewText() {
-  return [`Alpha Fang ${document.querySelector('.brand-ver').textContent}`, ...rows.map(r => `${r.ok ? '✔' : '✕'} ${t(r.n)}: ${t(r.s)}`),
-    ...errors().map(e => `· ${new Date(e.t).toISOString()} ${e.m}${e.w ? ` (${e.w})` : ''}`)].join('\n');
-}
 
 export function renderReview(box = el) {
   el = box;
   const bad = rows.filter(r => r.ok === false).length;
   el.innerHTML = `<p class="hint">Comprueba tus datos, tu respaldo y los servicios de internet que usa Alpha Fang.</p>
+    ${rows.length && !busy ? '<p class="hint">El informe es el mismo que en Prueba: trae también el diario del lector y el texto leído, donde pueden salir nombres de tu escuadrón. Revísalo antes de compartirlo.</p>' : ''}
     <div class="field-row"><button class="btn" data-rv="run" ${busy ? 'disabled' : ''}>${busy ? 'Revisando…' : 'Revisar ahora'}</button>
       ${rows.length && !busy ? '<button class="btn ghost" data-rv="copy">Copiar el informe</button>' : ''}
       ${rows.length && !busy ? `<b class="rv-sum">${!bad ? 'Todo está bien' : bad === 1 ? 'Hay 1 cosa que ver' : `Hay ${bad} cosas que ver`}</b>` : ''}</div>
@@ -75,7 +70,9 @@ export function bindReview(box, h) {
   box.addEventListener('click', async e => {
     const what = e.target.closest('[data-rv]')?.dataset.rv;
     if (what === 'run') run();
-    if (what === 'copy') { try { await copyText(reviewText()); clearErrors(); hooks.toast('Informe copiado'); } catch { hooks.toast('No se pudo copiar'); } }
+    if (what === 'copy') { try { await copyText(hooks.report()); clearErrors(); hooks.toast('Informe copiado'); } catch { hooks.toast('No se pudo copiar'); } }
   });
 }
 export const runReview = run;
+/** Para el informe: lo último que se revisó. */
+export const reviewRows = () => rows.filter(r => r.ok != null);

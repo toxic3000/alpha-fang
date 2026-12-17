@@ -50,3 +50,7 @@ test('la guía lleva de una cosa a la vez', () => {
   assert.equal(g({ seen: false, results: { [core.TESTS[0].id]: { r: 'ok' } } }).id, 'test');   // otro día no se repite la revisión
   assert.ok(g({}).n <= g({}).of);
 });
+test('el informe trae los errores de la app y la revisión', () => {
+  const s = core.report({ version: '1', services: [{ n: 'Respaldo', ok: false, s: 'No hay' }], errors: [{ t: 0, m: 'x is not a function', w: 'app.js:9' }] });
+  for (const x of ['✕ Respaldo: No hay', 'x is not a function (app.js:9)']) assert.ok(s.includes(x), x);
+});

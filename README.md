@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.7 — Un solo informe
+
+- El informe de Prueba y el de Revisión ahora son el mismo: resultados, revisión, errores y diario. No se envía solo.
+
 ## Versión 0.9.6 — Más que probar
 
 - Dos pruebas nuevas: los avisos mientras juegas y la ventanita encima del juego.
