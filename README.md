@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.5 — Aviso de Baro Ki'Teer
+
+- Te avisa cuando llega y cuando está por irse.
+- Si trae algo que marcaste «Me falta», te lo dice.
+
 ## Versión 0.5.4 — Fisuras para tus reliquias
 
 - Te avisa de misiones rápidas para abrir las reliquias que ya tienes y que sirven a tus metas, y te dice cuál abrir.

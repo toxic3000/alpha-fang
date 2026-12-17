@@ -52,3 +52,12 @@ test('tus reliquias: la mejor de esa era y solo misiones rápidas', () => {
   assert.deepEqual(r.map(x => x.title), ['Abre tu Lith G14']);
   assert.equal(core.fresh([...r, { id: 'f:x', at: r[0].at, title: 'Fisura Lith' }]).length, 1);   // la misma fisura no avisa dos veces
 });
+
+test('Baro: al llegar y al irse', () => {
+  const b = (a, e, w) => core.baroDue({ voidTrader: { activation: iso(a), expiry: iso(e), location: 'Kronia Relay (Saturn)' } }, now, w);
+  assert.equal(b(H, 49 * H).length, 0);
+  assert.match(b(-H, 47 * H)[0].body, /Kronia/);
+  assert.match(b(-H, 47 * H, ['Prisma Gorgon'])[0].body, /Prisma Gorgon/);
+  assert.equal(b(-46 * H, 2 * H)[0].id, 'b:out');
+  assert.equal(b(-50 * H, -H).length, 0);
+});

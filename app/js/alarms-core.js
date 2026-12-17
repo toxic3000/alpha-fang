@@ -58,6 +58,16 @@ export function mineDue(d, mine, now, missionName = s => s) {
     .map(({ f, r }) => ({ id: 'f:' + f.id, at: Date.parse(f.activation), title: `Abre tu ${r.n}`, body: `${missionName(f.missionType)} en ${f.node} · termina en ${span(openFor(f, now))}` }));
 }
 
+/** Baro: cuando llega y cuando le quedan menos de 3 horas. wanted: nombres de lo que trae y te falta. */
+export function baroDue(d, now, wanted = []) {
+  const b = d?.voidTrader, from = Date.parse(b?.activation), to = Date.parse(b?.expiry);
+  if (!(from <= now && now < to)) return [];
+  const has = wanted.length ? `Trae algo que te falta: ${wanted.slice(0, 3).join(', ')}` : '';
+  const out = [{ id: 'b:in', at: from, title: "Llegó Baro Ki'Teer", body: has || `Está en ${b.location}` }];
+  if (to - now < 3 * HOUR) return [{ id: 'b:out', at: to, title: "Baro Ki'Teer se va pronto", body: `Le quedan ${span(to - now)}` }];
+  return out;
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

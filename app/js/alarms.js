@@ -21,6 +21,11 @@ function myRelics() {
   return (catalog.relics || []).filter(r => store.relicCount(r.n) > 0)
     .map(r => ({ n: r.n, e: r.e, c: usefulChance(r, need, 0) })).filter(r => r.c > 0).sort((a, b) => b.c - a.c);
 }
+/** Lo que trae Baro y marcaste «Me falta» (el objeto o una de sus piezas). */
+function baroWanted(d) {
+  const inv = new Set((d?.voidTrader?.inventory || []).flatMap(x => [x.uniqueName?.replace('/StoreItems/', '/'), x.item]).filter(Boolean));
+  return catalog.items.filter(i => store.status(i.u) === 'want' && (inv.has(i.u) || inv.has(i.en || i.n) || i.parts.some(p => inv.has(p.u)))).map(i => i.n);
+}
 function due(now) {
   freshCycles();
   const c = cfg(), d = world.data;
@@ -28,6 +33,7 @@ function due(now) {
     ...core.cyclesDue(d, c, CYCLE_RULES, now),
     ...(c.mine ? core.mineDue(d, myRelics(), now, missionName) : []),
     ...core.fissuresDue(d, c, now, missionName),
+    ...(c.baro ? core.baroDue(d, now, baroWanted(d)) : []),
   ];
 }
 /** Da los avisos: uno por cosa, y si son muchos a la vez, uno solo que los junta. */
@@ -74,6 +80,11 @@ function fissuresHtml() {
     ${sw('mine', 'Avisarme de misiones rápidas para abrir mis reliquias que sirven a mis metas')}
   `);
 }
+function extrasHtml() {
+  return block('Premios y visitas', 'Cosas que duran poco y conviene no perderse.', `
+    ${sw('baro', "Cuando llegue Baro Ki'Teer y cuando esté por irse")}
+  `);
+}
 
 export function renderAlarms(into) {
   el = into || el;
@@ -82,6 +93,7 @@ export function renderAlarms(into) {
     <p class="hint">Alpha Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
     ${cyclesHtml()}
     ${fissuresHtml()}
+    ${extrasHtml()}
   `;
 }
 

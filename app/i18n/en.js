@@ -805,4 +805,12 @@ export const EN = {
   "Avisarme de misiones rápidas para abrir mis reliquias que sirven a mis metas": "Notify me of quick missions to open my relics that help my goals",
   "Abre tu {1}": "Open your {1}",
   "{1} en {2} · termina en {3}": "{1} at {2} · ends in {3}",
+  "Premios y visitas": "Rewards and visits",
+  "Cosas que duran poco y conviene no perderse.": "Short-lived things worth not missing.",
+  "Cuando llegue Baro Ki'Teer y cuando esté por irse": "When Baro Ki'Teer arrives and when he is about to leave",
+  "Llegó Baro Ki'Teer": "Baro Ki'Teer has arrived",
+  "Trae algo que te falta: {1}": "He brings something you need: {1}",
+  "Está en {1}": "He is at {1}",
+  "Baro Ki'Teer se va pronto": "Baro Ki'Teer is leaving soon",
+  "Le quedan {1}": "{1} left",
 };
