@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.5 — Las pruebas se marcan solas
+
+- Cuando el lector ve que algo funcionó, marca la prueba por ti.
+- Si todavía no sale, te dice lo último que vio.
+
 ## Versión 0.4.4 — Te dice por qué no pudo leer
 
 - Si no se puede leer la pantalla, dice la causa: el juego está minimizado, lo tapa otra ventana o la captura sale negra por la pantalla completa exclusiva.

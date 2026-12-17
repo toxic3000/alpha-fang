@@ -17,3 +17,13 @@ test('el diario se entiende: dice qué leyó o por qué no pudo', () => {
   assert.match(l('collect', { n: 12 }), /12/);
   for (const k of ['on', 'off', 'log', 'nolog', 'screen', 'end', 'mission', 'failed', 'nogoal']) assert.notEqual(l(k), k);
 });
+
+test('una prueba se marca sola solo si de verdad leyó algo', () => {
+  const r = core.autoResults([{ t: 9, k: 'fin', d: { hits: [] } }, { t: 8, k: 'relic', d: { hits: ['A', 'B', 'C', 'D'] } }, { t: 7, k: 'collect', d: { err: 'x' } }]);
+  assert.equal(r.mission.ok, false); assert.equal(r.relic.ok, true); assert.equal(r.collect.ok, false);
+  assert.equal(core.autoResults([{ t: 1, k: 'relic', d: { hits: ['A'] } }]).relic.ok, false);
+  assert.equal(core.autoResults([{ t: 1, k: 'solo', d: { n: 'A' } }]).relic.ok, true);
+  assert.equal(core.autoResults([{ t: 2, k: 'fin', d: { err: 'x' } }, { t: 1, k: 'fin', d: { hits: ['A'] } }]).mission.ok, true);
+  assert.deepEqual(core.autoResults([{ t: 5, k: 'fin', d: { hits: ['A'] } }], { mission: 5 }), {});   // «Volver a probar»
+  assert.deepEqual(core.autoResults([{ t: 1, k: 'mission' }, { t: 1, k: 'mark', d: { n: 'A' } }]), {});
+});

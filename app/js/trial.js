@@ -1,6 +1,6 @@
 // Sección Prueba: qué probar jugando, si la PC está lista y qué vio el lector.
 import { store } from './store.js';
-import { TESTS, lineFor } from './trial-core.js';
+import { TESTS, lineFor, autoResults } from './trial-core.js';
 import { reader } from './relics-rewards.js';
 import { gameCheck, notify } from './net.js';
 import { neededParts } from './relics.js';
@@ -14,7 +14,8 @@ const results = () => store.trial().tests;
 function setResult(id, r) {
   const tests = { ...results() };
   if (r) tests[id] = { ...tests[id], ...r, t: Date.now() }; else delete tests[id];
-  store.setTrial({ tests });
+  // «Volver a probar»: lo anterior a ahora ya no cuenta.
+  store.setTrial({ tests, since: r ? store.trial().since : { ...store.trial().since, [id]: Date.now() } });
 }
 
 // ---------- Revisión previa ----------
@@ -46,10 +47,12 @@ const checksHtml = () => `
 // ---------- Pruebas ----------
 function testHtml(x, k) {
   const r = results()[x.id];
+  const auto = autoResults(diary.list, store.trial().since)[x.id];
   return `<article class="tl-test ${r?.r || ''}">
     <header><h3>${k + 1}. ${x.n}</h3><span class="tag ${r?.r === 'ok' ? 'avail' : r ? 'bad' : 'vault'}">${r?.r === 'ok' ? 'Funcionó' : r ? 'Falló' : 'Sin probar'}</span></header>
     <ol>${x.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <p class="hint"><b>Debe pasar:</b> <span>${x.good}</span></p>
+    ${auto && !r ? `<p class="tl-last"><b>Lo último que vi:</b> <span>${esc(lineFor(auto.e))}</span></p>` : ''}
     <div class="tl-btns">
       ${x.id === 'collect' ? '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>' : ''}
       ${r ? `<button class="link" data-tclear="${x.id}">Volver a probar</button>` : `<button class="btn small" data-tok="${x.id}">Funcionó</button><button class="btn ghost small" data-tbad="${x.id}">Falló</button>`}
@@ -87,6 +90,7 @@ export function renderTrial(into) {
 export function bindTrial(root, h) {
   el = root; hooks = h;
   diary.onChange = () => {
+    for (const [id, a] of Object.entries(autoResults(diary.list, store.trial().since))) if (a.ok && !results()[id]) setResult(id, { r: 'ok' });
     renderTrial();
   };
   root.addEventListener('click', async e => {

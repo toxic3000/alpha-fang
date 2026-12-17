@@ -37,4 +37,17 @@ export function lineFor({ k, d = {} }) {
   return k;
 }
 
+/** Lo que dice el diario de cada prueba: {ok, e}. ok = se vio funcionar; e = lo último que pasó. */
+export function autoResults(diary, since = {}) {
+  const out = {};
+  for (const e of diary) {   /* del más nuevo al más viejo */
+    const d = e.d || {};
+    const id = e.k === 'collect' ? 'collect' : ['fin', 'nogoal'].includes(e.k) ? 'mission' : ['relic', 'solo'].includes(e.k) ? 'relic' : null;
+    if (!id || e.t <= (since[id] || 0)) continue;
+    const ok = !d.err && (e.k === 'solo' || (e.k === 'collect' ? d.n > 0 : e.k === 'relic' ? d.hits?.length > 1 : d.hits?.length > 0));
+    out[id] ??= { ok: false, e };
+    if (ok && !out[id].ok) out[id] = { ok: true, e };
+  }
+  return out;
+}
 

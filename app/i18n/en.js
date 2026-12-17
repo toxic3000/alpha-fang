@@ -745,4 +745,5 @@ export const EN = {
   "Leí la pantalla, pero no reconocí los nombres. Marca la tuya abajo.": "I read the screen, but did not recognize the names. Mark yours below.",
   "No pude leer la pantalla: {1}. Marca la tuya abajo.": "I could not read the screen: {1}. Mark yours below.",
   "La captura salió negra. Pon Warframe en ventana sin bordes": "The capture came out black. Set Warframe to borderless window",
+  "Lo último que vi:": "The last thing I saw:",
 };
