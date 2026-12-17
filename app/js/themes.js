@@ -23,7 +23,7 @@ export const THEMES = [
     text: '#e7e7ff', muted: '#8a8ab8', accent: '#7c7cff', accent2: '#c08bff' },
   { id: 'orokin', name: 'Orokin claro', desc: 'Marfil y oro (modo claro)', light: true,
     bg: '#f2eee5', bg2: '#e6e0d2', surface: '#fbf9f4', surface2: '#ffffff', border: '#d9d0bd',
-    text: '#1f1b14', muted: '#6c6454', accent: '#a77d2c', accent2: '#3a5fa8' },
+    text: '#1f1b14', muted: '#6c6454', accent: '#8f6a1f', accent2: '#3a5fa8' },
 ];
 
 export const DEFAULT_LOOK = { theme: 'vacio', accent: null, accent2: null, glow: 55, radius: 12, card: 170, stars: true, motion: true, zoom: 100, contrast: false };
@@ -34,7 +34,8 @@ export function onColor(hex) {
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
     v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35 ? '#120d02' : '#ffffff';
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (l + 0.05) / 0.0546 > 1.05 / (l + 0.05) ? '#120d02' : '#ffffff';
 }
 
 export function applyLook(look) {

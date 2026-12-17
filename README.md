@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.4 — Botones que se leen
+
+- El texto de los botones se lee mejor en Nebulosa, Marea Kuva, Abismo y Orokin claro, y con cualquier color que elijas.
+
 ## Versión 0.9.3 — Sin imágenes rotas
 
 - Si una imagen no carga, queda el hueco limpio, y aparece sola cuando vuelve el internet.

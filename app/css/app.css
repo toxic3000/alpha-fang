@@ -723,3 +723,4 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 /* Revisión */
 .rv-sum { align-self: center; }
 .tl-checks.rv { margin-bottom: 20px; }
+:root.light .tl-checks .no > span:first-child { color: #b3263c; }
