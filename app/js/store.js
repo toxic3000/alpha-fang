@@ -4,7 +4,7 @@ import { DEFAULT_LOOK } from './themes.js';
 const KEY = 'alphafang.v1';
 
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
-const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {}, next: {}, trial: {} });
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {}, next: {}, trial: {}, alarms: {} });
 
 function read() {
   try {
@@ -67,6 +67,9 @@ export const store = {
   // Prueba en el juego: tests[id] = {r: 'ok'|'bad', t, note}
   trial() { return { tests: {}, ...this.data.trial }; },
   setTrial(change) { this.data.trial = { ...this.trial(), ...change }; this.save(); },
+  // Avisos: lo que elegiste y lo que ya se avisó (sent: {id: hora}, hits: {slug: precio})
+  alarms() { return { cycles: [], before: 0, fis: [], prices: {}, hits: {}, hours: 2, quiet: { on: false, from: 23, to: 8 }, pause: 0, sent: {}, log: [], ...this.data.alarms }; },
+  setAlarms(change) { this.data.alarms = { ...this.data.alarms, ...change }; this.save(); },
   togglePart(u, part) {
     const cur = this.get(u);
     const parts = { ...cur.parts };
@@ -90,7 +93,7 @@ export const store = {
   import(text) {
     const raw = JSON.parse(text);
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
-    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, alarms: raw.alarms || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
     this.save();
   },
 };

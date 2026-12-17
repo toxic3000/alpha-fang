@@ -18,6 +18,7 @@ import { renderRoutine, bindRoutine, pending } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
 import { diary } from './diary.js';
+import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -56,6 +57,7 @@ function useCatalog(c) {
   indexRelics(catalog);
   indexCollect(catalog);
   indexBuilds(catalog);
+  indexAlarms(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
   indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') renderHome($('#home'), catalog); });
@@ -259,7 +261,7 @@ function refresh() {
   if (ui.view === 'arsenal') renderGrid();
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
-  if (ui.view === 'world') renderWorld($('#world'));
+  if (ui.view === 'world') { renderWorld($('#world')); renderAlarms($('#alarms')); }
   if (ui.view === 'relics') renderRelics($('#relics'));
   if (ui.view === 'builds') renderBuilds($('#builds'));
   if (ui.view === 'settings') renderBackups($('#backups'));
@@ -598,6 +600,13 @@ function bind() {
     if (e.target.id === 'r-useful') rui.useful = e.target.checked;
     renderRelics($('#relics'));
   });
+  const worldTab = tab => {
+    document.querySelectorAll('[data-wtab]').forEach(b => { b.classList.toggle('active', b.dataset.wtab === tab); b.setAttribute('aria-selected', b.dataset.wtab === tab); });
+    $('#world').hidden = tab !== 'now'; $('#alarms').hidden = tab === 'now'; $('#world-refresh').hidden = tab !== 'now';
+    renderAlarms($('#alarms'));
+  };
+  document.querySelector('.al-tabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b) worldTab(b.dataset.wtab); });
+  bindAlarms($('#alarms'), { toast });
   $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
   $('#world').addEventListener('click', e => {
     const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }
@@ -720,7 +729,7 @@ const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no gua
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);
 const worldViews = () => { renderRoutineBadge(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
-loadWorld().then(worldViews);
+loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 checkForUpdate(catalog).then(async fresh => {
   if (!fresh) return;

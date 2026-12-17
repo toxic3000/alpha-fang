@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.5.0</div>
+          <div class="brand-ver">v0.5.1</div>
         </div>
       </div>
       <nav class="nav">
@@ -118,7 +118,9 @@
       <!-- Mundo -->
       <section class="view" id="view-world">
         <header class="view-head"><h1>Mundo en vivo</h1><button class="btn ghost" id="world-refresh" style="margin-left:auto">Actualizar</button></header>
+        <div class="chips al-tabs" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-wtab="now">Ahora</button><button class="chip" role="tab" aria-selected="false" data-wtab="alarms">Avisos</button></div>
         <div id="world"></div>
+        <div id="alarms" hidden></div>
       </section>
 
       <!-- Metas -->

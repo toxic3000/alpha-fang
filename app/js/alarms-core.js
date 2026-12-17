@@ -1,0 +1,49 @@
+// Avisos: qué toca avisar ahora, según lo que elegiste y los datos del mundo. Sin pantalla ni red, para
+// poder probarlo: node --test tools/alarms.test.mjs
+// Cada aviso es {id, at, title, body}. (id, at) evita repetirlo: el mismo id con casi la misma hora ya se dio.
+const MIN = 60000, HOUR = 60 * MIN;
+
+export const CYCLE_NAMES = {
+  cetusCycle: ['Llanuras de Eidolon', { day: 'Día', night: 'Noche' }],
+  vallisCycle: ['Orb Vallis', { warm: 'Cálido', cold: 'Frío' }],
+  cambionCycle: ['Deriva Cambion', { fass: 'Fass', vome: 'Vome' }],
+  duviriCycle: ['Duviri', { joy: 'Alegría', anger: 'Ira', envy: 'Envidia', sorrow: 'Tristeza', fear: 'Miedo' }],
+  zarimanCycle: ['Zariman', { corpus: 'Corpus', grineer: 'Grineer' }],
+  earthCycle: ['Tierra', { day: 'Día', night: 'Noche' }],
+};
+
+/** «1 h 20 min», «9 min». */
+export function span(ms) {
+  const m = Math.max(1, Math.round(ms / MIN)), h = Math.floor(m / 60);
+  return h ? (m % 60 ? `${h} h ${m % 60} min` : `${h} h`) : `${m} min`;
+}
+
+/** Ciclos elegidos ('cetusCycle:night') que acaban de empezar, o que empiezan dentro de `before` minutos. */
+export function cyclesDue(d, { cycles = [], before = 0 }, rules, now) {
+  const out = [];
+  for (const id of cycles) {
+    const [key, want] = id.split(':'), c = d?.[key], rule = rules[key], name = CYCLE_NAMES[key];
+    if (!c || !rule?.[c.state] || !name?.[1][want]) continue;
+    const end = Date.parse(c.expiry);
+    if (!(end > now)) continue;
+    const title = `${name[0]}: ${name[1][want]}`;
+    if (c.state === want) {
+      const prev = Object.values(rule).find(([next]) => next === want);
+      const start = end - (prev?.[1] || 0);
+      if (now - start < 6 * MIN) out.push({ id: 'c:' + id, at: start, title, body: `Ya empezó. Termina en ${span(end - now)}` });
+    }
+  }
+  return out;
+}
+
+/** Quita lo ya avisado. sent: {id: at}. */
+export function fresh(list, sent = {}) {
+  const seen = new Set();
+  return list.filter(x => {
+    if (seen.has(x.id) || (sent[x.id] !== undefined && Math.abs(sent[x.id] - x.at) < 10 * MIN)) return false;
+    seen.add(x.id);
+    return true;
+  });
+}
+/** Lo avisado, sin lo de hace más de 90 días (hay alertas e invasiones que duran semanas). */
+export const prune = (sent, now) => Object.fromEntries(Object.entries(sent).filter(([, at]) => at > now - 90 * 24 * HOUR));

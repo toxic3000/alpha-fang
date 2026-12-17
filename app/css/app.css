@@ -589,3 +589,13 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 #trial pre { max-height: 260px; overflow: auto; margin: 8px 0 0; padding: 12px; border-radius: 10px; background: var(--surface2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .tl-test textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: inherit; font-size: 13px; resize: vertical; }
 .tl-home { margin-top: 20px; }
+
+/* Avisos */
+.al-tabs { margin-bottom: 18px; }
+#world[hidden], #alarms[hidden] { display: none; }
+.al-block { margin-top: 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.al-block h2 { margin: 0; }
+.al-block > .hint { margin: 6px 0 12px; }
+.al-cycles { display: grid; gap: 10px; }
+.al-cycles > div { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 12px; font-size: 14px; }
+.al-cycles .chips { margin: 0; }

@@ -1,0 +1,28 @@
+// Avisos: cuándo toca cada uno, y que no se repita.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as core from '../app/js/alarms-core.js';
+
+const MIN = 60000, H = 60 * MIN, now = Date.parse('2026-12-16T18:00:00Z'), iso = ms => new Date(now + ms).toISOString();
+const RULES = { cetusCycle: { day: ['night', 50 * MIN], night: ['day', 100 * MIN] } };
+const cetus = (state, left) => ({ cetusCycle: { state, expiry: iso(left) } });
+const cyc = (d, o) => core.cyclesDue(d, { cycles: ['cetusCycle:night'], ...o }, RULES, now);
+
+test('un ciclo avisa al empezar, no a la mitad ni si elegiste el otro', () => {
+  assert.equal(cyc(cetus('night', 49 * MIN))[0].title, 'Llanuras de Eidolon: Noche');
+  assert.match(cyc(cetus('night', 49 * MIN))[0].body, /49 min/);
+  assert.equal(cyc(cetus('night', 30 * MIN)).length, 0);
+  assert.equal(cyc(cetus('day', 99 * MIN)).length, 0);
+  assert.equal(cyc({}).length, 0);
+  assert.equal(core.cyclesDue(null, { cycles: ['cetusCycle:night'] }, RULES, now).length, 0);
+});
+test('no se repite, aunque la hora llegue con unos segundos de diferencia', () => {
+  const [a] = cyc(cetus('night', 49 * MIN)), sent = { [a.id]: a.at + 20000 };
+  assert.equal(core.fresh([a, a]).length, 1);
+  assert.equal(core.fresh([a], sent).length, 0);
+  assert.equal(core.fresh([{ ...a, at: a.at + 150 * MIN }], sent).length, 1);   // la noche siguiente
+  assert.deepEqual(core.prune({ x: now - 100 * 24 * H, w: now - 40 * 24 * H, y: now }, now), { w: now - 40 * 24 * H, y: now });
+});
+test('las duraciones se leen bien', () => {
+  assert.deepEqual([9 * MIN, 60 * MIN, 80 * MIN, 1000].map(core.span), ['9 min', '1 h', '1 h 20 min', '1 min']);
+});

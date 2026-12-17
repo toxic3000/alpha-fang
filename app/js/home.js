@@ -89,6 +89,7 @@ export function todayTips(catalog) {
   const tr = store.trial(), test = nextTest(tr.tests);
   if (test && !tr.hide) tips.push({ ico: '✓', jump: 'trial', title: `Prueba en el juego: ${TESTS.filter(x => tr.tests[x.id]).length} de ${TESTS.length}`, sub: `Sigue: ${test.n}` });
 
+
   // 5. Baro Ki'Teer.
   const baro = world.data?.voidTrader;
   if (baro && Date.parse(baro.activation) <= now && Date.parse(baro.expiry) > now) tips.push({ ico: '◐', jump: 'world',

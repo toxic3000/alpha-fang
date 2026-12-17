@@ -778,4 +778,11 @@ export const EN = {
   "Recordármelo en Inicio": "Remind me on Home",
   "Prueba en el juego: {1} de {2}": "In-game test: {1} of {2}",
   "Sigue: {1}": "Next: {1}",
+  "Ahora": "Now",
+  "Alpha Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.": "Alpha Fang sends you a Windows notification while it is open, even if minimized.",
+  "Toca los que te interesan y te aviso cuando empiecen.": "Tap the ones you care about and I will notify you when they start.",
+  "Se va en": "Leaves in",
+  "Llanuras de Eidolon: {1}": "Plains of Eidolon: {1}",
+  "Ya empezó. Termina en {1}": "It has started. Ends in {1}",
+  "{1} avisos": "{1} alerts",
 };
