@@ -5,6 +5,8 @@ import { world, freshCycles, CYCLE_RULES, missionName } from './world.js';
 import { notify } from './net.js';
 import { neededParts, usefulChance } from './relics.js';
 import { priceOf } from './market.js';
+import { pending } from './routine.js';
+import { resetAt } from './routine-core.js';
 import { t } from './i18n.js';
 import * as core from './alarms-core.js';
 
@@ -30,12 +32,14 @@ function baroWanted(d) {
 function due(now) {
   freshCycles();
   const c = cfg(), d = world.data;
+  const resets = { day: resetAt('day', now), sortie: resetAt('sortie', now, Date.parse(d?.sortie?.expiry) || 0), week: resetAt('week', now) };
   return [
     ...core.cyclesDue(d, c, CYCLE_RULES, now),
     ...(c.mine ? core.mineDue(d, myRelics(), now, missionName) : []),
     ...core.fissuresDue(d, c, now, missionName),
     ...(c.baro ? core.baroDue(d, now, baroWanted(d)) : []),
     ...(c.rewards ? core.rewardsDue(d, now, neededParts()) : []),
+    ...(c.routine ? core.routineDue(pending(), resets, now, c.hours) : []),
   ];
 }
 /** Da los avisos: uno por cosa, y si son muchos a la vez, uno solo que los junta. */
@@ -115,6 +119,12 @@ function pricesHtml() {
     <div class="al-prices">${watch.map(w => `<label><span data-no-tr>${esc(w.n)}</span><span class="al-pl"><input type="number" min="1" max="100000" inputmode="numeric" data-al-price="${esc(w.slug)}" value="${c.prices[w.slug] || ''}" placeholder="—" aria-label="Tope en platino"> pl</span></label>`).join('')}</div>`
     : '<p class="muted">Todavía no sigues ningún precio. En Market, toca ☆ en lo que quieras comprar.</p>');
 }
+function routineHtml() {
+  const c = cfg();
+  return block('Rutina', 'Te recuerdo lo que no has palomeado antes de que se reinicie. Lo de la semana, un día antes.', `
+    ${sw('routine', 'Recordarme lo que me falta')}
+    <label class="al-line"><span>Lo del día</span> <select id="al-hours">${[1, 2, 3, 4].map(n => `<option value="${n}" ${c.hours === n ? 'selected' : ''}>${n === 1 ? '1 hora antes' : `${n} horas antes`}</option>`).join('')}</select></label>`);
+}
 
 export function renderAlarms(into) {
   el = into || el;
@@ -126,6 +136,7 @@ export function renderAlarms(into) {
     ${fissuresHtml()}
     ${extrasHtml()}
     ${pricesHtml()}
+    ${routineHtml()}
   `;
 }
 
@@ -155,5 +166,6 @@ export function bindAlarms(root, h) {
       set({ prices, hits });
       hooks.toast(v ? `Te aviso si baja a ${v} pl` : 'Sin aviso de precio');
     }
+    if (x.id === 'al-hours') set({ hours: +x.value });
   });
 }

@@ -95,6 +95,18 @@ export function priceDue(price, target, hit) {
   return hit == null || price < hit ? { fire: true, hit: price } : { fire: false, hit };
 }
 
+/** Lo que queda de la Rutina poco antes de que se reinicie: el día, `hours` horas antes; la semana, un día antes. */
+export function routineDue({ day = [], week = [] }, resets, now, hours = 2) {
+  const out = [], text = l => l.slice(0, 3).map(t => t.n).join(' · ') + (l.length > 3 ? ' · …' : '');
+  const add = (id, list, at, within) => {
+    if (list.length && at - now > 0 && at - now <= within) out.push({ id, at, title: `La Rutina se reinicia en ${span(at - now)}`, body: `Te falta: ${text(list)}` });
+  };
+  add('t:day', day.filter(t => t.p !== 'sortie'), resets.day, hours * HOUR);
+  add('t:sortie', day.filter(t => t.p === 'sortie'), resets.sortie, hours * HOUR);
+  add('t:week', week, resets.week, 24 * HOUR);
+  return out;
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

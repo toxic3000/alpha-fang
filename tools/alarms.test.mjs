@@ -79,3 +79,11 @@ test('precio: avisa al llegar al tope, otra vez si baja más, y se rearma si sub
   assert.deepEqual(core.priceDue(60, 50, 35), { fire: false, hit: null });
   assert.equal(core.priceDue(null, 50, 35).fire, false);
 });
+
+test('Rutina: recuerda solo lo pendiente y a su hora', () => {
+  const day = [{ n: 'Enfoque', p: 'day' }], week = [{ n: 'Caza de Arconte', p: 'week' }], resets = { day: now + H, sortie: now + 20 * H, week: now + 30 * H };
+  assert.deepEqual(core.routineDue({ day, week }, resets, now, 2).map(x => x.id), ['t:day']);
+  assert.equal(core.routineDue({ day, week }, { ...resets, day: now + 3 * H }, now, 2).length, 0);
+  assert.equal(core.routineDue({ day: [], week }, { ...resets, week: now + 20 * H }, now, 2)[0].id, 't:week');
+  assert.equal(core.routineDue({ day: [{ n: 'Incursión', p: 'sortie' }] }, resets, now, 2).length, 0);
+});

@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.8 — Recordatorio de la Rutina
+
+- Te recuerda lo que no has palomeado antes de que se reinicie: lo del día, de 1 a 4 horas antes; lo de la semana, un día antes.
+
 ## Versión 0.5.7 — Avisos de precio
 
 - Pon un tope a lo que sigues en Market y te aviso cuando alguien en línea lo venda a ese precio o menos.

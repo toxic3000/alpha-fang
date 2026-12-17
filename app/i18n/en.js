@@ -824,4 +824,11 @@ export const EN = {
   "Tu tope es {1} pl": "Your limit is {1} pl",
   "Te aviso si baja a {1} pl": "I will notify you if it drops to {1} pl",
   "Sin aviso de precio": "No price alert",
+  "Te recuerdo lo que no has palomeado antes de que se reinicie. Lo de la semana, un día antes.": "I remind you of what you have not checked off before it resets. Weekly things, one day before.",
+  "Recordarme lo que me falta": "Remind me of what is left",
+  "Lo del día": "Daily things",
+  "1 hora antes": "1 hour before",
+  "{1} horas antes": "{1} hours before",
+  "La Rutina se reinicia en {1}": "The Routine resets in {1}",
+  "Te falta: {1}": "Left to do: {1}",
 };
