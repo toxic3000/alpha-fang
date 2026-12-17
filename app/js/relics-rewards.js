@@ -8,7 +8,7 @@ import { matchRewards, matchMissionParts } from './ocr-match.js';
 import { slugSync, priceOf, ensureIndex } from './market.js';
 import { rewardTarget, neededParts } from './relics.js';
 import { createRounds, certain } from './rounds.js';
-import { diary } from './diary.js';
+import { diary, textOf } from './diary.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -138,7 +138,7 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
   if (seen.round !== round) return;
   if (useOcr && !seen.read) seen.status = ms ? 'Leí la pantalla, pero no reconocí los nombres. Marca la tuya abajo.' : err ? `No pude leer la pantalla: ${err.replace(/\.$/, '')}. Marca la tuya abajo.` : 'No pude leer los nombres. Marca la tuya abajo.';
   const hits = seen.list.slice(0, seen.read).map(s => s.p?.fn || s.n);
-  if (useOcr && (ms || err)) diary.add('relic', ms ? { hits } : { err });
+  if (useOcr && (ms || err)) diary.add('relic', ms ? { hits, text: textOf(last) } : { err });
   onUpdate();
   // Precios para decidir entre lo que no te falta.
   const list = seen.list;
@@ -276,7 +276,7 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
     }
   }
   const hits = [...found.values()].map(h => h.p.fn);
-  if (ms || err) diary.add('fin', ms ? { hits } : { err });
+  if (ms || err) diary.add('fin', ms ? { hits, text: textOf(last) } : { err });
   if (!ms) mission.err = err;
   return [...found.values()];
 }

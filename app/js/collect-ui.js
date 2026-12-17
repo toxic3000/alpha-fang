@@ -2,7 +2,7 @@
 import { store } from './store.js';
 import { nameIndex, readScreen, readList } from './collect.js';
 import { namesOcr } from './net.js';
-import { diary } from './diary.js';
+import { diary, textOf } from './diary.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,7 +73,7 @@ export function stopReading(msg) {
   cu.run++;
   if (!cu.reading) return;
   setReading(false);
-  if (cu.read || cu.err) diary.add('collect', cu.read ? { n: cu.n } : { err: cu.err });
+  if (cu.read || cu.err) diary.add('collect', cu.read ? { n: cu.n, text: textOf(cu.last) } : { err: cu.err });
   status(msg || 'Lectura detenida. Revisa la lista y guarda.');
 }
 async function startReading() {

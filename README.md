@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.6 — El texto que leyó
+
+- El diario enseña el texto que leyó de la pantalla, para ver si el problema fue la lectura o el nombre.
+- Guarda solo las últimas 8 lecturas, nunca la imagen.
+
 ## Versión 0.4.5 — Las pruebas se marcan solas
 
 - Cuando el lector ve que algo funcionó, marca la prueba por ti.

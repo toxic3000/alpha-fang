@@ -746,4 +746,6 @@ export const EN = {
   "No pude leer la pantalla: {1}. Marca la tuya abajo.": "I could not read the screen: {1}. Mark yours below.",
   "La captura salió negra. Pon Warframe en ventana sin bordes": "The capture came out black. Set Warframe to borderless window",
   "Lo último que vi:": "The last thing I saw:",
+  "Ver el texto leído": "See the text I read",
+  "Lo que el lector vio y lo que hizo. Se guarda solo en esta PC, con el texto de las últimas 8 lecturas; las imágenes nunca se guardan.": "What the reader saw and what it did. It is stored only on this PC, with the text of the last 8 readings; images are never saved.",
 };

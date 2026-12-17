@@ -62,13 +62,15 @@ function testHtml(x, k) {
 
 
 // ---------- Diario ----------
+const open = new Set();   /* lecturas desplegadas, para que no se cierren al redibujar */
 function rowHtml(e) {
-  return `<li><time>${when(e.t)}</time><div><span>${esc(lineFor(e))}</span></div></li>`;
+  const text = e.d?.text?.length ? `<details data-tt="${e.t}" ${open.has(String(e.t)) ? 'open' : ''}><summary>Ver el texto leído</summary><pre data-no-tr>${e.d.text.map(esc).join('\n')}</pre></details>` : '';
+  return `<li><time>${when(e.t)}</time><div><span>${esc(lineFor(e))}</span>${text}</div></li>`;
 }
 const diaryHtml = () => `
   <div class="tl-head"><h2>Diario del lector</h2><span class="tl-btns">
     ${diary.list.length ? '<button class="link" data-tempty>Vaciar</button>' : ''}</span></div>
-  <p class="hint">Lo que el lector vio y lo que hizo. Se guarda solo en esta PC.</p>
+  <p class="hint">Lo que el lector vio y lo que hizo. Se guarda solo en esta PC, con el texto de las últimas 8 lecturas; las imágenes nunca se guardan.</p>
   ${diary.list.length ? `<ul class="tl-diary">${diary.list.slice(0, 40).map(rowHtml).join('')}</ul>` : '<p class="hint">Todavía nada. Enciende el lector y juega una misión.</p>'}`;
 
 
@@ -106,4 +108,8 @@ export function bindTrial(root, h) {
     else if ('tempty' in d) { diary.clear(); return; }
     renderTrial();
   });
+  root.addEventListener('toggle', e => {
+    const t = e.target.dataset?.tt;
+    if (t) { if (e.target.open) open.add(t); else open.delete(t); }
+  }, true);
 }
