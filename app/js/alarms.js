@@ -4,6 +4,7 @@ import { store } from './store.js';
 import { world, freshCycles, CYCLE_RULES, missionName } from './world.js';
 import { notify } from './net.js';
 import { neededParts, usefulChance } from './relics.js';
+import { priceOf } from './market.js';
 import { t } from './i18n.js';
 import * as core from './alarms-core.js';
 
@@ -50,8 +51,29 @@ export function checkAlarms(now = Date.now()) {
   return list;
 }
 
+// ---------- Precios ----------
+let asking = false;
+/** Consulta los precios con tope, de uno en uno y como mucho 15. */
+export async function checkPrices() {
+  if (asking) return;
+  asking = true;
+  const list = [];
+  for (const w of (store.data.watch || []).filter(w => cfg().prices[w.slug] > 0).slice(0, 15)) {
+    try {
+      const p = await priceOf(w.slug, true), target = cfg().prices[w.slug];
+      const { fire, hit } = core.priceDue(p.sell, target, cfg().hits[w.slug]);
+      if (hit !== cfg().hits[w.slug]) set({ hits: { ...cfg().hits, [w.slug]: hit } });
+      if (fire) list.push({ title: `${w.n} bajó a ${p.sell} pl`, body: `Tu tope es ${target} pl` });
+    } catch { /* sin conexión: se intenta en la siguiente vuelta */ }
+  }
+  asking = false;
+  if (list.length) { send(list); renderAlarms(); }
+}
+
 export function startAlarms() {
   setInterval(() => checkAlarms(), 15000);
+  setInterval(checkPrices, 10 * 60000);
+  setTimeout(checkPrices, 20000);
 }
 
 // ---------- Pantalla ----------
@@ -87,15 +109,23 @@ function extrasHtml() {
     ${sw('rewards', 'Invasiones y alertas con catalizador, reactor, Forma o una pieza que me falte')}
   `);
 }
+function pricesHtml() {
+  const c = cfg(), watch = store.data.watch || [];
+  return block('Precios', 'Pon un tope a lo que sigues en Market. Reviso cada 10 minutos y te aviso si alguien en línea lo vende a ese precio o menos.', watch.length ? `
+    <div class="al-prices">${watch.map(w => `<label><span data-no-tr>${esc(w.n)}</span><span class="al-pl"><input type="number" min="1" max="100000" inputmode="numeric" data-al-price="${esc(w.slug)}" value="${c.prices[w.slug] || ''}" placeholder="—" aria-label="Tope en platino"> pl</span></label>`).join('')}</div>`
+    : '<p class="muted">Todavía no sigues ningún precio. En Market, toca ☆ en lo que quieras comprar.</p>');
+}
 
 export function renderAlarms(into) {
   el = into || el;
   if (!el || el.hidden || !el.closest('.view.active')) return;
+  if (el.contains(document.activeElement) && document.activeElement.matches('input[type=number]')) return;   /* estás escribiendo */
   el.innerHTML = `
     <p class="hint">Alpha Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
     ${cyclesHtml()}
     ${fissuresHtml()}
     ${extrasHtml()}
+    ${pricesHtml()}
   `;
 }
 
@@ -118,5 +148,12 @@ export function bindAlarms(root, h) {
     if (x.id === 'al-before') set({ before: +x.value });
     if (d.alPick) pick[d.alPick] = x.value;
     if (d.alSw) set({ [d.alSw]: x.checked });
+    if (d.alPrice) {
+      const v = Math.max(0, Math.floor(+x.value || 0)), prices = { ...cfg().prices }, hits = { ...cfg().hits };
+      if (v) prices[d.alPrice] = v; else delete prices[d.alPrice];
+      delete hits[d.alPrice];   // tope nuevo: se vuelve a avisar
+      set({ prices, hits });
+      hooks.toast(v ? `Te aviso si baja a ${v} pl` : 'Sin aviso de precio');
+    }
   });
 }

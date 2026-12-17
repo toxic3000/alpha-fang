@@ -604,3 +604,7 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .al-rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .al-rule { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface2); font-size: 13px; }
 .al-rule .rt-x { margin: 0; width: 24px; height: 24px; }
+.al-prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 24px; }
+.al-prices label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.al-pl { flex: none; color: var(--muted); }
+.al-pl input { width: 88px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: inherit; text-align: right; }

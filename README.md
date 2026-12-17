@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.7 — Avisos de precio
+
+- Pon un tope a lo que sigues en Market y te aviso cuando alguien en línea lo venda a ese precio o menos.
+
 ## Versión 0.5.6 — Premios que valen la pena
 
 - Te avisa de invasiones y alertas con catalizador, reactor, Forma o una pieza que te falta.

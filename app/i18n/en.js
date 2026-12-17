@@ -816,4 +816,12 @@ export const EN = {
   "Invasiones y alertas con catalizador, reactor, Forma o una pieza que me falte": "Invasions and alerts with a catalyst, reactor, Forma or a part I am missing",
   "Invasión: {1}": "Invasion: {1}",
   "Alerta: {1}": "Alert: {1}",
+  "Precios": "Prices",
+  "Pon un tope a lo que sigues en Market. Reviso cada 10 minutos y te aviso si alguien en línea lo vende a ese precio o menos.": "Set a limit for what you follow in Market. I check every 10 minutes and notify you if someone online sells it at that price or less.",
+  "Tope en platino": "Limit in platinum",
+  "Todavía no sigues ningún precio. En Market, toca ☆ en lo que quieras comprar.": "You are not following any price yet. In Market, tap ☆ on what you want to buy.",
+  "{1} bajó a {2} pl": "{1} dropped to {2} pl",
+  "Tu tope es {1} pl": "Your limit is {1} pl",
+  "Te aviso si baja a {1} pl": "I will notify you if it drops to {1} pl",
+  "Sin aviso de precio": "No price alert",
 };

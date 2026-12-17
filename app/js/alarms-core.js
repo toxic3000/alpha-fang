@@ -88,6 +88,13 @@ export function rewardsDue(d, now, need = new Set()) {
   return out;
 }
 
+/** ¿Avisar de este precio? Solo al llegar a tu tope, y otra vez si baja más. Devuelve {fire, hit} (hit: último precio avisado). */
+export function priceDue(price, target, hit) {
+  if (price == null || !(target > 0)) return { fire: false, hit };
+  if (price > target) return { fire: false, hit: null };
+  return hit == null || price < hit ? { fire: true, hit: price } : { fire: false, hit };
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

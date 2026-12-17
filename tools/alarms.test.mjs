@@ -70,3 +70,12 @@ test('premios: catalizador sí, Fieldron no, salvo que te falte', () => {
   assert.equal(core.rewardsDue(d, now, new Set(['/S'])).length, 2);
   assert.equal(core.rewardsDue({}, now).length, 0);
 });
+
+test('precio: avisa al llegar al tope, otra vez si baja más, y se rearma si sube', () => {
+  assert.deepEqual(core.priceDue(40, 50, undefined), { fire: true, hit: 40 });
+  assert.equal(core.priceDue(40, 50, 40).fire, false);
+  assert.equal(core.priceDue(45, 50, 40).fire, false);
+  assert.equal(core.priceDue(35, 50, 40).fire, true);
+  assert.deepEqual(core.priceDue(60, 50, 35), { fire: false, hit: null });
+  assert.equal(core.priceDue(null, 50, 35).fire, false);
+});
