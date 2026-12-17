@@ -8,6 +8,7 @@ import { pending } from './routine.js';
 import { topNext } from './next.js';
 import { TESTS, nextTest } from './trial-core.js';
 import { lastAlarm, anyAlarm } from './alarms.js';
+import { askHtml } from './session.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -16,7 +17,7 @@ const num = n => n.toLocaleString(locale());
 const ERA = { Lith: 1, Meso: 2, Neo: 3, Axi: 4, Requiem: 5 };
 
 /** Fisura normal activa de esa era que dure más (para que te dé tiempo). */
-function fissureFor(era) {
+export function fissureFor(era) {
   const now = Date.now();
   return (world.data?.fissures || [])
     .filter(f => f.tier === era && !f.isStorm && !f.isHard && Date.parse(f.expiry) - now > 4 * 6e4)
@@ -24,7 +25,7 @@ function fissureFor(era) {
 }
 
 /** Para qué meta sirve una reliquia (la pieza más probable). */
-function relicFor(rel, need) {
+export function relicFor(rel, need) {
   let best = null;
   for (const w of rel.r) {
     const t = rewardTarget(w.u);
@@ -140,6 +141,7 @@ export function renderHome(el, catalog) {
     .filter(c => c[1]) : [];
   el.innerHTML = `
     <p class="h-date">${esc(date)}</p>
+    ${askHtml()}
     <div class="h-tiles">
       ${tile('Mis metas', goals.length, goals.length ? (need.size ? `${need.size} piezas por conseguir` : 'todo en la fundición') : 'Ninguna todavía', 'goals')}
       ${tile('Fundición', building.length, ready ? `${ready} listo${ready > 1 ? 's' : ''} para reclamar` : building.length ? 'construyendo' : 'Nada construyendo', 'foundry')}

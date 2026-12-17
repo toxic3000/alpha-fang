@@ -22,6 +22,7 @@ import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from 
 import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { bindWindow } from './window.js';
 import { indexMini, bindMini, toggleMini, isMini, renderMini } from './mini.js';
+import { indexSession, bindSession, renderSession } from './session.js';
 import { pauseAlarms, alarmsPaused } from './alarms.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
@@ -63,10 +64,11 @@ function useCatalog(c) {
   indexBuilds(catalog);
   indexAlarms(catalog);
   indexFinder(catalog);
+  indexSession(catalog);
   indexMini(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
-  indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') renderHome($('#home'), catalog); });
+  indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') paintHome(); });
 }
 async function load() { useCatalog(await localizeCatalog(await loadCatalog())); }
 
@@ -258,9 +260,20 @@ function closeDrawer() {
   $('#drawer').setAttribute('aria-hidden', 'true');
 }
 
+// Pestañas de Inicio: Hoy, Tu sesión y Tu avance.
+let homeTab = 'home';
+function paintHome() {
+  if (homeTab === 'home') renderHome($('#home'), catalog);
+  if (homeTab === 'session') renderSession($('#session'));
+}
+function showHome(tab) {
+  homeTab = tab;
+  document.querySelectorAll('[data-htab]').forEach(b => { const on = b.dataset.htab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); $('#' + b.dataset.htab).hidden = !on; });
+  if (ui.view === 'home') paintHome(); else document.querySelector('.nav-btn[data-view="home"]').click();
+}
 function refresh() {
   renderTotals();
-  if (ui.view === 'home') renderHome($('#home'), catalog);
+  if (ui.view === 'home') paintHome();
   if (ui.view === 'routine') renderRoutine($('#routine'));
   if (ui.view === 'next') renderNext($('#next'));
   if (ui.view === 'trial') renderTrial($('#trial'));
@@ -389,7 +402,7 @@ function bind() {
     } catch (err) { toast(String(err.message || err)); }
   });
   // Accesos de Inicio: llevan a la sección que corresponde.
-  $('#home').addEventListener('click', e => {
+  for (const id of ['#home', '#session']) $(id).addEventListener('click', e => {
     const j = e.target.closest('[data-jump]');
     if (j?.dataset.jump === 'alarms') { document.querySelector('.nav-btn[data-view="world"]').click(); return worldTab('alarms'); }
     if (j) document.querySelector(`.nav-btn[data-view="${j.dataset.jump}"]`)?.click();
@@ -614,11 +627,19 @@ function bind() {
   };
   document.querySelector('.al-tabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b) worldTab(b.dataset.wtab); });
   bindAlarms($('#alarms'), { toast });
+  $('#home-tabs').addEventListener('click', e => { const b = e.target.closest('[data-htab]'); if (b) showHome(b.dataset.htab); });
+  bindSession($('#session'), $('#home'), {
+    toast,
+    refresh: () => { refresh(); renderRoutineBadge(); renderMini(); },
+    show: () => { showHome('session'); document.querySelector('.main').scrollTop = 0; },
+    paint: el => { el.textContent = fmtDuration((Number(el.dataset.end) - Date.now()) / 1000); },
+  });
   const goTo = view => document.querySelector(`.nav-btn[data-view="${view}"]`).click();
   bindFinder({
     open: openDrawer,
     relic: n => { rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); },
     alarms: () => { goTo('world'); worldTab('alarms'); },
+    home: showHome,
     before: e => { if (isMini() && !e.act) toggleMini(false); },
     actions: () => [
       alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
@@ -761,7 +782,7 @@ if (!store.setting('welcomed') && !Object.keys(store.data.items).length) $('#wel
 const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);
-const worldViews = () => { renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
+const worldViews = () => { renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home' && homeTab !== 'progress') paintHome(); };
 loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 checkForUpdate(catalog).then(async fresh => {

@@ -1,0 +1,108 @@
+// Tu sesión: dices cuánto tiempo tienes y te arma qué hacer, con lo que tienes pendiente y lo que está abierto ahora.
+import { store } from './store.js';
+import { ends, missionName } from './world.js';
+import { neededParts, usefulChance } from './relics.js';
+import { shoppingList, whereText } from './shopping.js';
+import { pending, detail, dailyActs, setTask, taskDone } from './routine.js';
+import { resetAt } from './routine-core.js';
+import { topNext, howFor } from './next.js';
+import { fissureFor, relicFor } from './home.js';
+import { makePlan, minutesOf, total, span } from './plan-core.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TIMES = [15, 30, 60, 120];
+const HOUR = 36e5;
+let catalog = null, hooks = {};
+export const indexSession = c => { catalog = c; };
+
+/** La sesión de ahora. Un plan que no empezaste se borra a las 12 horas: lo de ayer ya no sirve. */
+export function current() {
+  const s = store.data.session;
+  if (!s || !Array.isArray(s.items)) return null;
+  return Date.now() - s.t < 12 * HOUR ? s : null;
+}
+const save = change => { store.data.session = change && { ...store.data.session, ...change }; store.save(); };
+
+// ---------- Qué puede entrar en el plan ----------
+// w: qué tanto conviene hacerlo ahora. Lo que se acaba pronto va primero.
+function candidates() {
+  const now = Date.now(), out = [], mine = {};
+  const add = (id, w, x) => out.push({ id, k: id.split(':')[0], w, m: minutesOf(id, mine), ...x });
+
+  const ready = catalog.items.filter(i => store.status(i.u) === 'building' && store.get(i.u).end <= now);
+  if (ready.length) add('ready', 100, { jump: 'foundry', t: ready.length === 1 ? `Reclama ${ready[0].n} en la fundición` : `Reclama ${ready.length} cosas en la fundición`, s: ready.slice(0, 3).map(i => i.n).join(' · '), raw: true });
+
+  const need = neededParts();
+  if (need.size) {
+    const rels = (catalog.relics || []).filter(r => store.relicCount(r.n) > 0).map(r => ({ r, c: usefulChance(r, need, 0) })).filter(x => x.c > 0);
+    for (const { r, c } of rels) {
+      const f = fissureFor(r.e);
+      if (!f) continue;
+      add('relic:' + r.n, 80 + c / 10, { jump: 'relics', t: `Abre tu ${r.n}`, s: `Fisura ${r.e}: ${missionName(f.missionType)} en ${f.node}`, end: f.expiry, goal: relicFor(r, need)?.n });
+    }
+    shoppingList(catalog).rows.mission.slice(0, 6).forEach((m, k) => add('farm:' + m.p.u, 56 - k / 10, { jump: 'goals', t: `Busca ${m.p.fn}`, s: whereText(m.src), raw: true }));
+  }
+
+  const soon = resetAt('week', now) - now < 48 * HOUR, todo = pending();
+  for (const x of todo.day) add(x.id, x.own ? 70 : x.id === 'sortie' ? 62 : ['standing', 'focus'].includes(x.id) ? 50 : 60, { rt: true, jump: 'routine', t: x.n, s: x.own ? 'Tarea tuya' : detail(x), own: !!x.own });
+  for (const x of dailyActs()) add(x.id, 58, { rt: true, jump: 'routine', t: x.n, s: x.desc, own: true, raw: true, act: true });
+  for (const x of todo.week) add(x.id, (soon ? 68 : 45) + (x.own ? 5 : 0), { rt: true, jump: 'routine', t: x.n, s: x.own ? 'Tarea tuya' : detail(x), own: !!x.own, week: true });
+
+  const top = topNext();
+  if (top) add('next:' + top.u, 30, { jump: 'next', t: `Sigue con ${top.n}`, u: top.u });
+  return out;
+}
+
+/** Hecho si lo palomeaste aquí o en la Rutina. */
+export const isOk = x => current().ok.includes(x.id) || (!!x.rt && taskDone(x.id));
+
+export function newPlan(min) {
+  store.data.session = { t: Date.now(), min, items: makePlan(candidates(), min), skip: [], ok: [] };
+  store.save();
+}
+
+// ---------- Pantalla ----------
+/** «¿Cuánto tiempo tienes?», también en Inicio. */
+export function askHtml(title = '¿Cuánto tiempo tienes?') {
+  const s = current();
+  return `<div class="ss-ask"><b>${title}</b><div class="chips">${TIMES.map(n => `<button class="chip ${s?.min === n ? 'active' : ''}" data-plan="${n}">${span(n)}</button>`).join('')}</div>
+    </div>`;
+}
+
+function itemHtml(x) {
+  const ok = isOk(x), gone = x.end && Date.parse(x.end) <= Date.now() && !ok, id = esc(x.id);
+  const sub = [x.act ? '<span>Onda Nocturna</span>' : '', x.week ? '<span>Semanal</span>' : '', x.u ? howFor(x.u) : x.s ? `<span ${x.raw ? 'data-no-tr' : ''}>${esc(x.s)}</span>` : '',
+    gone ? '<span class="ss-gone">Esa fisura ya cerró</span>' : x.end && !ok ? `<span>termina en</span> ${ends(x.end)}` : '',
+    x.goal ? `<span>puede salir</span> <span data-no-tr>${esc(x.goal)}</span>` : ''].filter(Boolean).join(' · ');
+  return `<div class="rt-row ss-row ${ok ? 'done' : ''}">
+    <label class="ss-what">
+    <span><b ${x.own ? 'data-no-tr' : ''}>${esc(x.t)}</b><small>${sub}</small></span></label>
+    <span class="ss-m">${x.m} min</span>
+    <button class="btn small ghost" data-jump="${x.jump}">Ver</button></div>`;
+}
+
+export function renderSession(el) {
+  if (!catalog) return;
+  const s = current();
+  if (!s) {
+    el.innerHTML = `${askHtml()}<div class="empty">Elige un tiempo y te armo qué hacer: lo que ya está listo, las fisuras que te sirven, tu Rutina y tus metas.</div>
+    `;
+    return;
+  }
+  const used = total(s.items), left = s.min - used;
+  el.innerHTML = `
+    ${askHtml('Armar otro plan:')}
+    <div class="rt-head ss-head"><h2>${`Tu plan de ${span(s.min)}`}</h2>
+    </div>
+    ${s.items.length ? `<div class="rt-list ss-list">${s.items.map(itemHtml).join('')}</div>` : '<div class="empty">No encontré nada que quepa en ese tiempo. Prueba con más minutos.</div>'}
+    <p class="hint">${left >= 5 && s.items.length ? `<span>${`El plan usa unos ${span(used)}; te sobran ${span(left)}.`}</span> ` : left < 0 ? `<span>${`El plan ya usa ${span(used)}: más de lo que tienes.`}</span> ` : ''}<span>Los minutos son aproximados.</span>
+    </p>`;
+}
+
+/** h: {toast, refresh, show(): abre la pestaña, paint(el): pinta un cronómetro} */
+export function bindSession(el, home, h) {
+  hooks = h;
+  for (const root of [home, el]) {
+    root.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { newPlan(Number(b.dataset.plan)); h.show(); } });
+  }
+}

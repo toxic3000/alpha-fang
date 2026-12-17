@@ -17,6 +17,7 @@ export function indexFinder(catalog) {
       return { id: 'v:' + b.dataset.view, t: n, hay: t(n), w: 30, ico: b.querySelector('.ico').textContent, sub: 'Sección', run: () => b.click() };
     }),
     { id: 'v:alarms', t: 'Avisos', hay: t('Avisos') + ' alerts notificaciones', w: 30, ico: '◐', sub: 'Sección', run: () => hooks.alarms() },
+    { id: 'v:session', t: 'Tu sesión', hay: t('Tu sesión') + ' plan tiempo time', w: 30, ico: '▶', sub: 'Sección', run: () => hooks.home('session') },
     ...catalog.items.map(i => ({ id: i.u, t: i.n, hay: i.en, w: i.prime ? 0 : 1, img: i.img, own: true, sub: () => ST[store.status(i.u)] || i.t || '', run: () => hooks.open(i.u) })),
     ...(catalog.relics || []).map(r => ({ id: 'r:' + r.n, t: r.n, hay: 'reliquia relic', w: r.v ? -4 : -2, img: r.img, own: true, sub: () => (store.relicCount(r.n) ? `Reliquia · Tienes ${store.relicCount(r.n)}` : r.v ? 'Reliquia · En la bóveda' : 'Reliquia'), run: () => hooks.relic(r.n) })),
   ];
@@ -53,7 +54,7 @@ export function openFinder() {
   $('#finder').showModal(); paint(); $('#fd-q').focus();
 }
 
-/** h: {open(u), relic(nombre), alarms()} */
+/** h: {open(u), relic(nombre), alarms(), home(pestaña)} */
 export function bindFinder(h) {
   hooks = h;
   $('#fd-q').addEventListener('input', () => { at = 0; paint(); });

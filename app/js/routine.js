@@ -112,6 +112,12 @@ const mark = (t, n) => store.setRoutineDone(t.id, n, until(t));
 
 /** Marca una tarea como hecha (desde la ventanita). */
 export const markDone = id => { const t = find(id); if (t) mark(t, t.max || 1); };
+// Para el plan de la sesión.
+export const detail = t => { try { return (world.data && t.live?.(world.data)) || t.s || ''; } catch { return t.s || ''; } };
+export const dailyActs = () => acts().filter(t => t.kind === 0 && !isDone(t));
+export const taskDone = id => { const t = find(id); return !!t && isDone(t); };
+/** Marca o desmarca; en las que se hacen varias veces suma o resta una. */
+export const setTask = (id, on) => { const t = find(id); if (t) mark(t, t.max ? Math.max(0, Math.min(t.max, count(t) + (on ? 1 : -1))) : on ? 1 : 0); };
 /** h: {toast, refresh, repaint} */
 export function bindRoutine(el, h) {
   hooks = h;

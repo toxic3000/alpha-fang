@@ -1,6 +1,7 @@
 // Guardado local. Todo vive en esta PC; nada se envía a ningún servidor.
 import { DEFAULT_LOOK } from './themes.js';
 
+
 const KEY = 'alphafang.v1';
 
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
@@ -94,6 +95,7 @@ export const store = {
     const raw = JSON.parse(text);
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
     this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, alarms: raw.alarms || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.data.session = raw.session || null;
     this.save();
   },
 };

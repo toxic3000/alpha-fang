@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.1 — Plan según tu tiempo
+
+- Di si tienes 15 minutos, 30, una hora o dos y Alpha Fang arma qué hacer: lo que ya está listo en la fundición, tus reliquias con fisura abierta, tu Rutina y tus metas.
+- Está en Inicio, en la pestaña Tu sesión.
+
 ## Versión 0.7.0 — Siempre a la mano, completo
 
 - El buscador también hace cosas: pausar avisos, actualizar el mundo, abrir la Carga rápida o cambiar a la ventanita.

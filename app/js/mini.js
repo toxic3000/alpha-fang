@@ -28,7 +28,7 @@ const BLOCKS = {
     .map(([u, s]) => `<div class="mn-row"><span data-no-tr>${esc(names.get(u) || '')}</span>${timer(s.end)}</div>`).join('')],
   routine: ['Rutina de hoy', () => { const l = pending().day; return l.length ? l.slice(0, 6).map(x => `<label class="mn-row mn-do"><input type="checkbox" data-mn-do="${esc(x.id)}"> <span ${x.own ? 'data-no-tr' : ''}>${esc(x.n)}</span></label>`).join('') : '<p class="muted">Todo listo por hoy.</p>'; }],
 };
-const EMPTY = { cycles: 'Cargando…', fissures: 'Ninguna por ahora.', foundry: 'Nada construyendo', alarm: 'Todavía ninguno.' };
+const EMPTY = { plan: 'Arma uno en Inicio, en Tu sesión.', cycles: 'Cargando…', fissures: 'Ninguna por ahora.', foundry: 'Nada construyendo', alarm: 'Todavía ninguno.' };
 const chosen = () => Object.keys(BLOCKS).filter(k => !(store.setting('miniOff') || []).includes(k));
 
 export function renderMini() {
@@ -56,7 +56,7 @@ export async function toggleMini(on = !isMini()) {
   if (on) renderMini(); else hooks.refresh();
 }
 
-/** h: {tick, refresh, done(id)} */
+/** h: {tick, refresh, done(id), plan(id, on)} */
 export function bindMini(h) {
   hooks = h;
   $('#mini').addEventListener('click', async e => {
