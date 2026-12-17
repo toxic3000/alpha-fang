@@ -4,7 +4,7 @@ import { world, ends, CYCLE_RULES, freshCycles } from './world.js';
 import { CYCLE_NAMES } from './alarms-core.js';
 import { fissuresNow } from './alarms.js';
 import { pending } from './routine.js';
-import { setMini } from './net.js';
+import { setMini, winPrefs, setWinPref } from './net.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,6 +33,7 @@ export function renderMini() {
   if (!isMini()) return;
   $('#mini').innerHTML = `
     <header class="mn-head"><b>Alpha Fang</b>
+      <button class="btn small ghost" data-mn="top" aria-pressed="${top}" title="Siempre visible">${top ? '★' : '☆'} Siempre visible</button>
       <button class="btn small" data-mn="full" title="Volver a la ventana completa">Completa</button>
     </header>
     ${chosen().map(k => box(BLOCKS[k][0], BLOCKS[k][1]() || `<p class="muted">${EMPTY[k] || ''}</p>`)).join('')}`;
@@ -43,6 +44,7 @@ let hooks = { tick() {}, done() {}, refresh() {} };
 /** Cambia entre la ventanita y la ventana completa. */
 export async function toggleMini(on = !isMini()) {
   if (on === isMini()) return;
+  top = (await winPrefs()).top;
   await setMini(on);
   document.documentElement.classList.toggle('mini', on);
   $('#mini').hidden = !on;
@@ -56,6 +58,7 @@ export function bindMini(h) {
   $('#mini').addEventListener('click', async e => {
     const what = e.target.closest('[data-mn]')?.dataset.mn;
     if (what === 'full') return toggleMini(false);
+    if (what === 'top') { top = !top; await setWinPref('top', top); renderMini(); }
   });
   $('#mini').addEventListener('change', e => {
     const d = e.target.dataset;

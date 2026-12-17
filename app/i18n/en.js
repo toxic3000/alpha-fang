@@ -888,4 +888,7 @@ export const EN = {
   "Ninguna por ahora.": "None right now.",
   "Rutina de hoy": "Today's routine",
   "Todo listo por hoy.": "All done for today.",
+  "Siempre visible": "Always on top",
+  "★ Siempre visible": "★ Always on top",
+  "☆ Siempre visible": "☆ Always on top",
 };

@@ -43,7 +43,7 @@ fn remember(w: &Win) {
     let big = w.is_maximized().unwrap_or(false);
     let (Ok(p), Ok(s)) = (w.outer_position(), w.inner_size()) else { return };
     let rect = json!([p.x, p.y, s.width, s.height]);
-    if MINI.load(Ordering::Relaxed) { return; }
+    if MINI.load(Ordering::Relaxed) { if !big { put("mini", rect); } return; }
     put("max", json!(big));
     if !big { put("normal", rect); }
 }
@@ -161,6 +161,7 @@ pub fn win_prefs() -> Value {
     json!({
         "tray": get("tray") == json!(true),
         "auto": autostart(),
+        "top": get("top") != json!(false),
     })
 }
 #[tauri::command]
@@ -171,6 +172,10 @@ pub fn set_win_pref(app: AppHandle, key: String, on: bool) -> Result<(), String>
             if on { show_tray(&app); } else { let _ = app.remove_tray_by_id("af"); }
         }
         "auto" => return set_autostart(on),
+        "top" => {
+            put("top", json!(on));
+            if let (true, Some(w)) = (MINI.load(Ordering::Relaxed), main_window(&app)) { let _ = w.set_always_on_top(on); }
+        }
         _ => return Err("ajuste desconocido".into()),
     }
     save();
@@ -214,7 +219,7 @@ pub async fn set_mini(app: AppHandle, on: bool) -> Result<(), String> {
     if on == MINI.load(Ordering::Relaxed) { return Ok(()); }
     if on {
         remember(&w);
-        let old: Option<[i32; 4]> = None;
+        let old = saved_rect(&w, "mini");
         MINI.store(true, Ordering::Relaxed);
         if w.is_maximized().unwrap_or(false) { let _ = w.unmaximize(); }
         let _ = w.set_min_size(Some(LogicalSize::new(300.0, 240.0)));
@@ -225,9 +230,11 @@ pub async fn set_mini(app: AppHandle, on: bool) -> Result<(), String> {
             Some([m.position().x + m.size().width as i32 - wd - (24.0 * k) as i32, m.position().y + (24.0 * k) as i32, wd, ht])
         });
         if let Some(r) = r { place(&w, r); }
+        let _ = w.set_always_on_top(get("top") != json!(false));
     } else {
         let (r, big) = (saved_rect(&w, "normal"), get("max") == json!(true));
         MINI.store(false, Ordering::Relaxed);
+        let _ = w.set_always_on_top(false);
         let _ = w.set_min_size(Some(LogicalSize::new(900.0, 600.0)));
         match r { Some(r) => place(&w, r), None => { let _ = w.set_size(LogicalSize::new(1280.0, 820.0)); } }
         if big { let _ = w.maximize(); }
