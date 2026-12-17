@@ -27,6 +27,8 @@ import { toggleItem, newPlan } from './session.js';
 import { indexProgress, bindProgress, renderProgress, track } from './progress.js';
 import { pauseAlarms, alarmsPaused } from './alarms.js';
 import { offerRecovery } from './backup.js';
+import { useBackup } from './backup.js';
+import { ask } from './ask.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -397,12 +399,7 @@ function bind() {
       if (b.id === 'bk-now') { await autoBackup(true); toast('Respaldo guardado'); return renderBackups($('#backups')); }
       if (b.id === 'bk-folder') return await openBackupFolder();
       if (b.dataset.restore) {
-        if (!b.dataset.armed) {
-          b.dataset.armed = '1'; b.textContent = '¿Seguro? Toca otra vez';
-          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Restaurar'; } }, 4000);
-          return;
-        }
-        await restoreBackup(b.dataset.restore);
+        if (!(await restoreBackup(b.dataset.restore))) return;
         toast('Respaldo restaurado');
         setTimeout(() => location.reload(), 700);
       }
@@ -753,6 +750,7 @@ function bind() {
   $('#c-stars').addEventListener('change', e => setLook({ stars: e.target.checked }));
   $('#c-motion').addEventListener('change', e => setLook({ motion: e.target.checked }));
   $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme }));
+  store.onFail = () => ask({ title: 'No se pudo guardar', yes: 'Entendido', lines: ['Tus últimos cambios siguen aquí, pero se perderán si cierras la app.', 'Exporta un respaldo en Apariencia y libera espacio en el disco.'] });
 
   $('#test-notify').addEventListener('click', async () => {
     await askNotifyPermission();
@@ -767,7 +765,7 @@ function bind() {
   });
   $('#import').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { store.import(await f.text()); renderThemes(); refresh(); toast('Respaldo importado'); }
+    try { if (await useBackup(await f.text())) { toast('Respaldo importado'); setTimeout(() => location.reload(), 700); } }
     catch (err) { toast(err.message); }
     e.target.value = '';
   });

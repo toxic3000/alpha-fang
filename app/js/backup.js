@@ -41,14 +41,26 @@ export async function autoBackup(force = false) {
 }
 export const lastBackupAt = () => JSON.parse(localStorage.getItem(HASH) || '{}').t || null;
 
-/** Vuelve a un respaldo. Antes guarda tus datos de ahora, por si te arrepientes. */
+const day = t => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
+/** Pregunta, enseñando qué trae y qué tienes ahora; guarda una copia de lo tuyo y lo reemplaza. false si dijiste que no. */
+export async function useBackup(text) {
+  const raw = parseBackup(text), a = summary(raw), b = summary(store.data);
+  const yes = await ask({
+    title: '¿Usar este respaldo?', yes: 'Usar el respaldo', no: 'Cancelar',
+    lines: [a.t ? `Es del ${day(a.t)}. Trae objetos: ${a.owned}, metas: ${a.goals}, reliquias: ${a.relics}.` : `Trae objetos: ${a.owned}, metas: ${a.goals}, reliquias: ${a.relics}.`,
+      `Ahora tienes objetos: ${b.owned}, metas: ${b.goals}, reliquias: ${b.relics}.`, 'Lo que tienes ahora se reemplaza, pero antes guardo una copia.'],
+  });
+  if (!yes) return false;
+  try { await write(`alpha-fang-${today()}-antes-de-restaurar.json`, store.export()); }
+  catch { throw new Error('No se pudo guardar una copia de lo que tienes, así que no cambié nada.'); }
+  store.import(text);
+  localStorage.removeItem(HASH);
+  return true;
+}
 export async function restoreBackup(name) {
   const text = await read(name);
   if (!text) throw new Error('No se pudo leer ese respaldo.');
-  parseBackup(text);
-  await write(`alpha-fang-${today()}-antes-de-restaurar.json`, store.export());
-  store.import(text);
-  localStorage.removeItem(HASH);
+  return useBackup(text);
 }
 
 /** Al abrir: si tus datos faltan o se dañaron, ofrece volver al respaldo más nuevo que sirva. true si se recuperaron. */

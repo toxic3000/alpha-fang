@@ -26,7 +26,11 @@ function aside(text) { try { localStorage.setItem('alphafang.broken', text); } c
 export const store = {
   data: read(),
   problem,   // qué pasó al leer tus datos: null, {kind: 'missing'} o {kind: 'broken', lost}
-  save() { localStorage.setItem(KEY, JSON.stringify(this.data)); },
+  /** Guarda. Si no se puede (disco lleno), avisa una vez y lo sigue intentando con cada cambio. */
+  save() {
+    try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.failed = false; }
+    catch { if (!this.failed) { this.failed = true; this.onFail?.(); } }
+  },
   get(u) { return this.data.items[u] || { st: 'none', parts: {} }; },
   status(u) { return this.get(u).st || 'none'; },
   patch(u, change) {

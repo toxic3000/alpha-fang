@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.2 — Respaldos sin sorpresas
+
+- Antes de restaurar o importar ves de qué fecha es y cuánto trae, junto a lo que tienes ahora. Siempre se guarda antes una copia.
+- Si algo no se puede guardar, te lo dice.
+
 ## Versión 0.8.1 — Tus datos, a salvo
 
 - Si tus datos se dañan o desaparecen, Alpha Fang te ofrece volver al último respaldo en vez de empezar de cero.
