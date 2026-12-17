@@ -111,6 +111,12 @@ export const store = {
   setSetting(k, v) { this.data.settings = { ...(this.data.settings || {}), [k]: v }; this.save(); },
   addHistory(entry) { this.undo.note('history'); this.data.history = [entry, ...(this.data.history || [])].slice(0, 300); this.save(); },
   removeHistory(t) { this.undo.note('history'); this.data.history = (this.data.history || []).filter(h => h.t !== t); this.save(); },
+  note(u) { return this.data.notes?.[u] || ''; },
+  setNote(u, text) {
+    const all = { ...this.data.notes };
+    if (text.trim()) all[u] = text.slice(0, 500); else delete all[u];
+    this.data.notes = all; this.save();
+  },
   setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
   export() {
     return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);

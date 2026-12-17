@@ -108,8 +108,8 @@ function filtered() {
   let list = catalog.items.filter(i =>
     (ui.cat === 'all' || i.c === ui.cat) &&
     (!ui.prime || i.prime) &&
-    (!q || hay(i).includes(q) || (i.t || '').toLowerCase().includes(q)) &&
-    (ui.status === 'all' || store.status(i.u) === ui.status
+    (!q || hay(i).includes(q) || (i.t || '').toLowerCase().includes(q) || store.note(i.u).toLowerCase().includes(q)) &&
+    (ui.status === 'all' || store.status(i.u) === ui.status || (ui.status === 'note' && !!store.note(i.u))
     ));
   if (ui.sort === 'new') list = [...list].sort((a, b) => (b.rel || '').localeCompare(a.rel || ''));
   else if (ui.sort === 'mr') list = [...list].sort((a, b) => b.mr - a.mr || a.n.localeCompare(b.n));
@@ -122,6 +122,7 @@ function cardHtml(i) {
   const sel = ui.multi?.has(i.u);
   return `<article class="card${sel ? ' sel' : ''}" role="button" ${ui.multi ? `aria-pressed="${!!sel}"` : ''} tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
     ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
+    ${store.note(i.u) ? '<span class="c-mark note" title="Tiene nota">✎</span>' : ''}
     <div class="card-img">${img(i.img)}</div>
     <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}</div></div>
   </article>`;
@@ -226,6 +227,7 @@ function openDrawer(u) {
     <div class="status">
       ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}">${ST_LABEL[k]}</button>`).join('')}
     </div>
+    <label class="d-note"><span>Tu nota</span><textarea id="d-note" rows="2" maxlength="500" placeholder="Ej. Le falta Forma. Lo cambio por otro.">${esc(store.note(u))}</textarea></label>
     <div class="stats">
       <div class="stat"><b>${i.mr}</b><span>Maestría req.</span></div>
       <div class="stat"><b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
@@ -309,7 +311,7 @@ function refresh() {
   if (ui.view === 'builds') renderBuilds($('#builds'));
   if (ui.view === 'settings') renderBackups($('#backups'));
   if (ui.view === 'market') renderMarket($('#market'), catalog);
-  if (ui.open) openDrawer(ui.open);
+  if (ui.open && document.activeElement?.id !== 'd-note') openDrawer(ui.open);   // no te interrumpe si estás escribiendo
 }
 
 /* ---------- metas y fundición ---------- */
@@ -753,6 +755,8 @@ function bind() {
     const p = e.target.dataset.part; if (p && ui.open) { store.togglePart(ui.open, p); refresh(); }
   });
 
+  $('#drawer-body').addEventListener('input', e => { if (e.target.id === 'd-note' && ui.open) store.setNote(ui.open, e.target.value); });
+  $('#drawer-body').addEventListener('change', e => { if (e.target.id === 'd-note' && ui.view === 'arsenal') renderGrid(); });
   $('#themes').addEventListener('click', e => {
     const b = e.target.closest('[data-theme]'); if (b) setLook({ theme: b.dataset.theme, accent: null, accent2: null });
   });
