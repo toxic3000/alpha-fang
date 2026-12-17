@@ -880,4 +880,12 @@ export const EN = {
   "Si sigue junto al reloj, se abre ahí sin estorbar; si no, se abre minimizada.": "If it stays by the clock, it opens there out of the way; otherwise it opens minimized.",
   "Se abrirá al encender la PC": "It will open when the PC starts",
   "Ya no se abre sola": "It no longer opens by itself",
+  "Ventanita (Ctrl+M)": "Mini window (Ctrl+M)",
+  "Entrar y salir de la ventanita": "Enter and leave the mini window",
+  "Completa": "Full",
+  "Volver a la ventana completa": "Back to the full window",
+  "Fisuras para ti": "Fissures for you",
+  "Ninguna por ahora.": "None right now.",
+  "Rutina de hoy": "Today's routine",
+  "Todo listo por hoy.": "All done for today.",
 };

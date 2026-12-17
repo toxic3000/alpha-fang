@@ -14,13 +14,14 @@ import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, s
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
-import { renderRoutine, bindRoutine, pending } from './routine.js';
+import { renderRoutine, bindRoutine, pending, markDone } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
 import { diary } from './diary.js';
 import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
 import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { bindWindow } from './window.js';
+import { indexMini, bindMini, toggleMini, isMini, renderMini } from './mini.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -61,6 +62,7 @@ function useCatalog(c) {
   indexBuilds(catalog);
   indexAlarms(catalog);
   indexFinder(catalog);
+  indexMini(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
   indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') renderHome($('#home'), catalog); });
@@ -616,8 +618,10 @@ function bind() {
     open: openDrawer,
     relic: n => { rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); },
     alarms: () => { goTo('world'); worldTab('alarms'); },
+    before: e => { if (isMini() && !e.act) toggleMini(false); },
   });
   bindWindow({ toast });
+  bindMini({ tick, refresh, done: id => { markDone(id); renderRoutineBadge(); } });
   $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
   $('#world').addEventListener('click', e => {
     const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }
@@ -670,7 +674,8 @@ function bind() {
     }
     if (e.key === '?' && !typing && !busy) { e.preventDefault(); $('#keys').showModal(); }
     const n = e.ctrlKey && !e.altKey && !e.shiftKey && !busy ? '123456789'.indexOf(e.key) : -1;
-    if (n >= 0 && e.key.length === 1) { e.preventDefault(); document.querySelectorAll('.nav-btn')[n]?.click(); }
+    if (n >= 0 && e.key.length === 1) { e.preventDefault(); toggleMini(false); document.querySelectorAll('.nav-btn')[n]?.click(); }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && !busy && e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMini(); }
   });
 
   $('#drawer-body').addEventListener('click', e => {
@@ -749,7 +754,7 @@ if (!store.setting('welcomed') && !Object.keys(store.data.items).length) $('#wel
 const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);
-const worldViews = () => { renderRoutineBadge(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
+const worldViews = () => { renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home') renderHome($('#home'), catalog); };
 loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 checkForUpdate(catalog).then(async fresh => {

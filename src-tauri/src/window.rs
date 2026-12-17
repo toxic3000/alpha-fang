@@ -2,9 +2,11 @@
 // Lo que recuerda está en %APPDATA%\AlphaFang\ventana.json. No toca nada del juego.
 use serde_json::{json, Value};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WindowEvent};
 
 static STATE: Mutex<Value> = Mutex::new(Value::Null);
+static MINI: AtomicBool = AtomicBool::new(false);
 
 fn file() -> Option<std::path::PathBuf> { Some(super::backup_dir().ok()?.parent()?.join("ventana.json")) }
 fn get(key: &str) -> Value { STATE.lock().map(|s| s[key].clone()).unwrap_or(Value::Null) }
@@ -41,6 +43,7 @@ fn remember(w: &Win) {
     let big = w.is_maximized().unwrap_or(false);
     let (Ok(p), Ok(s)) = (w.outer_position(), w.inner_size()) else { return };
     let rect = json!([p.x, p.y, s.width, s.height]);
+    if MINI.load(Ordering::Relaxed) { return; }
     put("max", json!(big));
     if !big { put("normal", rect); }
 }
@@ -124,8 +127,9 @@ fn label(i: usize, fallback: &str) -> String { LABELS.lock().ok().and_then(|l| l
 fn tray_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{Menu, MenuItem};
     let open = MenuItem::with_id(app, "open", label(0, "Abrir Alpha Fang"), true, None::<&str>)?;
+    let mini = MenuItem::with_id(app, "mini", label(2, "Ventanita"), true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", label(1, "Salir"), true, None::<&str>)?;
-    Menu::with_items(app, &[&open, &quit])
+    Menu::with_items(app, &[&open, &mini, &quit])
 }
 fn show_tray(app: &AppHandle) {
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -134,6 +138,7 @@ fn show_tray(app: &AppHandle) {
     let mut b = TrayIconBuilder::with_id("af").tooltip("Alpha Fang").menu(&menu).show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
             "open" => reveal(app),
+            "mini" => { reveal(app); let _ = app.emit("af-mini", ()); }
             "quit" => { save(); app.exit(0); }
             _ => {}
         })
@@ -199,3 +204,34 @@ fn set_autostart(on: bool) -> Result<(), String> {
 fn autostart() -> bool { false }
 #[cfg(not(windows))]
 fn set_autostart(_on: bool) -> Result<(), String> { Err("solo en Windows".into()) }
+
+// ---------- Ventanita ----------
+/// Cambia entre la ventana completa y la ventanita. Es la misma ventana: no gasta de más.
+#[tauri::command]
+pub async fn set_mini(app: AppHandle, on: bool) -> Result<(), String> {
+    use tauri::LogicalSize;
+    let w = main_window(&app).ok_or("sin ventana")?;
+    if on == MINI.load(Ordering::Relaxed) { return Ok(()); }
+    if on {
+        remember(&w);
+        let old: Option<[i32; 4]> = None;
+        MINI.store(true, Ordering::Relaxed);
+        if w.is_maximized().unwrap_or(false) { let _ = w.unmaximize(); }
+        let _ = w.set_min_size(Some(LogicalSize::new(300.0, 240.0)));
+        let r = old.or_else(|| {   // la primera vez, arriba a la derecha del monitor donde está
+            let m = w.current_monitor().ok()??;
+            let k = m.scale_factor();
+            let (wd, ht) = ((350.0 * k) as i32, (560.0 * k) as i32);
+            Some([m.position().x + m.size().width as i32 - wd - (24.0 * k) as i32, m.position().y + (24.0 * k) as i32, wd, ht])
+        });
+        if let Some(r) = r { place(&w, r); }
+    } else {
+        let (r, big) = (saved_rect(&w, "normal"), get("max") == json!(true));
+        MINI.store(false, Ordering::Relaxed);
+        let _ = w.set_min_size(Some(LogicalSize::new(900.0, 600.0)));
+        match r { Some(r) => place(&w, r), None => { let _ = w.set_size(LogicalSize::new(1280.0, 820.0)); } }
+        if big { let _ = w.maximize(); }
+    }
+    save();
+    Ok(())
+}

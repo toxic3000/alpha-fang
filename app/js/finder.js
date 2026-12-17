@@ -39,6 +39,7 @@ function choose(k) {
   const e = shown[k];
   if (!e) return;
   $('#finder').close();
+  hooks.before?.(e);
   e.run();
 }
 export function openFinder() {

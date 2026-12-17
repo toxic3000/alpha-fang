@@ -110,6 +110,8 @@ let hooks = {};
 const find = id => TASKS.find(t => t.id === id) || mine().find(t => t.id === id) || acts().find(t => t.id === id);
 const mark = (t, n) => store.setRoutineDone(t.id, n, until(t));
 
+/** Marca una tarea como hecha (desde la ventanita). */
+export const markDone = id => { const t = find(id); if (t) mark(t, t.max || 1); };
 /** h: {toast, refresh, repaint} */
 export function bindRoutine(el, h) {
   hooks = h;

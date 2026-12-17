@@ -1,6 +1,7 @@
 // Ajustes de la ventana: seguir junto al reloj y arrancar con Windows.
 import { winPrefs, setWinPref, trayLabels, onWindow, notify } from './net.js';
 import { store } from './store.js';
+import { toggleMini } from './mini.js';
 
 const $ = s => document.querySelector(s);
 export async function renderWindow() {
@@ -25,4 +26,5 @@ export function bindWindow({ toast }) {
     store.setSetting('trayTold', true);
     notify('Alpha Fang sigue abierta', 'Está junto al reloj. Para apagarla: clic derecho en su icono y Salir.');
   });
+  onWindow('af-mini', () => toggleMini(true));
 }

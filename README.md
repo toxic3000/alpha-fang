@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.7 — Ventanita
+
+- Un modo compacto con los ciclos, las fisuras que te sirven, tu fundición y la Rutina de hoy. Entra con Ctrl+M o con el botón Ventanita.
+- Es la misma ventana en pequeño, así que no gasta más.
+
 ## Versión 0.6.6 — Arrancar con Windows
 
 - Puedes hacer que se abra sola al encender la PC, sin estorbar. Viene apagado.

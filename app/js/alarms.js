@@ -29,6 +29,10 @@ function baroWanted(d) {
   const inv = new Set((d?.voidTrader?.inventory || []).flatMap(x => [x.uniqueName?.replace('/StoreItems/', '/'), x.item]).filter(Boolean));
   return catalog.items.filter(i => store.status(i.u) === 'want' && (inv.has(i.u) || inv.has(i.en || i.n) || i.parts.some(p => inv.has(p.u)))).map(i => i.n);
 }
+/** Fisuras abiertas ahora para tus reliquias y las que pediste, sin repetir. */
+export function fissuresNow(now = Date.now()) {
+  return core.fresh([...core.mineDue(world.data, myRelics(), now, missionName), ...core.fissuresDue(world.data, cfg(), now, missionName)]);
+}
 function due(now) {
   freshCycles();
   const c = cfg(), d = world.data;

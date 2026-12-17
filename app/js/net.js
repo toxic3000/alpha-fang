@@ -65,6 +65,7 @@ export async function setWinPref(key, on) { if (isDesktop) return tauri.core.inv
 export const trayLabels = labels => isDesktop && tauri.core.invoke('tray_labels', { labels: labels.map(t) });
 /** Escucha lo que pasa con la ventana ('af-hidden', 'af-mini'). */
 export const onWindow = (name, fn) => isDesktop && tauri.event.listen(name, fn);
+export const setMini = async on => { if (isDesktop) await tauri.core.invoke('set_mini', { on }); };
 
 /** Copia texto: en el programa usa el portapapeles de Windows; en el navegador, el del navegador. */
 export async function copyText(text) {
