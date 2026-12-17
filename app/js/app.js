@@ -10,7 +10,7 @@ import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { resetOcrIndex } from './ocr-match.js';
-import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission } from './relics-rewards.js';
+import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
@@ -407,6 +407,7 @@ function bind() {
   const reward = $('#reward');
   reward.addEventListener('click', e => {
     const b = e.target.closest('[data-rp], [data-rn]');
+    if (b && seen.fake) { reward.close(); return toast('Era un ensayo: no guardé nada'); }
     if (b) {
       const name = recordReward(catalog, b.dataset.ru, b.dataset.rp, b.dataset.rn);
       seen.done = true;   // ya elegiste tú: no se marca nada solo
@@ -416,6 +417,7 @@ function bind() {
     }
     if (e.target.id === 'reward-close' || e.target.id === 'reward-none' || e.target === reward) reward.close();
   });
+  reward.addEventListener('close', endRehearsal);
   let rwTimer;
   $('#reward-q').addEventListener('input', e => { clearTimeout(rwTimer); rwTimer = setTimeout(() => searchRewards(catalog, e.target.value), 120); });
   $('#history').addEventListener('click', e => {
@@ -479,7 +481,7 @@ function bind() {
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
   if (store.setting('eelog')) eeToggle(true, true); else eeStatus();
-  bindTrial($('#trial'), { toast, refresh, collect: openCollect, reader: eeToggle,
+  bindTrial($('#trial'), { toast, refresh, collect: openCollect, reader: eeToggle, rehearse: id => { if (rehearse(catalog, id) && id === 'mission') toast('Ensayo enviado: mira el aviso de Windows'); },
   });
   // ---------- Builds ----------
   const bEl = $('#builds');

@@ -760,4 +760,10 @@ export const EN = {
   "Revisión previa": "Pre-check",
   "Pruebas": "Tests",
   "Texto leído": "Text read",
+  "Ensayar sin el juego": "Rehearse without the game",
+  "Ensayo": "Rehearsal",
+  "Así te aviso: marqué {1} de la misión.": "This is how I notify you: I marked {1} from the mission.",
+  "Ensayo: nada de esto se guarda.": "Rehearsal: none of this is saved.",
+  "Era un ensayo: no guardé nada": "It was a rehearsal: I saved nothing",
+  "Ensayo enviado: mira el aviso de Windows": "Rehearsal sent: look at the Windows notification",
 };

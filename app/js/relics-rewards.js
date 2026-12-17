@@ -280,3 +280,29 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
   if (!ms) mission.err = err;
   return [...found.values()];
 }
+
+// ---------- Ensayo ----------
+/** Muestra cómo se ve cada cosa sin abrir el juego y sin guardar nada. Pasa por el mismo lector de nombres. */
+export function rehearse(catalog, id) {
+  if (id === 'mission') {
+    const all = catalog.items.flatMap(i => i.parts.filter(p => !p.res).map(p => ({ i, p })));
+    const pick = [...missingParts(catalog), ...all.filter(x => /^Rhino Chassis/.test(x.p.efn))];
+    const hit = pick.find(one => matchMissionParts([one], [[one.p.fn, .4, .4, .2, .02]]).length);
+    if (hit) notify('Ensayo', `Así te aviso: marqué ${hit.p.fn} de la misión.`);
+    return !!hit;
+  }
+  // Cuatro recompensas de reliquias: una de tus metas, si hay, y otras tres distintas.
+  const need = neededParts(), pool = [], used = new Set();
+  const take = w => { const t = rewardTarget(w.u); if (t && !used.has(t.item.u) && pool.length < 4) { used.add(t.item.u); pool.push(w); } };
+  const all = (catalog.relics || []).filter(r => !r.v).flatMap(r => r.r);
+  all.filter(w => need.has(rewardTarget(w.u)?.part)).slice(0, 1).forEach(take);
+  for (const w of all) take(w);
+  const lines = pool.map((w, k) => [w.n, .14 + k * .2, .5, .12, .02]);
+  const got = matchRewards(catalog, lines);
+  Object.assign(seen, { list: fill(got), at: Date.now(), round: null, read: got.length, done: true, fake: true, status: 'Ensayo: nada de esto se guarda.' });
+  pickBest(); openRewardPicker(catalog);
+  return got.length === 4;
+}
+export function endRehearsal() {
+  if (seen.fake) Object.assign(seen, { list: [], at: 0, fake: false, status: '' });
+}

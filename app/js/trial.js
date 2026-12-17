@@ -56,6 +56,7 @@ function testHtml(x, k) {
     ${r?.r === 'bad' ? `<textarea data-tnote="${x.id}" rows="2" aria-label="Qué pasó" placeholder="¿Qué pasó? Por ejemplo: salió el aviso, pero marcó otra pieza.">${esc(r.note)}</textarea>` : ''}
     <div class="tl-btns">
       ${x.id === 'collect' ? '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>' : ''}
+      ${x.id !== 'collect' ? `<button class="btn ghost small" data-tfake="${x.id}">Ensayar sin el juego</button>` : ''}
       ${r ? `<button class="link" data-tclear="${x.id}">Volver a probar</button>` : `<button class="btn small" data-tok="${x.id}">Funcionó</button><button class="btn ghost small" data-tbad="${x.id}">Falló</button>`}
     </div>
   </article>`;
@@ -121,6 +122,7 @@ export function bindTrial(root, h) {
       try { await copyText(reportText()); hooks.toast('Informe copiado'); } catch { hooks.toast('No se pudo copiar'); }
       return;
     }
+    else if (d.tfake) return hooks.rehearse(d.tfake);
     renderTrial();
   });
   root.addEventListener('change', e => {

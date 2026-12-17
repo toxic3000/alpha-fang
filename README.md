@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.8 — Ensayo sin el juego
+
+- Mira cómo se ve el aviso de fin de misión y la ventanita de una fisura sin abrir Warframe. No guarda nada.
+
 ## Versión 0.4.7 — Informe para compartir
 
 - Si algo falla, escribe qué pasó y copia un informe con tus resultados, la revisión y el diario.
