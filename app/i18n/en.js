@@ -785,4 +785,8 @@ export const EN = {
   "Llanuras de Eidolon: {1}": "Plains of Eidolon: {1}",
   "Ya empezó. Termina en {1}": "It has started. Ends in {1}",
   "{1} avisos": "{1} alerts",
+  "¿Cuándo te aviso?": "When should I notify you?",
+  "{1} min antes": "{1} min before",
+  "Al empezar": "When it starts",
+  "Empieza en {1}": "Starts in {1}",
 };

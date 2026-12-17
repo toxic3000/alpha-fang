@@ -26,3 +26,11 @@ test('no se repite, aunque la hora llegue con unos segundos de diferencia', () =
 test('las duraciones se leen bien', () => {
   assert.deepEqual([9 * MIN, 60 * MIN, 80 * MIN, 1000].map(core.span), ['9 min', '1 h', '1 h 20 min', '1 min']);
 });
+
+test('minutos antes: avisa una vez y no vuelve a avisar al empezar', () => {
+  const [a] = cyc(cetus('day', 8 * MIN), { before: 10 });
+  assert.match(a.body, /Empieza en 8 min/);
+  assert.equal(cyc(cetus('day', 12 * MIN), { before: 10 }).length, 0);
+  const [b] = core.cyclesDue({ cetusCycle: { state: 'night', expiry: iso(58 * MIN) } }, { cycles: ['cetusCycle:night'], before: 10 }, RULES, now + 9 * MIN);
+  assert.equal(core.fresh([b], { [a.id]: a.at }).length, 0);
+});

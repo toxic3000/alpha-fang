@@ -31,6 +31,8 @@ export function cyclesDue(d, { cycles = [], before = 0 }, rules, now) {
       const prev = Object.values(rule).find(([next]) => next === want);
       const start = end - (prev?.[1] || 0);
       if (now - start < 6 * MIN) out.push({ id: 'c:' + id, at: start, title, body: `Ya empezó. Termina en ${span(end - now)}` });
+    } else if (before && rule[c.state][0] === want && end - now <= before * MIN) {
+      out.push({ id: 'c:' + id, at: end, title, body: `Empieza en ${span(end - now)}` });
     }
   }
   return out;

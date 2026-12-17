@@ -47,6 +47,7 @@ function cyclesHtml() {
   return block('Ciclos', 'Toca los que te interesan y te aviso cuando empiecen.', `
     <div class="al-cycles">${Object.entries(core.CYCLE_NAMES).map(([key, [name, states]]) => `
       <div><span>${name}</span><div class="chips">${Object.entries(states).map(([s, l]) => chip(c.cycles.includes(`${key}:${s}`), `data-al-cycle="${key}:${s}"`, l)).join('')}</div></div>`).join('')}</div>
+    <label class="al-line"><span>¿Cuándo te aviso?</span> <select id="al-before">${[0, 5, 10, 15].map(n => `<option value="${n}" ${c.before === n ? 'selected' : ''}>${n ? `${n} min antes` : 'Al empezar'}</option>`).join('')}</select></label>
   `);
 }
 
@@ -68,5 +69,9 @@ export function bindAlarms(root, h) {
     if (d.alCycle) set({ cycles: toggleIn(cfg().cycles, d.alCycle) });
     else return;
     renderAlarms();
+  });
+  root.addEventListener('change', e => {
+    const x = e.target, d = x.dataset;
+    if (x.id === 'al-before') set({ before: +x.value });
   });
 }

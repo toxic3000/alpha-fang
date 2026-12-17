@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.2 — Avisos con tiempo
+
+- Elige si el aviso de ciclos llega al empezar o 5, 10 o 15 minutos antes.
+
 ## Versión 0.5.1 — Avisos de ciclos
 
 - Nueva pestaña Avisos en Mundo en vivo: elige un ciclo, como la noche en las Llanuras de Eidolon, y te llega un aviso de Windows cuando empiece.

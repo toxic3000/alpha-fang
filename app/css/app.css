@@ -599,3 +599,4 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .al-cycles { display: grid; gap: 10px; }
 .al-cycles > div { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 12px; font-size: 14px; }
 .al-cycles .chips { margin: 0; }
+.al-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; font-size: 14px; }
