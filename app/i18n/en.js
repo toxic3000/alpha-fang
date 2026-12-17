@@ -766,4 +766,13 @@ export const EN = {
   "Ensayo: nada de esto se guarda.": "Rehearsal: none of this is saved.",
   "Era un ensayo: no guardé nada": "It was a rehearsal: I saved nothing",
   "Ensayo enviado: mira el aviso de Windows": "Rehearsal sent: look at the Windows notification",
+  "Leer la pantalla ahora": "Read the screen now",
+  "Vuelve al juego: {1}": "Go back to the game: {1}",
+  "Leyendo…": "Reading…",
+  "Reconocí: {1}": "I recognized: {1}",
+  "Leí {1} renglones, pero ningún nombre que conozca.": "I read {1} lines, but no name I know.",
+  "No había texto que leer.": "There was no text to read.",
+  "Lectura de prueba: {1}": "Test reading: {1}",
+  "En la lectura de prueba reconocí: {1}": "In the test reading I recognized: {1}",
+  "En la lectura de prueba no reconocí ningún nombre": "In the test reading I did not recognize any name",
 };

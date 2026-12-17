@@ -24,6 +24,10 @@ async function index() {
   return (ix = nameIndex([...byId.values()], spanish));
 }
 
+/** Nombres de objetos que hay en lo leído (lectura de prueba). */
+export async function recognize(lines) {
+  return [...readScreen(await index(), lines).sure].map(u => byId.get(u)?.n).filter(Boolean);
+}
 
 function add({ sure, doubt }) {
   let fresh = 0;

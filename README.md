@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.9 — Leer la pantalla ahora
+
+- Un botón para probar la lectura cuando quieras: te da 5 segundos para volver al juego y dice qué nombres reconoció.
+
 ## Versión 0.4.8 — Ensayo sin el juego
 
 - Mira cómo se ve el aviso de fin de misión y la ventanita de una fisura sin abrir Warframe. No guarda nada.

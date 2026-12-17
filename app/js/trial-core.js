@@ -33,6 +33,7 @@ export function lineFor({ k, d = {} }) {
     case 'relic': return d.err ? `No pude leer la pantalla de fisura: ${d.err}` : d.hits?.length ? `En la fisura leí: ${list(d.hits)}` : 'En la fisura leí la pantalla, pero no reconocí ninguna recompensa';
     case 'fin': return d.err ? `No pude leer el fin de misión: ${d.err}` : d.hits?.length ? `En el fin de misión leí: ${list(d.hits)}` : 'En el fin de misión leí la pantalla y no salió nada que te falte';
     case 'collect': return d.err ? `Carga rápida no pudo leer: ${d.err}` : d.n ? `Carga rápida encontró ${d.n} nombres` : 'Carga rápida leyó la pantalla, pero no encontró nombres';
+    case 'now': return d.err ? `Lectura de prueba: ${d.err}` : d.hits?.length ? `En la lectura de prueba reconocí: ${list(d.hits)}` : 'En la lectura de prueba no reconocí ningún nombre';
   }
   return k;
 }

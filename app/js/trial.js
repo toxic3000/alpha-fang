@@ -2,9 +2,10 @@
 import { store } from './store.js';
 import { TESTS, lineFor, autoResults, report } from './trial-core.js';
 import { reader } from './relics-rewards.js';
-import { gameCheck, notify, copyText } from './net.js';
+import { gameCheck, notify, copyText, namesOcr } from './net.js';
 import { neededParts } from './relics.js';
-import { diary } from './diary.js';
+import { diary, textOf } from './diary.js';
+import { recognize } from './collect-ui.js';
 import { locale, t as tr } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,6 +63,22 @@ function testHtml(x, k) {
   </article>`;
 }
 
+// ---------- Lectura de prueba ----------
+const now = { left: 0, msg: '', timer: null };
+function readNow() {
+  now.left = 5; now.msg = ''; renderTrial();
+  clearInterval(now.timer);
+  now.timer = setInterval(async () => {
+    if (--now.left > 0) return renderTrial();
+    clearInterval(now.timer); now.left = 0; now.msg = 'Leyendo…'; renderTrial();
+    try {
+      const lines = await namesOcr(), hits = (await recognize(lines)).slice(0, 12);
+      now.msg = hits.length ? `Reconocí: ${hits.join(', ')}` : lines.length ? `Leí ${lines.length} renglones, pero ningún nombre que conozca.` : 'No había texto que leer.';
+      diary.add('now', { hits, text: textOf(lines) });
+    } catch (e) { now.msg = String(e.message || e); diary.add('now', { err: now.msg }); }
+    renderTrial();
+  }, 1000);
+}
 
 // ---------- Diario ----------
 const open = new Set();   /* lecturas desplegadas, para que no se cierren al redibujar */
@@ -71,8 +88,10 @@ function rowHtml(e) {
 }
 const diaryHtml = () => `
   <div class="tl-head"><h2>Diario del lector</h2><span class="tl-btns">
+    <button class="btn ghost small" data-tnow ${now.left || now.msg === 'Leyendo…' ? 'disabled' : ''}>${now.left ? `Vuelve al juego: ${now.left}` : 'Leer la pantalla ahora'}</button>
     ${diary.list.length ? '<button class="link" data-tempty>Vaciar</button>' : ''}</span></div>
   <p class="hint">Lo que el lector vio y lo que hizo. Se guarda solo en esta PC, con el texto de las últimas 8 lecturas; las imágenes nunca se guardan.</p>
+  ${now.msg ? `<p class="tl-last" role="status">${esc(now.msg)}</p>` : ''}
   ${diary.list.length ? `<ul class="tl-diary">${diary.list.slice(0, 40).map(rowHtml).join('')}</ul>` : '<p class="hint">Todavía nada. Enciende el lector y juega una misión.</p>'}`;
 
 // ---------- Informe ----------
@@ -123,6 +142,7 @@ export function bindTrial(root, h) {
       return;
     }
     else if (d.tfake) return hooks.rehearse(d.tfake);
+    else if ('tnow' in d) return readNow();
     renderTrial();
   });
   root.addEventListener('change', e => {
