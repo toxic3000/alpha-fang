@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.2 — Atajos de teclado
+
+- Ctrl+1 a Ctrl+9 abren las secciones del menú, en orden.
+- La tecla / te lleva al buscador de la sección donde estás.
+- La tecla ? muestra todos los atajos.
+
 ## Versión 0.6.1 — Buscador rápido
 
 - Con Ctrl+K encuentras cualquier warframe, arma, reliquia o sección desde donde estés. También sirve el botón Buscar.

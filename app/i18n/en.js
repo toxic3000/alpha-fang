@@ -859,4 +859,11 @@ export const EN = {
   "Sección": "Section",
   "No encontré nada con ese nombre.": "I found nothing with that name.",
   "Escribe un warframe, un arma, una reliquia o una sección.": "Type a warframe, a weapon, a relic or a section.",
+  "Atajos de teclado": "Keyboard shortcuts",
+  "Buscar cualquier cosa": "Search for anything",
+  "Ir a una sección, en el orden del menú": "Go to a section, in menu order",
+  "Buscar en la sección donde estás": "Search in the current section",
+  "Ver estos atajos": "See these shortcuts",
+  "Cerrar lo que está abierto": "Close what is open",
+  "Ver los atajos": "See the shortcuts",
 };

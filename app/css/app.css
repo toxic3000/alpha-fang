@@ -627,3 +627,5 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .fd-row b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-row small, .fd-foot { color: var(--muted); }
 .fd-foot { margin: 10px 6px 0; font-size: 12px; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 12px 20px; margin: 16px 0 4px; align-items: center; }
+.keys dd { margin: 0; }

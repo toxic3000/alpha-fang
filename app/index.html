@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.6.1</div>
+          <div class="brand-ver">v0.6.2</div>
         </div>
       </div>
       <div class="quick">
@@ -181,6 +181,7 @@
           <div class="field-row">
             <button class="btn ghost" id="c-reset">Volver al tema original</button>
             <button class="btn ghost" id="show-welcome">Ver la bienvenida</button>
+            <button class="btn ghost" id="show-keys">Ver los atajos</button>
           </div>
         </div>
 
@@ -236,6 +237,16 @@
       <p class="fd-foot">↑ ↓ para moverte · Enter para abrir · Esc para cerrar</p>
     </dialog>
 
+    <dialog class="reward" id="keys" aria-labelledby="keys-title">
+      <header><h2 id="keys-title">Atajos de teclado</h2><button class="drawer-close" id="keys-close" aria-label="Cerrar">✕</button></header>
+      <dl class="keys">
+        <dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Buscar cualquier cosa</dd>
+        <dt><kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>9</kbd></dt><dd>Ir a una sección, en el orden del menú</dd>
+        <dt><kbd>/</kbd></dt><dd>Buscar en la sección donde estás</dd>
+        <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Cerrar lo que está abierto</dd>
+      </dl>
+    </dialog>
 
     <dialog class="reward collect" id="collect" aria-labelledby="cu-title">
       <header><h2 id="cu-title">Carga rápida</h2><button class="drawer-close" id="cu-close" aria-label="Cerrar">✕</button></header>
