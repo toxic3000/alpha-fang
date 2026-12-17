@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { world, ends, CYCLE_RULES, freshCycles } from './world.js';
 import { CYCLE_NAMES } from './alarms-core.js';
 import { fissuresNow } from './alarms.js';
+import { lastAlarm } from './alarms.js';
 import { pending } from './routine.js';
 import { setMini, winPrefs, setWinPref } from './net.js';
 
@@ -16,6 +17,7 @@ export const isMini = () => document.documentElement.classList.contains('mini');
 const timer = end => `<span class="timer" data-end="${end}"></span>`;
 const box = (title, body) => `<section class="mn-box"><h2>${title}</h2>${body}</section>`;
 const BLOCKS = {
+  alarm: ['Último aviso', () => { const a = lastAlarm(); return a && `<p><b>${esc(a.title)}</b><br><small>${esc(a.body)}</small></p>`; }],
   cycles: ['Ciclos', () => {
     freshCycles();
     return Object.entries(CYCLE_NAMES).filter(([k]) => k !== 'earthCycle' && CYCLE_RULES[k] && world.data?.[k] && CYCLE_NAMES[k][1][world.data[k].state])
@@ -27,15 +29,17 @@ const BLOCKS = {
   routine: ['Rutina de hoy', () => { const l = pending().day; return l.length ? l.slice(0, 6).map(x => `<label class="mn-row mn-do"><input type="checkbox" data-mn-do="${esc(x.id)}"> <span ${x.own ? 'data-no-tr' : ''}>${esc(x.n)}</span></label>`).join('') : '<p class="muted">Todo listo por hoy.</p>'; }],
 };
 const EMPTY = { cycles: 'Cargando…', fissures: 'Ninguna por ahora.', foundry: 'Nada construyendo', alarm: 'Todavía ninguno.' };
-const chosen = () => Object.keys(BLOCKS);
+const chosen = () => Object.keys(BLOCKS).filter(k => !(store.setting('miniOff') || []).includes(k));
 
 export function renderMini() {
   if (!isMini()) return;
   $('#mini').innerHTML = `
     <header class="mn-head"><b>Alpha Fang</b>
       <button class="btn small ghost" data-mn="top" aria-pressed="${top}" title="Siempre visible">${top ? '★' : '☆'} Siempre visible</button>
+      <button class="btn small ghost" data-mn="pick" aria-pressed="${picking}" title="Elegir qué se ve" aria-label="Elegir qué se ve">⚙</button>
       <button class="btn small" data-mn="full" title="Volver a la ventana completa">Completa</button>
     </header>
+    ${picking ? box('Qué se ve', Object.entries(BLOCKS).map(([k, [n]]) => `<label class="mn-row mn-do"><input type="checkbox" data-mn-show="${k}" ${chosen().includes(k) ? 'checked' : ''}> <span>${n}</span></label>`).join('')) : ''}
     ${chosen().map(k => box(BLOCKS[k][0], BLOCKS[k][1]() || `<p class="muted">${EMPTY[k] || ''}</p>`)).join('')}`;
   hooks.tick();
 }
@@ -59,10 +63,16 @@ export function bindMini(h) {
     const what = e.target.closest('[data-mn]')?.dataset.mn;
     if (what === 'full') return toggleMini(false);
     if (what === 'top') { top = !top; await setWinPref('top', top); renderMini(); }
+    if (what === 'pick') { picking = !picking; renderMini(); }
   });
   $('#mini').addEventListener('change', e => {
     const d = e.target.dataset;
     if (d.mnDo) { hooks.done(d.mnDo); renderMini(); }
+    if (d.mnShow) {
+      const off = store.setting('miniOff') || [];
+      store.setSetting('miniOff', e.target.checked ? off.filter(k => k !== d.mnShow) : [...off, d.mnShow]);
+      renderMini();
+    }
   });
   $('#mini-open').addEventListener('click', () => toggleMini(true));
   setInterval(renderMini, 20000);

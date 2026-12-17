@@ -891,4 +891,7 @@ export const EN = {
   "Siempre visible": "Always on top",
   "★ Siempre visible": "★ Always on top",
   "☆ Siempre visible": "☆ Always on top",
+  "Qué se ve": "What to show",
+  "Elegir qué se ve": "Choose what to show",
+  "Último aviso": "Latest alert",
 };

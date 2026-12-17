@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.9 — Ventanita a tu gusto
+
+- Elige qué se ve en la ventanita. También puede mostrar tu último aviso.
+
 ## Versión 0.6.8 — Ventanita siempre visible
 
 - La ventanita puede quedarse encima de las demás ventanas, y recuerda dónde la pusiste.
