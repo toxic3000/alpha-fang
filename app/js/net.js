@@ -41,6 +41,12 @@ export async function namesOcr() {
   throw new Error('El OCR solo funciona en el programa.');
 }
 
+/** ¿Está todo listo para leer el juego? {log, win: '' o qué lo impide, size, lang}. look: toma además una lectura de prueba. */
+export async function gameCheck(look) {
+  if (isDesktop) { const [log, win, size, lang] = await tauri.core.invoke('game_check', { look: !!look }); return { log, win, size, lang }; }
+  if (window.__fakeCheck) return window.__fakeCheck;   // pruebas en el navegador
+  return { log: false, win: 'Warframe no está abierto', size: '', lang: 'es-MX' };
+}
 
 /** Aviso del sistema. */
 export async function notify(title, body) {

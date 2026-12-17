@@ -65,6 +65,17 @@ fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
     }
 }
 
+/// Para la revisión previa: (qué impide leer el juego o "", tamaño de la ventana, idioma del OCR o "").
+pub fn check(look: bool) -> (String, String, String) {
+    unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
+    let lang = OcrEngine::TryCreateFromUserProfileLanguages().and_then(|e| e.RecognizerLanguage()).and_then(|l| l.LanguageTag())
+        .map(|t| t.to_string()).unwrap_or_default();
+    let seen = find_warframe().and_then(|(_, w, h)| if look { capture_warframe().map(|_| (w, h)) } else { Ok((w, h)) });
+    match seen {
+        Ok((w, h)) => (String::new(), format!("{w} × {h}"), lang),
+        Err(e) => (e, String::new(), lang),
+    }
+}
 
 fn bitmap_from_bgra(w: i32, h: i32, buf: &[u8]) -> windows::core::Result<SoftwareBitmap> {
     let writer = DataWriter::new()?;

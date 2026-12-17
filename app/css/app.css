@@ -560,6 +560,9 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .nx-here { margin-right: 10px; flex: none; opacity: .6; }
 
 /* Prueba en el juego */
+.tl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; }
+.tl-head h2 { margin: 0; }
+.tl-head .tl-btns { margin: 0 0 0 auto; }
 .tl-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
 .tl-tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
 .tl-test { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
@@ -572,3 +575,9 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .tl-test p { margin: 0; }
 .tag.bad { background: #ff6b7d22; color: #ff8c9a; border: 1px solid #ff6b7d66; }
 :root.light .tag.bad { color: #a3182c; }
+.tl-checks { margin: 10px 0 0; padding: 0; list-style: none; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.tl-checks li { display: grid; grid-template-columns: 18px 190px 1fr auto; align-items: center; gap: 10px; min-height: 42px; padding: 6px 14px; font-size: 13px; }
+.tl-checks li + li { border-top: 1px solid var(--border); }
+.tl-checks li > span:nth-child(3) { color: var(--muted); }
+.tl-checks .ok > span:first-child { color: var(--accent2); }
+.tl-checks .no > span:first-child { color: #ff8c9a; }

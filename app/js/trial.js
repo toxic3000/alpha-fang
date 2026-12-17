@@ -2,6 +2,8 @@
 import { store } from './store.js';
 import { TESTS } from './trial-core.js';
 import { reader } from './relics-rewards.js';
+import { gameCheck, notify } from './net.js';
+import { neededParts } from './relics.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let el = null, hooks = {};
@@ -12,6 +14,31 @@ function setResult(id, r) {
   store.setTrial({ tests });
 }
 
+// ---------- Revisión previa ----------
+const check = { game: null, busy: false };
+/** look: además toma una lectura de prueba de la ventana (solo cuando tocas «Revisar»). */
+async function runCheck(look) {
+  check.busy = true; renderTrial();
+  try { check.game = await gameCheck(look); } catch (e) { check.game = { log: false, win: String(e.message || e), lang: '' }; }
+  check.busy = false; renderTrial();
+}
+function checks() {
+  const g = check.game, n = neededParts().size;
+  return [
+    { n: 'Lector', ok: reader.on, s: reader.on ? 'Encendido' : 'Apagado. Enciéndelo para probar las misiones y las fisuras.', act: reader.on ? '' : 'reader' },
+    ...(g ? [
+      { n: 'Registro del juego', ok: g.log, s: g.log ? 'Encontrado' : 'No está todavía. Aparece cuando abres Warframe.' },
+      { n: 'Ventana de Warframe', ok: !g.win, s: g.win || `Se ve bien (${g.size})` },
+      { n: 'Lectura de texto de Windows', ok: !!g.lang, s: g.lang ? `Lista (${g.lang})` : 'Windows no tiene OCR para tu idioma' },
+    ] : []),
+    { n: 'Lectura de pantalla', ok: store.setting('ocr') !== false, s: store.setting('ocr') !== false ? 'Permitida' : 'Apagada en Apariencia' },
+    { n: 'Piezas por conseguir', ok: n > 0, s: n ? (n === 1 ? '1 en tus metas' : `${n} en tus metas`) : 'Ninguna. Marca «Me falta» en algo para probar el fin de misión.' },
+  ];
+}
+const checksHtml = () => `
+  <div class="tl-head"><h2>Antes de jugar</h2><span class="tl-btns"><button class="btn ghost small" data-tnotify>Probar el aviso</button><button class="btn small" data-tcheck ${check.busy ? 'disabled' : ''}>${check.busy ? 'Revisando…' : 'Revisar'}</button></span></div>
+  <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alpha Fang en otro monitor.</p>
+  <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${c.ok ? '✔' : '✕'}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- Pruebas ----------
 function testHtml(x, k) {
@@ -33,8 +60,10 @@ function testHtml(x, k) {
 export function renderTrial(into) {
   el = into || el;
   if (!el || !el.closest('.view.active')) return;
+  if (!check.game && !check.busy) { check.busy = true; gameCheck(false).then(g => { check.game = g; }, () => {}).finally(() => { check.busy = false; renderTrial(); }); }
   const done = TESTS.filter(x => results()[x.id]?.r === 'ok').length;
   el.innerHTML = `
+    ${checksHtml()}
     <div class="rt-head"><h2>Qué probar</h2><b class="${done === TESTS.length ? 'all' : ''}">${done} de ${TESTS.length}</b></div>
     <div class="bar rt-bar"><div class="bar-fill" style="width:${done / TESTS.length * 100}%"></div></div>
     <div class="tl-tests">${TESTS.map(testHtml).join('')}</div>
@@ -51,6 +80,9 @@ export function bindTrial(root, h) {
     else if (d.tbad) { setResult(d.tbad, { r: 'bad' }); hooks.toast('Anotado: falló'); }
     else if (d.tclear) setResult(d.tclear, null);
     else if ('tcollect' in d) return hooks.collect();
+    else if ('tcheck' in d) return runCheck(true);
+    else if ('treader' in d) hooks.reader(true);
+    else if ('tnotify' in d) { notify('Alpha Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
     renderTrial();
   });
 }

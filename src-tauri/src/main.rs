@@ -21,7 +21,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.4.1")
+            .set("User-Agent", "AlphaFang/0.4.2")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -99,7 +99,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.4.1")
+            .set("User-Agent", "AlphaFang/0.4.2")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
@@ -183,6 +183,19 @@ async fn names_ocr() -> Result<Vec<(String, f32, f32, f32, f32)>, String> {
     { Err("solo en Windows".into()) }
 }
 
+/// Revisión previa a jugar: (¿existe EE.log?, qué impide ver el juego o "", tamaño de la ventana, idioma del OCR).
+/// Con `look` toma además una captura de prueba, que no se guarda.
+#[tauri::command]
+async fn game_check(look: bool) -> Result<(bool, String, String, String), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let log = ee_log_path().is_some_and(|p| p.is_file());
+        #[cfg(windows)]
+        let (win, size, lang) = ocr::check(look);
+        #[cfg(not(windows))]
+        let (win, size, lang) = { let _ = look; ("solo en Windows".to_string(), String::new(), String::new()) };
+        (log, win, size, lang)
+    }).await.map_err(|e| e.to_string())
+}
 
 /// Copia texto al portapapeles de Windows (solo escribe; nunca lo lee).
 #[tauri::command]
@@ -205,7 +218,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }
