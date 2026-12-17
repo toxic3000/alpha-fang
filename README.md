@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.3 — La ventana recuerda su lugar
+
+- Alpha Fang se abre donde la dejaste, con su tamaño y en el mismo monitor.
+- Si ese monitor ya no está conectado, se abre en el principal.
+
 ## Versión 0.6.2 — Atajos de teclado
 
 - Ctrl+1 a Ctrl+9 abren las secciones del menú, en orden.
