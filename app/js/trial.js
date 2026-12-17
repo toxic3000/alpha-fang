@@ -1,11 +1,14 @@
 // Sección Prueba: qué probar jugando, si la PC está lista y qué vio el lector.
 import { store } from './store.js';
-import { TESTS } from './trial-core.js';
+import { TESTS, lineFor } from './trial-core.js';
 import { reader } from './relics-rewards.js';
 import { gameCheck, notify } from './net.js';
 import { neededParts } from './relics.js';
+import { diary } from './diary.js';
+import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = t => new Date(t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 let el = null, hooks = {};
 const results = () => store.trial().tests;
 function setResult(id, r) {
@@ -55,6 +58,15 @@ function testHtml(x, k) {
 }
 
 
+// ---------- Diario ----------
+function rowHtml(e) {
+  return `<li><time>${when(e.t)}</time><div><span>${esc(lineFor(e))}</span></div></li>`;
+}
+const diaryHtml = () => `
+  <div class="tl-head"><h2>Diario del lector</h2><span class="tl-btns">
+    ${diary.list.length ? '<button class="link" data-tempty>Vaciar</button>' : ''}</span></div>
+  <p class="hint">Lo que el lector vio y lo que hizo. Se guarda solo en esta PC.</p>
+  ${diary.list.length ? `<ul class="tl-diary">${diary.list.slice(0, 40).map(rowHtml).join('')}</ul>` : '<p class="hint">Todavía nada. Enciende el lector y juega una misión.</p>'}`;
 
 
 export function renderTrial(into) {
@@ -67,12 +79,16 @@ export function renderTrial(into) {
     <div class="rt-head"><h2>Qué probar</h2><b class="${done === TESTS.length ? 'all' : ''}">${done} de ${TESTS.length}</b></div>
     <div class="bar rt-bar"><div class="bar-fill" style="width:${done / TESTS.length * 100}%"></div></div>
     <div class="tl-tests">${TESTS.map(testHtml).join('')}</div>
+    ${diaryHtml()}
   `;
 }
 
 /** h: {toast, refresh, reader(on), collect, rehearse} */
 export function bindTrial(root, h) {
   el = root; hooks = h;
+  diary.onChange = () => {
+    renderTrial();
+  };
   root.addEventListener('click', async e => {
     const b = e.target.closest('button'), d = b?.dataset;
     if (!b) return;
@@ -83,6 +99,7 @@ export function bindTrial(root, h) {
     else if ('tcheck' in d) return runCheck(true);
     else if ('treader' in d) hooks.reader(true);
     else if ('tnotify' in d) { notify('Alpha Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
+    else if ('tempty' in d) { diary.clear(); return; }
     renderTrial();
   });
 }

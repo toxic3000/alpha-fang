@@ -8,6 +8,7 @@ import { matchRewards, matchMissionParts } from './ocr-match.js';
 import { slugSync, priceOf, ensureIndex } from './market.js';
 import { rewardTarget, neededParts } from './relics.js';
 import { createRounds, certain } from './rounds.js';
+import { diary } from './diary.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -23,13 +24,14 @@ export function startReader(on) {
   const rounds = createRounds();
   const act = {
     // Las 4 recompensas para elegir no son lo que te salió: se deja de buscar el fin de misión.
-    screen: a => {
+    screen: a => { diary.add('screen');
       cancelMissionScan(); reader.lastScreen = Date.now(); on.screen(a.round); },
-    end: a => on.end(a.round),
-    mission: () => on.mission(),
-    failed: cancelMissionScan,
+    end: a => { diary.add('end'); on.end(a.round); },
+    mission: () => { diary.add('mission'); on.mission(); },
+    failed: () => { diary.add('failed'); cancelMissionScan(); },
   };
   let busy = false;
+  let was = null;
   const poll = async () => {
     if (busy) return;
     busy = true;
@@ -40,6 +42,7 @@ export function startReader(on) {
     } catch { reader.found = false; }
     busy = false;
     if (!reader.on) return;
+    if (reader.found !== was) { was = reader.found; diary.add(was ? 'log' : 'nolog'); }
     for (const a of rounds.feed(events)) act[a.type](a);
     on.status();
   };
@@ -115,12 +118,14 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
   const own = round.own.map(o => fromLog(catalog, o.path)).filter(Boolean);
   Object.assign(seen, { list: fill([...own]), at: Date.now(), round, read: 0, done: false, fake: false, status: useOcr ? 'Leyendo tu pantalla…' : '' });
   pickBest(); onUpdate();
+  let err = '', last = [], ms = 0;
   for (const wait of useOcr ? [800, 2000, 2500, 3000] : []) {   // los nombres tardan un momento en aparecer
     await new Promise(r => setTimeout(r, wait));
     if (seen.round !== round || round.ended) break;             // ya no están en pantalla
     let lines;
-    try { lines = await rewardOcr(); } catch (e) { if (seen.round === round) seen.status = String(e.message || e); continue; }
+    try { lines = await rewardOcr(); } catch (e) { err = String(e.message || e); if (seen.round === round) { seen.status = err; onUpdate(); } continue; }
     if (seen.round !== round) return;
+    err = ''; ms++; if (lines.length >= last.length) last = lines;
     const got = matchRewards(catalog, lines);
     if (got.length <= seen.read) continue;
     seen.read = got.length; seen.status = '';
@@ -132,6 +137,8 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
   }
   if (seen.round !== round) return;
   if (useOcr && !seen.read && seen.status === 'Leyendo tu pantalla…') seen.status = 'No pude leer los nombres. Marca la tuya abajo.';
+  const hits = seen.list.slice(0, seen.read).map(s => s.p?.fn || s.n);
+  if (useOcr && (ms || err)) diary.add('relic', ms ? { hits } : { err });
   onUpdate();
   // Precios para decidir entre lo que no te falta.
   const list = seen.list;
@@ -202,6 +209,7 @@ export function recordReward(catalog, itemU, partU, name) {
   const was = !!store.get(itemU).parts?.[partU];
   if (!was) store.togglePart(itemU, partU);
   store.addHistory({ t: Date.now(), u: itemU, pu: partU, n: p.fn, marked: !was });
+  diary.add('mark', { n: p.fn });
   return p.fn;
 }
 
@@ -210,6 +218,7 @@ export function undoReward(t) {
   if (!h) return;
   if (h.marked && store.get(h.u).parts?.[h.pu]) store.togglePart(h.u, h.pu);
   store.removeHistory(t);
+  diary.add('undo', { n: h.n });
 }
 
 // ---------- Historial ----------
@@ -249,18 +258,23 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
   const run = ++mission.run;
   const found = new Map();
   let left = tries;
+  let err = '', ms = 0, last = [];
   for (let k = 0; k < left; k++) {
     await new Promise(r => setTimeout(r, k ? every : first));
     if (run !== mission.run) return [];
     const parts = missingParts(catalog);
-    if (!parts.length) break;                                  // no te falta nada: ni se mira la pantalla
+    if (!parts.length) { if (!found.size && !ms) diary.add('nogoal'); break; }   // no te falta nada: ni se mira la pantalla
     let lines;
-    try { lines = await rewardOcr(); } catch { continue; }     // juego minimizado, tapado o cargando
+    try { lines = await rewardOcr(); } catch (e) { err = String(e.message || e); continue; }   // juego minimizado, tapado o cargando
     if (run !== mission.run) return [];
+    ms++; if (!found.size && lines.length >= last.length) last = lines;
     for (const h of matchMissionParts(parts, lines)) {
       if (!found.size) left = Math.min(left, k + 3);           // dos lecturas más por si faltaba algo
+      if (!found.size) last = lines;
       found.set(h.p.u, h);
     }
   }
+  const hits = [...found.values()].map(h => h.p.fn);
+  if (ms || err) diary.add('fin', ms ? { hits } : { err });
   return [...found.values()];
 }

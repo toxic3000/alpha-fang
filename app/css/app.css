@@ -581,3 +581,6 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .tl-checks li > span:nth-child(3) { color: var(--muted); }
 .tl-checks .ok > span:first-child { color: var(--accent2); }
 .tl-checks .no > span:first-child { color: #ff8c9a; }
+.tl-diary { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.tl-diary li { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.tl-diary time { color: var(--muted); }

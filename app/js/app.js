@@ -17,6 +17,7 @@ import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
+import { diary } from './diary.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -435,6 +436,7 @@ function bind() {
     const s = sureReward(catalog, round);
     if (s) {                                  // jugando solo: EE.log ya dice qué te tocó
       const name = recordReward(catalog, s.i?.u, s.p?.u, s.p ? null : s.n);
+      diary.add('solo', { n: name });
       toast(`Te salió ${name}`);
       notify('Alpha Fang', `Te salió ${name}. Ya quedó en tu historial.`);
       refresh(); return;
@@ -465,14 +467,15 @@ function bind() {
     notify('Alpha Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
     refresh();
   };
-  const eeToggle = on => {
+  const eeToggle = (on, quiet) => {
+    if (!quiet) diary.add(on ? 'on' : 'off');
     store.setSetting('eelog', on); $('#eelog-on').checked = on; on ? startReader({ screen: onScreen, end: onEnd, mission: onMission, status: eeStatus }) : stopReader(); eeStatus(); };
   $('#ocr-on').checked = ocrOn();
   $('#ocr-on').addEventListener('change', e => store.setSetting('ocr', e.target.checked));
   window.__missionTest = o => scanMission(catalog, o);   // pruebas
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
-  if (store.setting('eelog')) eeToggle(true); else eeStatus();
+  if (store.setting('eelog')) eeToggle(true, true); else eeStatus();
   bindTrial($('#trial'), { toast, refresh, collect: openCollect, reader: eeToggle,
   });
   // ---------- Builds ----------

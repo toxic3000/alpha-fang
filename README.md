@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.3 — Diario del lector
+
+- Guarda en tu PC lo que el lector vio y lo que hizo: misiones, fisuras, lecturas y piezas marcadas.
+
 ## Versión 0.4.2 — Revisión antes de jugar
 
 - Antes de empezar, revisa que todo esté listo: el lector, el registro del juego, la ventana de Warframe, la lectura de texto de Windows y tus metas.

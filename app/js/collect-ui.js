@@ -2,6 +2,7 @@
 import { store } from './store.js';
 import { nameIndex, readScreen, readList } from './collect.js';
 import { namesOcr } from './net.js';
+import { diary } from './diary.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,6 +73,7 @@ export function stopReading(msg) {
   cu.run++;
   if (!cu.reading) return;
   setReading(false);
+  if (cu.read || cu.err) diary.add('collect', cu.read ? { n: cu.n } : { err: cu.err });
   status(msg || 'Lectura detenida. Revisa la lista y guarda.');
 }
 async function startReading() {
@@ -79,16 +81,20 @@ async function startReading() {
   setReading(true); status('Buscando la ventana de Warframe…');
   const idx = await index();
   let last = Date.now();
+  cu.read = cu.n = 0; cu.err = ''; cu.last = [];
   while (run === cu.run) {
     const t0 = Date.now();
     try {
       const lines = await namesOcr();
       if (run !== cu.run) return;
+      cu.read++; if (lines.length) cu.last = lines;
       if (add(readScreen(idx, lines))) { last = Date.now(); render(); }
+      cu.n = Math.max(cu.n, cu.found.size);   // al guardar se vacía la lista: se recuerda cuántos hubo
       status(`Leyendo. Ve pasando la lista en el juego · ${cu.found.size} encontrados`);
     } catch (e) {
       if (run !== cu.run) return;
       status(`Esperando: ${e.message || e}`);
+      cu.err = String(e.message || e);
     }
     if (Date.now() - last > REST) return stopReading('Me detuve: pasaron 5 minutos sin nombres nuevos.');
     await new Promise(r => setTimeout(r, Math.max(300, EVERY - (Date.now() - t0))));

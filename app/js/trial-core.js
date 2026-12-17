@@ -14,5 +14,27 @@ export const TESTS = [
 ];
 /** La primera prueba sin resultado. */
 
+const list = a => (a || []).join(', ');
+/** Un renglón del diario, en español (la pantalla y el informe lo traducen). */
+export function lineFor({ k, d = {} }) {
+  switch (k) {
+    case 'on': return 'Encendiste el lector';
+    case 'off': return 'Apagaste el lector';
+    case 'log': return 'Encontré el registro del juego';
+    case 'nolog': return 'No encontré el registro del juego';
+    case 'screen': return 'Salió la pantalla de recompensas de fisura';
+    case 'end': return 'Terminó el tiempo para elegir recompensa';
+    case 'mission': return 'Terminó una misión';
+    case 'failed': return 'La misión falló o la abandonaste';
+    case 'solo': return `Jugaste sin escuadrón y tu reliquia dio ${d.n}`;
+    case 'mark': return `Marqué ${d.n}`;
+    case 'undo': return `Deshiciste ${d.n}`;
+    case 'nogoal': return 'Fin de misión: no leí la pantalla porque no te falta ninguna pieza en tus metas';
+    case 'relic': return d.err ? `No pude leer la pantalla de fisura: ${d.err}` : d.hits?.length ? `En la fisura leí: ${list(d.hits)}` : 'En la fisura leí la pantalla, pero no reconocí ninguna recompensa';
+    case 'fin': return d.err ? `No pude leer el fin de misión: ${d.err}` : d.hits?.length ? `En el fin de misión leí: ${list(d.hits)}` : 'En el fin de misión leí la pantalla y no salió nada que te falte';
+    case 'collect': return d.err ? `Carga rápida no pudo leer: ${d.err}` : d.n ? `Carga rápida encontró ${d.n} nombres` : 'Carga rápida leyó la pantalla, pero no encontró nombres';
+  }
+  return k;
+}
 
 

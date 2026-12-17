@@ -7,3 +7,13 @@ test('cada prueba dice qué hacer y qué debe pasar', () => {
   assert.deepEqual(core.TESTS.map(t => t.id), ['collect', 'mission', 'relic']);
   for (const t of core.TESTS) assert.ok(t.n && t.good && t.steps.length >= 3, t.id);
 });
+
+test('el diario se entiende: dice qué leyó o por qué no pudo', () => {
+  const l = (k, d) => core.lineFor({ k, d });
+  assert.match(l('fin', { err: 'Warframe está minimizado' }), /minimizado/);
+  assert.match(l('fin', { hits: ['Chasis de Rhino'] }), /Chasis de Rhino/);
+  assert.match(l('fin', { hits: [] }), /nada que te falte/);
+  assert.match(l('relic', { hits: [] }), /no reconocí/);
+  assert.match(l('collect', { n: 12 }), /12/);
+  for (const k of ['on', 'off', 'log', 'nolog', 'screen', 'end', 'mission', 'failed', 'nogoal']) assert.notEqual(l(k), k);
+});
