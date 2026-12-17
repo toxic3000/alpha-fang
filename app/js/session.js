@@ -11,6 +11,9 @@ import { makePlan, minutesOf, total, span } from './plan-core.js';
 import { replacement } from './plan-core.js';
 import { keyOf } from './plan-core.js';
 import { notify } from './net.js';
+import { between } from './progress-core.js';
+import { masteryPoints } from './mastery.js';
+import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TIMES = [15, 30, 60, 120];
@@ -128,6 +131,24 @@ function clockHtml(s) {
     <button class="btn ghost" data-ss="more">+15 min</button><button class="btn" data-ss="end">Terminar la sesión</button>`;
 }
 
+// ---------- Lo que lograste ----------
+const num = n => n.toLocaleString(locale());
+const when = d => new Date(d).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const tile = (name, value, sub, rawSub) => `<div class="h-tile ss-tile"><small>${name}</small><b>${value}</b><span ${rawSub ? 'data-no-tr' : ''}>${sub}</span></div>`;
+function lastHtml() {
+  const l = store.data.sessions || [], x = l.at(-1);
+  if (!x) return '';
+  const g = between(store.data.gains || [], x.s, x.e + 1, new Map(catalog.items.map(i => [i.u, i])), masteryPoints);
+  const names = [...g.items.map(i => i.n), ...g.parts.map(p => p.fn || p.n)];
+  return `<h2>Tu última sesión</h2><div class="h-tiles">
+      ${tile('Tiempo', span((x.e - x.s) / 6e4), esc(when(x.s)), true)}
+      ${tile('Plan', `${x.ok} / ${x.of}`, x.of && x.ok === x.of ? 'Lo hiciste completo' : 'cosas hechas')}
+      ${tile('Conseguiste', names.length, 'objetos y piezas')}
+      ${tile('Maestría', g.pts ? '+' + num(g.pts) : '0', 'puntos, ya a rango máximo')}</div>
+    ${names.length ? `<p class="hint"><span>Marcaste:</span> <span data-no-tr>${esc(names.slice(0, 12).join(', '))}${names.length > 12 ? '…' : ''}</span></p>` : ''}
+    ${l.length > 1 ? `<details class="nx-hidden"><summary>${`Sesiones anteriores · ${l.length - 1}`}</summary><table class="pg-table"><thead><tr><th>Cuándo</th><th>Tiempo</th><th>Plan</th></tr></thead><tbody>${l.slice(0, -1).slice(-20).reverse().map(y => `<tr><td data-no-tr>${esc(when(y.s))}</td><td>${span((y.e - y.s) / 6e4)}</td><td>${`${y.ok} de ${y.of}`}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
+}
+
 const KEEP = { ssOk: 'data-ss-ok', ssLess: 'data-ss-less', ssMore: 'data-ss-more', ssSwap: 'data-ss-swap' };
 export function renderSession(el) {
   if (!catalog) return;
@@ -137,6 +158,7 @@ export function renderSession(el) {
   const s = current();
   if (!s) {
     el.innerHTML = `${askHtml()}<div class="empty">Elige un tiempo y te armo qué hacer: lo que ya está listo, las fisuras que te sirven, tu Rutina y tus metas.</div>
+      ${lastHtml()}
     `;
     return;
   }

@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.5 — Lo que lograste
+
+- Al terminar una sesión ves cuánto duró, cuánto hiciste del plan, qué conseguiste y cuántos puntos de maestría da.
+- También quedan guardadas tus sesiones anteriores.
+
 ## Versión 0.7.4 — Tiempos a tu medida
 
 - Escribe cualquier tiempo, no solo los cuatro de siempre.

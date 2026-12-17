@@ -1,6 +1,7 @@
 // Guardado local. Todo vive en esta PC; nada se envía a ningún servidor.
 import { DEFAULT_LOOK } from './themes.js';
 
+import { noteGains } from './progress-core.js';
 
 const KEY = 'alphafang.v1';
 
@@ -22,6 +23,7 @@ export const store = {
   status(u) { return this.get(u).st || 'none'; },
   patch(u, change) {
     const cur = { ...this.get(u), ...change };
+    this.data.gains = noteGains(this.data.gains || [], u, this.get(u), cur, Date.now());   // lo que vas consiguiendo
     if (cur.st === 'none' && !Object.keys(cur.parts || {}).length) delete this.data.items[u];
     else this.data.items[u] = cur;
     this.save();
@@ -97,6 +99,7 @@ export const store = {
     this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, alarms: raw.alarms || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
     this.data.session = raw.session || null;
     this.data.sessions = raw.sessions || [];
+    this.data.gains = raw.gains || [];
     this.save();
   },
 };
