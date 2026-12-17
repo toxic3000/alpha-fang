@@ -35,6 +35,12 @@ const CHECKS = [
     const seen = cache.get('af.catalog.checked', 14 * 864e5);
     return [catalog.items.length > 500, seen ? `${catalog.items.length} objetos, al día` : `${catalog.items.length} objetos. Lleva días sin revisarse si hay nuevos; se hace solo al tener internet.`];
   }],
+  ['Tu cuenta', async () => {   // solo mira lo guardado: no le pide nada a Warframe
+    const a = store.data.account;
+    if (!a?.id) return [true, 'Sin conectar. En Mi cuenta ves cómo conectarla.'];
+    if (!a.at) return [false, 'Conectada, pero tu perfil no se ha podido traer. Ve a Mi cuenta.'];
+    return [true, `Perfil del ${day(a.at)}`];
+  }],
   ['Errores', async () => { const n = errors().length; return [!n, !n ? 'Ninguno' : n === 1 ? 'Hubo 1. Copia el informe para poder arreglarlo.' : `Hubo ${n}. Copia el informe para poder arreglarlos.`]; }],
 ];
 

@@ -4,6 +4,7 @@ import { profileGet, openWf } from './net.js';
 import { findId, readProfile, waitLeft, changes } from './account-core.js';
 import { rankName, itemRank, maxRank } from './mastery.js';
 import { locale } from './i18n.js';
+import { ask } from './ask.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => Number(n).toLocaleString(locale());
@@ -79,7 +80,7 @@ function cardHtml(a) {
     <div class="ac-act">
       <button class="btn" data-acget ${left || busy ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
       ${left && !busy ? `<small>${`Se puede pedir otra vez ${hours(left)}`}</small>` : ''}
-      <button class="btn ghost small" data-acout>Cambiar de cuenta</button>
+      <button class="btn ghost small" data-acout>Desconectar</button>
     </div>
   </div>`;
 }
@@ -147,9 +148,12 @@ export function bindAccount(root, h) {
       const n = store.bulkStatus(notMarked().map(i => i.u), 'owned');
       hooks.refresh?.(); render(); hooks.toast(n === 1 ? '1 cosa más en tu colección' : `${num(n)} cosas más en tu colección`);
     }
-    if ('acout' in b.dataset) {   // la espera se queda: es de tu conexión, no de la cuenta
-      const { tried, ok } = store.data.account || {};
+    if ('acout' in b.dataset) ask({ title: '¿Desconectar tu cuenta?', yes: 'Desconectar', no: 'Cancelar',
+      lines: ['Se borran tu ID y lo que trajo tu perfil. Lo que marcaste en tu colección se queda.', 'Puedes volver a conectarla cuando quieras.'] }).then(yes => {
+      if (!yes) return;
+      const { tried, ok } = store.data.account || {};   // la espera se queda: es de tu conexión, no de la cuenta
       store.data.account = { tried, ok }; store.save(); msg = null; render(); hooks.refresh?.();
-    }
+      hooks.toast('Cuenta desconectada', true);
+    });
   });
 }

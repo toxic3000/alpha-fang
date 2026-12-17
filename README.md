@@ -20,6 +20,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.9 — Desconectar y ayuda
+
+- «Desconectar» en Mi cuenta pregunta antes y borra tu ID y lo que trajo tu perfil; tu colección se queda.
+- Ayuda nueva: dónde está tu ID y si es seguro conectar tu cuenta.
+- La Revisión dice si tu cuenta está conectada y de cuándo es tu perfil.
+
 ## Versión 1.0.8 — Desde la última vez
 
 - Al actualizar tu perfil, Mi cuenta te dice qué subiste de rango y qué dominaste desde la vez anterior.
