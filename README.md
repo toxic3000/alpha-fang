@@ -20,6 +20,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.1 — Mi cuenta
+
+- Nueva sección Mi cuenta: conecta tu perfil público de Warframe con tu ID de cuenta, sin tu contraseña.
+- Te dice paso a paso dónde copiar tu ID; puedes pegar toda la página y solo se toma el ID.
+- Trae tu nombre, tu rango de maestría y lo que has subido de nivel. Se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas.
+
 ## Versión 1.0.0 — Lista para jugar
 
 - Primera versión completa: repaso de todas las secciones, en español e inglés.

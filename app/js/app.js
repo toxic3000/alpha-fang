@@ -27,6 +27,7 @@ import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending, markDone } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
+import { indexAccount, renderAccount, bindAccount } from './account.js';
 import { diary } from './diary.js';
 import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
 import { indexFinder, bindFinder, openFinder } from './finder.js';
@@ -94,6 +95,7 @@ function useCatalog(c) {
   indexSession(catalog);
   indexProgress(catalog);
   indexReview(catalog);
+  indexAccount(catalog);
   indexMini(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
@@ -314,6 +316,7 @@ function refresh() {
   if (ui.view === 'routine') renderRoutine($('#routine'));
   if (ui.view === 'next') renderNext($('#next'));
   if (ui.view === 'trial') renderTrial($('#trial'));
+  if (ui.view === 'account') renderAccount($('#account'));
   if (ui.view === 'arsenal') renderGrid();
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
@@ -799,6 +802,7 @@ function bind() {
   $('#c-zoom').addEventListener('change', e => zoomTo(+e.target.value));
   $('#c-contrast').addEventListener('change', e => setLook({ contrast: e.target.checked }));
   bindReview($('#review'), { toast, report: fullReport });
+  bindAccount($('#account'), { toast, refresh });
   store.onFail = () => ask({ title: 'No se pudo guardar', yes: 'Entendido', lines: ['Tus últimos cambios siguen aquí, pero se perderán si cierras la app.', 'Exporta un respaldo en Apariencia y libera espacio en el disco.'] });
 
   $('#test-notify').addEventListener('click', async () => {

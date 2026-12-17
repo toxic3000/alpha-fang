@@ -9,13 +9,16 @@ mod window;
 mod ocr;
 
 /// Pide una dirección pública y devuelve el texto. ALPHAFANG_OFFLINE corta la red de verdad, para probar sin internet.
-fn get(url: &str, secs: u64) -> Result<String, String> {
+fn agent(secs: u64) -> Result<ureq::Agent, String> {
     let mut b = ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(secs));
     if std::env::var("ALPHAFANG_OFFLINE").is_ok() { b = b.proxy(ureq::Proxy::new("127.0.0.1:9").map_err(|e| e.to_string())?); }
-    b.build().get(url)
+    Ok(b.build())
+}
+fn get(url: &str, secs: u64) -> Result<String, String> {
+    agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlphaFang/1.0.0")
+        .set("User-Agent", "AlphaFang/1.0.1")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
@@ -37,6 +40,47 @@ async fn wfm_get(path: String) -> Result<String, String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Tu perfil público de Warframe: lo mismo que ve otro jugador al abrir tu perfil. Solo lectura.
+/// El ID va únicamente a los servidores de Warframe. Errores: "id", "wait" (Warframe pide esperar), "noprofile", "net".
+#[tauri::command]
+async fn profile_get(id: String) -> Result<String, String> {
+    if id.len() != 24 || !id.chars().all(|c| c.is_ascii_hexdigit()) { return Err("id".into()); }
+    {   // nunca dos pedidos en menos de un minuto, pase lo que pase en la página: Warframe bloquea a quien pide seguido
+        static LAST: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
+        let mut last = LAST.lock().map_err(|e| e.to_string())?;
+        if last.is_some_and(|t| t.elapsed().as_secs() < 60) { return Err("wait".into()); }
+        *last = Some(std::time::Instant::now());
+    }
+    if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
+    tauri::async_runtime::spawn_blocking(move || {
+        let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
+        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.0.1").call() {
+            Ok(r) => {
+                use std::io::Read;
+                let mut s = String::new();
+                r.into_reader().take(40_000_000).read_to_string(&mut s).map_err(|_| "net".to_string())?;
+                if s.trim().is_empty() { Err("noprofile".into()) } else { Ok(s) }
+            }
+            Err(ureq::Error::Status(403 | 409 | 429 | 503, _)) => Err("wait".into()),
+            Err(ureq::Error::Status(_, _)) => Err("noprofile".into()),
+            Err(_) => Err("net".into()),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Abre en tu navegador una página fija de warframe.com. Nunca otra dirección.
+#[tauri::command]
+fn open_wf(page: String) -> Result<(), String> {
+    let url = match page.as_str() {
+        "user-data" => "https://www.warframe.com/api/user-data".to_string(),
+        _ => return Err("enlace no permitido".into()),
+    };
+    if let Ok(log) = std::env::var("ALPHAFANG_OPEN_LOG") { return std::fs::write(log, &url).map_err(|e| e.to_string()); }
+    std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
 /// Carpeta de respaldos automáticos: %APPDATA%\AlphaFang\respaldos (ALPHAFANG_BACKUP_DIR para pruebas).
@@ -222,7 +266,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .setup(|app| { window::start(app.handle()); Ok(()) })
         .on_window_event(window::on_event)
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, profile_get, open_wf, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }

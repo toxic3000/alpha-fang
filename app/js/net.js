@@ -77,6 +77,19 @@ export async function copyText(text) {
 }
 
 /** Abre un objeto en warframe.market: en el programa, con tu navegador; en el navegador, en otra pestaña. */
+/** Tu perfil público de Warframe (texto JSON). Solo lo pide el programa: tu ID va únicamente a los servidores de Warframe. */
+export async function profileGet(id) {
+  if (window.__fakeProfile) { if (window.__fakeProfile instanceof Error) throw window.__fakeProfile.message; return window.__fakeProfile; }   // pruebas en el navegador
+  if (isDesktop) return tauri.core.invoke('profile_get', { id });
+  throw 'net';
+}
+/** Abre en tu navegador una página fija de warframe.com ('user-data': donde está tu ID). */
+export function openWf(page) {
+  if (isDesktop) return tauri.core.invoke('open_wf', { page });
+  window.open({ 'user-data': 'https://www.warframe.com/api/user-data' }[page], '_blank', 'noopener');
+  return Promise.resolve();
+}
+
 export function openMarket(slug) {
   if (isDesktop) return tauri.core.invoke('open_market', { slug });
   window.open('https://warframe.market/items/' + encodeURIComponent(slug), '_blank', 'noopener');

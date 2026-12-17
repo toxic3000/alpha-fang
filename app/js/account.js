@@ -1,0 +1,98 @@
+// Mi cuenta: conectar tu perfil público de Warframe con tu ID de cuenta. Nunca pide tu contraseña.
+import { store } from './store.js';
+import { profileGet, openWf } from './net.js';
+import { findId, readProfile, waitLeft } from './account-core.js';
+import { rankName } from './mastery.js';
+import { locale } from './i18n.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n).toLocaleString(locale());
+const when = ms => new Date(ms).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const hours = ms => { const h = Math.ceil(ms / 3600e3); return h <= 1 ? 'en menos de una hora' : `en ${h} horas`; };
+
+let el = null, catalog = null, hooks = {}, busy = false, msg = null;
+export const indexAccount = c => { catalog = c; };
+/** Tu cuenta, si la conectaste: {id, at, name, mr, xp, missions, tried, ok}. */
+export const account = () => (store.data.account?.id ? store.data.account : null);
+
+const ERR = {
+  id: 'Eso no parece un ID de cuenta. Es un código de 24 letras y números.',
+  wait: 'Warframe está limitando los pedidos desde tu conexión. Espera unas horas antes de intentar otra vez.',
+  noprofile: 'No encontré un perfil con ese ID. Revisa que lo copiaste completo y que es tu cuenta de PC.',
+  net: 'No se pudo conectar con Warframe. Revisa tu internet.',
+};
+
+function save(change) { store.data.account = { ...store.data.account, ...change }; store.save(); }
+
+/** Trae tu perfil, si ya pasó el tiempo de espera. */
+async function fetchNow() {
+  const a = account();
+  if (!a || busy || waitLeft(a, Date.now())) return;
+  busy = true; msg = null; render();
+  try {
+    const p = readProfile(await profileGet(a.id));
+    const known = new Set(catalog.items.map(i => i.u));   // solo lo que hay en el Arsenal: lo demás no se guarda
+    const xp = Object.fromEntries(Object.entries(p.xp).filter(([u]) => known.has(u)));
+    save({ tried: Date.now(), ok: true, at: Date.now(), name: p.name, mr: p.mr, missions: p.missions, xp });
+    hooks.toast('Tu perfil está al día');
+  } catch (e) {
+    const code = String(e?.message || e);
+    save({ tried: Date.now(), ok: code === 'wait' ? 'wait' : false });   // si Warframe pidió esperar, se esperan las 12 horas
+    msg = ERR[code] || ERR.net;
+  }
+  busy = false; render(); hooks.refresh?.();
+}
+
+function connectHtml() {
+  return `<p class="hint">Conecta tu perfil público de Warframe y Alpha Fang sabrá qué has subido de nivel y tu rango de maestría. No pide tu contraseña.</p>
+    <ol class="ac-steps">
+      <li><b>Abre tu página de cuenta.</b> <span>Si te lo pide, inicia sesión en warframe.com. Verás un texto con muchos datos.</span>
+        <div><button class="btn ghost small" data-acopen>Abrir warframe.com</button></div></li>
+      <li><b>Copia tu ID.</b> <span>Es el código de 24 letras y números que va después de «user_id». También puedes copiar toda la página: Alpha Fang solo toma tu ID y olvida lo demás.</span></li>
+      <li><b>Pégalo aquí.</b>
+        <form class="ac-form" data-acform><textarea id="ac-id" rows="2" spellcheck="false" aria-label="Tu ID de cuenta" placeholder="Ej. 5a1b2c3d4e5f60718293a4b5"></textarea><button class="btn">Conectar</button></form></li>
+    </ol>`;
+}
+
+function cardHtml(a) {
+  const left = waitLeft(a, Date.now()), n = Object.keys(a.xp || {}).length;
+  return `<div class="ac-card">
+    <div><small>Cuenta conectada</small><h2>${esc(a.name || 'Tu cuenta')}</h2>
+      ${a.at ? `<p><span>${a.mr != null ? rankName(a.mr) : 'Rango sin dato'}</span> · <span>${`${num(n)} cosas con experiencia`}</span> · <span>${`al día el ${when(a.at)}`}</span></p>` : '<p>Todavía no se trae tu perfil.</p>'}</div>
+    <div class="ac-act">
+      <button class="btn" data-acget ${left || busy ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
+      ${left && !busy ? `<small>${`Se puede pedir otra vez ${hours(left)}`}</small>` : ''}
+      <button class="btn ghost small" data-acout>Cambiar de cuenta</button>
+    </div>
+  </div>`;
+}
+
+export function render() {
+  if (!el) return;
+  const a = account();
+  el.innerHTML = `${a ? cardHtml(a) : connectHtml()}
+    ${msg ? `<p class="ac-msg" role="alert">${msg}</p>` : ''}
+    <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`;
+}
+export const renderAccount = into => { el = into; render(); };
+
+export function bindAccount(root, h) {
+  el = root; hooks = h;
+  root.addEventListener('submit', e => {
+    if (!e.target.closest('[data-acform]')) return;
+    e.preventDefault();
+    const box = root.querySelector('#ac-id'), id = findId(box.value);
+    box.value = '';   // lo que pegaste no se guarda: solo el ID
+    if (!id) { msg = ERR.id; return render(); }
+    msg = null; save({ id }); render(); fetchNow();
+  });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('acopen' in b.dataset) openWf('user-data').catch(() => hooks.toast('No se pudo abrir el navegador'));
+    if ('acget' in b.dataset) fetchNow();
+    if ('acout' in b.dataset) {   // la espera se queda: es de tu conexión, no de la cuenta
+      const { tried, ok } = store.data.account || {};
+      store.data.account = { tried, ok }; store.save(); msg = null; render(); hooks.refresh?.();
+    }
+  });
+}
