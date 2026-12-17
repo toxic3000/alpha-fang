@@ -6,6 +6,7 @@ import { offline } from './world.js';
 import { useSaved } from './world.js';
 import { span } from './plan-core.js';
 import { setZoom } from './net.js';
+import { indexReview, bindReview } from './review.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
@@ -87,6 +88,7 @@ function useCatalog(c) {
   indexFinder(catalog);
   indexSession(catalog);
   indexProgress(catalog);
+  indexReview(catalog);
   indexMini(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
@@ -787,6 +789,7 @@ function bind() {
   $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme, zoom: store.data.look.zoom, contrast: store.data.look.contrast }));
   $('#c-zoom').addEventListener('change', e => zoomTo(+e.target.value));
   $('#c-contrast').addEventListener('change', e => setLook({ contrast: e.target.checked }));
+  bindReview($('#review'), { toast });
   store.onFail = () => ask({ title: 'No se pudo guardar', yes: 'Entendido', lines: ['Tus últimos cambios siguen aquí, pero se perderán si cierras la app.', 'Exporta un respaldo en Apariencia y libera espacio en el disco.'] });
 
   $('#test-notify').addEventListener('click', async () => {

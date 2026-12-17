@@ -62,6 +62,7 @@ export async function restoreBackup(name) {
   if (!text) throw new Error('No se pudo leer ese respaldo.');
   return useBackup(text);
 }
+export const readBackup = read;
 
 /** Al abrir: si tus datos faltan o se dañaron, ofrece volver al respaldo más nuevo que sirva. true si se recuperaron. */
 export async function offerRecovery() {

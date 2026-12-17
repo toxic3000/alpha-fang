@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.9 — Revisión
+
+- Un botón en Apariencia comprueba tus datos, tu respaldo, internet y el catálogo, y te dice qué hacer si algo falla.
+
 ## Versión 0.8.8 — Letra y contraste
 
 - Agranda la letra hasta 140 %, en Apariencia o con Ctrl y +. Ctrl y 0 vuelve a la normal.
