@@ -15,7 +15,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.8.0</div>
+          <div class="brand-ver">v0.8.1</div>
         </div>
       </div>
       <div class="quick">
@@ -212,6 +212,7 @@
         <p class="hint">Al terminar una misión también lee la pantalla de fin de misión y marca solas las piezas que te faltaban.</p>
         <label class="field check"><input type="checkbox" id="ocr-on"> Leer la pantalla de recompensas</label>
 
+
         <h2>Tus datos</h2>
         <p class="hint">Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.</p>
         <div class="field-row">
@@ -240,6 +241,12 @@
         <label class="field" data-no-tr><span>Idioma · Language</span><select id="welcome-lang"></select></label>
         <span class="w-btns"><button class="btn ghost" id="welcome-collect">Carga rápida</button><button class="btn ghost" id="welcome-home">Ir a Inicio</button><button class="btn" id="welcome-go">Empezar en el Arsenal</button></span>
       </div>
+    </dialog>
+
+    <dialog class="reward ask" id="ask" aria-labelledby="ask-title">
+      <header><h2 id="ask-title"></h2></header>
+      <div id="ask-body"></div>
+      <footer><button class="btn ghost" id="ask-no"></button><button class="btn" id="ask-yes"></button></footer>
     </dialog>
 
     <dialog class="reward finder" id="finder" aria-label="Buscador rápido">

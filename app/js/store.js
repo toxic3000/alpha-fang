@@ -1,5 +1,6 @@
 // Guardado local. Todo vive en esta PC; nada se envía a ningún servidor.
 import { DEFAULT_LOOK } from './themes.js';
+import { tidy, parseBackup } from './data-core.js';
 
 import { noteGains } from './progress-core.js';
 
@@ -8,16 +9,23 @@ const KEY = 'alphafang.v1';
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
 const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {}, next: {}, trial: {}, alarms: {} });
 
+// Si algo viene mal, lo dañado se guarda aparte y la app ofrece volver a un respaldo (backup.js).
+let problem = null;
 function read() {
+  const text = localStorage.getItem(KEY);
+  if (text === null) { problem = { kind: 'missing' }; return empty(); }
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw && raw.version === 1) return { ...empty(), ...raw, look: { ...DEFAULT_LOOK, ...raw.look } };
-  } catch { /* datos dañados: se empieza de cero */ }
+    const { data, lost } = tidy(parseBackup(text));
+    if (lost) { aside(text); problem = { kind: 'broken', lost }; }
+    return { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
+  } catch { aside(text); problem = { kind: 'broken' }; }
   return empty();
 }
+function aside(text) { try { localStorage.setItem('alphafang.broken', text); } catch { /* sin espacio */ } }
 
 export const store = {
   data: read(),
+  problem,   // qué pasó al leer tus datos: null, {kind: 'missing'} o {kind: 'broken', lost}
   save() { localStorage.setItem(KEY, JSON.stringify(this.data)); },
   get(u) { return this.data.items[u] || { st: 'none', parts: {} }; },
   status(u) { return this.get(u).st || 'none'; },
@@ -94,13 +102,9 @@ export const store = {
     return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
   },
   import(text) {
-    const raw = JSON.parse(text);
-    if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
-    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, alarms: raw.alarms || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
-    this.data.session = raw.session || null;
-    this.data.sessions = raw.sessions || [];
-    this.data.gains = raw.gains || [];
-    this.data.days = raw.days || [];
+    const { data } = tidy(parseBackup(text));
+    delete data.lastBulk;
+    this.data = { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
     this.save();
   },
 };

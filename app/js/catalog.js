@@ -24,11 +24,11 @@ function idb() {
     r.onerror = () => fail(r.error);
   });
 }
-async function idbGet(key) {
+export async function kvGet(key) {
   const db = await idb();
   return new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(key); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); });
 }
-async function idbSet(key, val) {
+export async function kvSet(key, val) {
   const db = await idb();
   return new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); tx.oncomplete = ok; tx.onerror = ok; });
 }
@@ -43,7 +43,7 @@ const cmp = (a, b) => {
 export async function loadCatalog() {
   const bundled = await (await fetch('data/catalog.json')).json();
   try {
-    const saved = await idbGet('catalog');
+    const saved = await kvGet('catalog');
     if (saved && cmp(saved.version, bundled.version) > 0) return saved;
   } catch { /* sin IndexedDB: se usa el incluido */ }
   return bundled;
@@ -164,7 +164,7 @@ export async function checkForUpdate(current) {
     if (cmp(meta.tags.latest, current.version || '0') <= 0) return null;
     const fresh = await build(meta.tags.latest);
     if (fresh.items.length < current.items.length * 0.9) return null; // datos raros: no se usan
-    await idbSet('catalog', fresh);
+    await kvSet('catalog', fresh);
     return fresh;
   } catch (e) {
     console.warn('no se pudo actualizar el catálogo', e);

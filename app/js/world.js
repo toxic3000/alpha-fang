@@ -22,7 +22,7 @@ const CYCLES = [
   ['duviriCycle', 'Duviri', s => ({ joy: 'Alegría', anger: 'Ira', envy: 'Envidia', sorrow: 'Tristeza', fear: 'Miedo' }[s] || s)],
 ];
 
-export const world = { data: null, error: null, at: 0, filter: 'normal' };
+export const world = { data: null, error: null, at: 0, tried: 0, filter: 'normal' };
 
 // Los ciclos se repiten con duración fija. Si la API llega atrasada (el ciclo ya terminó),
 // se calcula el estado de ahora en vez de mostrar «cambiando…».
@@ -79,8 +79,8 @@ export function renderWorld(el) {
     <div class="wcard"><div class="wcard-k">${name}</div><div class="wcard-v">${esc(label(d[k].state))}</div>
     <div class="wcard-s">cambia en ${ends(d[k].expiry)}</div></div>`).join('');
 
-  const baro = d.voidTrader;
-  const baroActive = baro && baro.active;
+  const now = Date.now(), baro = Date.parse(d.voidTrader?.expiry) > now ? d.voidTrader : null;
+  const baroActive = baro && Date.parse(baro.activation) <= now;
   const baroHtml = baro ? `
     <div class="wcard wide ${baroActive ? 'hot' : ''}">
       <div class="wcard-k">${esc(baro.character)}</div>
@@ -90,7 +90,7 @@ export function renderWorld(el) {
         `<li>${esc(i.item)} <em>${i.ducats} ducados · ${(i.credits || 0).toLocaleString(locale())} cr</em></li>`).join('')}</ul>` : ''}
     </div>` : '';
 
-  const boss = (o, label) => o?.boss ? `<div class="wcard"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
+  const boss = (o, label) => o?.boss && Date.parse(o.expiry) > now ? `<div class="wcard"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
     <div class="wcard-s">${esc(o.faction)} · termina en ${ends(o.expiry)}</div></div>` : '';
 
   const f = world.filter;

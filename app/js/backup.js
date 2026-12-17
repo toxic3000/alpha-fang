@@ -3,6 +3,8 @@
 import { store } from './store.js';
 import { isDesktop } from './net.js';
 import { locale } from './i18n.js';
+import { parseBackup, summary, isBlank } from './data-core.js';
+import { ask } from './ask.js';
 
 const tauri = window.__TAURI__;
 const LS = 'alphafang.backups', HASH = 'alphafang.bk.last';
@@ -27,6 +29,7 @@ async function read(name) {
 
 /** Hace el respaldo del día si tus datos cambiaron desde el último. Devuelve true si escribió. */
 export async function autoBackup(force = false) {
+  if (store.problem || (!force && isBlank(store.data))) return false;   // sin nada tuyo, podría tapar un respaldo bueno
   const text = store.export();
   const h = hash(text.replace(/"exported": "[^"]*",?/, ''));
   const last = JSON.parse(localStorage.getItem(HASH) || '{}');
@@ -42,10 +45,32 @@ export const lastBackupAt = () => JSON.parse(localStorage.getItem(HASH) || '{}')
 export async function restoreBackup(name) {
   const text = await read(name);
   if (!text) throw new Error('No se pudo leer ese respaldo.');
-  JSON.parse(text);                                       // que sea JSON válido antes de tocar nada
+  parseBackup(text);
   await write(`alpha-fang-${today()}-antes-de-restaurar.json`, store.export());
   store.import(text);
   localStorage.removeItem(HASH);
+}
+
+/** Al abrir: si tus datos faltan o se dañaron, ofrece volver al respaldo más nuevo que sirva. true si se recuperaron. */
+export async function offerRecovery() {
+  const p = store.problem;
+  if (!p) return false;
+  let found = null;
+  try {
+    for (const b of await listBackups()) {
+      try { const text = await read(b.n), s = summary(parseBackup(text)); if (s.owned || s.goals || s.relics) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
+    }
+  } catch { /* sin carpeta de respaldos */ }
+  const broken = p.kind === 'broken', title = broken ? 'Tus datos se dañaron' : 'No encuentro tus datos', aside = broken ? ['Guardé aparte una copia de lo dañado.'] : [];
+  let yes = false;
+  if (found) {
+    yes = await ask({ title, yes: 'Sí, recuperarlos', no: p.lost ? 'Seguir con lo que hay' : 'Empezar de cero', lines: [
+      `Hay un respaldo del ${new Date(found.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}. Trae objetos: ${found.s.owned}, metas: ${found.s.goals}, reliquias: ${found.s.relics}.`, '¿Quieres volver a él?', ...aside] });
+  } else if (broken) await ask({ title, yes: 'Entendido', lines: [p.lost ? 'Quité lo que no servía y dejé lo demás.' : 'No encontré un respaldo que sirva, así que se empieza de cero.', ...aside] });
+  store.problem = null;
+  if (yes) { store.import(found.text); localStorage.removeItem(HASH); }
+  else store.save();   // ya contestaste: no se vuelve a preguntar
+  return yes;
 }
 export const openBackupFolder = () => isDesktop && tauri.core.invoke('backup_open');
 

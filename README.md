@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.1 — Tus datos, a salvo
+
+- Si tus datos se dañan o desaparecen, Alpha Fang te ofrece volver al último respaldo en vez de empezar de cero.
+- Antes, al dañarse, lo siguiente que marcabas borraba lo anterior. Ahora queda una copia aparte.
+- Un respaldo vacío ya no puede tapar uno bueno.
+
 ## Versión 0.8.0 — Tu sesión, completo
 
 - Lista de lo último que conseguiste, y un botón para copiar tu semana y compartirla.

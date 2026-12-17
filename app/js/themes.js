@@ -26,7 +26,7 @@ export const THEMES = [
     text: '#1f1b14', muted: '#6c6454', accent: '#a77d2c', accent2: '#3a5fa8' },
 ];
 
-export const DEFAULT_LOOK = { theme: 'vacio', accent: null, accent2: null, glow: 55, radius: 12, card: 170, stars: true, motion: true };
+export const DEFAULT_LOOK = { theme: 'vacio', accent: null, accent2: null, glow: 55, radius: 12, card: 170, stars: true, motion: true, zoom: 100, contrast: false };
 
 // Texto oscuro o claro sobre el color principal, según su luminosidad.
 function onColor(hex) {

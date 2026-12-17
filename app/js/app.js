@@ -26,6 +26,7 @@ import { indexSession, bindSession, renderSession } from './session.js';
 import { toggleItem, newPlan } from './session.js';
 import { indexProgress, bindProgress, renderProgress, track } from './progress.js';
 import { pauseAlarms, alarmsPaused } from './alarms.js';
+import { offerRecovery } from './backup.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -91,7 +92,8 @@ function filtered() {
     (ui.cat === 'all' || i.c === ui.cat) &&
     (!ui.prime || i.prime) &&
     (!q || hay(i).includes(q) || (i.t || '').toLowerCase().includes(q)) &&
-    (ui.status === 'all' || store.status(i.u) === ui.status));
+    (ui.status === 'all' || store.status(i.u) === ui.status
+    ));
   if (ui.sort === 'new') list = [...list].sort((a, b) => (b.rel || '').localeCompare(a.rel || ''));
   else if (ui.sort === 'mr') list = [...list].sort((a, b) => b.mr - a.mr || a.n.localeCompare(b.n));
   else list = [...list].sort((a, b) => a.n.localeCompare(b.n));
@@ -339,7 +341,7 @@ function tick() {
   // Un ciclo o fisura terminó: recarga el mundo (como mucho una vez por minuto).
   if (worldExpired && Date.now() - lastWorldPaint > 10000) {
     worldExpired = false; lastWorldPaint = Date.now();
-    if (Date.now() - world.at > 60000) loadWorld().then(worldViews); else worldViews();   // los ciclos se recalculan al pintar
+    if (Date.now() - Math.max(world.at, world.tried) > 60000) loadWorld().then(worldViews); else worldViews();   // los ciclos se recalculan al pintar
   }
   for (const [u, s] of Object.entries(store.data.items)) {
     if (s.st === 'building' && s.end && s.end <= Date.now() && !notified.has(u)) {
@@ -782,6 +784,8 @@ await load();
 renderCats();
 renderThemes();
 bind();
+// Antes de guardar nada: ¿tus datos están bien? Si no, se ofrece el último respaldo.
+if (await offerRecovery()) { location.reload(); await new Promise(() => {}); }
 refresh();
 setInterval(tick, 1000);
 // Respaldo automático: al rato de abrir y luego cada 30 min (solo si algo cambió).
@@ -790,7 +794,8 @@ if (!store.setting('welcomed') && !Object.keys(store.data.items).length) $('#wel
 const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);
-const worldViews = () => { renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home' && homeTab !== 'progress') paintHome(); };
+const worldViews = () => {
+  renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home' && homeTab !== 'progress') paintHome(); };
 loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 checkForUpdate(catalog).then(async fresh => {
