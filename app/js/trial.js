@@ -69,6 +69,8 @@ function guideHtml() {
 /** El botón que ayuda a hacer cada prueba. */
 const tryBtn = id => ({
   collect: '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>',
+  alarm: '<button class="btn ghost small" data-tdelay>Avisarme en 8 segundos</button>',
+  mini: '<button class="btn ghost small" data-tmini>Abrir la ventanita</button>',
 }[id] || `<button class="btn ghost small" data-tfake="${id}">Ensayar sin el juego</button>`);
 
 // ---------- Pruebas ----------
@@ -172,6 +174,8 @@ export function bindTrial(root, h) {
     else if ('tcheck' in d) return runCheck(true);
     else if ('treader' in d) hooks.reader(true);
     else if ('tnotify' in d) { notify('Alpha Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
+    else if ('tdelay' in d) { setTimeout(() => notify('Alpha Fang', 'Así te aviso mientras juegas.'), 8000); return hooks.toast('Vuelve al juego: el aviso sale en 8 segundos'); }
+    else if ('tmini' in d) return hooks.mini();
     else if ('tempty' in d) { diary.clear(); return; }
     else if ('tcopy' in d) {
       try { await copyText(reportText()); hooks.toast('Informe copiado'); }

@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.6 — Más que probar
+
+- Dos pruebas nuevas: los avisos mientras juegas y la ventanita encima del juego.
+
 ## Versión 0.9.5 — Guía para probarla
 
 - En Prueba, una guía te dice qué hacer ahora, de una cosa a la vez. Avanza sola cuando abres Warframe y cuando algo funciona.

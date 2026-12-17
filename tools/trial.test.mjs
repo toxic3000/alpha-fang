@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as core from '../app/js/trial-core.js';
 
 test('cada prueba dice qué hacer y qué debe pasar', () => {
-  assert.deepEqual(core.TESTS.map(t => t.id), ['collect', 'mission', 'relic']);
+  assert.deepEqual(core.TESTS.map(t => t.id), ['alarm', 'collect', 'mini', 'mission', 'relic']);
   for (const t of core.TESTS) assert.ok(t.n && t.good && t.steps.length >= 2, t.id);
 });
 

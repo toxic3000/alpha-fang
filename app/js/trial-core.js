@@ -2,9 +2,15 @@
 // Sin pantalla ni red: node --test tools/trial.test.mjs
 
 export const TESTS = [
+  { id: 'alarm', n: 'Avisos mientras juegas',
+    steps: ['Toca «Avisarme en 8 segundos».', 'Vuelve a Warframe y espera.'],
+    good: 'Sale el aviso en una esquina. Si solo queda en el centro de notificaciones, mira «Si algo no sale».' },
   { id: 'collect', n: 'Carga rápida',
     steps: ['En Warframe abre el Arsenal y entra a cambiar tu warframe: sale la lista de los que tienes.', 'Aquí abre Carga rápida y toca «Empezar a leer».', 'Vuelve al juego y baja la lista despacio, unos 2 segundos en cada pantalla.'],
     good: 'Salen los nombres que vas viendo y ninguno que no tengas.' },
+  { id: 'mini', n: 'Ventanita sobre el juego',
+    steps: ['Toca «Abrir la ventanita» y enciende «Siempre visible».', 'Ponla en una esquina de Warframe y vuelve al juego.'],
+    good: 'Se queda a la vista, no te quita el control y el lector sigue leyendo.' },
   { id: 'mission', n: 'Fin de misión',
     steps: ['Marca «Me falta» en algo que caiga en misiones. Por ejemplo Rhino: sus piezas salen en Fossa, en Venus.', 'Enciende el lector y juega esa misión.', 'Al terminar, espera unos 5 segundos en la pantalla de recompensas.'],
     good: 'Te llega un aviso y la pieza que te salió queda marcada.' },
