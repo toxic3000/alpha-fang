@@ -16,9 +16,22 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 2. Mira Inicio: te dice qué hacer hoy.
 3. Abre Prueba y sigue la guía una vez con Warframe abierto.
 
+## Conectar tu cuenta
+
+1. En Alpha Fang abre **Mi cuenta** y toca «Abrir warframe.com». Si te lo pide, inicia sesión.
+2. Copia tu ID: el código de 24 letras y números después de `user_id`. También puedes copiar toda la página.
+3. Pégalo en Mi cuenta. Alpha Fang trae tu perfil público y marca lo que ya subiste de nivel.
+
+Nunca pide tu contraseña. Tu perfil se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas, porque Warframe bloquea por unas horas a quien lo pide seguido. Es un acceso que usa la comunidad, no uno oficial de Digital Extremes.
+
 ## Qué lee y qué no
 
-Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
+Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
+
+## Versión 1.1.0 — Tu cuenta, completa
+
+- Alpha Fang se conecta con tu cuenta de Warframe: tu colección, tu rango real y lo que te falta subir, sin pedir tu contraseña.
+- El README explica cómo conectarla y qué se envía.
 
 ## Versión 1.0.9 — Desconectar y ayuda
 
