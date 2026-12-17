@@ -1173,4 +1173,11 @@ export const EN = {
   "Actualiza tu perfil": "Update your profile",
   "Lo trajiste hace {1} días.": "You loaded it {1} days ago.",
   "Márcala con un toque en Mi cuenta.": "Mark it with one tap in My account.",
+  "Desde la última vez": "Since last time",
+  "Dominaste 1:": "You mastered 1:",
+  "Dominaste {1}:": "You mastered {1}:",
+  "Subiste de rango 1:": "You ranked up 1:",
+  "Subiste de rango {1}:": "You ranked up {1}:",
+  "Al actualizar el {1}": "When you updated on {1}",
+  "Subiste {1} desde la última vez": "You leveled up {1} since last time",
 };

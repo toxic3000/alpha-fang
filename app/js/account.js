@@ -1,8 +1,8 @@
 // Mi cuenta: conectar tu perfil público de Warframe con tu ID de cuenta. Nunca pide tu contraseña.
 import { store } from './store.js';
 import { profileGet, openWf } from './net.js';
-import { findId, readProfile, waitLeft } from './account-core.js';
-import { rankName } from './mastery.js';
+import { findId, readProfile, waitLeft, changes } from './account-core.js';
+import { rankName, itemRank, maxRank } from './mastery.js';
 import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,10 +26,14 @@ function save(change) { store.data.account = { ...store.data.account, ...change 
 
 /** Guarda lo que sirve del perfil: solo lo que hay en el Arsenal. */
 function use(p) {
+  const now = Date.now();
   const known = new Set(catalog.items.map(i => i.u));
   const xp = Object.fromEntries(Object.entries(p.xp).filter(([u]) => known.has(u)));
-  save({ tried: Date.now(), ok: true, at: Date.now(), name: p.name, mr: p.mr, missions: p.missions, xp });
-  hooks.toast('Tu perfil está al día');
+  const before = account()?.at ? account().xp : null, byU = new Map(catalog.items.map(i => [i.u, i]));
+  // La primera vez no hay con qué comparar; después, lo que subiste desde la última vez.
+  const news = before ? { t: now, ...changes(before, xp, (u, x) => itemRank(byU.get(u), x), u => maxRank(byU.get(u))) } : account()?.news;
+  save({ tried: now, ok: true, at: now, name: p.name, mr: p.mr, missions: p.missions, xp, news });
+  hooks.toast(news?.t === store.data.account.at && news.up.length ? `Subiste ${news.up.length} desde la última vez` : 'Tu perfil está al día');
 }
 
 /** Plan B: abres tu perfil en el navegador y pegas lo que sale. */
@@ -83,6 +87,18 @@ function cardHtml(a) {
 /** Lo que ya subiste de nivel y no está en tu colección (lo que estás construyendo no se toca). */
 const notMarked = () => { const a = account(); return a?.xp ? catalog.items.filter(i => a.xp[i.u] && ['none', 'want'].includes(store.status(i.u))) : []; };
 
+/** Lo que subiste entre los dos últimos perfiles. */
+function newsHtml(a) {
+  const n = a?.news;
+  if (!n || !n.up.length) return '';
+  const byU = new Map(catalog.items.map(i => [i.u, i])), name = u => esc(byU.get(u)?.n || '');
+  const done = new Set(n.done), rest = n.up.filter(u => !done.has(u));
+  return `<section class="ac-news"><h2>Desde la última vez</h2>
+    ${n.done.length ? `<p><b>${n.done.length === 1 ? 'Dominaste 1:' : `Dominaste ${n.done.length}:`}</b> ${n.done.map(name).join(', ')}</p>` : ''}
+    ${rest.length ? `<p><b>${rest.length === 1 ? 'Subiste de rango 1:' : `Subiste de rango ${rest.length}:`}</b> ${rest.slice(0, 20).map(name).join(', ')}${rest.length > 20 ? ` <span>${`y ${num(rest.length - 20)} más`}</span>` : ''}</p>` : ''}
+    <small>${`Al actualizar el ${when(n.t)}`}</small></section>`;
+}
+
 function fillHtml(a) {
   if (!a?.at) return '';
   const list = notMarked(), n = list.length;
@@ -100,6 +116,7 @@ export function render() {
     ${msg ? `<p class="ac-msg" role="alert">${msg}</p>` : ''}
     ${a ? pasteHtml(a) : ''}
     ${fillHtml(a)}
+    ${newsHtml(a)}
     <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`;
 }
 export const renderAccount = into => { el = into; render(); };

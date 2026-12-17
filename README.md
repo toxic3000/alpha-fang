@@ -20,6 +20,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.8 — Desde la última vez
+
+- Al actualizar tu perfil, Mi cuenta te dice qué subiste de rango y qué dominaste desde la vez anterior.
+
 ## Versión 1.0.7 — Inicio te lleva a tu cuenta
 
 - Si no has conectado tu cuenta, Inicio te lo sugiere.

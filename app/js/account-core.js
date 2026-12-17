@@ -46,3 +46,15 @@ export function waitLeft(acc, now) {
   if (!acc?.tried) return 0;
   return Math.max(0, acc.tried + (acc.ok === false ? WAIT_FAIL : WAIT) - now);
 }
+
+/** Qué cambió entre dos perfiles: {up: [lo que subió de rango], done: [lo que llegó al máximo]}. rank(u, xp) y max(u) dicen el rango. */
+export function changes(before, after, rank, max) {
+  const up = [], done = [];
+  for (const [u, x] of Object.entries(after || {})) {
+    const r0 = rank(u, before?.[u] || 0), r1 = rank(u, x);
+    if (r1 <= r0) continue;
+    up.push(u);
+    if (r1 >= max(u)) done.push(u);
+  }
+  return { up, done };
+}

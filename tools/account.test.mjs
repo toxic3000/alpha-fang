@@ -49,3 +49,11 @@ test('el rango de cada cosa sale de su experiencia', async () => {
   assert.equal(itemRank(gun, 0), 0);
   assert.equal(itemRank({ c: 'archwing', t: 'Arch-Gun', n: 'Imperator' }, 450000), 30);
 });
+
+test('dice qué subiste y qué dominaste desde la última vez', async () => {
+  const { changes } = await import('../app/js/account-core.js');
+  const rank = (u, x) => Math.min(30, Math.floor(Math.sqrt(x / 500))), max = () => 30;
+  const c = changes({ a: 500, b: 450000, c: 2000 }, { a: 450000, b: 450000, c: 2100, d: 2000 }, rank, max);
+  assert.deepEqual(c, { up: ['a', 'd'], done: ['a'] });
+  assert.deepEqual(changes(null, { x: 0 }, rank, max), { up: [], done: [] });
+});
