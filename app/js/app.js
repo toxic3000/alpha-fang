@@ -1,3 +1,4 @@
+import './errors.js';
 import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
@@ -7,6 +8,7 @@ import { useSaved } from './world.js';
 import { span } from './plan-core.js';
 import { setZoom } from './net.js';
 import { indexReview, bindReview } from './review.js';
+import { runReview } from './review.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
@@ -683,6 +685,8 @@ function bind() {
       { t: 'Actualizar el mundo en vivo', run: async () => { await loadWorld(); worldViews(); toast(world.error ? 'No se pudo actualizar. Revisa tu conexión.' : 'Mundo actualizado'); } },
       isMini() ? { t: 'Volver a la ventana completa', run: () => toggleMini(false) } : { t: 'Cambiar a la ventanita', run: () => toggleMini(true) },
       { t: 'Armar un plan de 30 minutos', hay: 'sesion session', run: async () => { await toggleMini(false); newPlan(30); showHome('session'); } },
+      { t: 'Deshacer lo último', hay: 'undo', run: doUndo },
+      { t: 'Revisar que todo esté bien', hay: 'revision checkup', run: async () => { await toggleMini(false); goTo('settings'); $('#review-h').scrollIntoView(); runReview(); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
     ].map(a => ({ act: true, ico: '➤', ...a })),
   });

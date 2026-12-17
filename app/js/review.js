@@ -3,6 +3,9 @@ import { store } from './store.js';
 import { parseBackup, summary, tidy } from './data-core.js';
 import { listBackups, readBackup } from './backup.js';
 import { wfm, worldGet, cache } from './net.js';
+import { errors, clearErrors } from './errors.js';
+import { copyText } from './net.js';
+import { t } from './i18n.js';
 import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,6 +36,7 @@ const CHECKS = [
     const seen = cache.get('af.catalog.checked', 14 * 864e5);
     return [catalog.items.length > 500, seen ? `${catalog.items.length} objetos, al día` : `${catalog.items.length} objetos. Lleva días sin revisarse si hay nuevos; se hace solo al tener internet.`];
   }],
+  ['Errores', async () => { const n = errors().length; return [!n, !n ? 'Ninguno' : n === 1 ? 'Hubo 1. Copia el informe para poder arreglarlo.' : `Hubo ${n}. Copia el informe para poder arreglarlos.`]; }],
 ];
 
 async function run() {
@@ -48,12 +52,18 @@ async function run() {
   busy = false;
   renderReview();
 }
+/** Para mandarlo si algo falla: sin nombres, sin rutas y sin tus datos. */
+export function reviewText() {
+  return [`Alpha Fang ${document.querySelector('.brand-ver').textContent}`, ...rows.map(r => `${r.ok ? '✔' : '✕'} ${t(r.n)}: ${t(r.s)}`),
+    ...errors().map(e => `· ${new Date(e.t).toISOString()} ${e.m}${e.w ? ` (${e.w})` : ''}`)].join('\n');
+}
 
 export function renderReview(box = el) {
   el = box;
   const bad = rows.filter(r => r.ok === false).length;
   el.innerHTML = `<p class="hint">Comprueba tus datos, tu respaldo y los servicios de internet que usa Alpha Fang.</p>
     <div class="field-row"><button class="btn" data-rv="run" ${busy ? 'disabled' : ''}>${busy ? 'Revisando…' : 'Revisar ahora'}</button>
+      ${rows.length && !busy ? '<button class="btn ghost" data-rv="copy">Copiar el informe</button>' : ''}
       ${rows.length && !busy ? `<b class="rv-sum">${!bad ? 'Todo está bien' : bad === 1 ? 'Hay 1 cosa que ver' : `Hay ${bad} cosas que ver`}</b>` : ''}</div>
     ${rows.length ? `<ul class="tl-checks rv">${rows.map(r => `<li class="${r.ok == null ? '' : r.ok ? 'ok' : 'no'}"><span aria-hidden="true">${r.ok == null ? '…' : r.ok ? '✔' : '✕'}</span><b>${r.n}</b><span>${esc(r.s)}</span></li>`).join('')}</ul>` : ''}`;
 }
@@ -65,6 +75,7 @@ export function bindReview(box, h) {
   box.addEventListener('click', async e => {
     const what = e.target.closest('[data-rv]')?.dataset.rv;
     if (what === 'run') run();
+    if (what === 'copy') { try { await copyText(reviewText()); clearErrors(); hooks.toast('Informe copiado'); } catch { hooks.toast('No se pudo copiar'); } }
   });
 }
 export const runReview = run;
