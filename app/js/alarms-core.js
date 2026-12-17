@@ -68,6 +68,26 @@ export function baroDue(d, now, wanted = []) {
   return out;
 }
 
+const GOOD = /^Orokin (Catalyst|Reactor)|\bForma\b|Exilus|\b(Wraith|Vandal)\b/;
+/** Invasiones y alertas con un premio que vale la pena o con una pieza que te falta (need: Set de uniqueName). */
+export function rewardsDue(d, now, need = new Set()) {
+  const pick = r => [...(r?.countedItems || []).map(x => ({ n: x.type || x.key, u: x.uniqueName })), ...(r?.items || []).map(n => ({ n: String(n) }))]
+    .filter(x => x.n && (GOOD.test(x.n) || need.has(x.u)));
+  const out = [];
+  for (const i of d?.invasions || []) {
+    if (i.completed) continue;
+    const got = [...pick(i.attacker?.reward), ...pick(i.defender?.reward)];
+    if (got.length) out.push({ id: 'r:' + i.id, at: Date.parse(i.activation), title: `Invasión: ${got.map(x => x.n).join(', ')}`, body: i.node });
+  }
+  for (const a of d?.alerts || []) {
+    const left = Date.parse(a.expiry) - now;
+    if (!(left > 5 * MIN) || Date.parse(a.activation) > now) continue;
+    const got = pick(a.mission?.reward);
+    if (got.length) out.push({ id: 'r:' + a.id, at: Date.parse(a.activation), title: `Alerta: ${got.map(x => x.n).join(', ')}`, body: `${a.mission.node} · termina en ${span(left)}` });
+  }
+  return out;
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

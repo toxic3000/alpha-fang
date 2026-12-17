@@ -813,4 +813,7 @@ export const EN = {
   "Está en {1}": "He is at {1}",
   "Baro Ki'Teer se va pronto": "Baro Ki'Teer is leaving soon",
   "Le quedan {1}": "{1} left",
+  "Invasiones y alertas con catalizador, reactor, Forma o una pieza que me falte": "Invasions and alerts with a catalyst, reactor, Forma or a part I am missing",
+  "Invasión: {1}": "Invasion: {1}",
+  "Alerta: {1}": "Alert: {1}",
 };

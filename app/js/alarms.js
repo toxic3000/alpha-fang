@@ -34,6 +34,7 @@ function due(now) {
     ...(c.mine ? core.mineDue(d, myRelics(), now, missionName) : []),
     ...core.fissuresDue(d, c, now, missionName),
     ...(c.baro ? core.baroDue(d, now, baroWanted(d)) : []),
+    ...(c.rewards ? core.rewardsDue(d, now, neededParts()) : []),
   ];
 }
 /** Da los avisos: uno por cosa, y si son muchos a la vez, uno solo que los junta. */
@@ -83,6 +84,7 @@ function fissuresHtml() {
 function extrasHtml() {
   return block('Premios y visitas', 'Cosas que duran poco y conviene no perderse.', `
     ${sw('baro', "Cuando llegue Baro Ki'Teer y cuando esté por irse")}
+    ${sw('rewards', 'Invasiones y alertas con catalizador, reactor, Forma o una pieza que me falte')}
   `);
 }
 

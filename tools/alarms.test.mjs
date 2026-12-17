@@ -61,3 +61,12 @@ test('Baro: al llegar y al irse', () => {
   assert.equal(b(-46 * H, 2 * H)[0].id, 'b:out');
   assert.equal(b(-50 * H, -H).length, 0);
 });
+
+test('premios: catalizador sí, Fieldron no, salvo que te falte', () => {
+  const item = (type, uniqueName) => ({ countedItems: [{ type, uniqueName, count: 1 }], items: [] });
+  const d = { invasions: [{ id: 1, node: 'Bode (Ceres)', activation: iso(-H), attacker: { reward: item('Fieldron', '/F') }, defender: { reward: item('Orokin Catalyst Blueprint', '/C') } }, { id: 2, completed: true, activation: iso(-H), attacker: { reward: item('Forma', '/X') } }],
+    alerts: [{ id: 3, activation: iso(-H), expiry: iso(H), mission: { node: 'Cambria (Earth)', reward: item('Sentient Systems Component', '/S') } }] };
+  assert.deepEqual(core.rewardsDue(d, now).map(x => x.title), ['Invasión: Orokin Catalyst Blueprint']);
+  assert.equal(core.rewardsDue(d, now, new Set(['/S'])).length, 2);
+  assert.equal(core.rewardsDue({}, now).length, 0);
+});

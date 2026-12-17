@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.6 — Premios que valen la pena
+
+- Te avisa de invasiones y alertas con catalizador, reactor, Forma o una pieza que te falta.
+
 ## Versión 0.5.5 — Aviso de Baro Ki'Teer
 
 - Te avisa cuando llega y cuando está por irse.
