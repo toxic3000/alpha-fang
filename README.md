@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.8 — Si algo no sale
+
+- Respuestas a lo que suele fallar: avisos que no llegan, captura negra, nombres que no reconoce y dónde están tus datos.
+
 ## Versión 0.9.7 — Un solo informe
 
 - El informe de Prueba y el de Revisión ahora son el mismo: resultados, revisión, errores y diario. No se envía solo.

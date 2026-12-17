@@ -690,6 +690,7 @@ function bind() {
       { t: 'Armar un plan de 30 minutos', hay: 'sesion session', run: async () => { await toggleMini(false); newPlan(30); showHome('session'); } },
       { t: 'Deshacer lo último', hay: 'undo', run: doUndo },
       { t: 'Revisar que todo esté bien', hay: 'revision checkup', run: async () => { await toggleMini(false); goTo('settings'); $('#review-h').scrollIntoView(); runReview(); } },
+      { t: 'Ayuda: si algo no sale', hay: 'ayuda help problemas', run: async () => { await toggleMini(false); goTo('trial'); $('#trial-help').scrollIntoView(); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
     ].map(a => ({ act: true, ico: '➤', ...a })),
   });

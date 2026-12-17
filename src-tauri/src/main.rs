@@ -15,7 +15,7 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     b.build().get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlphaFang/0.9.7")
+        .set("User-Agent", "AlphaFang/0.9.8")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()

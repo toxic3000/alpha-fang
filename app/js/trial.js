@@ -2,6 +2,7 @@
 import { store } from './store.js';
 import { TESTS, lineFor, autoResults, report } from './trial-core.js';
 import { guide } from './trial-core.js';
+import { HELP } from './help.js';
 import { reviewRows } from './review.js';
 import { errors, clearErrors } from './errors.js';
 import { reader } from './relics-rewards.js';
@@ -133,6 +134,9 @@ const reportHtml = () => `
   <p class="hint">Copia el informe y pégalo donde lo quieras compartir. Trae tus resultados, el diario, los errores de la app y el texto que se leyó de la pantalla, donde pueden salir nombres de tu escuadrón. Revísalo antes; no se envía solo.</p>
   <details data-treport ${showReport ? 'open' : ''}><summary>Ver el informe</summary><pre data-no-tr>${showReport ? esc(reportText()) : ''}</pre></details>`;
 
+const helpHtml = () => `
+  <h2 id="trial-help">Si algo no sale</h2>
+  <div class="tl-help">${HELP.map(([q, a], k) => `<details data-tt="h${k}" ${open.has('h' + k) ? 'open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 
 export function renderTrial(into) {
   el = into || el;
@@ -146,6 +150,7 @@ export function renderTrial(into) {
     <div class="rt-head"><h2>Qué probar</h2><b class="${done === TESTS.length ? 'all' : ''}">${done} de ${TESTS.length}</b></div>
     <div class="bar rt-bar"><div class="bar-fill" style="width:${done / TESTS.length * 100}%"></div></div>
     <div class="tl-tests">${TESTS.map(testHtml).join('')}</div>
+    ${helpHtml()}
     ${reportHtml()}
     ${diaryHtml()}
     <label class="field check tl-home"><input type="checkbox" data-thome ${store.trial().hide ? '' : 'checked'}> Recordármelo en Inicio</label>
