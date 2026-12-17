@@ -8,6 +8,7 @@ import { resetAt } from './routine-core.js';
 import { topNext, howFor } from './next.js';
 import { fissureFor, relicFor } from './home.js';
 import { makePlan, minutesOf, total, span } from './plan-core.js';
+import { replacement } from './plan-core.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TIMES = [15, 30, 60, 120];
@@ -60,6 +61,18 @@ export function newPlan(min) {
   store.data.session = { t: Date.now(), min, items: makePlan(candidates(), min), skip: [], ok: [] };
   store.save();
 }
+export function toggleItem(id, on) {
+  const s = current(), x = s?.items.find(y => y.id === id);
+  if (!x) return;
+  save({ ok: on ? [...new Set([...s.ok, id])] : s.ok.filter(y => y !== id) });
+  if (x.rt) setTask(id, on);
+}
+function swapItem(id) {
+  const s = current(), skip = [...s.skip, id], other = replacement(candidates(), s.items, id, s.min, skip);
+  if (!other) return false;
+  save({ skip, items: s.items.map(x => (x.id === id ? other : x)) });
+  return true;
+}
 
 // ---------- Pantalla ----------
 /** «¿Cuánto tiempo tienes?», también en Inicio. */
@@ -75,14 +88,18 @@ function itemHtml(x) {
     gone ? '<span class="ss-gone">Esa fisura ya cerró</span>' : x.end && !ok ? `<span>termina en</span> ${ends(x.end)}` : '',
     x.goal ? `<span>puede salir</span> <span data-no-tr>${esc(x.goal)}</span>` : ''].filter(Boolean).join(' · ');
   return `<div class="rt-row ss-row ${ok ? 'done' : ''}">
-    <label class="ss-what">
+    <label><input type="checkbox" data-ss-ok="${id}" ${ok ? 'checked' : ''}>
     <span><b ${x.own ? 'data-no-tr' : ''}>${esc(x.t)}</b><small>${sub}</small></span></label>
     <span class="ss-m">${x.m} min</span>
+    <button class="btn small ghost" data-ss-swap="${id}" ${ok ? 'disabled' : ''}>Cambiar</button>
     <button class="btn small ghost" data-jump="${x.jump}">Ver</button></div>`;
 }
 
+const KEEP = { ssOk: 'data-ss-ok', ssLess: 'data-ss-less', ssMore: 'data-ss-more', ssSwap: 'data-ss-swap' };
 export function renderSession(el) {
   if (!catalog) return;
+  const focus = el.contains(document.activeElement) ? document.activeElement : null;
+  const keep = Object.keys(KEEP).find(k => focus?.dataset[k]), id = keep && focus.dataset[keep];
   const s = current();
   if (!s) {
     el.innerHTML = `${askHtml()}<div class="empty">Elige un tiempo y te armo qué hacer: lo que ya está listo, las fisuras que te sirven, tu Rutina y tus metas.</div>
@@ -90,13 +107,17 @@ export function renderSession(el) {
     return;
   }
   const used = total(s.items), left = s.min - used;
+  const n = s.items.filter(isOk).length;
   el.innerHTML = `
     ${askHtml('Armar otro plan:')}
     <div class="rt-head ss-head"><h2>${`Tu plan de ${span(s.min)}`}</h2>
+      <b class="${s.items.length && n === s.items.length ? 'all' : ''}">${`${n} de ${s.items.length}`}</b>
     </div>
+    <div class="bar rt-bar"><div class="bar-fill" style="width:${s.items.length ? n / s.items.length * 100 : 0}%"></div></div>
     ${s.items.length ? `<div class="rt-list ss-list">${s.items.map(itemHtml).join('')}</div>` : '<div class="empty">No encontré nada que quepa en ese tiempo. Prueba con más minutos.</div>'}
     <p class="hint">${left >= 5 && s.items.length ? `<span>${`El plan usa unos ${span(used)}; te sobran ${span(left)}.`}</span> ` : left < 0 ? `<span>${`El plan ya usa ${span(used)}: más de lo que tienes.`}</span> ` : ''}<span>Los minutos son aproximados.</span>
     </p>`;
+  if (keep) (el.querySelector(`[${KEEP[keep]}="${CSS.escape(id)}"]:not(:disabled)`) || el.querySelector(`[data-ss-ok="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
 }
 
 /** h: {toast, refresh, show(): abre la pestaña, paint(el): pinta un cronómetro} */
@@ -105,4 +126,10 @@ export function bindSession(el, home, h) {
   for (const root of [home, el]) {
     root.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { newPlan(Number(b.dataset.plan)); h.show(); } });
   }
+  el.addEventListener('change', e => { if (e.target.dataset.ssOk) { toggleItem(e.target.dataset.ssOk, e.target.checked); h.refresh(); } });
+  el.addEventListener('click', e => {
+    const d = e.target.closest('button')?.dataset;
+    if (!d) return;
+    if (d.ssSwap) { if (swapItem(d.ssSwap)) h.refresh(); else h.toast('No hay otra cosa que quepa en ese tiempo'); }
+  });
 }

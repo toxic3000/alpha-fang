@@ -656,7 +656,6 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ss-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .ss-row { padding-right: 10px; }
 .ss-list { grid-template-columns: 1fr; }
-.ss-row .ss-what { grid-template-columns: 1fr; cursor: default; }
 .ss-row small .timer { font: inherit; }
 .ss-m { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ss-m > span { min-width: 52px; text-align: center; }

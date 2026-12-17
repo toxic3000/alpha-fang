@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.2 — Marca y cambia
+
+- Palomea cada cosa del plan. Si es de tu Rutina, también queda hecha allá.
+- Si algo no se te antoja, Cambiar pone otra cosa que quepa.
+
 ## Versión 0.7.1 — Plan según tu tiempo
 
 - Di si tienes 15 minutos, 30, una hora o dos y Alpha Fang arma qué hacer: lo que ya está listo en la fundición, tus reliquias con fisura abierta, tu Rutina y tus metas.
