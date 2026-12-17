@@ -894,4 +894,12 @@ export const EN = {
   "Qué se ve": "What to show",
   "Elegir qué se ve": "Choose what to show",
   "Último aviso": "Latest alert",
+  "Acción": "Action",
+  "Pausar los avisos 1 hora": "Pause alerts for 1 hour",
+  "Reanudar los avisos": "Resume alerts",
+  "Avisos encendidos": "Alerts on",
+  "Avisos en pausa por 1 hora": "Alerts paused for 1 hour",
+  "Actualizar el mundo en vivo": "Refresh the live world",
+  "Cambiar a la ventanita": "Switch to the mini window",
+  "Abrir la Carga rápida": "Open Quick load",
 };

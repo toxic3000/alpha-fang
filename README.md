@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.0 — Siempre a la mano, completo
+
+- El buscador también hace cosas: pausar avisos, actualizar el mundo, abrir la Carga rápida o cambiar a la ventanita.
+- Al abrirlo muestra lo último que buscaste.
+- Revisión completa en español e inglés.
+
 ## Versión 0.6.9 — Ventanita a tu gusto
 
 - Elige qué se ve en la ventanita. También puede mostrar tu último aviso.

@@ -82,6 +82,9 @@ export async function checkPrices() {
   if (list.length) { send(list); renderAlarms(); }
 }
 
+/** Pausa los avisos unas horas; con 0, los reanuda. */
+export const pauseAlarms = h => { set({ pause: h ? Date.now() + h * 36e5 : 0 }); renderAlarms(); };
+export const alarmsPaused = () => cfg().pause > Date.now();
 export function startAlarms() {
   setInterval(() => checkAlarms(), 15000);
   setInterval(checkPrices, 10 * 60000);

@@ -22,6 +22,7 @@ import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from 
 import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { bindWindow } from './window.js';
 import { indexMini, bindMini, toggleMini, isMini, renderMini } from './mini.js';
+import { pauseAlarms, alarmsPaused } from './alarms.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -619,6 +620,12 @@ function bind() {
     relic: n => { rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); },
     alarms: () => { goTo('world'); worldTab('alarms'); },
     before: e => { if (isMini() && !e.act) toggleMini(false); },
+    actions: () => [
+      alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
+      { t: 'Actualizar el mundo en vivo', run: async () => { await loadWorld(); worldViews(); toast('Mundo actualizado'); } },
+      isMini() ? { t: 'Volver a la ventana completa', run: () => toggleMini(false) } : { t: 'Cambiar a la ventanita', run: () => toggleMini(true) },
+      { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
+    ].map(a => ({ act: true, ico: '➤', ...a })),
   });
   bindWindow({ toast });
   bindMini({ tick, refresh, done: id => { markDone(id); renderRoutineBadge(); } });

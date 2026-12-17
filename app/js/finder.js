@@ -21,10 +21,14 @@ export function indexFinder(catalog) {
     ...(catalog.relics || []).map(r => ({ id: 'r:' + r.n, t: r.n, hay: 'reliquia relic', w: r.v ? -4 : -2, img: r.img, own: true, sub: () => (store.relicCount(r.n) ? `Reliquia · Tienes ${store.relicCount(r.n)}` : r.v ? 'Reliquia · En la bóveda' : 'Reliquia'), run: () => hooks.relic(r.n) })),
   ];
 }
+/** Cosas que se hacen de una vez, sin ir a su sección. */
+const actions = () => hooks.actions().map(a => ({ ...a, hay: `${t(a.t)} ${a.hay || ''}`, w: 25, sub: 'Acción' }));
+/** Lo último que abriste desde aquí. */
+const recent = () => (store.setting('finder') || []).map(id => entries.find(e => e.id === id)).filter(Boolean);
 
 function paint() {
   const q = $('#fd-q').value;
-  shown = find(entries, q);
+  shown = q.trim() ? find([...actions(), ...entries], q) : [...recent(), ...actions()];
   at = Math.min(at, Math.max(0, shown.length - 1));
   $('#fd-list').innerHTML = shown.map((e, k) => {
     const sub = typeof e.sub === 'function' ? e.sub() : e.sub;
@@ -38,6 +42,7 @@ function paint() {
 function choose(k) {
   const e = shown[k];
   if (!e) return;
+  if (!e.act) store.setSetting('finder', [e.id, ...(store.setting('finder') || []).filter(x => x !== e.id)].slice(0, 5));
   $('#finder').close();
   hooks.before?.(e);
   e.run();
