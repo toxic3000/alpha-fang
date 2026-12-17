@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.1 — Fundición sin avisos perdidos
+
+- El aviso de «listo en la fundición» ya no se pierde si la PC estaba dormida u ocupada justo en ese momento.
+
 ## Versión 0.9.0 — Lista para el diario, completo
 
 - Si la app tiene un error, queda apuntado en tu PC y lo puedes copiar en un informe. No se envía solo.

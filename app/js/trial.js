@@ -45,6 +45,7 @@ const checksHtml = () => `
   <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alpha Fang en otro monitor.</p>
   <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${c.ok ? '✔' : '✕'}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
 
+
 // ---------- Pruebas ----------
 function testHtml(x, k) {
   const r = results()[x.id];
@@ -103,6 +104,7 @@ const reportHtml = () => `
   <p class="hint">Copia el informe y pégalo donde lo quieras compartir. Trae tus resultados, el diario y el texto que se leyó de la pantalla, donde pueden salir nombres de tu escuadrón. Revísalo antes; no se envía solo.</p>
   <details data-treport ${showReport ? 'open' : ''}><summary>Ver el informe</summary><pre data-no-tr>${showReport ? esc(reportText()) : ''}</pre></details>`;
 
+
 export function renderTrial(into) {
   el = into || el;
   if (!el || !el.closest('.view.active')) return;
@@ -139,7 +141,8 @@ export function bindTrial(root, h) {
     else if ('tnotify' in d) { notify('Alpha Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
     else if ('tempty' in d) { diary.clear(); return; }
     else if ('tcopy' in d) {
-      try { await copyText(reportText()); hooks.toast('Informe copiado'); } catch { hooks.toast('No se pudo copiar'); }
+      try { await copyText(reportText()); hooks.toast('Informe copiado'); }
+      catch { hooks.toast('No se pudo copiar'); }
       return;
     }
     else if (d.tfake) return hooks.rehearse(d.tfake);

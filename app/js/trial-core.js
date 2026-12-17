@@ -15,6 +15,7 @@ export const TESTS = [
 /** La primera prueba sin resultado. */
 export const nextTest = results => TESTS.find(x => !results[x.id]) || null;
 
+
 const list = a => (a || []).join(', ');
 /** Un renglón del diario, en español (la pantalla y el informe lo traducen). */
 export function lineFor({ k, d = {} }) {

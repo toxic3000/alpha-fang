@@ -357,7 +357,7 @@ function renderFoundry() {
 
 // Cronómetros: se actualizan cada segundo y avisan cuando algo termina.
 const notified = new Set();
-let worldExpired = false, lastWorldPaint = 0;
+let worldExpired = false, lastWorldPaint = 0, lastTick = Date.now();
 function tick() {
   for (const el of document.querySelectorAll('.timer[data-end]')) {
     const left = (Number(el.dataset.end) - Date.now()) / 1000;
@@ -374,12 +374,13 @@ function tick() {
     if (s.st === 'building' && s.end && s.end <= Date.now() && !notified.has(u)) {
       notified.add(u);
       const name = byId.get(u)?.n || 'Un objeto';
-      if (s.end > Date.now() - 5000) { // terminó justo ahora, no al abrir la app
+      if (s.end > lastTick) {   // terminó desde la última vuelta (aunque la PC haya estado dormida), no antes de abrir
         toast(`${name} está listo en la fundición`);
         notify('Alpha Fang', `${name} está listo en la fundición`);
       }
     }
   }
+  lastTick = Date.now();
 }
 
 /* ---------- apariencia ---------- */
@@ -541,7 +542,7 @@ function bind() {
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
   if (store.setting('eelog')) eeToggle(true, true); else eeStatus();
-  bindTrial($('#trial'), { toast, refresh, collect: openCollect, reader: eeToggle, rehearse: id => { if (rehearse(catalog, id) && id === 'mission') toast('Ensayo enviado: mira el aviso de Windows'); },
+  bindTrial($('#trial'), { mini: () => toggleMini(true), toast, refresh, collect: openCollect, reader: eeToggle, rehearse: id => { if (rehearse(catalog, id) && id === 'mission') toast('Ensayo enviado: mira el aviso de Windows'); },
   });
   // ---------- Builds ----------
   const bEl = $('#builds');

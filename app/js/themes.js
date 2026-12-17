@@ -28,8 +28,8 @@ export const THEMES = [
 
 export const DEFAULT_LOOK = { theme: 'vacio', accent: null, accent2: null, glow: 55, radius: 12, card: 170, stars: true, motion: true, zoom: 100, contrast: false };
 
-// Texto oscuro o claro sobre el color principal, según su luminosidad.
-function onColor(hex) {
+// Texto oscuro o claro sobre el color principal: el que mejor se lea.
+export function onColor(hex) {
   const n = parseInt(hex.slice(1), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
     v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;

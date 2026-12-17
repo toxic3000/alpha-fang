@@ -8,6 +8,20 @@ mod window;
 #[cfg(windows)]
 mod ocr;
 
+/// Pide una dirección pública y devuelve el texto. ALPHAFANG_OFFLINE corta la red de verdad, para probar sin internet.
+fn get(url: &str, secs: u64) -> Result<String, String> {
+    let mut b = ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(secs));
+    if std::env::var("ALPHAFANG_OFFLINE").is_ok() { b = b.proxy(ureq::Proxy::new("127.0.0.1:9").map_err(|e| e.to_string())?); }
+    b.build().get(url)
+        .set("Accept", "application/json")
+        .set("Platform", "pc")
+        .set("User-Agent", "AlphaFang/0.9.1")
+        .call()
+        .map_err(|e| e.to_string())?
+        .into_string()
+        .map_err(|e| e.to_string())
+}
+
 /// Consulta de solo lectura a la API pública de warframe.market.
 /// Se hace desde aquí porque su servidor no permite peticiones desde páginas web.
 /// Solo acepta rutas `v2/...` con letras, números, `_`, `-` y `/`: nunca otra dirección.
@@ -19,15 +33,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         return Err("ruta no permitida".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
-        ureq::get(&format!("https://api.warframe.market/{path}"))
-            .set("Accept", "application/json")
-            .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.9.0")
-            .timeout(std::time::Duration::from_secs(12))
-            .call()
-            .map_err(|e| e.to_string())?
-            .into_string()
-            .map_err(|e| e.to_string())
+        get(&format!("https://api.warframe.market/{path}"), 12)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -98,14 +104,7 @@ fn backup_open() -> Result<(), String> {
 #[tauri::command]
 async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
-        ureq::get("https://api.warframestat.us/pc/?language=en")
-            .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.9.0")
-            .timeout(std::time::Duration::from_secs(15))
-            .call()
-            .map_err(|e| e.to_string())?
-            .into_string()
-            .map_err(|e| e.to_string())
+        get("https://api.warframestat.us/pc/?language=en", 15)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -198,9 +197,10 @@ async fn game_check(look: bool) -> Result<(bool, String, String, String), String
     }).await.map_err(|e| e.to_string())
 }
 
-/// Copia texto al portapapeles de Windows (solo escribe; nunca lo lee).
+/// Copia texto al portapapeles de Windows (solo escribe; nunca lo lee). ALPHAFANG_COPY_LOG: en pruebas, a un archivo.
 #[tauri::command]
 async fn copy_text(text: String) -> Result<(), String> {
+    if let Ok(log) = std::env::var("ALPHAFANG_COPY_LOG") { return std::fs::write(log, text).map_err(|e| e.to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         arboard::Clipboard::new().and_then(|mut c| c.set_text(text)).map_err(|e| e.to_string())
     }).await.map_err(|e| e.to_string())?

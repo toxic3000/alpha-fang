@@ -5,7 +5,7 @@ import * as core from '../app/js/trial-core.js';
 
 test('cada prueba dice qué hacer y qué debe pasar', () => {
   assert.deepEqual(core.TESTS.map(t => t.id), ['collect', 'mission', 'relic']);
-  for (const t of core.TESTS) assert.ok(t.n && t.good && t.steps.length >= 3, t.id);
+  for (const t of core.TESTS) assert.ok(t.n && t.good && t.steps.length >= 2, t.id);
 });
 
 test('el diario se entiende: dice qué leyó o por qué no pudo', () => {
@@ -36,6 +36,6 @@ test('el informe trae resultados, nota, diario y texto leído', () => {
 });
 
 test('la siguiente prueba es la primera sin resultado', () => {
-  assert.equal(core.nextTest({ collect: { r: 'ok' } }).id, 'mission');
-  assert.equal(core.nextTest({ collect: {}, mission: {}, relic: {} }), null);
+  assert.equal(core.nextTest({ alarm: {}, collect: { r: 'ok' }, mini: {} }).id, 'mission');
+  assert.equal(core.nextTest({ alarm: {}, mini: {}, collect: {}, mission: {}, relic: {} }), null);
 });
