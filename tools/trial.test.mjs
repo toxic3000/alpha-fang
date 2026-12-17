@@ -39,3 +39,14 @@ test('la siguiente prueba es la primera sin resultado', () => {
   assert.equal(core.nextTest({ alarm: {}, collect: { r: 'ok' }, mini: {} }).id, 'mission');
   assert.equal(core.nextTest({ alarm: {}, mini: {}, collect: {}, mission: {}, relic: {} }), null);
 });
+
+test('la guía lleva de una cosa a la vez', () => {
+  const g = o => core.guide({ open: true, reader: true, seen: true, results: {}, ...o });
+  assert.deepEqual([g({ open: false }).id, g({ reader: false }).id, g({ seen: false }).id], ['open', 'reader', 'check']);
+  assert.equal(g({}).test.id, core.TESTS[0].id);
+  const all = r => Object.fromEntries(core.TESTS.map(t => [t.id, { r }]));
+  assert.equal(g({ open: false, results: all('ok') }).id, 'done');
+  assert.equal(g({ results: { ...all('ok'), relic: { r: 'bad' } } }).id, 'report');
+  assert.equal(g({ seen: false, results: { [core.TESTS[0].id]: { r: 'ok' } } }).id, 'test');   // otro día no se repite la revisión
+  assert.ok(g({}).n <= g({}).of);
+});

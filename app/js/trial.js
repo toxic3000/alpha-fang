@@ -1,6 +1,7 @@
 // Sección Prueba: qué probar jugando, si la PC está lista y qué vio el lector.
 import { store } from './store.js';
 import { TESTS, lineFor, autoResults, report } from './trial-core.js';
+import { guide } from './trial-core.js';
 import { reader } from './relics-rewards.js';
 import { gameCheck, notify, copyText, namesOcr } from './net.js';
 import { neededParts } from './relics.js';
@@ -21,10 +22,12 @@ function setResult(id, r) {
 
 // ---------- Revisión previa ----------
 const check = { game: null, busy: false };
+let black = '';   /* lo que solo se sabe al hacer la lectura de prueba */
 /** look: además toma una lectura de prueba de la ventana (solo cuando tocas «Revisar»). */
 async function runCheck(look) {
   check.busy = true; renderTrial();
   try { check.game = await gameCheck(look); } catch (e) { check.game = { log: false, win: String(e.message || e), lang: '' }; }
+  if (look) { check.seen = !check.game.win; black = /negra/.test(check.game.win) ? check.game.win : ''; }
   check.busy = false; renderTrial();
 }
 function checks() {
@@ -45,6 +48,28 @@ const checksHtml = () => `
   <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alpha Fang en otro monitor.</p>
   <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${c.ok ? '✔' : '✕'}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
 
+// ---------- Guía ----------
+const STEPS = {
+  open: ['Abre Warframe', 'Ponlo en ventana sin bordes. Si tienes dos monitores, deja Alpha Fang en el otro.', ''],
+  reader: ['Enciende el lector', 'Lee el registro que escribe el juego, para saber cuándo terminas una misión o sale una recompensa.', '<button class="btn" data-treader>Encender el lector</button>'],
+  check: ['Comprueba que se ve el juego', 'Deja Warframe a la vista, en cualquier pantalla que no sea de carga.', '<button class="btn" data-tcheck>Revisar</button>'],
+  report: ['Cuéntame qué falló', 'Ya probaste todo y algo no salió. Copia el informe y compártelo para arreglarlo.', '<button class="btn" data-tcopy>Copiar el informe</button>'],
+  done: ['Todo funciona', 'Ya puedes jugar con Alpha Fang abierta. No hay nada más que probar.', ''],
+};
+const step = () => guide({ open: !!check.game && check.game.win !== 'Warframe no está abierto', reader: reader.on, seen: check.seen, results: results() });
+function guideHtml() {
+  const g = step(), [title, text, act] = STEPS[g.id] || [g.test.n, '', ''];
+  return `<section class="tl-guide" aria-live="polite">
+    ${g.id === 'done' ? '' : `<small>Paso ${g.n} de ${g.of}</small>`}
+    <h2>${title}</h2>
+    ${g.test ? `<ol>${g.test.steps.map(s => `<li>${s}</li>`).join('')}</ol><p><b>Debe pasar:</b> <span>${g.test.good}</span></p>` : `<p>${text}</p>`}
+    <div class="tl-btns">${g.test ? `${tryBtn(g.test.id)}<button class="btn small" data-tok="${g.test.id}">Funcionó</button><button class="btn ghost small" data-tbad="${g.test.id}">Falló</button>` : act}</div>
+  </section>`;
+}
+/** El botón que ayuda a hacer cada prueba. */
+const tryBtn = id => ({
+  collect: '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>',
+}[id] || `<button class="btn ghost small" data-tfake="${id}">Ensayar sin el juego</button>`);
 
 // ---------- Pruebas ----------
 function testHtml(x, k) {
@@ -57,8 +82,7 @@ function testHtml(x, k) {
     ${auto && !r ? `<p class="tl-last"><b>Lo último que vi:</b> <span>${esc(lineFor(auto.e))}</span></p>` : ''}
     ${r?.r === 'bad' ? `<textarea data-tnote="${x.id}" rows="2" aria-label="Qué pasó" placeholder="¿Qué pasó? Por ejemplo: salió el aviso, pero marcó otra pieza.">${esc(r.note)}</textarea>` : ''}
     <div class="tl-btns">
-      ${x.id === 'collect' ? '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>' : ''}
-      ${x.id !== 'collect' ? `<button class="btn ghost small" data-tfake="${x.id}">Ensayar sin el juego</button>` : ''}
+      ${tryBtn(x.id)}
       ${r ? `<button class="link" data-tclear="${x.id}">Volver a probar</button>` : `<button class="btn small" data-tok="${x.id}">Funcionó</button><button class="btn ghost small" data-tbad="${x.id}">Falló</button>`}
     </div>
   </article>`;
@@ -112,6 +136,7 @@ export function renderTrial(into) {
   if (!check.game && !check.busy) { check.busy = true; gameCheck(false).then(g => { check.game = g; }, () => {}).finally(() => { check.busy = false; renderTrial(); }); }
   const done = TESTS.filter(x => results()[x.id]?.r === 'ok').length;
   el.innerHTML = `
+    ${guideHtml()}
     ${checksHtml()}
     <div class="rt-head"><h2>Qué probar</h2><b class="${done === TESTS.length ? 'all' : ''}">${done} de ${TESTS.length}</b></div>
     <div class="bar rt-bar"><div class="bar-fill" style="width:${done / TESTS.length * 100}%"></div></div>
@@ -125,6 +150,14 @@ export function renderTrial(into) {
 /** h: {toast, refresh, reader(on), collect, rehearse} */
 export function bindTrial(root, h) {
   el = root; hooks = h;
+  // Mientras ves esta sección: ¿ya abriste Warframe? Así la guía avanza sola.
+  setInterval(async () => {
+    if (check.busy || now.left || document.hidden || !el.closest('.view.active')) return;
+    const g = await gameCheck(false).catch(() => null);
+    if (!g || check.busy) return;
+    if (!g.win) g.win = black;
+    if (g.win !== check.game?.win || g.log !== check.game?.log) { check.game = g; if (g.win === 'Warframe no está abierto') check.seen = false; renderTrial(); }
+  }, 5000);
   diary.onChange = () => {
     for (const [id, a] of Object.entries(autoResults(diary.list, store.trial().since))) if (a.ok && !results()[id]) setResult(id, { r: 'ok' });
     renderTrial();

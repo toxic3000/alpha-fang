@@ -15,6 +15,16 @@ export const TESTS = [
 /** La primera prueba sin resultado. */
 export const nextTest = results => TESTS.find(x => !results[x.id]) || null;
 
+/** Lo que toca hacer ahora, de una cosa a la vez. open: Warframe abierto; seen: la lectura de prueba salió bien. */
+export function guide({ open, reader, seen, results = {} }) {
+  const of = TESTS.length + 3, done = TESTS.filter(x => results[x.id]).length, at = (id, n) => ({ id, n, of });
+  const test = nextTest(results);
+  if (!test) return at(TESTS.some(x => results[x.id].r === 'bad') ? 'report' : 'done', of);
+  if (!open) return at('open', 1);
+  if (!reader) return at('reader', 2);
+  if (!seen && !done) return at('check', 3);
+  return { ...at('test', done + 4), test };
+}
 
 const list = a => (a || []).join(', ');
 /** Un renglón del diario, en español (la pantalla y el informe lo traducen). */
