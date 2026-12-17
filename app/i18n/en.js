@@ -802,4 +802,7 @@ export const EN = {
   "Esa ya la tienes": "You already have that one",
   "Agregada": "Added",
   "Se abrió una fisura {1}: {2}": "{1} fissure opened: {2}",
+  "Avisarme de misiones rápidas para abrir mis reliquias que sirven a mis metas": "Notify me of quick missions to open my relics that help my goals",
+  "Abre tu {1}": "Open your {1}",
+  "{1} en {2} · termina en {3}": "{1} at {2} · ends in {3}",
 };

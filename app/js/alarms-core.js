@@ -49,6 +49,15 @@ export function fissuresDue(d, { fis = [] }, now, missionName = s => s) {
     .map(f => ({ id: 'f:' + f.id, at: Date.parse(f.activation), title: `Se abrió una fisura ${f.tier}: ${missionName(f.missionType)}`, body: `${f.node} · termina en ${span(openFor(f, now))}` }));
 }
 
+export const FAST = ['Capture', 'Extermination', 'Exterminate', 'Rescue'];
+/** Fisuras rápidas para abrir tus reliquias que sirven a tus metas. mine: [{n, e, c}] (nombre, era, % útil), de mejor a peor. */
+export function mineDue(d, mine, now, missionName = s => s) {
+  return (d?.fissures || [])
+    .filter(f => kindOf(f) === 'normal' && FAST.includes(f.missionType) && openFor(f, now) > 5 * MIN && Date.parse(f.activation) <= now)
+    .map(f => ({ f, r: mine.find(r => r.e === f.tier) })).filter(x => x.r)
+    .map(({ f, r }) => ({ id: 'f:' + f.id, at: Date.parse(f.activation), title: `Abre tu ${r.n}`, body: `${missionName(f.missionType)} en ${f.node} · termina en ${span(openFor(f, now))}` }));
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

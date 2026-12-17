@@ -3,6 +3,7 @@
 import { store } from './store.js';
 import { world, freshCycles, CYCLE_RULES, missionName } from './world.js';
 import { notify } from './net.js';
+import { neededParts, usefulChance } from './relics.js';
 import { t } from './i18n.js';
 import * as core from './alarms-core.js';
 
@@ -14,11 +15,18 @@ const set = change => store.setAlarms(change);
 const toggleIn = (list, x) => (list.includes(x) ? list.filter(y => y !== x) : [...list, x]);
 
 // ---------- Revisar y avisar ----------
+/** Tus reliquias que pueden dar piezas de tus metas, de mejor a peor. */
+function myRelics() {
+  const need = neededParts();
+  return (catalog.relics || []).filter(r => store.relicCount(r.n) > 0)
+    .map(r => ({ n: r.n, e: r.e, c: usefulChance(r, need, 0) })).filter(r => r.c > 0).sort((a, b) => b.c - a.c);
+}
 function due(now) {
   freshCycles();
   const c = cfg(), d = world.data;
   return [
     ...core.cyclesDue(d, c, CYCLE_RULES, now),
+    ...(c.mine ? core.mineDue(d, myRelics(), now, missionName) : []),
     ...core.fissuresDue(d, c, now, missionName),
   ];
 }
@@ -42,6 +50,7 @@ export function startAlarms() {
 // ---------- Pantalla ----------
 const chip = (on, attr, label) => `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" ${attr}>${label}</button>`;
 const block = (title, hint, body) => `<section class="al-block"><h2>${title}</h2><p class="hint">${hint}</p>${body}</section>`;
+const sw = (key, label) => `<label class="field check"><input type="checkbox" data-al-sw="${key}" ${cfg()[key] ? 'checked' : ''}> ${label}</label>`;
 
 function cyclesHtml() {
   const c = cfg();
@@ -62,6 +71,7 @@ function fissuresHtml() {
     <div class="al-line">${sel('tier', ['any', ...core.TIERS].map(t => [t, tierName(t)]), 'Era')}${sel('mission', MISSIONS.map(m => [m, misName(m)]), 'Misión')}${sel('kind', Object.entries(KINDS), 'Tipo')}
       <button class="btn small" data-al-addfis>Agregar</button></div>
     ${c.fis.length ? `<div class="al-rules">${c.fis.map((r, k) => `<span class="al-rule"><span>${tierName(r.tier)}</span> · <span>${misName(r.mission)}</span> · <span>${KINDS[r.kind]}</span> <button class="rt-x" data-al-delfis="${k}" aria-label="Quitar" title="Quitar">✕</button></span>`).join('')}</div>` : ''}
+    ${sw('mine', 'Avisarme de misiones rápidas para abrir mis reliquias que sirven a mis metas')}
   `);
 }
 
@@ -93,5 +103,6 @@ export function bindAlarms(root, h) {
     const x = e.target, d = x.dataset;
     if (x.id === 'al-before') set({ before: +x.value });
     if (d.alPick) pick[d.alPick] = x.value;
+    if (d.alSw) set({ [d.alSw]: x.checked });
   });
 }

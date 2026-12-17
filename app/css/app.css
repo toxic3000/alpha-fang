@@ -600,6 +600,7 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .al-cycles > div { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 12px; font-size: 14px; }
 .al-cycles .chips { margin: 0; }
 .al-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; font-size: 14px; }
+.al-block .field.check { margin-top: 12px; }
 .al-rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .al-rule { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface2); font-size: 13px; }
 .al-rule .rt-x { margin: 0; width: 24px; height: 24px; }

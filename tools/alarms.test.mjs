@@ -45,3 +45,10 @@ test('fisuras: solo las que pediste y a las que les queda tiempo', () => {
   assert.equal(n(fis({ expiry: iso(3 * MIN) })), 0);
   assert.equal(n(fis({ activation: iso(MIN) })), 0);
 });
+
+test('tus reliquias: la mejor de esa era y solo misiones rápidas', () => {
+  const mine = [{ n: 'Lith G14', e: 'Lith', c: 25 }, { n: 'Lith A13', e: 'Lith', c: 5 }];
+  const r = core.mineDue({ fissures: [fis(), fis({ id: 'y', missionType: 'Survival' }), fis({ id: 'z', tier: 'Neo' })] }, mine, now);
+  assert.deepEqual(r.map(x => x.title), ['Abre tu Lith G14']);
+  assert.equal(core.fresh([...r, { id: 'f:x', at: r[0].at, title: 'Fisura Lith' }]).length, 1);   // la misma fisura no avisa dos veces
+});
