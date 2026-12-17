@@ -51,6 +51,7 @@ pub fn start(app: &AppHandle) {
     if let (Some(v), Ok(mut s)) = (old, STATE.lock()) { *s = v; }
     let Some(w) = main_window(app) else { return };
     if let Some(r) = saved_rect(&w, "normal") { place(&w, r); }
+    listen(app.clone());
     if get("max") == json!(true) { let _ = w.maximize(); }
     let _ = w.show();
 }
@@ -63,4 +64,43 @@ pub fn on_event(win: &tauri::Window, e: &WindowEvent) {
         WindowEvent::CloseRequested { .. } => save(),
         _ => {}
     }
+}
+
+// ---------- Una sola a la vez ----------
+/// En las pruebas (ALPHAFANG_BACKUP_DIR) se usa otro nombre, para no mezclarse con la app instalada.
+fn suffix() -> &'static str { if std::env::var("ALPHAFANG_BACKUP_DIR").is_ok() { " (prueba)" } else { "" } }
+#[cfg(windows)]
+static SIGNAL: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// false si Alpha Fang ya estaba abierta: en ese caso le avisa que se muestre.
+pub fn only_one() -> bool {
+    #[cfg(windows)]
+    unsafe {
+        use windows::{core::HSTRING, Win32::{Foundation::{GetLastError, ERROR_ALREADY_EXISTS}, System::Threading::{CreateEventW, SetEvent}, UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY}}};
+        let Ok(h) = CreateEventW(None, false, false, &HSTRING::from(format!("Local\\AlphaFang-mostrar{}", suffix()))) else { return true };
+        if GetLastError() == ERROR_ALREADY_EXISTS {
+            let _ = AllowSetForegroundWindow(ASFW_ANY);
+            let _ = SetEvent(h);
+            return false;
+        }
+        SIGNAL.store(h.0 as isize, std::sync::atomic::Ordering::Relaxed);
+    }
+    true
+}
+fn listen(app: AppHandle) {
+    #[cfg(windows)]
+    std::thread::spawn(move || {
+        use windows::Win32::{Foundation::{HANDLE, WAIT_OBJECT_0}, System::Threading::{WaitForSingleObject, INFINITE}};
+        let h = SIGNAL.load(std::sync::atomic::Ordering::Relaxed);
+        if h == 0 { return; }
+        while unsafe { WaitForSingleObject(HANDLE(h as *mut _), INFINITE) } == WAIT_OBJECT_0 { reveal(&app); }
+    });
+    #[cfg(not(windows))]
+    let _ = app;
+}
+fn reveal(app: &AppHandle) {
+    let Some(w) = main_window(app) else { return };
+    let _ = w.show();
+    if w.is_minimized().unwrap_or(false) { let _ = w.unminimize(); }
+    let _ = w.set_focus();
 }

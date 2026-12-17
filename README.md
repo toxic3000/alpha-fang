@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.4 — Una sola ventana
+
+- Si abres Alpha Fang y ya estaba abierta, aparece la misma ventana en lugar de otra copia.
+
 ## Versión 0.6.3 — La ventana recuerda su lugar
 
 - Alpha Fang se abre donde la dejaste, con su tamaño y en el mismo monitor.

@@ -22,7 +22,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.6.3")
+            .set("User-Agent", "AlphaFang/0.6.4")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -100,7 +100,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.6.3")
+            .set("User-Agent", "AlphaFang/0.6.4")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
@@ -217,6 +217,7 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
 }
 
 fn main() {
+    if !window::only_one() { return; }   // ya estaba abierta: se muestra esa
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .setup(|app| { window::start(app.handle()); Ok(()) })
