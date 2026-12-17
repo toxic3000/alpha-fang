@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.9 — Silencio y pausa
+
+- Elige horas en las que no quieres avisos, o páusalos 1 o 4 horas.
+- Al terminar te dice lo que siga abierto: fisuras, Baro y premios.
+
 ## Versión 0.5.8 — Recordatorio de la Rutina
 
 - Te recuerda lo que no has palomeado antes de que se reinicie: lo del día, de 1 a 4 horas antes; lo de la semana, un día antes.

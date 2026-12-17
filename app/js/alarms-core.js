@@ -107,6 +107,14 @@ export function routineDue({ day = [], week = [] }, resets, now, hours = 2) {
   return out;
 }
 
+/** ¿Es hora de silencio? quiet: {on, from, to} en horas (puede cruzar la medianoche); pause: hasta cuándo está en pausa. */
+export function isQuiet({ quiet, pause = 0 }, now) {
+  if (pause > now) return true;
+  if (!quiet?.on || quiet.from === quiet.to) return false;
+  const h = new Date(now).getHours();
+  return quiet.from < quiet.to ? h >= quiet.from && h < quiet.to : h >= quiet.from || h < quiet.to;
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

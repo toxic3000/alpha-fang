@@ -87,3 +87,11 @@ test('Rutina: recuerda solo lo pendiente y a su hora', () => {
   assert.equal(core.routineDue({ day: [], week }, { ...resets, week: now + 20 * H }, now, 2)[0].id, 't:week');
   assert.equal(core.routineDue({ day: [{ n: 'Incursión', p: 'sortie' }] }, resets, now, 2).length, 0);
 });
+
+test('silencio: cruza la medianoche, y la pausa manda', () => {
+  const at = h => new Date(2026, 11, 16, h, 30).getTime(), q = { on: true, from: 23, to: 8 };
+  assert.deepEqual([22, 23, 3, 8].map(h => core.isQuiet({ quiet: q }, at(h))), [false, true, true, false]);
+  assert.deepEqual([9, 14, 18].map(h => core.isQuiet({ quiet: { on: true, from: 9, to: 18 } }, at(h))), [true, true, false]);
+  assert.equal(core.isQuiet({ quiet: { ...q, on: false } }, at(3)), false);
+  assert.equal(core.isQuiet({ pause: at(12) + 1 }, at(12)), true);
+});

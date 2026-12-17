@@ -7,7 +7,7 @@ import { neededParts, usefulChance } from './relics.js';
 import { priceOf } from './market.js';
 import { pending } from './routine.js';
 import { resetAt } from './routine-core.js';
-import { t } from './i18n.js';
+import { t, locale } from './i18n.js';
 import * as core from './alarms-core.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,6 +48,7 @@ function send(list) {
   else notify(`${list.length} avisos`, list.slice(0, 4).map(x => t(x.title)).join(' · ') + (list.length > 4 ? ' · …' : ''));
 }
 export function checkAlarms(now = Date.now()) {
+  if (core.isQuiet(cfg(), now)) return [];
   const list = core.fresh(due(now), cfg().sent);
   if (!list.length) return [];
   set({ sent: { ...core.prune(cfg().sent, now), ...Object.fromEntries(list.map(x => [x.id, x.at])) } });
@@ -60,6 +61,7 @@ let asking = false;
 /** Consulta los precios con tope, de uno en uno y como mucho 15. */
 export async function checkPrices() {
   if (asking) return;
+  if (core.isQuiet(cfg(), Date.now())) return;
   asking = true;
   const list = [];
   for (const w of (store.data.watch || []).filter(w => cfg().prices[w.slug] > 0).slice(0, 15)) {
@@ -125,6 +127,16 @@ function routineHtml() {
     ${sw('routine', 'Recordarme lo que me falta')}
     <label class="al-line"><span>Lo del día</span> <select id="al-hours">${[1, 2, 3, 4].map(n => `<option value="${n}" ${c.hours === n ? 'selected' : ''}>${n === 1 ? '1 hora antes' : `${n} horas antes`}</option>`).join('')}</select></label>`);
 }
+const hhmm = t => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+const hourOpt = v => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${v === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
+function quietHtml() {
+  const c = cfg(), q = c.quiet, paused = c.pause > Date.now();
+  return block('Silencio', 'Solo calla los avisos de esta página. Al terminar te digo lo que siga abierto: fisuras, Baro y premios.', `
+    <div class="al-line">${paused ? `<span>En pausa hasta las ${hhmm(c.pause)}</span> <button class="btn small" data-al-pause="0">Reanudar</button>`
+      : '<button class="btn ghost small" data-al-pause="1">Pausar 1 hora</button><button class="btn ghost small" data-al-pause="4">Pausar 4 horas</button>'}</div>
+    <div class="al-line"><label class="field check"><input type="checkbox" id="al-quiet" ${q.on ? 'checked' : ''}> No avisarme desde</label>
+      <select id="al-from" aria-label="Desde">${hourOpt(q.from)}</select> <span>hasta</span> <select id="al-to" aria-label="Hasta">${hourOpt(q.to)}</select></div>`);
+}
 
 export function renderAlarms(into) {
   el = into || el;
@@ -137,6 +149,7 @@ export function renderAlarms(into) {
     ${extrasHtml()}
     ${pricesHtml()}
     ${routineHtml()}
+    ${quietHtml()}
   `;
 }
 
@@ -151,6 +164,7 @@ export function bindAlarms(root, h) {
       if (cfg().fis.some(r => r.tier === pick.tier && r.mission === pick.mission && r.kind === pick.kind)) return hooks.toast('Esa ya la tienes');
       set({ fis: [...cfg().fis, { ...pick }] }); hooks.toast('Agregada');
     } else if (d.alDelfis) set({ fis: cfg().fis.filter((_, k) => k !== +d.alDelfis) });
+    else if (d.alPause) set({ pause: +d.alPause ? Date.now() + d.alPause * 36e5 : 0 });
     else return;
     renderAlarms();
   });
@@ -167,5 +181,6 @@ export function bindAlarms(root, h) {
       hooks.toast(v ? `Te aviso si baja a ${v} pl` : 'Sin aviso de precio');
     }
     if (x.id === 'al-hours') set({ hours: +x.value });
+    if (['al-quiet', 'al-from', 'al-to'].includes(x.id)) set({ quiet: { on: root.querySelector('#al-quiet').checked, from: +root.querySelector('#al-from').value, to: +root.querySelector('#al-to').value } });
   });
 }
