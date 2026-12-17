@@ -15,6 +15,12 @@ export function masteryPoints(item) {
   return perRank * maxRank(item);
 }
 
+/** Rango de un objeto según la experiencia que trae tu perfil (armas: 500 × rango²; warframes y compañeros: 1000 × rango²). */
+export function itemRank(item, xp) {
+  const per = FRAME_LIKE.has(item.c) && !WEAPON_TYPES_IN_ARCHWING.has(item.t) ? 1000 : 500;
+  return Math.min(maxRank(item), Math.floor(Math.sqrt((xp || 0) / per)));
+}
+
 /** XP necesaria para un rango de maestría (incluye Legendario). */
 export function xpForRank(r) {
   return r <= 30 ? 2500 * r * r : 2250000 + 147500 * (r - 30);

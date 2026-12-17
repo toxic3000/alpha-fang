@@ -36,3 +36,16 @@ test('espera 12 horas tras un pedido, una tras un error', () => {
   assert.equal(waitLeft({ tried: 1000, ok: true }, 1000 + WAIT + 5), 0);
   assert.equal(waitLeft({ tried: 1000, ok: 'wait' }, 1000 + WAIT_FAIL), WAIT - WAIT_FAIL);
 });
+
+test('el rango de cada cosa sale de su experiencia', async () => {
+  const { itemRank } = await import('../app/js/mastery.js');
+  const frame = { c: 'warframes', t: 'Warframe', n: 'Excalibur' }, gun = { c: 'primary', t: 'Rifle', n: 'Braton' }, kuva = { c: 'primary', t: 'Rifle', n: 'Kuva Karak' };
+  assert.equal(itemRank(frame, 900000), 30);
+  assert.equal(itemRank(frame, 899999), 29);
+  assert.equal(itemRank(gun, 450000), 30);
+  assert.equal(itemRank(gun, 9_000_000), 30);     // no pasa del máximo
+  assert.equal(itemRank(kuva, 800000), 40);
+  assert.equal(itemRank(gun, 500), 1);
+  assert.equal(itemRank(gun, 0), 0);
+  assert.equal(itemRank({ c: 'archwing', t: 'Arch-Gun', n: 'Imperator' }, 450000), 30);
+});

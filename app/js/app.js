@@ -14,7 +14,7 @@ import { runReview } from './review.js';
 import { fullReport } from './trial.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
-import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
+import { masteryPoints, rankFromXp, xpForRank, rankName, itemRank, maxRank } from './mastery.js';
 import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
@@ -128,15 +128,22 @@ function filtered() {
   return list;
 }
 
+/** Tu rango en este objeto, si tu perfil lo trae: «Rango 12» o «Dominado». */
+function rankLabel(i) {
+  const x = account()?.xp?.[i.u];
+  if (!x) return '';
+  const r = itemRank(i, x);
+  return r >= maxRank(i) ? 'Dominado' : rankName(r);
+}
 function cardHtml(i) {
-  const st = store.status(i.u);
+  const st = store.status(i.u), rl = rankLabel(i);
   const sel = ui.multi?.has(i.u);
   return `<article class="card${sel ? ' sel' : ''}" role="button" ${ui.multi ? `aria-pressed="${!!sel}"` : ''} tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
     ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
     ${store.note(i.u) ? '<span class="c-mark note" title="Tiene nota">✎</span>' : ''}
     ${store.isFav(i.u) ? '<span class="c-mark" title="Favorito">★</span>' : ''}
     <div class="card-img">${img(i.img)}</div>
-    <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}</div></div>
+    <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}${rl ? `<span> · </span><span class="${rl === 'Dominado' ? 'c-done' : ''}">${rl}</span>` : ''}</div></div>
   </article>`;
 }
 
@@ -250,6 +257,7 @@ function openDrawer(u) {
     </div>
     <label class="d-note"><span>Tu nota</span><textarea id="d-note" rows="2" maxlength="500" placeholder="Ej. Le falta Forma. Lo cambio por otro.">${esc(store.note(u))}</textarea></label>
     <div class="stats">
+      ${account()?.xp?.[u] ? `<div class="stat"><b>${itemRank(i, account().xp[u])} / ${maxRank(i)}</b><span>Tu rango</span></div>` : ''}
       <div class="stat"><b>${i.mr}</b><span>Maestría req.</span></div>
       <div class="stat"><b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
       <div class="stat"><b>${i.bp ? fmtNum(i.bp) : '—'}</b><span>Créditos</span></div>

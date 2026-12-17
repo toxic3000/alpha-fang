@@ -1146,4 +1146,6 @@ export const EN = {
   "Según tu perfil de Warframe": "From your Warframe profile",
   "Según tu perfil de Warframe. Ves solo lo que ya puedes usar.": "From your Warframe profile. You only see what you can already use.",
   "Según mi perfil": "From my profile",
+  "Dominado": "Mastered",
+  "Tu rango": "Your rank",
 };
