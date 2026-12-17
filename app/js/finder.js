@@ -35,7 +35,7 @@ function paint() {
   $('#fd-list').innerHTML = shown.map((e, k) => {
     const sub = typeof e.sub === 'function' ? e.sub() : e.sub;
     return `<button class="fd-row ${k === at ? 'on' : ''}" role="option" id="fd-${k}" aria-selected="${k === at}" data-k="${k}" tabindex="-1">
-      ${e.img ? `<img src="${IMG}${encodeURIComponent(e.img)}" alt="" onerror="this.style.visibility='hidden'">` : `<i>${e.ico || ''}</i>`}
+      ${e.img ? `<img src="${IMG}${encodeURIComponent(e.img)}" alt="">` : `<i>${e.ico || ''}</i>`}
       <b ${e.own ? 'data-no-tr' : ''}>${esc(e.t)}</b><small>${esc(sub)}</small></button>`;
   }).join('') || (q.trim() ? '<p class="muted">No encontré nada con ese nombre.</p>' : '<p class="muted">Escribe un warframe, un arma, una reliquia o una sección.</p>');
   $('#fd-q').setAttribute('aria-activedescendant', shown.length ? 'fd-' + at : '');

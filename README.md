@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.3 — Sin imágenes rotas
+
+- Si una imagen no carga, queda el hueco limpio, y aparece sola cuando vuelve el internet.
+
 ## Versión 0.9.2 — La ventanita encima del juego
 
 - Ya puedes tener la ventanita encima de Warframe y el lector sigue leyendo. Antes se detenía y decía que otra ventana tapaba el juego.

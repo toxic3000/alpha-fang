@@ -1,4 +1,5 @@
 import './errors.js';
+import './images.js';
 import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
@@ -49,7 +50,7 @@ const ui = { view: 'home', cat: 'all', q: '', status: 'all', sort: 'name', prime
 
 /* ---------- utilidades ---------- */
 function img(name, cls = '') {
-  return name ? `<img class="${cls}" src="${IMG}${encodeURIComponent(name)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : '';
+  return name ? `<img class="${cls}" src="${IMG}${encodeURIComponent(name)}" alt="" loading="lazy" decoding="async">` : '';
 }
 function fmtDuration(sec) {
   if (sec <= 0) return 'Listo';

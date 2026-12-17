@@ -10,7 +10,7 @@ import { STORY, SIDE } from './next-data.js';
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => n.toLocaleString(locale());
-const pic = i => `<img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const pic = i => `<img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy">`;
 const raw = s => `<span data-no-tr>${esc(s)}</span>`;
 
 const PLANET = { Mercury: 'Mercurio', Earth: 'Tierra', Mars: 'Marte', Phobos: 'Fobos', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Void: 'Vacío', 'Kuva Fortress': 'Fortaleza Kuva' };

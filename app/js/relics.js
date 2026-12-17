@@ -63,7 +63,7 @@ function relicCard(rel, need) {
   const chance = usefulChance(rel, need, rui.refine);
   return `<article class="relic ${chance ? 'useful' : ''}" data-relic="${esc(rel.n)}">
     <header>
-      <img src="${IMG}${encodeURIComponent(rel.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <img src="${IMG}${encodeURIComponent(rel.img || '')}" alt="" loading="lazy">
       <div><div class="relic-name">${esc(rel.n)}</div>
         <div class="relic-sub">${rel.v ? '<span class="tag vault">En la bóveda</span>' : '<span class="tag avail">Se consigue</span>'}
         ${chance ? `<span class="tag meta">${Math.round(chance)} % para tus metas</span>` : ''}</div></div>

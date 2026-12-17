@@ -6,7 +6,7 @@ import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const img = n => n ? `<img src="${IMG}${encodeURIComponent(n)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span></span>';
+const img = n => n ? `<img src="${IMG}${encodeURIComponent(n)}" alt="" loading="lazy">` : '<span></span>';
 const pl = v => v == null ? '—' : `${v.toLocaleString(locale())} pl`;
 
 export const tui = { q: '' };

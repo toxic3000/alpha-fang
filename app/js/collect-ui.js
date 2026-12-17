@@ -44,7 +44,7 @@ function add({ sure, doubt }) {
 const NOTE = { want: 'estaba en Me falta', building: 'estaba en Haciendo' };
 function rowHtml(u, f) {
   const i = byId.get(u), st = store.status(u);
-  return `<label class="cu-item"><input type="checkbox" data-cu="${esc(u)}" ${f.on ? 'checked' : ''}><img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+  return `<label class="cu-item"><input type="checkbox" data-cu="${esc(u)}" ${f.on ? 'checked' : ''}><img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy">
     <span><span class="cu-name">${esc(i.n)}</span>${NOTE[st] ? `<em>${NOTE[st]}</em>` : ''}</span></label>`;
 }
 const section = (title, hint, list) => list.length ? `<h3>${title}</h3>${hint ? `<p class="hint">${hint}</p>` : ''}<div class="cu-grid">${list.map(([u, f]) => rowHtml(u, f)).join('')}</div>` : '';

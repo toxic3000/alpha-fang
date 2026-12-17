@@ -83,7 +83,7 @@ export function resetRewardIndex() { allRewards = null; }
 
 const choiceBtn = ({ i, p, name }) => i ? `
   <button class="pick-reward" data-ru="${esc(i.u)}" data-rp="${esc(p.u)}">
-    <img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy">
     <span><b>${esc(p.fn)}</b>${store.get(i.u).parts?.[p.u] ? ' <em>ya la tenías</em>' : ''}</span>
   </button>` : `
   <button class="pick-reward" data-rn="${esc(name)}"><span class="noimg">⬡</span><span><b>${esc(name)}</b> <em>solo historial</em></span></button>`;
@@ -170,7 +170,7 @@ function seenHtml() {
   if (!seen.list.length) return st;
   return st + `<p class="hint small">En tu pantalla:</p>` + seen.list.map(s => s.p ? `
   <button class="pick-reward${s.best ? ' best' : ''}" data-ru="${esc(s.i.u)}" data-rp="${esc(s.p.u)}">
-    <img src="${IMG}${encodeURIComponent(s.i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <img src="${IMG}${encodeURIComponent(s.i.img || '')}" alt="" loading="lazy">
     <span><b>${esc(s.p.fn)}</b>${s.own ? ' <em>tu reliquia</em>' : ''}${s.need ? ' <em class="need">te falta</em>' : store.get(s.i.u).parts?.[s.p.u] ? ' <em>ya la tenías</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span>
   </button>` : `
   <button class="pick-reward${s.best ? ' best' : ''}" data-rn="${esc(s.n)}"><span class="noimg">⬡</span><span><b>${esc(s.n)}</b>${s.own ? ' <em>tu reliquia</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span></button>`).join('');

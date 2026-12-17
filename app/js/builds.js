@@ -143,12 +143,12 @@ export function renderBuilds(el) {
     const items = q.length >= 2 ? catalog.items.filter(i => BUILD_CATS.includes(i.c) && hay(i).includes(q)).slice(0, 12) : [];
     el.innerHTML = `
       <div class="build-new"><input id="build-q" type="search" placeholder="Nueva build: busca un warframe o arma (ej. Rhino Prime, Soma)…" value="${esc(bui.pickQ)}" autocomplete="off">
-        <div class="build-items">${items.map(i => `<button class="build-item" data-new="${esc(i.u)}"><img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(i.n)}<small>${esc(catalog.categories[i.c])}</small></span></button>`).join('')}</div></div>
+        <div class="build-items">${items.map(i => `<button class="build-item" data-new="${esc(i.u)}"><img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy"><span>${esc(i.n)}<small>${esc(catalog.categories[i.c])}</small></span></button>`).join('')}</div></div>
       <h2>Tus builds</h2>
       ${all().length ? `<div class="list">${all().map(x => {
         const it = catalog.items.find(i => i.u === x.u); if (!it) return '';
         const cap = capacity(x, it);
-        return `<div class="row" role="button" tabindex="0" data-build="${x.id}"><img src="${IMG}${encodeURIComponent(it.img || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        return `<div class="row" role="button" tabindex="0" data-build="${x.id}"><img src="${IMG}${encodeURIComponent(it.img || '')}" alt="" loading="lazy">
           <div><div class="row-name">${esc(x.name)}</div><div class="row-sub">${esc(it.n)} · ${x.slots.filter(s => s.mod).length} mods · ${formaCount(x, it)} Forma</div></div>
           <div class="row-right"><span class="${cap.left < 0 ? 'over' : ''}">${cap.used} / ${cap.total}</span></div></div>`;
       }).join('')}</div>` : '<div class="empty">Aún no tienes builds. Busca arriba un warframe o arma para empezar.</div>'}`;
@@ -163,7 +163,7 @@ export function renderBuilds(el) {
       <button class="btn ghost small danger" id="build-del">Borrar</button>
     </div>
     <div class="build-sub">
-      <img src="${IMG}${encodeURIComponent(item.img || '')}" alt="" onerror="this.style.visibility='hidden'">
+      <img src="${IMG}${encodeURIComponent(item.img || '')}" alt="">
       <div><b>${esc(item.n)}</b><small>${esc(catalog.categories[item.c])}${item.t && item.c !== 'warframes' ? ' · ' + esc(item.t) : ''} · rango ${maxRank(item)}</small></div>
       <label class="field check"><input type="checkbox" id="build-boost" ${b.boost ? 'checked' : ''}> ${item.c === 'warframes' ? 'Reactor Orokin' : 'Catalizador Orokin'} (capacidad ×2)</label>
       <div class="cap ${cap.left < 0 ? 'over' : ''}"><b>${cap.left}</b><small>libre de ${cap.total}${cap.bonus ? ` (${cap.base} + ${cap.bonus} de ${item.c === 'melee' ? 'postura' : 'aura'})` : ''}</small>
