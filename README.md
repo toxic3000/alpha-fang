@@ -20,6 +20,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.3 — Tu rango real
+
+- Con tu cuenta conectada, el menú muestra tu rango de maestría de verdad, el de tu perfil.
+- Qué sigue usa ese rango para enseñarte solo lo que ya puedes usar; puedes cambiarlo a mano.
+
 ## Versión 1.0.2 — Llena tu colección
 
 - Al traer tu perfil, Mi cuenta te muestra lo que ya subiste de nivel y no tienes marcado.

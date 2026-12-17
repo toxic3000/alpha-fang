@@ -1142,4 +1142,8 @@ export const EN = {
   "✔ Todo lo que has subido de nivel ya está en tu colección.": "✔ Everything you have leveled up is already in your collection.",
   "1 cosa más en tu colección": "1 more item in your collection",
   "{1} cosas más en tu colección": "{1} more items in your collection",
+  "Tu maestría": "Your mastery",
+  "Según tu perfil de Warframe": "From your Warframe profile",
+  "Según tu perfil de Warframe. Ves solo lo que ya puedes usar.": "From your Warframe profile. You only see what you can already use.",
+  "Según mi perfil": "From my profile",
 };

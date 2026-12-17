@@ -27,7 +27,7 @@ import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending, markDone } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
-import { indexAccount, renderAccount, bindAccount } from './account.js';
+import { indexAccount, renderAccount, bindAccount, account } from './account.js';
 import { diary } from './diary.js';
 import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
 import { indexFinder, bindFinder, openFinder } from './finder.js';
@@ -186,12 +186,20 @@ function renderTotals() {
     if (st === 'want' || st === 'building') goals++;
     if (st === 'building') building++;
   }
-  let xp = 0;
-  for (const i of catalog.items) if (store.status(i.u) === 'owned') xp += masteryPoints(i);
-  const r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1);
-  $('#mr-rank').textContent = rankName(r);
-  $('#mr-bar').style.width = ((xp - lo) / (hi - lo) * 100) + '%';
-  $('#mr-num').textContent = `${fmtNum(xp)} de ${fmtNum(hi)} para ${rankName(r + 1)}`;
+  const real = account()?.mr;   // tu rango de verdad, si conectaste tu cuenta
+  $('#mr-label').textContent = real != null ? 'Tu maestría' : 'Maestría por tu equipo';
+  $('#mr-bar').parentElement.hidden = real != null;
+  if (real != null) {
+    $('#mr-rank').textContent = rankName(real);
+    $('#mr-num').textContent = 'Según tu perfil de Warframe';
+  } else {
+    let xp = 0;
+    for (const i of catalog.items) if (store.status(i.u) === 'owned') xp += masteryPoints(i);
+    const r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1);
+    $('#mr-rank').textContent = rankName(r);
+    $('#mr-bar').style.width = ((xp - lo) / (hi - lo) * 100) + '%';
+    $('#mr-num').textContent = `${fmtNum(xp)} de ${fmtNum(hi)} para ${rankName(r + 1)}`;
+  }
   $('#total-bar').style.width = (owned / total * 100) + '%';
   $('#total-num').textContent = `${owned} de ${total} · ${Math.round(owned / total * 100)} %`;
   $('#badge-goals').textContent = goals || '';

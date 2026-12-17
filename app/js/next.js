@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { relicByName } from './relics.js';
 import { missionName } from './world.js';
 import { masteryPoints, rankFromXp, rankName } from './mastery.js';
+import { account } from './account.js';
 import { lang, locale } from './i18n.js';
 import { analyze, recommend, canRecommend, pathToNext, almost, keepers, trips } from './next-core.js';
 import { STORY, SIDE } from './next-data.js';
@@ -62,8 +63,9 @@ export function howFor(u) { const a = all.find(x => x.i.u === u); return a ? how
 const PAGE = 12;
 const nui = { n: PAGE, cat: 'all', way: 'all', tab: 'get' };
 
-/** Tu rango: el que escribiste, o null si no lo has dicho. */
-const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
+/** Tu rango: el que escribiste, el de tu perfil de Warframe, o null si no se sabe. */
+const fromProfile = () => !Number.isInteger(store.setting('mr')) && account()?.mr != null;
+const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : account()?.mr ?? null);
 const gearXp = () => catalog.items.reduce((s, i) => s + (store.status(i.u) === 'owned' ? masteryPoints(i) : 0), 0);
 const opts = () => ({ status: u => store.status(u), rank: myRank(), hidden: store.next().hidden });
 
@@ -83,8 +85,8 @@ function recRow(a) {
 
 function rankHtml() {
   const r = myRank();
-  return `<div class="nx-rank"><label><span>Mi rango de maestría</span> <select id="nx-rank"><option value="">Sin decir</option>${Array.from({ length: 36 }, (_, k) => `<option value="${k}" ${r === k ? 'selected' : ''}>${rankName(k)}</option>`).join('')}</select></label>
-    <span>${r == null ? 'Dilo y verás solo lo que ya puedes usar.' : 'Ves solo lo que ya puedes usar.'}</span></div>`;
+  return `<div class="nx-rank"><label><span>Mi rango de maestría</span> <select id="nx-rank"><option value="">${account()?.mr != null ? 'Según mi perfil' : 'Sin decir'}</option>${Array.from({ length: 36 }, (_, k) => `<option value="${k}" ${r === k && !fromProfile() ? 'selected' : ''}>${rankName(k)}</option>`).join('')}</select></label>
+    <span>${r == null ? 'Dilo y verás solo lo que ya puedes usar.' : fromProfile() ? 'Según tu perfil de Warframe. Ves solo lo que ya puedes usar.' : 'Ves solo lo que ya puedes usar.'}</span></div>`;
 }
 
 function pathHtml(recs) {
