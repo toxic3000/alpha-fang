@@ -6,6 +6,8 @@ import { weekly } from './progress-core.js';
 import { masteryPoints } from './mastery.js';
 import { rankFromXp, rankName, xpForRank } from './mastery.js';
 import { span } from './plan-core.js';
+import { copyText } from './net.js';
+import { t } from './i18n.js';
 import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,6 +76,26 @@ function paceHtml() {
   return `<h2>Tu ritmo</h2><div class="pg-pace"><p>${text}</p><div class="bar"><div class="bar-fill" style="width:${(xp - lo) / (hi - lo) * 100}%"></div></div>
     <small>Según el equipo que tienes marcado, como si todo estuviera a su rango máximo. No incluye misiones ni intrínsecos.</small></div>`;
 }
+// ---------- Lo último que conseguiste ----------
+function latestHtml() {
+  const ids = byId(), rows = [];
+  for (const [at, u, p] of [...(store.data.gains || [])].reverse()) {
+    const i = ids.get(u), x = p && i?.parts.find(y => y.u === p);
+    if (!i || (p && (!x || x.res))) continue;
+    rows.push({ at, n: x ? x.fn || x.n : i.n, p });
+    if (rows.length === 12) break;
+  }
+  if (!rows.length) return '';
+  return `<div class="rt-head"><h2>Lo último que conseguiste</h2><button class="btn small ghost" data-pg-copy>Copiar mi semana</button></div>
+    <table class="pg-table"><tbody>${rows.map(r => `<tr><td data-no-tr>${esc(r.n)}</td><td>${r.p ? 'Pieza' : 'Objeto'}</td><td data-no-tr>${esc(new Date(r.at).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }))}</td></tr>`).join('')}</tbody></table>`;
+}
+export function weekText() {
+  const a = weekOf(Date.now() + 1);
+  return [t('Mi semana en Warframe'),
+    `${t('Objetos')}: ${num(a.items)}${a.names.length ? ` (${a.names.slice(0, 15).join(', ')}${a.names.length > 15 ? '…' : ''})` : ''}`,
+    `${t('Piezas')}: ${num(a.parts)}`, `${t('Puntos de maestría')}: ${num(a.pts)}`,
+    `${t('Colección')}: ${num(owned().length)} / ${num(catalog.items.length)}`, '— Alpha Fang'].join('\n');
+}
 
 export function renderProgress(el) {
   if (!catalog) return;
@@ -82,6 +104,7 @@ export function renderProgress(el) {
     ${weekHtml()}
     ${paceHtml()}
     <h2>Tu colección en el tiempo</h2>${chartHtml(el.clientWidth || 700)}
+    ${latestHtml()}
   `;
   if (open && el.querySelector('details')) el.querySelector('details').open = true;
 }
@@ -93,6 +116,7 @@ export function bindProgress(el, h) {
     if (!d) return;
     if (d.pgIx) { ui.ix = +d.pgIx; renderProgress(el); }
     if (d.pgDays) { ui.days = +d.pgDays; renderProgress(el); }
+    if ('pgCopy' in d) { try { await copyText(weekText()); h.toast('Copiado. Pégalo donde quieras.'); } catch { h.toast('No se pudo copiar'); } }
   });
   const hide = () => { el.querySelector('.pg-hover')?.setAttribute('visibility', 'hidden'); const x = el.querySelector('.pg-tip'); if (x) x.hidden = true; };
   el.addEventListener('pointermove', e => {

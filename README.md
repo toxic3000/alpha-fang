@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.0 — Tu sesión, completo
+
+- Lista de lo último que conseguiste, y un botón para copiar tu semana y compartirla.
+- Si hay una sesión en marcha, Inicio te lo dice primero.
+- Revisión completa en español e inglés.
+
 ## Versión 0.7.9 — El plan en la ventanita
 
 - La ventanita muestra tu plan y el tiempo que te queda, y puedes palomear desde ahí.
