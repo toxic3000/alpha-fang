@@ -37,3 +37,10 @@ test('la gráfica cabe en su lugar', () => {
     assert.ok(!/NaN/.test(c.line));
   }
 });
+test('tu ritmo: puntos por semana, solo con días suficientes', () => {
+  assert.equal(P.weekly([], NOW, byId, pts), null);
+  assert.equal(P.weekly([[NOW - D, 'a']], NOW, byId, pts), null);
+  assert.equal(P.weekly([[NOW - 4 * D, 'a']], NOW, byId, pts), 3000);
+  assert.equal(P.weekly([[NOW - 60 * D, 'b'], [NOW - 14 * D, 'a'], [NOW - D, 'b']], NOW, byId, pts), 1500);
+  assert.equal(P.weekly([[NOW - 60 * D, 'b']], NOW, byId, pts), null);
+});

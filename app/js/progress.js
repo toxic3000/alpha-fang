@@ -2,7 +2,9 @@
 import { store } from './store.js';
 import { noteDay, chart, dayTime } from './progress-core.js';
 import { between } from './progress-core.js';
+import { weekly } from './progress-core.js';
 import { masteryPoints } from './mastery.js';
+import { rankFromXp, rankName, xpForRank } from './mastery.js';
 import { span } from './plan-core.js';
 import { locale } from './i18n.js';
 
@@ -63,12 +65,22 @@ function weekHtml() {
   return `<h2>Últimos 7 días</h2><div class="h-tiles">${tile('Objetos', num(a.items), num(b.items))}${tile('Piezas', num(a.parts), num(b.parts))}${tile('Puntos de maestría', num(a.pts), num(b.pts))}${tile('Tiempo en sesiones', span(a.min), span(b.min))}</div>
     <p class="hint">Cuenta lo que marcas de uno en uno. Lo de la Carga rápida y «Marcar varios» no cuenta como logro.</p>`;
 }
+// ---------- Tu ritmo ----------
+function paceHtml() {
+  const perWeek = weekly(store.data.gains || [], Date.now(), byId(), masteryPoints);
+  const xp = points(), r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1), w = Math.ceil((hi - xp) / perWeek);
+  const text = !perWeek ? `<span>${`Te faltan ${num(hi - xp)} puntos para ${rankName(r + 1)}.`}</span> <span>Marca lo que vayas consiguiendo unos días y te digo a qué ritmo vas.</span>`
+    : `<span>${`Vas a unos ${num(perWeek)} puntos por semana.`}</span> <span>${w <= 1 ? `A ese ritmo llegas a ${rankName(r + 1)} en una semana o menos.` : `A ese ritmo llegas a ${rankName(r + 1)} en unas ${num(w)} semanas.`}</span>`;
+  return `<h2>Tu ritmo</h2><div class="pg-pace"><p>${text}</p><div class="bar"><div class="bar-fill" style="width:${(xp - lo) / (hi - lo) * 100}%"></div></div>
+    <small>Según el equipo que tienes marcado, como si todo estuviera a su rango máximo. No incluye misiones ni intrínsecos.</small></div>`;
+}
 
 export function renderProgress(el) {
   if (!catalog) return;
   const open = el.querySelector('details')?.open;
   el.innerHTML = `
     ${weekHtml()}
+    ${paceHtml()}
     <h2>Tu colección en el tiempo</h2>${chartHtml(el.clientWidth || 700)}
   `;
   if (open && el.querySelector('details')) el.querySelector('details').open = true;

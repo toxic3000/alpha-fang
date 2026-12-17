@@ -53,3 +53,10 @@ export function niceTicks(lo, hi) {
   const step = Math.max(1, [1, 2, 5, 10].find(s => s * mag >= raw) * mag), out = [];
   for (let n = Math.floor(lo / step) * step; ; n += step) { out.push(n); if (n >= hi) return out; }
 }
+/** Puntos por semana, según las últimas 4 semanas; null si todavía no hay con qué saberlo (menos de 3 días). */
+export function weekly(gains, now, byId, points) {
+  const recent = gains.filter(g => g[0] > now - 28 * DAY && g[0] <= now);
+  if (!recent.length || now - gains[0][0] < 3 * DAY) return null;
+  const days = Math.min(28, Math.max(7, (now - gains[0][0]) / DAY));
+  return Math.round(between(recent, 0, now + 1, byId, points).pts / days * 7);
+}
