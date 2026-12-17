@@ -34,3 +34,14 @@ test('minutos antes: avisa una vez y no vuelve a avisar al empezar', () => {
   const [b] = core.cyclesDue({ cetusCycle: { state: 'night', expiry: iso(58 * MIN) } }, { cycles: ['cetusCycle:night'], before: 10 }, RULES, now + 9 * MIN);
   assert.equal(core.fresh([b], { [a.id]: a.at }).length, 0);
 });
+
+const fis = (o = {}) => ({ id: 'x', tier: 'Lith', missionType: 'Capture', node: 'Hepit (Void)', activation: iso(-MIN), expiry: iso(H), isStorm: false, isHard: false, ...o });
+test('fisuras: solo las que pediste y a las que les queda tiempo', () => {
+  const n = (f, r) => core.fissuresDue({ fissures: [f] }, { fis: [{ tier: 'Lith', mission: 'Capture', kind: 'normal', ...r }] }, now).length;
+  assert.equal(n(fis()), 1);
+  assert.equal(n(fis({ tier: 'Axi' })), 0); assert.equal(n(fis({ tier: 'Axi' }), { tier: 'any' }), 1);
+  assert.equal(n(fis({ missionType: 'Spy' })), 0); assert.equal(n(fis({ missionType: 'Spy' }), { mission: 'any' }), 1);
+  assert.equal(n(fis({ isHard: true })), 0); assert.equal(n(fis({ isHard: true }), { kind: 'hard' }), 1);
+  assert.equal(n(fis({ expiry: iso(3 * MIN) })), 0);
+  assert.equal(n(fis({ activation: iso(MIN) })), 0);
+});

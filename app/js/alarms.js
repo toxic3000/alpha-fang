@@ -1,7 +1,7 @@
 // Avisos: eliges qué te importa y Alpha Fang te avisa con un aviso de Windows mientras está abierto.
 // Solo usa datos públicos que la app ya consulta; no mira el juego.
 import { store } from './store.js';
-import { world, freshCycles, CYCLE_RULES } from './world.js';
+import { world, freshCycles, CYCLE_RULES, missionName } from './world.js';
 import { notify } from './net.js';
 import { t } from './i18n.js';
 import * as core from './alarms-core.js';
@@ -19,6 +19,7 @@ function due(now) {
   const c = cfg(), d = world.data;
   return [
     ...core.cyclesDue(d, c, CYCLE_RULES, now),
+    ...core.fissuresDue(d, c, now, missionName),
   ];
 }
 /** Da los avisos: uno por cosa, y si son muchos a la vez, uno solo que los junta. */
@@ -50,6 +51,19 @@ function cyclesHtml() {
     <label class="al-line"><span>¿Cuándo te aviso?</span> <select id="al-before">${[0, 5, 10, 15].map(n => `<option value="${n}" ${c.before === n ? 'selected' : ''}>${n ? `${n} min antes` : 'Al empezar'}</option>`).join('')}</select></label>
   `);
 }
+const MISSIONS = ['any', 'Capture', 'Extermination', 'Rescue', 'Survival', 'Defense', 'Mobile Defense', 'Disruption', 'Excavation', 'Interception', 'Sabotage', 'Spy', 'Alchemy', 'Assault', 'Void Cascade', 'Skirmish', 'Volatile'];
+const KINDS = { normal: 'Normal', hard: 'Camino de Acero', storm: 'Tormenta del Vacío' };
+const pick = { tier: 'Lith', mission: 'any', kind: 'normal' };
+const tierName = t => (t === 'any' ? 'Cualquier era' : t), misName = m => (m === 'any' ? 'Cualquier misión' : missionName(m));
+const sel = (key, list, label) => `<select data-al-pick="${key}" aria-label="${label}">${list.map(([v, l]) => `<option value="${v}" ${pick[key] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+function fissuresHtml() {
+  const c = cfg();
+  return block('Fisuras', 'Te aviso cuando se abra una como las que pidas.', `
+    <div class="al-line">${sel('tier', ['any', ...core.TIERS].map(t => [t, tierName(t)]), 'Era')}${sel('mission', MISSIONS.map(m => [m, misName(m)]), 'Misión')}${sel('kind', Object.entries(KINDS), 'Tipo')}
+      <button class="btn small" data-al-addfis>Agregar</button></div>
+    ${c.fis.length ? `<div class="al-rules">${c.fis.map((r, k) => `<span class="al-rule"><span>${tierName(r.tier)}</span> · <span>${misName(r.mission)}</span> · <span>${KINDS[r.kind]}</span> <button class="rt-x" data-al-delfis="${k}" aria-label="Quitar" title="Quitar">✕</button></span>`).join('')}</div>` : ''}
+  `);
+}
 
 export function renderAlarms(into) {
   el = into || el;
@@ -57,6 +71,7 @@ export function renderAlarms(into) {
   el.innerHTML = `
     <p class="hint">Alpha Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
     ${cyclesHtml()}
+    ${fissuresHtml()}
   `;
 }
 
@@ -67,11 +82,16 @@ export function bindAlarms(root, h) {
     const b = e.target.closest('button'), d = b?.dataset;
     if (!b) return;
     if (d.alCycle) set({ cycles: toggleIn(cfg().cycles, d.alCycle) });
+    else if ('alAddfis' in d) {
+      if (cfg().fis.some(r => r.tier === pick.tier && r.mission === pick.mission && r.kind === pick.kind)) return hooks.toast('Esa ya la tienes');
+      set({ fis: [...cfg().fis, { ...pick }] }); hooks.toast('Agregada');
+    } else if (d.alDelfis) set({ fis: cfg().fis.filter((_, k) => k !== +d.alDelfis) });
     else return;
     renderAlarms();
   });
   root.addEventListener('change', e => {
     const x = e.target, d = x.dataset;
     if (x.id === 'al-before') set({ before: +x.value });
+    if (d.alPick) pick[d.alPick] = x.value;
   });
 }

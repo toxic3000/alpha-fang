@@ -38,6 +38,17 @@ export function cyclesDue(d, { cycles = [], before = 0 }, rules, now) {
   return out;
 }
 
+export const TIERS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem', 'Omnia'];
+const kindOf = f => (f.isStorm ? 'storm' : f.isHard ? 'hard' : 'normal');
+const openFor = (f, now) => Date.parse(f.expiry) - now;
+/** Fisuras abiertas que cumplen una de tus reglas ({tier, mission, kind}; 'any' = cualquiera). Con menos de 5 min ya no alcanza. */
+export function fissuresDue(d, { fis = [] }, now, missionName = s => s) {
+  return (d?.fissures || [])
+    .filter(f => openFor(f, now) > 5 * MIN && Date.parse(f.activation) <= now)
+    .filter(f => fis.some(r => r.kind === kindOf(f) && (r.tier === 'any' || r.tier === f.tier) && (r.mission === 'any' || r.mission === f.missionType)))
+    .map(f => ({ id: 'f:' + f.id, at: Date.parse(f.activation), title: `Se abrió una fisura ${f.tier}: ${missionName(f.missionType)}`, body: `${f.node} · termina en ${span(openFor(f, now))}` }));
+}
+
 /** Quita lo ya avisado. sent: {id: at}. */
 export function fresh(list, sent = {}) {
   const seen = new Set();

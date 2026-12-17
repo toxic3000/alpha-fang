@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.3 — Avisos de fisuras
+
+- Pide una fisura por era, misión y tipo, y te aviso cuando se abra.
+- No avisa de las que ya están por cerrarse.
+
 ## Versión 0.5.2 — Avisos con tiempo
 
 - Elige si el aviso de ciclos llega al empezar o 5, 10 o 15 minutos antes.
