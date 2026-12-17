@@ -110,6 +110,7 @@ function filtered() {
     (!ui.prime || i.prime) &&
     (!q || hay(i).includes(q) || (i.t || '').toLowerCase().includes(q) || store.note(i.u).toLowerCase().includes(q)) &&
     (ui.status === 'all' || store.status(i.u) === ui.status || (ui.status === 'note' && !!store.note(i.u))
+      || (ui.status === 'fav' && store.isFav(i.u))
     ));
   if (ui.sort === 'new') list = [...list].sort((a, b) => (b.rel || '').localeCompare(a.rel || ''));
   else if (ui.sort === 'mr') list = [...list].sort((a, b) => b.mr - a.mr || a.n.localeCompare(b.n));
@@ -123,6 +124,7 @@ function cardHtml(i) {
   return `<article class="card${sel ? ' sel' : ''}" role="button" ${ui.multi ? `aria-pressed="${!!sel}"` : ''} tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
     ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
     ${store.note(i.u) ? '<span class="c-mark note" title="Tiene nota">✎</span>' : ''}
+    ${store.isFav(i.u) ? '<span class="c-mark" title="Favorito">★</span>' : ''}
     <div class="card-img">${img(i.img)}</div>
     <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}</div></div>
   </article>`;
@@ -222,6 +224,7 @@ function openDrawer(u) {
       ${i.vault ? '<span class="tag vault">En la bóveda</span>' : ''}
     </div>
     <p class="d-desc">${esc(i.desc)}</p>
+    <button class="btn small ghost d-fav" data-fav aria-pressed="${store.isFav(u)}">${store.isFav(u) ? '★ Favorito' : '☆ Favorito'}</button>
     ${st !== 'owned' && howFor(u) ? `<p class="d-how"><b>Cómo se consigue</b>${howFor(u)}</p>` : ''}
     <div class="price" id="price" data-u="${esc(i.u)}"><span class="wcard-s">Buscando precio en warframe.market…</span></div>
     <div class="status">
@@ -740,6 +743,7 @@ function bind() {
       if (next !== 'building') { change.start = undefined; change.end = undefined; }
       store.patch(u, change); toast(`${byId.get(u).n}: ${ST_LABEL[next]}`); refresh(); return;
     }
+    if (e.target.closest('[data-fav]')) { store.toggleFav(u); return refresh(); }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'start') {
       const i = byId.get(u); const now = Date.now();

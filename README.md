@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.7 — Favoritos
+
+- Marca con ★ lo que más te interesa. Puedes filtrarlos en el Arsenal y salen al abrir el buscador rápido.
+
 ## Versión 0.8.6 — Notas
 
 - Escribe una nota en cualquier warframe o arma. El buscador del Arsenal también busca en tus notas.

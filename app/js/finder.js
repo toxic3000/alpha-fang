@@ -26,7 +26,7 @@ export function indexFinder(catalog) {
 /** Cosas que se hacen de una vez, sin ir a su sección. */
 const actions = () => hooks.actions().map(a => ({ ...a, hay: `${t(a.t)} ${a.hay || ''}`, w: 25, sub: 'Acción' }));
 /** Lo último que abriste desde aquí. */
-const recent = () => (store.setting('finder') || []).map(id => entries.find(e => e.id === id)).filter(Boolean);
+const recent = () => [...new Set([...(store.setting('finder') || []), ...(store.data.favs || []).slice(-8).reverse()])].map(id => entries.find(e => e.id === id)).filter(Boolean);
 
 function paint() {
   const q = $('#fd-q').value;

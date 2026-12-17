@@ -117,6 +117,12 @@ export const store = {
     if (text.trim()) all[u] = text.slice(0, 500); else delete all[u];
     this.data.notes = all; this.save();
   },
+  isFav(u) { return !!this.data.favs?.includes(u); },
+  toggleFav(u) {
+    this.undo.note('favs');
+    this.data.favs = this.isFav(u) ? this.data.favs.filter(x => x !== u) : [...(this.data.favs || []), u];
+    this.save();
+  },
   setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
   export() {
     return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
