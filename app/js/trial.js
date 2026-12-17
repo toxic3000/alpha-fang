@@ -1,11 +1,11 @@
 // Sección Prueba: qué probar jugando, si la PC está lista y qué vio el lector.
 import { store } from './store.js';
-import { TESTS, lineFor, autoResults } from './trial-core.js';
+import { TESTS, lineFor, autoResults, report } from './trial-core.js';
 import { reader } from './relics-rewards.js';
-import { gameCheck, notify } from './net.js';
+import { gameCheck, notify, copyText } from './net.js';
 import { neededParts } from './relics.js';
 import { diary } from './diary.js';
-import { locale } from './i18n.js';
+import { locale, t as tr } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = t => new Date(t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -53,6 +53,7 @@ function testHtml(x, k) {
     <ol>${x.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <p class="hint"><b>Debe pasar:</b> <span>${x.good}</span></p>
     ${auto && !r ? `<p class="tl-last"><b>Lo último que vi:</b> <span>${esc(lineFor(auto.e))}</span></p>` : ''}
+    ${r?.r === 'bad' ? `<textarea data-tnote="${x.id}" rows="2" aria-label="Qué pasó" placeholder="¿Qué pasó? Por ejemplo: salió el aviso, pero marcó otra pieza.">${esc(r.note)}</textarea>` : ''}
     <div class="tl-btns">
       ${x.id === 'collect' ? '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>' : ''}
       ${r ? `<button class="link" data-tclear="${x.id}">Volver a probar</button>` : `<button class="btn small" data-tok="${x.id}">Funcionó</button><button class="btn ghost small" data-tbad="${x.id}">Falló</button>`}
@@ -73,10 +74,19 @@ const diaryHtml = () => `
   <p class="hint">Lo que el lector vio y lo que hizo. Se guarda solo en esta PC, con el texto de las últimas 8 lecturas; las imágenes nunca se guardan.</p>
   ${diary.list.length ? `<ul class="tl-diary">${diary.list.slice(0, 40).map(rowHtml).join('')}</ul>` : '<p class="hint">Todavía nada. Enciende el lector y juega una misión.</p>'}`;
 
+// ---------- Informe ----------
+const version = () => document.querySelector('.brand-ver')?.textContent.replace('v', '') || '';
+const reportText = () => report({ version: version(), checks: checks(), results: results(), diary: diary.list }, tr, when);
+let showReport = false;
+const reportHtml = () => `
+  <div class="tl-head"><h2>Si algo falló</h2><span class="tl-btns"><button class="btn small" data-tcopy>Copiar el informe</button></span></div>
+  <p class="hint">Copia el informe y pégalo donde lo quieras compartir. Trae tus resultados, el diario y el texto que se leyó de la pantalla, donde pueden salir nombres de tu escuadrón. Revísalo antes; no se envía solo.</p>
+  <details data-treport ${showReport ? 'open' : ''}><summary>Ver el informe</summary><pre data-no-tr>${showReport ? esc(reportText()) : ''}</pre></details>`;
 
 export function renderTrial(into) {
   el = into || el;
   if (!el || !el.closest('.view.active')) return;
+  if (el.contains(document.activeElement) && document.activeElement.matches('textarea')) return;   /* estás escribiendo */
   if (!check.game && !check.busy) { check.busy = true; gameCheck(false).then(g => { check.game = g; }, () => {}).finally(() => { check.busy = false; renderTrial(); }); }
   const done = TESTS.filter(x => results()[x.id]?.r === 'ok').length;
   el.innerHTML = `
@@ -84,6 +94,7 @@ export function renderTrial(into) {
     <div class="rt-head"><h2>Qué probar</h2><b class="${done === TESTS.length ? 'all' : ''}">${done} de ${TESTS.length}</b></div>
     <div class="bar rt-bar"><div class="bar-fill" style="width:${done / TESTS.length * 100}%"></div></div>
     <div class="tl-tests">${TESTS.map(testHtml).join('')}</div>
+    ${reportHtml()}
     ${diaryHtml()}
   `;
 }
@@ -99,17 +110,26 @@ export function bindTrial(root, h) {
     const b = e.target.closest('button'), d = b?.dataset;
     if (!b) return;
     if (d.tok) { setResult(d.tok, { r: 'ok' }); hooks.toast('Anotado: funcionó'); }
-    else if (d.tbad) { setResult(d.tbad, { r: 'bad' }); hooks.toast('Anotado: falló'); }
+    else if (d.tbad) { setResult(d.tbad, { r: 'bad' }); hooks.toast('Anotado. Cuéntame qué pasó y copia el informe.'); }
     else if (d.tclear) setResult(d.tclear, null);
     else if ('tcollect' in d) return hooks.collect();
     else if ('tcheck' in d) return runCheck(true);
     else if ('treader' in d) hooks.reader(true);
     else if ('tnotify' in d) { notify('Alpha Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
     else if ('tempty' in d) { diary.clear(); return; }
+    else if ('tcopy' in d) {
+      try { await copyText(reportText()); hooks.toast('Informe copiado'); } catch { hooks.toast('No se pudo copiar'); }
+      return;
+    }
     renderTrial();
+  });
+  root.addEventListener('change', e => {
+    const id = e.target.dataset.tnote;
+    if (id) setResult(id, { note: e.target.value.trim().slice(0, 500) });
   });
   root.addEventListener('toggle', e => {
     const t = e.target.dataset?.tt;
     if (t) { if (e.target.open) open.add(t); else open.delete(t); }
+    if ('treport' in (e.target.dataset || {}) && e.target.open !== showReport) { showReport = e.target.open; e.target.querySelector('pre').textContent = showReport ? reportText() : ''; }
   }, true);
 }

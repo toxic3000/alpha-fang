@@ -51,3 +51,17 @@ export function autoResults(diary, since = {}) {
   return out;
 }
 
+/** Informe en texto para pasarlo a quien arregla la app. tr traduce; when da formato a la hora. */
+export function report({ version, checks = [], results = {}, diary = [] }, tr = s => s, when = t => new Date(t).toISOString()) {
+  const out = [`Alpha Fang ${version} · ${tr('Informe de prueba')}`, ''];
+  if (checks.length) out.push(tr('Revisión previa'), ...checks.map(c => `${c.ok ? '✔' : '✕'} ${tr(c.n)}: ${tr(c.s)}`), '');
+  out.push(tr('Pruebas'));
+  for (const x of TESTS) {
+    const r = results[x.id];
+    out.push(`${!r ? '·' : r.r === 'ok' ? '✔' : '✕'} ${tr(x.n)}: ${tr(!r ? 'Sin probar' : r.r === 'ok' ? 'Funcionó' : 'Falló')}${r?.note ? ` — ${r.note}` : ''}`);
+  }
+  out.push('', tr('Diario del lector'), ...(diary.length ? diary.slice(0, 60).map(e => `${when(e.t)}  ${tr(lineFor(e))}`) : [tr('Vacío')]));
+  const reads = diary.filter(e => e.d?.text?.length).slice(0, 4);
+  for (const e of reads) out.push('', `${tr('Texto leído')} · ${when(e.t)}`, ...e.d.text.map(x => '  ' + x));
+  return out.join('\n');
+}

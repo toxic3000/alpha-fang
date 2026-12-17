@@ -27,3 +27,10 @@ test('una prueba se marca sola solo si de verdad leyó algo', () => {
   assert.deepEqual(core.autoResults([{ t: 5, k: 'fin', d: { hits: ['A'] } }], { mission: 5 }), {});   // «Volver a probar»
   assert.deepEqual(core.autoResults([{ t: 1, k: 'mission' }, { t: 1, k: 'mark', d: { n: 'A' } }]), {});
 });
+
+test('el informe trae resultados, nota, diario y texto leído', () => {
+  const s = core.report({ version: '0.4.7', checks: [{ n: 'Lector', ok: false, s: 'Apagado' }], results: { mission: { r: 'bad', note: 'marcó otra' } },
+    diary: [{ t: 0, k: 'fin', d: { hits: [], text: ['RHINO CHASIS', 'Créditos'] } }, { t: 0, k: 'mission' }] });
+  for (const x of ['0.4.7', '✕ Lector: Apagado', 'Falló — marcó otra', 'Sin probar', 'Terminó una misión', '  RHINO CHASIS']) assert.ok(s.includes(x), x);
+  assert.ok(core.report({ version: '1' }).includes('Vacío'));
+});
