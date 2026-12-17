@@ -20,6 +20,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.6 — Si tu perfil no carga
+
+- En Mi cuenta, «¿No carga tu perfil?» lo abre en tu navegador para que lo pegues aquí.
+- Sirve si Warframe no deja que Alpha Fang lo traiga.
+
 ## Versión 1.0.5 — Súbelos
 
 - Nueva pestaña en Qué sigue: lo que ya tienes y todavía da maestría, empezando por lo que más te da.

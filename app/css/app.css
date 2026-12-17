@@ -755,3 +755,6 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-fill .chips { margin-bottom: 14px; }
 .ac-ok { margin-top: 16px; color: var(--muted); }
 .card-type .c-done { color: var(--accent); font-weight: 600; }
+.ac-paste { margin-top: 14px; max-width: 72ch; }
+.ac-paste summary { cursor: pointer; color: var(--muted); }
+.ac-paste p { margin: 10px 0; line-height: 1.55; }

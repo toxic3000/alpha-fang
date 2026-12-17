@@ -83,10 +83,10 @@ export async function profileGet(id) {
   if (isDesktop) return tauri.core.invoke('profile_get', { id });
   throw 'net';
 }
-/** Abre en tu navegador una página fija de warframe.com ('user-data': donde está tu ID). */
-export function openWf(page) {
-  if (isDesktop) return tauri.core.invoke('open_wf', { page });
-  window.open({ 'user-data': 'https://www.warframe.com/api/user-data' }[page], '_blank', 'noopener');
+/** Abre en tu navegador una página fija de warframe.com ('user-data': donde está tu ID; 'profile': tu perfil público). */
+export function openWf(page, id) {
+  if (isDesktop) return tauri.core.invoke('open_wf', { page, id: id ?? null });
+  window.open({ 'user-data': 'https://www.warframe.com/api/user-data', profile: `https://api.warframe.com/cdn/getProfileViewingData.php?playerId=${id}` }[page], '_blank', 'noopener');
   return Promise.resolve();
 }
 

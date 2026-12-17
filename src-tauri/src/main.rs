@@ -18,7 +18,7 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlphaFang/1.0.5")
+        .set("User-Agent", "AlphaFang/1.0.6")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
@@ -56,7 +56,7 @@ async fn profile_get(id: String) -> Result<String, String> {
     if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
-        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.0.5").call() {
+        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.0.6").call() {
             Ok(r) => {
                 use std::io::Read;
                 let mut s = String::new();
@@ -74,9 +74,11 @@ async fn profile_get(id: String) -> Result<String, String> {
 
 /// Abre en tu navegador una página fija de warframe.com. Nunca otra dirección.
 #[tauri::command]
-fn open_wf(page: String) -> Result<(), String> {
-    let url = match page.as_str() {
-        "user-data" => "https://www.warframe.com/api/user-data".to_string(),
+fn open_wf(page: String, id: Option<String>) -> Result<(), String> {
+    let url = match (page.as_str(), id) {
+        ("user-data", _) => "https://www.warframe.com/api/user-data".to_string(),
+        ("profile", Some(id)) if id.len() == 24 && id.chars().all(|c| c.is_ascii_hexdigit()) =>
+            format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase()),
         _ => return Err("enlace no permitido".into()),
     };
     if let Ok(log) = std::env::var("ALPHAFANG_OPEN_LOG") { return std::fs::write(log, &url).map_err(|e| e.to_string()); }

@@ -1157,4 +1157,12 @@ export const EN = {
   "Sin subir": "Not leveled",
   "Según tu perfil del {1}.": "From your profile on {1}.",
   "Lo que subas después se ve al actualizar en Mi cuenta.": "What you level up later shows when you update in My account.",
+  "¿No carga tu perfil?": "Profile not loading?",
+  "Ábrelo en tu navegador, selecciona todo (Ctrl+A), cópialo y pégalo aquí.": "Open it in your browser, select everything (Ctrl+A), copy it and paste it here.",
+  "Si sale vacío, Warframe está limitando los pedidos: espera unas horas.": "If it comes out empty, Warframe is limiting requests: wait a few hours.",
+  "Abrir mi perfil": "Open my profile",
+  "Tu perfil": "Your profile",
+  "Usar este perfil": "Use this profile",
+  "Eso no es tu perfil. Copia toda la página que se abre con «Abrir mi perfil».": "That is not your profile. Copy the whole page that opens with “Open my profile”.",
+  "1 cosa con experiencia": "1 item with experience",
 };
