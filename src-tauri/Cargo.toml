@@ -1,6 +1,6 @@
 [package]
 name = "alpha-fang"
-version = "0.6.4"
+version = "0.6.5"
 description = "Seguimiento de tu colección de Warframe"
 license = "MIT"
 edition = "2021"
@@ -9,7 +9,7 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-notification = "2"
 arboard = { version = "3", default-features = false }
 ureq = "2"

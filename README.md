@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.5 — Junto al reloj
+
+- Puedes hacer que Alpha Fang siga junto al reloj al cerrarla, para no perder tus avisos. Se enciende en Apariencia, sección Ventana.
+- Un clic en su icono la muestra; con clic derecho puedes salir.
+
 ## Versión 0.6.4 — Una sola ventana
 
 - Si abres Alpha Fang y ya estaba abierta, aparece la misma ventana en lugar de otra copia.

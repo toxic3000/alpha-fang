@@ -2,7 +2,7 @@
 // Lo que recuerda está en %APPDATA%\AlphaFang\ventana.json. No toca nada del juego.
 use serde_json::{json, Value};
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WindowEvent};
 
 static STATE: Mutex<Value> = Mutex::new(Value::Null);
 
@@ -52,6 +52,7 @@ pub fn start(app: &AppHandle) {
     let Some(w) = main_window(app) else { return };
     if let Some(r) = saved_rect(&w, "normal") { place(&w, r); }
     listen(app.clone());
+    if get("tray") == json!(true) { show_tray(app); }
     if get("max") == json!(true) { let _ = w.maximize(); }
     let _ = w.show();
 }
@@ -61,7 +62,14 @@ pub fn on_event(win: &tauri::Window, e: &WindowEvent) {
     match e {
         WindowEvent::Moved(_) | WindowEvent::Resized(_) => remember(&w),
         WindowEvent::Focused(false) => save(),
-        WindowEvent::CloseRequested { .. } => save(),
+        WindowEvent::CloseRequested { api, .. } => {
+            save();
+            if get("tray") == json!(true) {
+                api.prevent_close();
+                let _ = w.hide();
+                let _ = w.emit("af-hidden", ());
+            }
+        }
         _ => {}
     }
 }
@@ -103,4 +111,56 @@ fn reveal(app: &AppHandle) {
     let _ = w.show();
     if w.is_minimized().unwrap_or(false) { let _ = w.unminimize(); }
     let _ = w.set_focus();
+}
+
+// ---------- Junto al reloj ----------
+static LABELS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+fn label(i: usize, fallback: &str) -> String { LABELS.lock().ok().and_then(|l| l.get(i).cloned()).unwrap_or_else(|| fallback.into()) }
+fn tray_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    use tauri::menu::{Menu, MenuItem};
+    let open = MenuItem::with_id(app, "open", label(0, "Abrir Alpha Fang"), true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", label(1, "Salir"), true, None::<&str>)?;
+    Menu::with_items(app, &[&open, &quit])
+}
+fn show_tray(app: &AppHandle) {
+    use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+    if app.tray_by_id("af").is_some() { return; }
+    let Ok(menu) = tray_menu(app) else { return };
+    let mut b = TrayIconBuilder::with_id("af").tooltip("Alpha Fang").menu(&menu).show_menu_on_left_click(false)
+        .on_menu_event(|app, e| match e.id().as_ref() {
+            "open" => reveal(app),
+            "quit" => { save(); app.exit(0); }
+            _ => {}
+        })
+        .on_tray_icon_event(|t, e| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e { reveal(t.app_handle()); }
+        });
+    if let Some(i) = app.default_window_icon() { b = b.icon(i.clone()); }
+    let _ = b.build(app);
+}
+/// Textos del menú del reloj, en el idioma de la app: abrir, salir y ventanita.
+#[tauri::command]
+pub fn tray_labels(app: AppHandle, labels: Vec<String>) {
+    if let Ok(mut l) = LABELS.lock() { *l = labels; }
+    if let (Some(t), Ok(m)) = (app.tray_by_id("af"), tray_menu(&app)) { let _ = t.set_menu(Some(m)); }
+}
+
+// ---------- Preferencias de la ventana ----------
+#[tauri::command]
+pub fn win_prefs() -> Value {
+    json!({
+        "tray": get("tray") == json!(true),
+    })
+}
+#[tauri::command]
+pub fn set_win_pref(app: AppHandle, key: String, on: bool) -> Result<(), String> {
+    match key.as_str() {
+        "tray" => {
+            put("tray", json!(on));
+            if on { show_tray(&app); } else { let _ = app.remove_tray_by_id("af"); }
+        }
+        _ => return Err("ajuste desconocido".into()),
+    }
+    save();
+    Ok(())
 }

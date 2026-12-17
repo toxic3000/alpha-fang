@@ -57,6 +57,14 @@ export async function notify(title, body) {
   } catch (e) { console.warn('aviso no enviado', e); }
 }
 
+// Ventana: junto al reloj, arrancar con Windows y ventanita. En el navegador solo se recuerda, para probar.
+const fakePrefs = { tray: false, auto: false, top: true };
+export const winPrefs = async () => (isDesktop ? tauri.core.invoke('win_prefs') : { ...fakePrefs });
+export async function setWinPref(key, on) { if (isDesktop) return tauri.core.invoke('set_win_pref', { key, on }); fakePrefs[key] = on; }
+/** Textos del menú junto al reloj, en el idioma de la app. */
+export const trayLabels = labels => isDesktop && tauri.core.invoke('tray_labels', { labels: labels.map(t) });
+/** Escucha lo que pasa con la ventana ('af-hidden', 'af-mini'). */
+export const onWindow = (name, fn) => isDesktop && tauri.event.listen(name, fn);
 
 /** Copia texto: en el programa usa el portapapeles de Windows; en el navegador, el del navegador. */
 export async function copyText(text) {
