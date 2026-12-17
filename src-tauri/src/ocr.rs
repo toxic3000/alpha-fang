@@ -5,15 +5,15 @@ use windows::core::w;
 use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap};
 use windows::Media::Ocr::OcrEngine;
 use windows::Storage::Streams::DataWriter;
-use windows::Win32::Foundation::{POINT, RECT};
+use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::*;
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetAncestor, GetClientRect, GetWindowThreadProcessId, IsIconic, WindowFromPoint, GA_ROOT};
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetAncestor, GetClientRect, GetWindowThreadProcessId, IsIconic, SetWindowDisplayAffinity, WindowFromPoint, GA_ROOT, WDA_EXCLUDEFROMCAPTURE, WDA_NONE};
 
 /// Una línea leída: texto y su caja, en fracciones de la ventana (0..1).
 pub type Line = (String, f32, f32, f32, f32);
 
-/// La ventana de Warframe, si se ve completa: dónde empieza en la pantalla y cuánto mide.
-fn find_warframe() -> Result<(POINT, i32, i32), String> {
+/// La ventana de Warframe, si se ve completa: dónde empieza en la pantalla, cuánto mide y qué ventana nuestra tiene encima.
+fn find_warframe() -> Result<(POINT, i32, i32, Option<HWND>), String> {
     unsafe {
         let hwnd = FindWindowW(None, w!("Warframe")).map_err(|_| "Warframe no está abierto".to_string())?;
         if IsIconic(hwnd).as_bool() { return Err("Warframe está minimizado".into()); }
@@ -23,32 +23,38 @@ fn find_warframe() -> Result<(POINT, i32, i32), String> {
         let _ = ClientToScreen(hwnd, &mut tl);
         let (w, h) = (rc.right - rc.left, rc.bottom - rc.top);
         if w < 200 || h < 200 { return Err("ventana demasiado chica".into()); }
-        // Lo que se copia es la pantalla: si otra ventana tapa el juego se leería esa ventana (por ejemplo, tu
-        // propia lista en Alpha Fang) y se marcarían piezas que no te salieron.
-        let (mut other, n) = (0, 8);
+        // Lo que se copia es la pantalla: si otra ventana tapa el juego se leería esa ventana y se marcarían
+        // piezas que no te salieron. La ventanita de Alpha Fang sí puede ir encima: se quita de la copia.
+        let (mut other, n, mut ours) = (0, 8, None);
         for gy in 0..n { for gx in 0..n {
             let p = POINT { x: tl.x + w * (2 * gx + 1) / (2 * n), y: tl.y + h * (2 * gy + 1) / (2 * n) };
             let top = GetAncestor(WindowFromPoint(p), GA_ROOT);
             if top == hwnd { continue; }
             let mut pid = 0u32;
             GetWindowThreadProcessId(top, Some(&mut pid));
-            if pid == std::process::id() { return Err("Otra ventana tapa a Warframe".into()); }
+            if pid == std::process::id() { ours = Some(top); continue; }
             other += 1;
         } }
         if other > n * n / 8 { return Err("Otra ventana tapa a Warframe".into()); }
-        Ok((tl, w, h))
+        Ok((tl, w, h, ours))
     }
 }
 
 /// Píxeles BGRA de la ventana de Warframe.
 fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
-    let (tl, w, h) = find_warframe()?;
+    let (tl, w, h, ours) = find_warframe()?;
     unsafe {
+        // Alpha Fang sale de la copia solo durante este instante; en tu pantalla no cambia nada.
+        if let Some(o) = ours {
+            SetWindowDisplayAffinity(o, WDA_EXCLUDEFROMCAPTURE).map_err(|_| "Otra ventana tapa a Warframe".to_string())?;
+            std::thread::sleep(std::time::Duration::from_millis(80));   // lo que tarda Windows en redibujar
+        }
         let screen = GetDC(None);
         let mem = CreateCompatibleDC(Some(screen));
         let bmp = CreateCompatibleBitmap(screen, w, h);
         let old = SelectObject(mem, bmp.into());
         let ok = BitBlt(mem, 0, 0, w, h, Some(screen), tl.x, tl.y, SRCCOPY);
+        if let Some(o) = ours { let _ = SetWindowDisplayAffinity(o, WDA_NONE); }
         let mut bi = BITMAPINFO::default();
         bi.bmiHeader = BITMAPINFOHEADER {
             biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32, biWidth: w, biHeight: -h,
@@ -75,7 +81,7 @@ pub fn check(look: bool) -> (String, String, String) {
     unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
     let lang = OcrEngine::TryCreateFromUserProfileLanguages().and_then(|e| e.RecognizerLanguage()).and_then(|l| l.LanguageTag())
         .map(|t| t.to_string()).unwrap_or_default();
-    let seen = find_warframe().and_then(|(_, w, h)| if look { capture_warframe().map(|_| (w, h)) } else { Ok((w, h)) });
+    let seen = find_warframe().and_then(|(_, w, h, _)| if look { capture_warframe().map(|_| (w, h)) } else { Ok((w, h)) });
     match seen {
         Ok((w, h)) => (String::new(), format!("{w} × {h}"), lang),
         Err(e) => (e, String::new(), lang),
