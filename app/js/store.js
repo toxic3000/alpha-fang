@@ -96,6 +96,7 @@ export const store = {
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
     this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, alarms: raw.alarms || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
     this.data.session = raw.session || null;
+    this.data.sessions = raw.sessions || [];
     this.save();
   },
 };

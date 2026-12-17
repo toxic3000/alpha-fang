@@ -9,6 +9,7 @@ import { topNext, howFor } from './next.js';
 import { fissureFor, relicFor } from './home.js';
 import { makePlan, minutesOf, total, span } from './plan-core.js';
 import { replacement } from './plan-core.js';
+import { notify } from './net.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TIMES = [15, 30, 60, 120];
@@ -20,6 +21,7 @@ export const indexSession = c => { catalog = c; };
 export function current() {
   const s = store.data.session;
   if (!s || !Array.isArray(s.items)) return null;
+  if (s.start) return s;
   return Date.now() - s.t < 12 * HOUR ? s : null;
 }
 const save = change => { store.data.session = change && { ...store.data.session, ...change }; store.save(); };
@@ -74,6 +76,29 @@ function swapItem(id) {
   return true;
 }
 
+// ---------- Reloj ----------
+export const endsAt = s => s.start + s.min * 6e4;
+export function finish(at = Date.now()) {
+  const s = current();
+  if (!s?.start) return;
+  store.data.sessions = [...(store.data.sessions || []), { s: s.start, e: at, ok: s.items.filter(isOk).length, of: s.items.length }].slice(-300);
+  save(null);
+}
+/** Avisa cuando quedan 5 minutos y cuando se acaba. Si la dejaste olvidada 2 horas, se cierra en su hora. */
+function watch() {
+  const s = current();
+  if (!s?.start) return;
+  const left = endsAt(s) - Date.now();
+  if (left < -2 * HOUR) { finish(endsAt(s)); return hooks.refresh(); }
+  const step = left <= 0 ? 2 : left <= 5 * 6e4 ? 1 : 0;
+  if (step <= (s.warned || 0)) return;
+  save({ warned: step });
+  const undone = s.items.filter(x => !isOk(x)).length;
+  if (step === 2) notify('Se acabó tu tiempo', 'Termina la sesión o date 15 minutos más.');
+  else if (s.min > 5) notify('Te quedan 5 minutos', !undone ? 'Ya hiciste todo tu plan.' : undone === 1 ? 'Falta 1 cosa de tu plan.' : `Faltan ${undone} cosas de tu plan.`);
+  hooks.refresh();
+}
+
 // ---------- Pantalla ----------
 /** «¿Cuánto tiempo tienes?», también en Inicio. */
 export function askHtml(title = '¿Cuánto tiempo tienes?') {
@@ -94,6 +119,12 @@ function itemHtml(x) {
     <button class="btn small ghost" data-ss-swap="${id}" ${ok ? 'disabled' : ''}>Cambiar</button>
     <button class="btn small ghost" data-jump="${x.jump}">Ver</button></div>`;
 }
+function clockHtml(s) {
+  if (!s.start) return '<button class="btn" data-ss="start">Empezar</button>';
+  const over = Date.now() >= endsAt(s);
+  return `<div class="ss-clock"><small>${over ? 'Se acabó tu tiempo' : 'Te quedan'}</small>${over ? '' : `<b class="timer" data-end="${endsAt(s)}"></b>`}</div>
+    <button class="btn ghost" data-ss="more">+15 min</button><button class="btn" data-ss="end">Terminar la sesión</button>`;
+}
 
 const KEEP = { ssOk: 'data-ss-ok', ssLess: 'data-ss-less', ssMore: 'data-ss-more', ssSwap: 'data-ss-swap' };
 export function renderSession(el) {
@@ -109,14 +140,16 @@ export function renderSession(el) {
   const used = total(s.items), left = s.min - used;
   const n = s.items.filter(isOk).length;
   el.innerHTML = `
-    ${askHtml('Armar otro plan:')}
+    ${s.start ? '' : askHtml('Armar otro plan:')}
     <div class="rt-head ss-head"><h2>${`Tu plan de ${span(s.min)}`}</h2>
       <b class="${s.items.length && n === s.items.length ? 'all' : ''}">${`${n} de ${s.items.length}`}</b>
+      <div class="ss-btns">${clockHtml(s)}</div>
     </div>
     <div class="bar rt-bar"><div class="bar-fill" style="width:${s.items.length ? n / s.items.length * 100 : 0}%"></div></div>
     ${s.items.length ? `<div class="rt-list ss-list">${s.items.map(itemHtml).join('')}</div>` : '<div class="empty">No encontré nada que quepa en ese tiempo. Prueba con más minutos.</div>'}
     <p class="hint">${left >= 5 && s.items.length ? `<span>${`El plan usa unos ${span(used)}; te sobran ${span(left)}.`}</span> ` : left < 0 ? `<span>${`El plan ya usa ${span(used)}: más de lo que tienes.`}</span> ` : ''}<span>Los minutos son aproximados.</span>
     </p>`;
+  el.querySelectorAll('.ss-clock .timer').forEach(x => hooks.paint(x));
   if (keep) (el.querySelector(`[${KEEP[keep]}="${CSS.escape(id)}"]:not(:disabled)`) || el.querySelector(`[data-ss-ok="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
 }
 
@@ -131,5 +164,9 @@ export function bindSession(el, home, h) {
     const d = e.target.closest('button')?.dataset;
     if (!d) return;
     if (d.ssSwap) { if (swapItem(d.ssSwap)) h.refresh(); else h.toast('No hay otra cosa que quepa en ese tiempo'); }
+    if (d.ss === 'start') { save({ start: Date.now(), warned: 0 }); h.toast('Sesión en marcha'); h.refresh(); }
+    if (d.ss === 'more') { const s = current(), late = Math.max(0, Date.now() - endsAt(s)); save({ min: s.min + 15 + Math.ceil(late / 6e4), warned: 0 }); h.refresh(); }
+    if (d.ss === 'end') { finish(); h.toast('Sesión terminada'); h.refresh(); }
   });
+  setInterval(watch, 5000); watch();
 }

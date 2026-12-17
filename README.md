@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.3 — Sesión con reloj
+
+- Empezar pone el tiempo a correr y te avisa cuando quedan 5 minutos y cuando se acaba.
+- Puedes darte 15 minutos más. Si se te olvida cerrarla, se cierra sola.
+
 ## Versión 0.7.2 — Marca y cambia
 
 - Palomea cada cosa del plan. Si es de tu Rutina, también queda hecha allá.
