@@ -18,6 +18,7 @@ export function indexFinder(catalog) {
     }),
     { id: 'v:alarms', t: 'Avisos', hay: t('Avisos') + ' alerts notificaciones', w: 30, ico: '◐', sub: 'Sección', run: () => hooks.alarms() },
     { id: 'v:session', t: 'Tu sesión', hay: t('Tu sesión') + ' plan tiempo time', w: 30, ico: '▶', sub: 'Sección', run: () => hooks.home('session') },
+    { id: 'v:progress', t: 'Tu avance', hay: t('Tu avance') + ' historial history grafica chart semana week', w: 30, ico: '↗', sub: 'Sección', run: () => hooks.home('progress') },
     ...catalog.items.map(i => ({ id: i.u, t: i.n, hay: i.en, w: i.prime ? 0 : 1, img: i.img, own: true, sub: () => ST[store.status(i.u)] || i.t || '', run: () => hooks.open(i.u) })),
     ...(catalog.relics || []).map(r => ({ id: 'r:' + r.n, t: r.n, hay: 'reliquia relic', w: r.v ? -4 : -2, img: r.img, own: true, sub: () => (store.relicCount(r.n) ? `Reliquia · Tienes ${store.relicCount(r.n)}` : r.v ? 'Reliquia · En la bóveda' : 'Reliquia'), run: () => hooks.relic(r.n) })),
   ];

@@ -23,6 +23,7 @@ import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { bindWindow } from './window.js';
 import { indexMini, bindMini, toggleMini, isMini, renderMini } from './mini.js';
 import { indexSession, bindSession, renderSession } from './session.js';
+import { indexProgress, bindProgress, renderProgress, track } from './progress.js';
 import { pauseAlarms, alarmsPaused } from './alarms.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
@@ -65,6 +66,7 @@ function useCatalog(c) {
   indexAlarms(catalog);
   indexFinder(catalog);
   indexSession(catalog);
+  indexProgress(catalog);
   indexMini(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
@@ -265,6 +267,7 @@ let homeTab = 'home';
 function paintHome() {
   if (homeTab === 'home') renderHome($('#home'), catalog);
   if (homeTab === 'session') renderSession($('#session'));
+  if (homeTab === 'progress') renderProgress($('#progress'));
 }
 function showHome(tab) {
   homeTab = tab;
@@ -272,6 +275,7 @@ function showHome(tab) {
   if (ui.view === 'home') paintHome(); else document.querySelector('.nav-btn[data-view="home"]').click();
 }
 function refresh() {
+  track();
   renderTotals();
   if (ui.view === 'home') paintHome();
   if (ui.view === 'routine') renderRoutine($('#routine'));
@@ -634,6 +638,7 @@ function bind() {
     show: () => { showHome('session'); document.querySelector('.main').scrollTop = 0; },
     paint: el => { el.textContent = fmtDuration((Number(el.dataset.end) - Date.now()) / 1000); },
   });
+  bindProgress($('#progress'), { toast });
   const goTo = view => document.querySelector(`.nav-btn[data-view="${view}"]`).click();
   bindFinder({
     open: openDrawer,

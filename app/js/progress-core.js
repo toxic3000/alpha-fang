@@ -27,3 +27,29 @@ export function between(gains, from, to, byId, points) {
   return { items, parts, pts: items.reduce((s, i) => s + points(i), 0) };
 }
 
+/** El día en tu hora: «2026-12-16». */
+export const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const dayTime = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+
+/** Un renglón por día: [día, objetos, puntos]. El de hoy se actualiza. Devuelve la misma lista si nada cambió. */
+export function noteDay(days, now, owned, pts) {
+  const k = dayKey(now), last = days.at(-1);
+  if (last && last[0] >= k && last[1] === owned && last[2] === pts) return days;
+  return [...(last && last[0] >= k ? days.slice(0, -1) : days), [last && last[0] > k ? last[0] : k, owned, pts]].slice(-1500);
+}
+
+/** Puntos de la gráfica dentro de w×h. ix: 1 objetos, 2 puntos. Entre un día y otro el valor se mantiene. */
+export function chart(days, ix, w, h) {
+  const t = days.map(d => dayTime(d[0])), v = days.map(d => d[ix]);
+  const ticks = niceTicks(Math.min(...v), Math.max(...v)), lo = ticks[0], hi = ticks.at(-1);
+  const x = k => (t.length < 2 ? w : (t[k] - t[0]) / (t.at(-1) - t[0]) * w), y = n => h - (n - lo) / (hi - lo) * h;
+  const pts = days.map((d, k) => ({ k: d[0], v: v[k], x: x(k), y: y(v[k]) }));
+  const line = pts.map((p, k) => (k ? `H${p.x.toFixed(1)}V${p.y.toFixed(1)}` : `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`)).join('');
+  return { pts, line, ticks: ticks.map(n => ({ n, y: y(n) })) };
+}
+export function niceTicks(lo, hi) {
+  if (lo === hi) { lo = Math.max(0, lo - 1); hi += 1; }
+  const raw = (hi - lo) / 3, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].find(s => s * mag >= raw) * mag), out = [];
+  for (let n = Math.floor(lo / step) * step; ; n += step) { out.push(n); if (n >= hi) return out; }
+}

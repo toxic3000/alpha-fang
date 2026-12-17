@@ -19,3 +19,21 @@ test('lo conseguido en un rato: sin recursos ni objetos que ya no existen', () =
   const r = P.between(g, 0, 50, byId, pts);
   assert.deepEqual([r.items.length, r.parts.length, r.pts], [1, 1, 3000]);
 });
+test('un renglón por día, aunque el reloj se atrase', () => {
+  let d = P.noteDay([], NOW, 5, 100);
+  assert.deepEqual(d, [['2026-12-16', 5, 100]]);
+  assert.equal(P.noteDay(d, NOW + 1000, 5, 100), d);
+  d = P.noteDay(d, NOW + 1000, 6, 200);
+  assert.deepEqual(d, [['2026-12-16', 6, 200]]);
+  d = P.noteDay(d, NOW + D, 6, 200);
+  assert.equal(d.length, 2);
+  assert.equal(P.noteDay(d, NOW, 7, 300).length, 2);
+});
+test('la gráfica cabe en su lugar', () => {
+  for (const days of [[['2026-12-01', 5, 0], ['2026-12-16', 9, 12000]], [['2026-12-01', 3, 0], ['2026-12-02', 3, 0]]]) for (const ix of [1, 2]) {
+    const c = P.chart(days, ix, 600, 200);
+    for (const p of c.pts) assert.ok(p.x >= 0 && p.x <= 600 && p.y >= 0 && p.y <= 200, JSON.stringify(p));
+    assert.ok(c.ticks.length >= 2 && c.ticks.length <= 6);
+    assert.ok(!/NaN/.test(c.line));
+  }
+});

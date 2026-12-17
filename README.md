@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.6 — Tu avance en una gráfica
+
+- Una pestaña nueva en Inicio muestra cómo crece tu colección y tu maestría, día por día, desde hoy.
+
 ## Versión 0.7.5 — Lo que lograste
 
 - Al terminar una sesión ves cuánto duró, cuánto hiciste del plan, qué conseguiste y cuántos puntos de maestría da.

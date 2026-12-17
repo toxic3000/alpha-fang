@@ -100,6 +100,7 @@ export const store = {
     this.data.session = raw.session || null;
     this.data.sessions = raw.sessions || [];
     this.data.gains = raw.gains || [];
+    this.data.days = raw.days || [];
     this.save();
   },
 };
