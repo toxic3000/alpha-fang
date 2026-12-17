@@ -1,6 +1,6 @@
 [package]
 name = "alpha-fang"
-version = "0.5.9"
+version = "0.6.0"
 description = "Seguimiento de tu colección de Warframe"
 license = "MIT"
 edition = "2021"

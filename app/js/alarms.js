@@ -46,6 +46,7 @@ function due(now) {
 function send(list) {
   if (list.length <= 2) for (const x of list) notify(x.title, x.body);
   else notify(`${list.length} avisos`, list.slice(0, 4).map(x => t(x.title)).join(' · ') + (list.length > 4 ? ' · …' : ''));
+  set({ log: [...list.map(x => ({ t: Date.now(), title: x.title, body: x.body })), ...cfg().log].slice(0, 40) });
 }
 export function checkAlarms(now = Date.now()) {
   if (core.isQuiet(cfg(), now)) return [];
@@ -53,6 +54,7 @@ export function checkAlarms(now = Date.now()) {
   if (!list.length) return [];
   set({ sent: { ...core.prune(cfg().sent, now), ...Object.fromEntries(list.map(x => [x.id, x.at])) } });
   send(list);
+  renderAlarms();
   return list;
 }
 
@@ -137,6 +139,20 @@ function quietHtml() {
     <div class="al-line"><label class="field check"><input type="checkbox" id="al-quiet" ${q.on ? 'checked' : ''}> No avisarme desde</label>
       <select id="al-from" aria-label="Desde">${hourOpt(q.from)}</select> <span>hasta</span> <select id="al-to" aria-label="Hasta">${hourOpt(q.to)}</select></div>`);
 }
+/** ¿Elegiste algún aviso? */
+export function anyAlarm() {
+  const c = cfg();
+  return !!(c.cycles.length || c.fis.length || c.mine || c.baro || c.rewards || c.routine || Object.values(c.prices).some(p => p > 0));
+}
+/** El último aviso, si fue hace menos de 20 minutos. */
+export const lastAlarm = () => cfg().log.find(x => Date.now() - x.t < 20 * 60000) || null;
+const startHtml = () => (anyAlarm() ? '' : `<div class="nx-first"><div><b>¿No sabes cuáles?</b><small>Activo las fisuras para tus reliquias, Baro, los buenos premios y tu Rutina.</small></div><button class="btn" data-al-best>Activar lo recomendado</button></div>`);
+function logHtml() {
+  const log = cfg().log;
+  return block('Últimos avisos', 'Por si no viste alguno.', log.length ? `<ul class="tl-diary">${log.slice(0, 15).map(x => `
+    <li><time>${new Date(x.t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time><div><b>${esc(x.title)}</b><br><span>${esc(x.body)}</span></div></li>`).join('')}</ul>
+    <button class="link" data-al-clear>Vaciar</button>` : '<p class="muted">Todavía ninguno.</p>');
+}
 
 export function renderAlarms(into) {
   el = into || el;
@@ -144,12 +160,14 @@ export function renderAlarms(into) {
   if (el.contains(document.activeElement) && document.activeElement.matches('input[type=number]')) return;   /* estás escribiendo */
   el.innerHTML = `
     <p class="hint">Alpha Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
+    ${startHtml()}
     ${cyclesHtml()}
     ${fissuresHtml()}
     ${extrasHtml()}
     ${pricesHtml()}
     ${routineHtml()}
     ${quietHtml()}
+    ${logHtml()}
   `;
 }
 
@@ -165,6 +183,8 @@ export function bindAlarms(root, h) {
       set({ fis: [...cfg().fis, { ...pick }] }); hooks.toast('Agregada');
     } else if (d.alDelfis) set({ fis: cfg().fis.filter((_, k) => k !== +d.alDelfis) });
     else if (d.alPause) set({ pause: +d.alPause ? Date.now() + d.alPause * 36e5 : 0 });
+    else if ('alBest' in d) { set({ mine: true, baro: true, rewards: true, routine: true }); hooks.toast('Listo, te aviso'); }
+    else if ('alClear' in d) set({ log: [] });
     else return;
     renderAlarms();
   });

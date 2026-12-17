@@ -7,6 +7,7 @@ import { priceHistory } from './market.js';
 import { pending } from './routine.js';
 import { topNext } from './next.js';
 import { TESTS, nextTest } from './trial-core.js';
+import { lastAlarm, anyAlarm } from './alarms.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -89,6 +90,10 @@ export function todayTips(catalog) {
   const tr = store.trial(), test = nextTest(tr.tests);
   if (test && !tr.hide) tips.push({ ico: '✓', jump: 'trial', title: `Prueba en el juego: ${TESTS.filter(x => tr.tests[x.id]).length} de ${TESTS.length}`, sub: `Sigue: ${test.n}` });
 
+  // El último aviso, por si no lo viste; o la invitación a elegir alguno.
+  const al = lastAlarm();
+  if (al) tips.unshift({ ico: '◐', jump: 'alarms', title: al.title, sub: `${al.body} · aviso de hace ${Math.max(1, Math.round((Date.now() - al.t) / 60000))} min` });
+  else if (!anyAlarm()) tips.push({ ico: '◐', jump: 'alarms', title: 'Elige de qué quieres que te avise', sub: 'Ciclos, fisuras, Baro, precios y tu Rutina.' });
 
   // 5. Baro Ki'Teer.
   const baro = world.data?.voidTrader;

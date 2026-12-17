@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.0 — Avísame, completo
+
+- Los últimos avisos quedan guardados por si no viste alguno, y el más reciente sale en Inicio.
+- Un botón activa lo recomendado.
+- Revisión completa en español e inglés.
+
 ## Versión 0.5.9 — Silencio y pausa
 
 - Elige horas en las que no quieres avisos, o páusalos 1 o 4 horas.

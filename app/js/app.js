@@ -385,6 +385,7 @@ function bind() {
   // Accesos de Inicio: llevan a la sección que corresponde.
   $('#home').addEventListener('click', e => {
     const j = e.target.closest('[data-jump]');
+    if (j?.dataset.jump === 'alarms') { document.querySelector('.nav-btn[data-view="world"]').click(); return worldTab('alarms'); }
     if (j) document.querySelector(`.nav-btn[data-view="${j.dataset.jump}"]`)?.click();
   });
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
