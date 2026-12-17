@@ -851,4 +851,12 @@ export const EN = {
   "Todavía ninguno.": "None yet.",
   "Elige de qué quieres que te avise": "Choose what you want to be notified about",
   "Ciclos, fisuras, Baro, precios y tu Rutina.": "Cycles, fissures, Baro, prices and your Routine.",
+  "Buscar": "Search",
+  "Buscador rápido": "Quick search",
+  "Busca un objeto, una reliquia o una sección…": "Search for an item, a relic or a section…",
+  "Resultados": "Results",
+  "↑ ↓ para moverte · Enter para abrir · Esc para cerrar": "↑ ↓ to move · Enter to open · Esc to close",
+  "Sección": "Section",
+  "No encontré nada con ese nombre.": "I found nothing with that name.",
+  "Escribe un warframe, un arma, una reliquia o una sección.": "Type a warframe, a weapon, a relic or a section.",
 };

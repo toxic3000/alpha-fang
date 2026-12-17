@@ -57,6 +57,7 @@ export async function notify(title, body) {
   } catch (e) { console.warn('aviso no enviado', e); }
 }
 
+
 /** Copia texto: en el programa usa el portapapeles de Windows; en el navegador, el del navegador. */
 export async function copyText(text) {
   if (isDesktop) return tauri.core.invoke('copy_text', { text });

@@ -15,8 +15,11 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alpha Fang</div>
-          <div class="brand-ver">v0.6.0</div>
+          <div class="brand-ver">v0.6.1</div>
         </div>
+      </div>
+      <div class="quick">
+        <button class="btn small ghost" id="finder-open" aria-keyshortcuts="Control+K"><span>Buscar</span><kbd data-no-tr>Ctrl K</kbd></button>
       </div>
       <nav class="nav">
         <button class="nav-btn active" data-view="home"><span class="ico">⌂</span>Inicio</button>
@@ -181,6 +184,7 @@
           </div>
         </div>
 
+
         <h2>Avisos</h2>
         <p class="hint">Alpha Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.</p>
         <div class="field-row"><button class="btn ghost" id="test-notify">Enviar aviso de prueba</button></div>
@@ -225,6 +229,13 @@
         <span class="w-btns"><button class="btn ghost" id="welcome-collect">Carga rápida</button><button class="btn ghost" id="welcome-home">Ir a Inicio</button><button class="btn" id="welcome-go">Empezar en el Arsenal</button></span>
       </div>
     </dialog>
+
+    <dialog class="reward finder" id="finder" aria-label="Buscador rápido">
+      <input id="fd-q" type="search" placeholder="Busca un objeto, una reliquia o una sección…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="fd-list">
+      <div id="fd-list" role="listbox" aria-label="Resultados"></div>
+      <p class="fd-foot">↑ ↓ para moverte · Enter para abrir · Esc para cerrar</p>
+    </dialog>
+
 
     <dialog class="reward collect" id="collect" aria-labelledby="cu-title">
       <header><h2 id="cu-title">Carga rápida</h2><button class="drawer-close" id="cu-close" aria-label="Cerrar">✕</button></header>

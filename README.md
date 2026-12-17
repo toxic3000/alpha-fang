@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.1 — Buscador rápido
+
+- Con Ctrl+K encuentras cualquier warframe, arma, reliquia o sección desde donde estés. También sirve el botón Buscar.
+- No importan los acentos ni el orden de las palabras, y reconoce los nombres en inglés.
+
 ## Versión 0.6.0 — Avísame, completo
 
 - Los últimos avisos quedan guardados por si no viste alguno, y el más reciente sale en Inicio.

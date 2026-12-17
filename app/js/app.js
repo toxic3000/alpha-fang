@@ -19,6 +19,7 @@ import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
 import { diary } from './diary.js';
 import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
+import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -58,6 +59,7 @@ function useCatalog(c) {
   indexCollect(catalog);
   indexBuilds(catalog);
   indexAlarms(catalog);
+  indexFinder(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
   indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') renderHome($('#home'), catalog); });
@@ -608,6 +610,12 @@ function bind() {
   };
   document.querySelector('.al-tabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b) worldTab(b.dataset.wtab); });
   bindAlarms($('#alarms'), { toast });
+  const goTo = view => document.querySelector(`.nav-btn[data-view="${view}"]`).click();
+  bindFinder({
+    open: openDrawer,
+    relic: n => { rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); },
+    alarms: () => { goTo('world'); worldTab('alarms'); },
+  });
   $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
   $('#world').addEventListener('click', e => {
     const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }

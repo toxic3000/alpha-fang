@@ -609,3 +609,21 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .al-prices label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .al-pl { flex: none; color: var(--muted); }
 .al-pl input { width: 88px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: inherit; text-align: right; }
+
+/* Buscador rápido y atajos */
+.quick { display: flex; gap: 8px; }
+.quick .btn { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 10px; }
+kbd { padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font: 600 11px/1.5 var(--font); }
+dialog.finder { margin-top: 9vh; padding: 14px; overflow: hidden; }
+dialog.finder[open] { display: flex; flex-direction: column; }
+#fd-q { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+#fd-list { margin-top: 10px; overflow-y: auto; max-height: 56vh; }
+#fd-list .muted { margin: 10px 6px; color: var(--muted); }
+.fd-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 6px 10px; border: 0; border-radius: 9px; background: none; text-align: left; cursor: pointer; }
+.fd-row:hover { background: var(--surface); }
+.fd-row.on { background: var(--a-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.fd-row img { width: 34px; height: 30px; object-fit: contain; }
+.fd-row i { font-style: normal; text-align: center; color: var(--accent); }
+.fd-row b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-row small, .fd-foot { color: var(--muted); }
+.fd-foot { margin: 10px 6px 0; font-size: 12px; }
