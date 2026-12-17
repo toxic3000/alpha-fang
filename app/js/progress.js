@@ -1,7 +1,9 @@
 // Tu avance: cómo crece tu colección, lo que conseguiste y a qué ritmo.
 import { store } from './store.js';
 import { noteDay, chart, dayTime } from './progress-core.js';
+import { between } from './progress-core.js';
 import { masteryPoints } from './mastery.js';
+import { span } from './plan-core.js';
 import { locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,11 +50,25 @@ function chartHtml(width) {
     <details class="nx-hidden"><summary>Ver los números</summary><table class="pg-table"><thead><tr><th>Día</th><th>Objetos</th><th>Puntos de maestría</th></tr></thead><tbody>${[...days].reverse().slice(0, 120).map(d => `<tr><td data-no-tr>${esc(long(d[0]))}</td><td>${num(d[1])}</td><td>${num(d[2])}</td></tr>`).join('')}</tbody></table></details>`;
 }
 
+// ---------- Últimos 7 días ----------
+const byId = () => new Map(catalog.items.map(i => [i.u, i]));
+function weekOf(end, ids = byId()) {
+  const g = between(store.data.gains || [], end - 7 * DAY, end, ids, masteryPoints);
+  const s = (store.data.sessions || []).filter(x => x.e >= end - 7 * DAY && x.e < end);
+  return { items: g.items.length, parts: g.parts.length, pts: g.pts, min: s.reduce((a, x) => a + (x.e - x.s) / 6e4, 0), names: g.items.map(i => i.n) };
+}
+function weekHtml() {
+  const now = Date.now() + 1, a = weekOf(now), b = weekOf(now - 7 * DAY);
+  const tile = (n, v, old) => `<div class="h-tile ss-tile"><small>${n}</small><b>${v}</b><span>${`${old} la semana anterior`}</span></div>`;
+  return `<h2>Últimos 7 días</h2><div class="h-tiles">${tile('Objetos', num(a.items), num(b.items))}${tile('Piezas', num(a.parts), num(b.parts))}${tile('Puntos de maestría', num(a.pts), num(b.pts))}${tile('Tiempo en sesiones', span(a.min), span(b.min))}</div>
+    <p class="hint">Cuenta lo que marcas de uno en uno. Lo de la Carga rápida y «Marcar varios» no cuenta como logro.</p>`;
+}
 
 export function renderProgress(el) {
   if (!catalog) return;
   const open = el.querySelector('details')?.open;
   el.innerHTML = `
+    ${weekHtml()}
     <h2>Tu colección en el tiempo</h2>${chartHtml(el.clientWidth || 700)}
   `;
   if (open && el.querySelector('details')) el.querySelector('details').open = true;
