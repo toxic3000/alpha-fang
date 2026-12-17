@@ -2,6 +2,8 @@ import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
 import { world, loadWorld, renderWorld } from './world.js';
+import { offline } from './world.js';
+import { span } from './plan-core.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
@@ -661,7 +663,7 @@ function bind() {
     before: e => { if (isMini() && !e.act) toggleMini(false); },
     actions: () => [
       alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
-      { t: 'Actualizar el mundo en vivo', run: async () => { await loadWorld(); worldViews(); toast('Mundo actualizado'); } },
+      { t: 'Actualizar el mundo en vivo', run: async () => { await loadWorld(); worldViews(); toast(world.error ? 'No se pudo actualizar. Revisa tu conexión.' : 'Mundo actualizado'); } },
       isMini() ? { t: 'Volver a la ventana completa', run: () => toggleMini(false) } : { t: 'Cambiar a la ventanita', run: () => toggleMini(true) },
       { t: 'Armar un plan de 30 minutos', hay: 'sesion session', run: async () => { await toggleMini(false); newPlan(30); showHome('session'); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
@@ -669,7 +671,7 @@ function bind() {
   });
   bindWindow({ toast });
   bindMini({ tick, refresh, done: id => { markDone(id); renderRoutineBadge(); }, plan: (id, on) => { toggleItem(id, on); renderRoutineBadge(); } });
-  $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
+  $('#world-refresh').addEventListener('click', async () => { await loadWorld(); worldViews(); toast(world.error ? 'No se pudo actualizar. Revisa tu conexión.' : 'Mundo actualizado'); });
   $('#world').addEventListener('click', e => {
     const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }
   });
@@ -805,10 +807,20 @@ if (!store.setting('welcomed') && !Object.keys(store.data.items).length) $('#wel
 const safeBackup = () => autoBackup().catch(err => console.warn('respaldo no guardado', err));
 setTimeout(safeBackup, 8000);
 setInterval(safeBackup, 30 * 60000);
-const worldViews = () => {
+function renderNet() {
+  const el = $('#net-state'), why = offline();
+  el.hidden = !why;
+  el.innerHTML = why && `<b>${why}</b>${world.data ? `<span>${`Datos de hace ${span(Math.max(1, (Date.now() - world.at) / 6e4))}`}</span>` : ''}`;
+}
+const worldViews = () => { renderNet();
   renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home' && homeTab !== 'progress') paintHome(); };
 loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
+// Sin conexión se reintenta cada minuto, y de inmediato cuando Windows dice que volvió.
+const retry = async () => { if (!world.error) return; await loadWorld(); worldViews(); if (!world.error) toast('De vuelta en línea'); };
+setInterval(retry, 60000);
+window.addEventListener('online', retry);
+window.addEventListener('offline', () => loadWorld().then(worldViews));
 checkForUpdate(catalog).then(async fresh => {
   if (!fresh) return;
   useCatalog(await localizeCatalog(fresh)); renderCats(); refresh();

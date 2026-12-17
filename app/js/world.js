@@ -1,6 +1,8 @@
 // Mundo en vivo: datos públicos de api.warframestat.us (comunidad WFCD).
 import { locale } from './i18n.js';
 import { worldGet } from './net.js';
+import { kvGet, kvSet } from './catalog.js';
+import { span } from './plan-core.js';
 
 
 const MISSION = {
@@ -49,15 +51,30 @@ export function freshCycles() {
 }
 
 export async function loadWorld() {
+  world.tried = Date.now();
   try {
     world.data = await worldGet();
     world.error = null;
     world.at = Date.now();
+    kvSet('world', { t: world.at, d: world.data }).catch(() => {});   // para cuando no haya internet
     freshCycles();
   } catch (e) {
     world.error = 'No se pudo leer el mundo en vivo. Revisa tu conexión.';
+    await useSaved();
   }
 }
+/** Si no hay nada que mostrar, pone lo último guardado (de hoy; más viejo ya no sirve). */
+export async function useSaved() {
+  if (world.data) return;
+  try {
+    const old = await kvGet('world');
+    if (!old?.d || world.data || Date.now() - old.t > 24 * 60 * M || old.t > Date.now()) return;
+    world.data = old.d; world.at = old.t;
+    freshCycles();
+  } catch { /* sin IndexedDB */ }
+}
+/** Qué pasa con la conexión: '' si todo va bien. */
+export const offline = () => (!world.error ? '' : navigator.onLine ? 'El mundo en vivo no responde' : 'Sin conexión');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const t = s => MISSION[s] || s;
@@ -101,6 +118,7 @@ export function renderWorld(el) {
   const byTier = TIERS.map(tier => [tier, fis.filter(x => x.tier === tier)]).filter(([, l]) => l.length);
 
   el.innerHTML = `
+    ${world.error ? `<p class="net-note">${`${offline()}: ves lo último que se guardó, de hace ${span(Math.max(1, (now - world.at) / 6e4))}. Puede haber fisuras nuevas que no salen aquí.`}</p>` : ''}
     <h2>Ciclos</h2><div class="wgrid">${cycles}</div>
     <h2>Comerciante y jefes</h2><div class="wgrid">${baroHtml}${boss(d.sortie, 'Incursión (sortie)')}${boss(d.archonHunt, 'Caza de Arconte')}</div>
     <h2>Fisuras del Vacío</h2>

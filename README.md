@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.4 — Sin internet
+
+- Si se va el internet, sigues viendo el mundo con lo último guardado, y te dice de hace cuánto es.
+- En cuanto vuelve la conexión, se actualiza solo.
+
 ## Versión 0.8.3 — Deshacer
 
 - Ctrl+Z deshace lo último que marcaste: objetos, piezas, reliquias o tu Rutina. Recuerda 50 pasos mientras la app esté abierta.
