@@ -1134,4 +1134,12 @@ export const EN = {
   "No encontré un perfil con ese ID. Revisa que lo copiaste completo y que es tu cuenta de PC.": "I could not find a profile with that ID. Check that you copied all of it and that it is your PC account.",
   "No se pudo conectar con Warframe. Revisa tu internet.": "Could not connect to Warframe. Check your internet.",
   "Tu perfil está al día": "Your profile is up to date",
+  "Llena tu colección": "Fill your collection",
+  "Encontré 1 cosa que ya subiste de nivel y no tienes marcada.": "I found 1 item you already leveled up that is not marked.",
+  "Encontré {1} cosas que ya subiste de nivel y no tienes marcadas.": "I found {1} items you already leveled up that are not marked.",
+  "Cuentan aunque las hayas vendido: su maestría ya es tuya.": "They count even if you sold them: their mastery is already yours.",
+  "Marcarlas como «Lo tengo»": "Mark them as “I have it”",
+  "✔ Todo lo que has subido de nivel ya está en tu colección.": "✔ Everything you have leveled up is already in your collection.",
+  "1 cosa más en tu colección": "1 more item in your collection",
+  "{1} cosas más en tu colección": "{1} more items in your collection",
 };

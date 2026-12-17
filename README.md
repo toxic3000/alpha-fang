@@ -20,6 +20,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.2 — Llena tu colección
+
+- Al traer tu perfil, Mi cuenta te muestra lo que ya subiste de nivel y no tienes marcado.
+- Con un toque lo marca como «Lo tengo». Se puede deshacer.
+
 ## Versión 1.0.1 — Mi cuenta
 
 - Nueva sección Mi cuenta: conecta tu perfil público de Warframe con tu ID de cuenta, sin tu contraseña.

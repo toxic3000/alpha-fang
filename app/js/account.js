@@ -67,11 +67,25 @@ function cardHtml(a) {
   </div>`;
 }
 
+/** Lo que ya subiste de nivel y no está en tu colección (lo que estás construyendo no se toca). */
+const notMarked = () => { const a = account(); return a?.xp ? catalog.items.filter(i => a.xp[i.u] && ['none', 'want'].includes(store.status(i.u))) : []; };
+
+function fillHtml(a) {
+  if (!a?.at) return '';
+  const list = notMarked(), n = list.length;
+  if (!n) return '<p class="ac-ok">✔ Todo lo que has subido de nivel ya está en tu colección.</p>';
+  return `<section class="ac-fill"><h2>Llena tu colección</h2>
+    <p><span>${n === 1 ? 'Encontré 1 cosa que ya subiste de nivel y no tienes marcada.' : `Encontré ${num(n)} cosas que ya subiste de nivel y no tienes marcadas.`}</span> <span>Cuentan aunque las hayas vendido: su maestría ya es tuya.</span></p>
+    <div class="chips">${list.slice(0, 14).map(i => `<span class="chip">${esc(i.n)}</span>`).join('')}${n > 14 ? `<span class="nx-more">${`y ${num(n - 14)} más`}</span>` : ''}</div>
+    <button class="btn" data-acfill>Marcarlas como «Lo tengo»</button></section>`;
+}
+
 export function render() {
   if (!el) return;
   const a = account();
   el.innerHTML = `${a ? cardHtml(a) : connectHtml()}
     ${msg ? `<p class="ac-msg" role="alert">${msg}</p>` : ''}
+    ${fillHtml(a)}
     <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`;
 }
 export const renderAccount = into => { el = into; render(); };
@@ -90,6 +104,10 @@ export function bindAccount(root, h) {
     const b = e.target.closest('button'); if (!b) return;
     if ('acopen' in b.dataset) openWf('user-data').catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acget' in b.dataset) fetchNow();
+    if ('acfill' in b.dataset) {   // se puede deshacer con Ctrl+Z o desde el aviso
+      const n = store.bulkStatus(notMarked().map(i => i.u), 'owned');
+      hooks.refresh?.(); render(); hooks.toast(n === 1 ? '1 cosa más en tu colección' : `${num(n)} cosas más en tu colección`);
+    }
     if ('acout' in b.dataset) {   // la espera se queda: es de tu conexión, no de la cuenta
       const { tried, ok } = store.data.account || {};
       store.data.account = { tried, ok }; store.save(); msg = null; render(); hooks.refresh?.();
