@@ -1148,4 +1148,13 @@ export const EN = {
   "Según mi perfil": "From my profile",
   "Dominado": "Mastered",
   "Tu rango": "Your rank",
+  "Súbelos": "Level up",
+  "Conecta tu cuenta en Mi cuenta y aquí verás lo que tienes sin subir a su rango máximo.": "Connect your account in My account and here you will see what you own that is not at max rank yet.",
+  "Todo lo que tienes ya está en su rango máximo.": "Everything you own is already at max rank.",
+  "Lo que ya tienes y todavía da maestría. Primero lo que más te da.": "What you already own that still gives mastery. What gives the most comes first.",
+  "En total, {1} puntos.": "{1} points in total.",
+  "Rango {1} de {2}": "Rank {1} of {2}",
+  "Sin subir": "Not leveled",
+  "Según tu perfil del {1}.": "From your profile on {1}.",
+  "Lo que subas después se ve al actualizar en Mi cuenta.": "What you level up later shows when you update in My account.",
 };

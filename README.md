@@ -20,6 +20,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
 
+## Versión 1.0.5 — Súbelos
+
+- Nueva pestaña en Qué sigue: lo que ya tienes y todavía da maestría, empezando por lo que más te da.
+- Usa el rango de cada cosa que trae tu perfil.
+
 ## Versión 1.0.4 — El rango de cada cosa
 
 - Con tu cuenta conectada, cada tarjeta del Arsenal dice en qué rango la tienes o si ya está dominada.

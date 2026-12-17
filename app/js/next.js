@@ -2,7 +2,7 @@
 import { store } from './store.js';
 import { relicByName } from './relics.js';
 import { missionName } from './world.js';
-import { masteryPoints, rankFromXp, rankName } from './mastery.js';
+import { masteryPoints, rankFromXp, rankName, itemRank, maxRank } from './mastery.js';
 import { account } from './account.js';
 import { lang, locale } from './i18n.js';
 import { analyze, recommend, canRecommend, pathToNext, almost, keepers, trips } from './next-core.js';
@@ -146,6 +146,21 @@ function storyHtml() {
     <div class="rt-head"><h2>Aventuras aparte que dan un warframe</h2></div><div class="rt-list">${SIDE.map(q => questRow(q, 0, done.has(q[1]))).join('')}</div>`;
 }
 
+/** Lo que ya tienes y todavía da maestría, según tu perfil. */
+function levelHtml() {
+  const a = account();
+  if (!a?.at) return '<div class="empty">Conecta tu cuenta en Mi cuenta y aquí verás lo que tienes sin subir a su rango máximo.</div>';
+  const l = catalog.items.filter(i => store.status(i.u) === 'owned')
+    .map(i => { const r = itemRank(i, a.xp?.[i.u]), m = maxRank(i); return { i, r, m, left: Math.round(masteryPoints(i) * (m - r) / m) }; })
+    .filter(x => x.r < x.m).sort((x, y) => y.left - x.left || x.i.n.localeCompare(y.i.n));
+  if (!l.length) return '<div class="empty">Todo lo que tienes ya está en su rango máximo.</div>';
+  const sum = l.reduce((s, x) => s + x.left, 0);
+  return `<p class="hint"><span>Lo que ya tienes y todavía da maestría. Primero lo que más te da.</span> <span>${`En total, ${num(sum)} puntos.`}</span></p>
+    <div class="nx-list">${l.slice(0, nui.n).map(x => row(x.i, `<small><span>${x.r ? `Rango ${x.r} de ${x.m}` : 'Sin subir'}</span> · <span>${`${num(x.left)} puntos de maestría`}</span></small>`)).join('')}</div>
+    ${l.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(l.length - nui.n)}`}</button>` : ''}
+    <p class="hint small"><span>${`Según tu perfil del ${new Date(a.at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}.`}</span> <span>Lo que subas después se ve al actualizar en Mi cuenta.</span></p>`;
+}
+
 function getHtml() {
   const recs = recommend(all, opts());
   const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
@@ -167,7 +182,7 @@ function getHtml() {
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   const open = el.querySelector('.nx-hidden')?.open;
-  const TABS = { get: ['Conseguir', getHtml], trips: ['Un viaje, varias piezas', tripsHtml], keep: ['No lo vendas', keepHtml], story: ['Historia', storyHtml] };
+  const TABS = { get: ['Conseguir', getHtml], level: ['Súbelos', levelHtml], trips: ['Un viaje, varias piezas', tripsHtml], keep: ['No lo vendas', keepHtml], story: ['Historia', storyHtml] };
   el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${l}</button>`).join('')}</div>${TABS[nui.tab][1]()}`;
   if (open && el.querySelector('.nx-hidden')) el.querySelector('.nx-hidden').open = true;
 }
