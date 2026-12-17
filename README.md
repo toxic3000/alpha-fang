@@ -4,6 +4,27 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Instalar
+
+1. Baja `AlphaFang_…_x64-setup.exe` de la [versión más reciente](https://github.com/toxic3000/alpha-fang/releases/latest) y ábrelo.
+2. Si Windows dice que protegió tu PC, es porque el instalador no está firmado. Toca «Más información» y «Ejecutar de todas formas» solo si lo bajaste de aquí.
+3. Para actualizar, instala la nueva encima: tus datos se quedan.
+
+## Empezar
+
+1. Marca lo que ya tienes, a mano o con Carga rápida, y pon «Me falta» en lo que quieres.
+2. Mira Inicio: te dice qué hacer hoy.
+3. Abre Prueba y sigue la guía una vez con Warframe abierto.
+
+## Qué lee y qué no
+
+Solo lee el registro que escribe el juego (EE.log) y, si lo permites, los píxeles de la ventana de Warframe. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC.
+
+## Versión 1.0.0 — Lista para jugar
+
+- Primera versión completa: repaso de todas las secciones, en español e inglés.
+- Incluye cómo instalarla y cómo empezar.
+
 ## Versión 0.9.9 — Sabe cuándo juegas
 
 - Si abres Warframe con el lector apagado, Inicio te lo recuerda.
