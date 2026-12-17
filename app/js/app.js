@@ -5,6 +5,7 @@ import { world, loadWorld, renderWorld } from './world.js';
 import { offline } from './world.js';
 import { useSaved } from './world.js';
 import { span } from './plan-core.js';
+import { setZoom } from './net.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName } from './mastery.js';
@@ -391,8 +392,16 @@ function renderThemes() {
   $('#c-accent').value = accent; $('#c-accent2').value = accent2;
   $('#c-glow').value = look.glow; $('#c-radius').value = look.radius; $('#c-card').value = look.card;
   $('#c-stars').checked = look.stars; $('#c-motion').checked = look.motion;
+  $('#c-zoom').value = look.zoom; $('#c-contrast').checked = look.contrast;
 }
 
+const ZOOMS = [100, 110, 125, 140];
+function zoomTo(pct) { setLook({ zoom: pct }); setZoom(pct); }
+/** step: 1 agranda, -1 achica, 0 vuelve a la normal. */
+function zoomBy(step) {
+  const k = Math.max(0, ZOOMS.indexOf(store.data.look.zoom)), z = step ? ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, k + step))] : 100;
+  zoomTo(z); toast(`Letra al ${z} %`, true);
+}
 function setLook(change) { store.setLook(change); renderThemes(); }
 
 /* ---------- eventos ---------- */
@@ -731,6 +740,8 @@ function bind() {
     const n = e.ctrlKey && !e.altKey && !e.shiftKey && !busy ? '123456789'.indexOf(e.key) : -1;
     if (n >= 0 && e.key.length === 1) { e.preventDefault(); toggleMini(false); document.querySelectorAll('.nav-btn')[n]?.click(); }
     if (e.ctrlKey && !e.altKey && !e.shiftKey && !busy && !typing && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+    const zoom = e.ctrlKey && !e.altKey ? { '+': 1, '=': 1, '-': -1, 0: 0 }[e.key] : undefined;
+    if (zoom !== undefined) { e.preventDefault(); zoomBy(zoom); }
     if (e.ctrlKey && !e.altKey && !e.shiftKey && !busy && e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMini(); }
   });
 
@@ -773,7 +784,9 @@ function bind() {
   $('#c-card').addEventListener('input', e => setLook({ card: +e.target.value }));
   $('#c-stars').addEventListener('change', e => setLook({ stars: e.target.checked }));
   $('#c-motion').addEventListener('change', e => setLook({ motion: e.target.checked }));
-  $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme }));
+  $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme, zoom: store.data.look.zoom, contrast: store.data.look.contrast }));
+  $('#c-zoom').addEventListener('change', e => zoomTo(+e.target.value));
+  $('#c-contrast').addEventListener('change', e => setLook({ contrast: e.target.checked }));
   store.onFail = () => ask({ title: 'No se pudo guardar', yes: 'Entendido', lines: ['Tus últimos cambios siguen aquí, pero se perderán si cierras la app.', 'Exporta un respaldo en Apariencia y libera espacio en el disco.'] });
 
   $('#test-notify').addEventListener('click', async () => {
@@ -802,6 +815,7 @@ window.addEventListener('blur', away); window.addEventListener('focus', away); d
 away();
 startI18n();
 applyLook(store.data.look);
+if (store.data.look.zoom !== 100) setZoom(store.data.look.zoom);
 await load();
 renderCats();
 renderThemes();

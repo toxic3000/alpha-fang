@@ -4,6 +4,12 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.8 — Letra y contraste
+
+- Agranda la letra hasta 140 %, en Apariencia o con Ctrl y +. Ctrl y 0 vuelve a la normal.
+- Más contraste aclara los textos grises y los bordes.
+- El menú de la izquierda ya no se corta en ventanas bajas: se desliza.
+
 ## Versión 0.8.7 — Favoritos
 
 - Marca con ★ lo que más te interesa. Puedes filtrarlos en el Arsenal y salen al abrir el buscador rápido.

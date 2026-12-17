@@ -242,3 +242,10 @@ pub async fn set_mini(app: AppHandle, on: bool) -> Result<(), String> {
     save();
     Ok(())
 }
+
+/// Tamaño de la letra y de todo lo que se ve (1.0 es el normal).
+#[tauri::command]
+pub fn set_zoom(app: AppHandle, to: f64) -> Result<(), String> {
+    let w = main_window(&app).ok_or("sin ventana")?;
+    w.set_zoom(to.clamp(0.8, 1.6)).map_err(|e| e.to_string())
+}

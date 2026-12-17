@@ -43,6 +43,11 @@ export function applyLook(look) {
   const accent2 = look.accent2 || t.accent2;
   const s = document.documentElement.style;
   for (const k of ['bg', 'bg2', 'surface', 'surface2', 'border', 'text', 'muted']) s.setProperty('--' + k, t[k]);
+  if (look.contrast) {   // los grises y los bordes se acercan al color del texto
+    s.setProperty('--muted', `color-mix(in oklab, ${t.muted} 35%, ${t.text})`);
+    s.setProperty('--border', `color-mix(in oklab, ${t.border} 55%, ${t.text})`);
+  }
+  document.documentElement.classList.toggle('contrast', !!look.contrast);
   s.setProperty('--accent', accent);
   s.setProperty('--accent2', accent2);
   s.setProperty('--on-accent', onColor(accent));
