@@ -10,6 +10,8 @@ import { TESTS, nextTest } from './trial-core.js';
 import { lastAlarm, anyAlarm } from './alarms.js';
 import { askHtml } from './session.js';
 import { current } from './session.js';
+import { game } from './game.js';
+import { reader } from './relics-rewards.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -118,6 +120,8 @@ export function todayTips(catalog) {
   if (left.length) tips.splice(ready.length ? 1 : 0, 0, { ico: '☑', jump: 'routine',
     title: day.length ? (day.length === 1 ? 'Te falta 1 cosa de hoy' : `Te faltan ${day.length} cosas de hoy`) : week.length === 1 ? 'Te falta 1 cosa de la semana' : `Te faltan ${week.length} cosas de la semana`,
     sub: left.slice(0, 3).map(t => `<span ${t.own ? 'data-no-tr' : ''}>${esc(t.n)}</span>`).join(' · ') + (left.length > 3 ? ' …' : ''), html: true });
+  // Estás jugando con el lector apagado: es lo que hace que se marque solo lo que te sale.
+  if (game.open && !reader.on && !tr.hide) tips.unshift({ ico: '▶', jump: 'trial', hot: true, title: 'Warframe está abierto', sub: 'Enciende el lector y lo que te salga se marca solo.' });
   // La sesión en marcha va antes que todo.
   if (current()?.start) tips.unshift({ ico: '▶', jump: 'session', hot: true, title: 'Tienes una sesión en marcha', sub: 'Toca para ver tu plan.' });
   return tips;

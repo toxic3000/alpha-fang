@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.9.9 — Sabe cuándo juegas
+
+- Si abres Warframe con el lector apagado, Inicio te lo recuerda.
+
 ## Versión 0.9.8 — Si algo no sale
 
 - Respuestas a lo que suele fallar: avisos que no llegan, captura negra, nombres que no reconoce y dónde están tus datos.

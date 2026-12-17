@@ -1,5 +1,6 @@
 import './errors.js';
 import './images.js';
+import { watchGame } from './game.js';
 import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
 import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
@@ -849,6 +850,7 @@ function renderNet() {
 }
 const worldViews = () => { renderNet();
   renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home' && homeTab !== 'progress') paintHome(); };
+watchGame(() => { if (ui.view === 'home') paintHome(); });
 loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 // Sin conexión se reintenta cada minuto, y de inmediato cuando Windows dice que volvió.
