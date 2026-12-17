@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.3 — Deshacer
+
+- Ctrl+Z deshace lo último que marcaste: objetos, piezas, reliquias o tu Rutina. Recuerda 50 pasos mientras la app esté abierta.
+- El aviso de abajo trae un botón para deshacer en el momento.
+
 ## Versión 0.8.2 — Respaldos sin sorpresas
 
 - Antes de restaurar o importar ves de qué fecha es y cuánto trae, junto a lo que tienes ahora. Siempre se guarda antes una copia.

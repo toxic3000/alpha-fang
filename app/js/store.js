@@ -1,6 +1,7 @@
 // Guardado local. Todo vive en esta PC; nada se envía a ningún servidor.
 import { DEFAULT_LOOK } from './themes.js';
 import { tidy, parseBackup } from './data-core.js';
+import { createUndo } from './undo-core.js';
 
 import { noteGains } from './progress-core.js';
 
@@ -26,15 +27,19 @@ function aside(text) { try { localStorage.setItem('alphafang.broken', text); } c
 export const store = {
   data: read(),
   problem,   // qué pasó al leer tus datos: null, {kind: 'missing'} o {kind: 'broken', lost}
+  undo: createUndo(() => store.data),
   /** Guarda. Si no se puede (disco lleno), avisa una vez y lo sigue intentando con cada cambio. */
   save() {
     try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.failed = false; }
     catch { if (!this.failed) { this.failed = true; this.onFail?.(); } }
   },
+  /** Vuelve un paso atrás. Devuelve lo que se deshizo, o null. */
+  undoLast() { const g = this.undo.undo(); if (g) this.save(); return g; },
   get(u) { return this.data.items[u] || { st: 'none', parts: {} }; },
   status(u) { return this.get(u).st || 'none'; },
   patch(u, change) {
     const cur = { ...this.get(u), ...change };
+    this.undo.note('items', u); this.undo.note('gains');
     this.data.gains = noteGains(this.data.gains || [], u, this.get(u), cur, Date.now());   // lo que vas consiguiendo
     if (cur.st === 'none' && !Object.keys(cur.parts || {}).length) delete this.data.items[u];
     else this.data.items[u] = cur;
@@ -47,11 +52,13 @@ export const store = {
       const cur = this.data.items[u];
       if ((cur?.st || 'none') === st) continue;
       prev[u] = cur || null;
+      this.undo.note('items', u);
       const next = { ...(cur || { parts: {} }), st };
       delete next.start; delete next.end;
       if (st === 'none' && !Object.keys(next.parts || {}).length) delete this.data.items[u]; else this.data.items[u] = next;
     }
     const n = Object.keys(prev).length;
+    if (n) this.undo.note('lastBulk');
     if (n) { this.data.lastBulk = { t: Date.now(), st, prev }; this.save(); }
     return n;
   },
@@ -62,15 +69,17 @@ export const store = {
     let n = 0;
     for (const [u, old] of Object.entries(b.prev)) {
       if (this.status(u) !== b.st) continue;   // lo cambiaste después a mano: se respeta
+      this.undo.note('items', u);
       if (old) this.data.items[u] = old; else delete this.data.items[u];
       n++;
     }
+    this.undo.note('lastBulk');
     delete this.data.lastBulk; this.save();
     return n;
   },
   // Rutina: done[id] = {until: ms en que se borra sola, n: cuántas van}
   routine() { const r = this.data.routine || {}; return { done: {}, hidden: [], shown: [], mine: [], ...r }; },
-  setRoutine(change) { this.data.routine = { ...this.routine(), ...change }; this.save(); },
+  setRoutine(change) { this.undo.note('routine'); this.data.routine = { ...this.routine(), ...change }; this.save(); },
   setRoutineDone(id, n, until) {
     const now = Date.now(), done = Object.fromEntries(Object.entries(this.routine().done).filter(([, d]) => d.until > now));
     if (n > 0) done[id] = { until, n }; else delete done[id];
@@ -78,7 +87,7 @@ export const store = {
   },
   // Qué sigue: hidden = lo que no te interesa, quests = aventuras hechas (por su nombre en inglés)
   next() { return { hidden: [], quests: [], ...this.data.next }; },
-  setNext(change) { this.data.next = { ...this.next(), ...change }; this.save(); },
+  setNext(change) { this.undo.note('next'); this.data.next = { ...this.next(), ...change }; this.save(); },
   // Prueba en el juego: tests[id] = {r: 'ok'|'bad', t, note}
   trial() { return { tests: {}, ...this.data.trial }; },
   setTrial(change) { this.data.trial = { ...this.trial(), ...change }; this.save(); },
@@ -93,14 +102,15 @@ export const store = {
   },
   relicCount(name) { return this.data.relics?.[name] || 0; },
   setRelic(name, n) {
+    this.undo.note('relics', name);
     this.data.relics = { ...(this.data.relics || {}) };
     if (n > 0) this.data.relics[name] = n; else delete this.data.relics[name];
     this.save();
   },
   setting(k) { return this.data.settings?.[k]; },
   setSetting(k, v) { this.data.settings = { ...(this.data.settings || {}), [k]: v }; this.save(); },
-  addHistory(entry) { this.data.history = [entry, ...(this.data.history || [])].slice(0, 300); this.save(); },
-  removeHistory(t) { this.data.history = (this.data.history || []).filter(h => h.t !== t); this.save(); },
+  addHistory(entry) { this.undo.note('history'); this.data.history = [entry, ...(this.data.history || [])].slice(0, 300); this.save(); },
+  removeHistory(t) { this.undo.note('history'); this.data.history = (this.data.history || []).filter(h => h.t !== t); this.save(); },
   setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
   export() {
     return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
@@ -109,6 +119,7 @@ export const store = {
     const { data } = tidy(parseBackup(text));
     delete data.lastBulk;
     this.data = { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
+    this.undo.clear();
     this.save();
   },
 };

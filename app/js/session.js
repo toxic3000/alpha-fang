@@ -70,6 +70,7 @@ export function newPlan(min) {
 export function toggleItem(id, on) {
   const s = current(), x = s?.items.find(y => y.id === id);
   if (!x) return;
+  store.undo.note('session');
   save({ ok: on ? [...new Set([...s.ok, id])] : s.ok.filter(y => y !== id) });
   if (x.rt) setTask(id, on);
 }

@@ -53,9 +53,21 @@ function fmtDuration(sec) {
 }
 const fmtNum = n => n.toLocaleString(locale());
 let toastTimer;
-function toast(msg) {
+function toast(msg, noUndo) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  // Si acabas de marcar algo, el aviso trae un botón para deshacerlo.
+  const can = !noUndo && Date.now() - (store.undo.last()?.t || 0) < 400;
+  t.classList.toggle('act', can);
+  if (can) { const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Deshacer'; b.onclick = doUndo; t.append(b); }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show', 'act'), can ? 5000 : 2200);
+}
+function doUndo() {
+  const g = store.undoLast();
+  if (!g) return toast('No hay nada que deshacer');
+  const has = box => g.ops.filter(o => o.box === box).map(o => o.key), names = [...new Set(has('items').map(u => byId.get(u)?.n).filter(Boolean))];
+  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : 'lo último');
+  refresh(); renderRoutineBadge(); renderMulti(); renderMini();
+  toast(`Deshecho: ${what}`, true);
 }
 
 /* ---------- carga ---------- */
@@ -710,6 +722,7 @@ function bind() {
     if (e.key === '?' && !typing && !busy) { e.preventDefault(); $('#keys').showModal(); }
     const n = e.ctrlKey && !e.altKey && !e.shiftKey && !busy ? '123456789'.indexOf(e.key) : -1;
     if (n >= 0 && e.key.length === 1) { e.preventDefault(); toggleMini(false); document.querySelectorAll('.nav-btn')[n]?.click(); }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && !busy && !typing && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
     if (e.ctrlKey && !e.altKey && !e.shiftKey && !busy && e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMini(); }
   });
 
