@@ -1165,4 +1165,12 @@ export const EN = {
   "Usar este perfil": "Use this profile",
   "Eso no es tu perfil. Copia toda la página que se abre con «Abrir mi perfil».": "That is not your profile. Copy the whole page that opens with “Open my profile”.",
   "1 cosa con experiencia": "1 item with experience",
+  "Conecta tu cuenta de Warframe": "Connect your Warframe account",
+  "Así se marca solo lo que ya subiste de nivel y ves tu rango real. Sin tu contraseña.": "Then what you already leveled up is marked by itself and you see your real rank. Without your password.",
+  "Subiste 1 cosa de nivel y no está marcada": "You leveled up 1 item that is not marked",
+  "Subiste {1} cosas de nivel y no están marcadas": "You leveled up {1} items that are not marked",
+  "Márcalas con un toque en Mi cuenta.": "Mark them with one tap in My account.",
+  "Actualiza tu perfil": "Update your profile",
+  "Lo trajiste hace {1} días.": "You loaded it {1} days ago.",
+  "Márcala con un toque en Mi cuenta.": "Mark it with one tap in My account.",
 };

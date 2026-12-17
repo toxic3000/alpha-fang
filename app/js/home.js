@@ -13,6 +13,8 @@ import { current } from './session.js';
 import { game } from './game.js';
 import { reader } from './relics-rewards.js';
 import { locale } from './i18n.js';
+import { account } from './account.js';
+import { waitLeft } from './account-core.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,6 +48,16 @@ export function todayTips(catalog) {
   if (ready.length) tips.push({ ico: '⧗', jump: 'foundry', hot: true,
     title: ready.length === 1 ? `Reclama ${ready[0].n} en la fundición` : `Reclama ${ready.length} cosas en la fundición`,
     sub: ready.slice(0, 3).map(i => i.n).join(' · ') });
+
+  // Tu cuenta de Warframe: sin conectar, con cosas sin marcar o con el perfil viejo.
+  const acc = account();
+  if (!acc) tips.push({ ico: '◉', jump: 'account', hot: catalog.items.filter(i => store.status(i.u) === 'owned').length < 10,
+    title: 'Conecta tu cuenta de Warframe', sub: 'Así se marca solo lo que ya subiste de nivel y ves tu rango real. Sin tu contraseña.' });
+  else if (acc.at) {
+    const loose = catalog.items.filter(i => acc.xp?.[i.u] && ['none', 'want'].includes(store.status(i.u))).length, days = Math.floor((now - acc.at) / 864e5);
+    if (loose) tips.push({ ico: '◉', jump: 'account', hot: true, title: loose === 1 ? 'Subiste 1 cosa de nivel y no está marcada' : `Subiste ${loose} cosas de nivel y no están marcadas`, sub: loose === 1 ? 'Márcala con un toque en Mi cuenta.' : 'Márcalas con un toque en Mi cuenta.' });
+    else if (days >= 7 && !waitLeft(acc, now)) tips.push({ ico: '◉', jump: 'account', title: 'Actualiza tu perfil', sub: `Lo trajiste hace ${days} días.` });
+  }
 
   const need = neededParts();
   const goals = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
