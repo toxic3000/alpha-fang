@@ -1,6 +1,6 @@
 [package]
 name = "alpha-fang"
-version = "0.4.0"
+version = "0.4.1"
 description = "Seguimiento de tu colección de Warframe"
 license = "MIT"
 edition = "2021"
@@ -18,7 +18,7 @@ ureq = "2"
 # Captura de la ventana de Warframe y OCR de Windows (ya vienen con Windows 10/11).
 windows = { version = "0.62", features = [
   "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_WinRT",
-  "Foundation", "Foundation_Collections", "Graphics_Imaging", "Media_Ocr", "Storage", "Storage_Streams",
+  "Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage", "Storage_Streams",
 ] }
 
 [profile.release]

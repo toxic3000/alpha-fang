@@ -4,7 +4,7 @@ import { DEFAULT_LOOK } from './themes.js';
 const KEY = 'alphafang.v1';
 
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
-const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {}, next: {} });
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {}, next: {}, trial: {} });
 
 function read() {
   try {
@@ -64,6 +64,9 @@ export const store = {
   // Qué sigue: hidden = lo que no te interesa, quests = aventuras hechas (por su nombre en inglés)
   next() { return { hidden: [], quests: [], ...this.data.next }; },
   setNext(change) { this.data.next = { ...this.next(), ...change }; this.save(); },
+  // Prueba en el juego: tests[id] = {r: 'ok'|'bad', t, note}
+  trial() { return { tests: {}, ...this.data.trial }; },
+  setTrial(change) { this.data.trial = { ...this.trial(), ...change }; this.save(); },
   togglePart(u, part) {
     const cur = this.get(u);
     const parts = { ...cur.parts };
@@ -87,7 +90,7 @@ export const store = {
   import(text) {
     const raw = JSON.parse(text);
     if (raw.version !== 1 || typeof raw.items !== 'object') throw new Error('El archivo no es un respaldo de Alpha Fang.');
-    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
+    this.data = { version: 1, items: raw.items, relics: raw.relics || {}, settings: raw.settings || {}, history: raw.history || [], builds: raw.builds || [], spare: raw.spare || [], watch: raw.watch || [], prices: raw.prices || {}, routine: raw.routine || {}, next: raw.next || {}, trial: raw.trial || {}, look: { ...DEFAULT_LOOK, ...raw.look } };
     this.save();
   },
 };

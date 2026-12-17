@@ -23,6 +23,7 @@ async function index() {
   return (ix = nameIndex([...byId.values()], spanish));
 }
 
+
 function add({ sure, doubt }) {
   let fresh = 0;
   const put = (u, isSure) => {

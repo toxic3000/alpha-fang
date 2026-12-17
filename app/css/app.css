@@ -558,3 +558,17 @@ dialog.collect footer { position: sticky; bottom: -20px; gap: 8px; padding: 12px
 .rt-row.here { border-color: var(--accent); }
 .rt-row > .tag { margin-right: 12px; }
 .nx-here { margin-right: 10px; flex: none; opacity: .6; }
+
+/* Prueba en el juego */
+.tl-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+.tl-tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
+.tl-test { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.tl-test.ok { border-color: color-mix(in oklab, var(--accent2) 45%, transparent); }
+.tl-test.bad { border-color: #ff6b7d88; }
+.tl-test header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tl-test h3 { margin: 0; font-size: 15px; }
+.tl-test ol { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+.tl-test li + li { margin-top: 4px; }
+.tl-test p { margin: 0; }
+.tag.bad { background: #ff6b7d22; color: #ff8c9a; border: 1px solid #ff6b7d66; }
+:root.light .tag.bad { color: #a3182c; }

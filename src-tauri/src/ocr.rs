@@ -12,8 +12,8 @@ use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetAncestor, GetClien
 /// Una línea leída: texto y su caja, en fracciones de la ventana (0..1).
 pub type Line = (String, f32, f32, f32, f32);
 
-/// Píxeles BGRA de la parte de la ventana de Warframe donde salen los nombres de las recompensas.
-fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
+/// La ventana de Warframe, si se ve completa: dónde empieza en la pantalla y cuánto mide.
+fn find_warframe() -> Result<(POINT, i32, i32), String> {
     unsafe {
         let hwnd = FindWindowW(None, w!("Warframe")).map_err(|_| "Warframe no está abierto".to_string())?;
         if IsIconic(hwnd).as_bool() { return Err("Warframe está minimizado".into()); }
@@ -36,6 +36,14 @@ fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
             other += 1;
         } }
         if other > n * n / 8 { return Err("Otra ventana tapa a Warframe".into()); }
+        Ok((tl, w, h))
+    }
+}
+
+/// Píxeles BGRA de la ventana de Warframe.
+fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
+    let (tl, w, h) = find_warframe()?;
+    unsafe {
         let screen = GetDC(None);
         let mem = CreateCompatibleDC(Some(screen));
         let bmp = CreateCompatibleBitmap(screen, w, h);
@@ -56,6 +64,7 @@ fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
         Ok((w, h, buf))
     }
 }
+
 
 fn bitmap_from_bgra(w: i32, h: i32, buf: &[u8]) -> windows::core::Result<SoftwareBitmap> {
     let writer = DataWriter::new()?;

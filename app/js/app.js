@@ -16,6 +16,7 @@ import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
+import { renderTrial, bindTrial } from './trial.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -253,6 +254,7 @@ function refresh() {
   if (ui.view === 'home') renderHome($('#home'), catalog);
   if (ui.view === 'routine') renderRoutine($('#routine'));
   if (ui.view === 'next') renderNext($('#next'));
+  if (ui.view === 'trial') renderTrial($('#trial'));
   if (ui.view === 'arsenal') renderGrid();
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
@@ -463,13 +465,16 @@ function bind() {
     notify('Alpha Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
     refresh();
   };
-  const eeToggle = on => { store.setSetting('eelog', on); on ? startReader({ screen: onScreen, end: onEnd, mission: onMission, status: eeStatus }) : stopReader(); eeStatus(); };
+  const eeToggle = on => {
+    store.setSetting('eelog', on); $('#eelog-on').checked = on; on ? startReader({ screen: onScreen, end: onEnd, mission: onMission, status: eeStatus }) : stopReader(); eeStatus(); };
   $('#ocr-on').checked = ocrOn();
   $('#ocr-on').addEventListener('change', e => store.setSetting('ocr', e.target.checked));
   window.__missionTest = o => scanMission(catalog, o);   // pruebas
   $('#eelog-on').checked = !!store.setting('eelog');
   $('#eelog-on').addEventListener('change', e => eeToggle(e.target.checked));
   if (store.setting('eelog')) eeToggle(true); else eeStatus();
+  bindTrial($('#trial'), { toast, refresh, collect: openCollect, reader: eeToggle,
+  });
   // ---------- Builds ----------
   const bEl = $('#builds');
   const bRender = keep => {

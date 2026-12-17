@@ -84,6 +84,7 @@ export function todayTips(catalog) {
   const top = topNext();
   if (top) tips.push({ ico: '➤', jump: 'next', title: `Sigue con ${top.n}`, sub: top.html, html: true });
 
+
   // 5. Baro Ki'Teer.
   const baro = world.data?.voidTrader;
   if (baro && Date.parse(baro.activation) <= now && Date.parse(baro.expiry) > now) tips.push({ ico: '◐', jump: 'world',

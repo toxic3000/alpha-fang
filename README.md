@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.1 — Qué probar jugando
+
+- Nueva sección Prueba: tres cosas que solo se comprueban jugando, paso a paso y con lo que debe pasar.
+- Anota si cada una funcionó o falló.
+
 ## Versión 0.4.0 — Qué sigue, completo
 
 - Inicio muestra la mejor recomendación del momento.

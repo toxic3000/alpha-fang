@@ -23,7 +23,8 @@ export function startReader(on) {
   const rounds = createRounds();
   const act = {
     // Las 4 recompensas para elegir no son lo que te salió: se deja de buscar el fin de misión.
-    screen: a => { cancelMissionScan(); reader.lastScreen = Date.now(); on.screen(a.round); },
+    screen: a => {
+      cancelMissionScan(); reader.lastScreen = Date.now(); on.screen(a.round); },
     end: a => on.end(a.round),
     mission: () => on.mission(),
     failed: cancelMissionScan,
@@ -112,7 +113,7 @@ export function sureReward(catalog, round) {
 /** Junta lo que dice EE.log (tu reliquia) con lo que se lee en la pantalla y elige la recomendada. */
 export async function scanScreen(catalog, round, useOcr, onUpdate) {
   const own = round.own.map(o => fromLog(catalog, o.path)).filter(Boolean);
-  Object.assign(seen, { list: fill([...own]), at: Date.now(), round, read: 0, done: false, status: useOcr ? 'Leyendo tu pantalla…' : '' });
+  Object.assign(seen, { list: fill([...own]), at: Date.now(), round, read: 0, done: false, fake: false, status: useOcr ? 'Leyendo tu pantalla…' : '' });
   pickBest(); onUpdate();
   for (const wait of useOcr ? [800, 2000, 2500, 3000] : []) {   // los nombres tardan un momento en aparecer
     await new Promise(r => setTimeout(r, wait));

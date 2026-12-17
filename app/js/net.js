@@ -41,6 +41,7 @@ export async function namesOcr() {
   throw new Error('El OCR solo funciona en el programa.');
 }
 
+
 /** Aviso del sistema. */
 export async function notify(title, body) {
   title = t(title); body = t(body);
