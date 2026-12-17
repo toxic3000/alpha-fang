@@ -6,6 +6,7 @@ const $ = s => document.querySelector(s);
 export async function renderWindow() {
   const p = await winPrefs();
   $('#w-tray').checked = p.tray;
+  $('#w-auto').checked = p.auto;
 }
 /** h: {toast} */
 export function bindWindow({ toast }) {
@@ -17,6 +18,7 @@ export function bindWindow({ toast }) {
     renderWindow();
   });
   change('#w-tray', 'tray', 'Al cerrarla, sigue junto al reloj', 'Al cerrarla, se apaga');
+  change('#w-auto', 'auto', 'Se abrirá al encender la PC', 'Ya no se abre sola');
   // La primera vez que se esconde, avisa dónde quedó.
   onWindow('af-hidden', () => {
     if (store.setting('trayTold')) return;

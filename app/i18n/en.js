@@ -876,4 +876,8 @@ export const EN = {
   "Abrir Alpha Fang": "Open Alpha Fang",
   "Salir": "Quit",
   "Ventanita": "Mini window",
+  "Abrirla al encender la PC": "Open it when the PC starts",
+  "Si sigue junto al reloj, se abre ahí sin estorbar; si no, se abre minimizada.": "If it stays by the clock, it opens there out of the way; otherwise it opens minimized.",
+  "Se abrirá al encender la PC": "It will open when the PC starts",
+  "Ya no se abre sola": "It no longer opens by itself",
 };

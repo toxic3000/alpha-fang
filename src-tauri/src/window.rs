@@ -53,6 +53,10 @@ pub fn start(app: &AppHandle) {
     if let Some(r) = saved_rect(&w, "normal") { place(&w, r); }
     listen(app.clone());
     if get("tray") == json!(true) { show_tray(app); }
+    if background() {   // la abrió Windows: junto al reloj, o minimizada
+        if get("tray") != json!(true) { let _ = w.minimize(); let _ = w.show(); }   // show: para que salga en la barra de tareas
+        return;
+    }
     if get("max") == json!(true) { let _ = w.maximize(); }
     let _ = w.show();
 }
@@ -87,6 +91,7 @@ pub fn only_one() -> bool {
         use windows::{core::HSTRING, Win32::{Foundation::{GetLastError, ERROR_ALREADY_EXISTS}, System::Threading::{CreateEventW, SetEvent}, UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY}}};
         let Ok(h) = CreateEventW(None, false, false, &HSTRING::from(format!("Local\\AlphaFang-mostrar{}", suffix()))) else { return true };
         if GetLastError() == ERROR_ALREADY_EXISTS {
+            if background() { return false; }
             let _ = AllowSetForegroundWindow(ASFW_ANY);
             let _ = SetEvent(h);
             return false;
@@ -150,6 +155,7 @@ pub fn tray_labels(app: AppHandle, labels: Vec<String>) {
 pub fn win_prefs() -> Value {
     json!({
         "tray": get("tray") == json!(true),
+        "auto": autostart(),
     })
 }
 #[tauri::command]
@@ -159,8 +165,37 @@ pub fn set_win_pref(app: AppHandle, key: String, on: bool) -> Result<(), String>
             put("tray", json!(on));
             if on { show_tray(&app); } else { let _ = app.remove_tray_by_id("af"); }
         }
+        "auto" => return set_autostart(on),
         _ => return Err("ajuste desconocido".into()),
     }
     save();
     Ok(())
 }
+
+// ---------- Arrancar con Windows (solo si la persona lo enciende) ----------
+/// ¿La abrió Windows al iniciar sesión?
+fn background() -> bool { std::env::args().any(|a| a == "--segundo-plano") }
+#[cfg(windows)]
+const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+#[cfg(windows)]
+fn autostart() -> bool {
+    use windows::{core::HSTRING, Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ}};
+    unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN), &HSTRING::from(format!("Alpha Fang{}", suffix())), RRF_RT_REG_SZ, None, None, None).is_ok() }
+}
+#[cfg(windows)]
+fn set_autostart(on: bool) -> Result<(), String> {
+    use windows::{core::HSTRING, Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ}};
+    let (key, name) = (HSTRING::from(RUN), HSTRING::from(format!("Alpha Fang{}", suffix())));
+    let r = if on {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let cmd: Vec<u16> = format!("\"{}\" --segundo-plano", exe.display()).encode_utf16().chain([0]).collect();
+        unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, &key, &name, REG_SZ.0, Some(cmd.as_ptr() as *const _), (cmd.len() * 2) as u32) }
+    } else if autostart() {
+        unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name) }
+    } else { return Ok(()) };
+    r.ok().map_err(|e| e.message())
+}
+#[cfg(not(windows))]
+fn autostart() -> bool { false }
+#[cfg(not(windows))]
+fn set_autostart(_on: bool) -> Result<(), String> { Err("solo en Windows".into()) }

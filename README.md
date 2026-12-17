@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.6.6 — Arrancar con Windows
+
+- Puedes hacer que se abra sola al encender la PC, sin estorbar. Viene apagado.
+- Al desinstalar, también se quita del inicio de Windows.
+
 ## Versión 0.6.5 — Junto al reloj
 
 - Puedes hacer que Alpha Fang siga junto al reloj al cerrarla, para no perder tus avisos. Se enciende en Apariencia, sección Ventana.
