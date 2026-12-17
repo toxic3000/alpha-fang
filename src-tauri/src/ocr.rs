@@ -61,10 +61,15 @@ fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
         let _ = DeleteDC(mem);
         ReleaseDC(None, screen);
         ok.map_err(|e| e.to_string())?;
+        if is_black(&buf) { return Err("La captura salió negra. Pon Warframe en ventana sin bordes".into()); }
         Ok((w, h, buf))
     }
 }
 
+/// En pantalla completa exclusiva Windows puede entregar la captura toda negra.
+fn is_black(bgra: &[u8]) -> bool {
+    bgra.chunks_exact(4).step_by(97).all(|p| p[0] < 6 && p[1] < 6 && p[2] < 6)
+}
 /// Para la revisión previa: (qué impide leer el juego o "", tamaño de la ventana, idioma del OCR o "").
 pub fn check(look: bool) -> (String, String, String) {
     unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
@@ -129,6 +134,12 @@ fn read(split: bool) -> Result<Vec<Line>, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn negro() {
+        assert!(super::is_black(&vec![0u8; 4 * 1000]));
+        assert!(super::is_black(&[2, 3, 1, 255].repeat(1000)));
+        assert!(!super::is_black(&[40, 30, 20, 255].repeat(1000)));
+    }
     /// Imprime lo que se lee de ALPHAFANG_OCR_IMAGE (sin esa variable no hace nada).
     #[test]
     fn imagen() {

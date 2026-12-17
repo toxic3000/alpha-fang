@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.4.4 — Te dice por qué no pudo leer
+
+- Si no se puede leer la pantalla, dice la causa: el juego está minimizado, lo tapa otra ventana o la captura sale negra por la pantalla completa exclusiva.
+- En el fin de misión te avisa una sola vez por cada causa.
+
 ## Versión 0.4.3 — Diario del lector
 
 - Guarda en tu PC lo que el lector vio y lo que hizo: misiones, fisuras, lecturas y piezas marcadas.

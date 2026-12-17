@@ -136,7 +136,7 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
     if (seen.read >= (round.ids.size || 4)) break;
   }
   if (seen.round !== round) return;
-  if (useOcr && !seen.read && seen.status === 'Leyendo tu pantalla…') seen.status = 'No pude leer los nombres. Marca la tuya abajo.';
+  if (useOcr && !seen.read) seen.status = ms ? 'Leí la pantalla, pero no reconocí los nombres. Marca la tuya abajo.' : err ? `No pude leer la pantalla: ${err.replace(/\.$/, '')}. Marca la tuya abajo.` : 'No pude leer los nombres. Marca la tuya abajo.';
   const hits = seen.list.slice(0, seen.read).map(s => s.p?.fn || s.n);
   if (useOcr && (ms || err)) diary.add('relic', ms ? { hits } : { err });
   onUpdate();
@@ -244,7 +244,7 @@ export function rewardNotify() {
 // EE.log avisa cuando se dan las recompensas, pero no dice cuáles. La pantalla dura entre 10 y 17 segundos
 // (medido en registros reales), así que se lee enseguida y cada 2,5 s. En misiones largas el aviso sale
 // varias veces: cada uno vuelve a empezar la lectura.
-export const mission = { run: 0 };
+export const mission = { run: 0, err: '' };   // err: por qué no se pudo leer la última
 export function cancelMissionScan() { mission.run++; }
 
 function missingParts(catalog) {
@@ -259,6 +259,7 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
   const found = new Map();
   let left = tries;
   let err = '', ms = 0, last = [];
+  mission.err = '';
   for (let k = 0; k < left; k++) {
     await new Promise(r => setTimeout(r, k ? every : first));
     if (run !== mission.run) return [];
@@ -276,5 +277,6 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
   }
   const hits = [...found.values()].map(h => h.p.fn);
   if (ms || err) diary.add('fin', ms ? { hits } : { err });
+  if (!ms) mission.err = err;
   return [...found.values()];
 }

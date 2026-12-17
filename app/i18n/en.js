@@ -740,4 +740,9 @@ export const EN = {
   "Carga rápida no pudo leer: {1}": "Quick load could not read: {1}",
   "Carga rápida encontró {1} nombres": "Quick load found {1} names",
   "Carga rápida leyó la pantalla, pero no encontró nombres": "Quick load read the screen, but found no names",
+  "El OCR solo funciona en el programa": "OCR only works in the desktop app",
+  "No pude leer el fin de misión": "I could not read the end of mission",
+  "Leí la pantalla, pero no reconocí los nombres. Marca la tuya abajo.": "I read the screen, but did not recognize the names. Mark yours below.",
+  "No pude leer la pantalla: {1}. Marca la tuya abajo.": "I could not read the screen: {1}. Mark yours below.",
+  "La captura salió negra. Pon Warframe en ventana sin bordes": "The capture came out black. Set Warframe to borderless window",
 };

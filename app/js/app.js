@@ -10,7 +10,7 @@ import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
 import { resetOcrIndex } from './ocr-match.js';
-import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex } from './relics-rewards.js';
+import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
@@ -456,10 +456,13 @@ function bind() {
     refresh();
   };
   // Fin de misión: si en la pantalla de recompensas sale una pieza que te falta, se marca sola.
+  const told = new Set();
   const onMission = async () => {
     if (!ocrOn()) return;
     reader.lastMission = Date.now(); eeStatus();
     const hits = await scanMission(catalog);
+    // Si no se pudo leer la pantalla, se dice por qué, una sola vez por causa.
+    if (mission.err && !told.has(mission.err)) { told.add(mission.err); notify('No pude leer el fin de misión', mission.err); }
     if (!hits.length) return;
     const names = hits.map(h => recordReward(catalog, h.i.u, h.p.u)).filter(Boolean);
     const list = names.join(', ');
