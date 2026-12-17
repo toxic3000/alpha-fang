@@ -5,6 +5,7 @@ import { CYCLE_NAMES } from './alarms-core.js';
 import { fissuresNow } from './alarms.js';
 import { lastAlarm } from './alarms.js';
 import { pending } from './routine.js';
+import { current, isOk, endsAt } from './session.js';
 import { setMini, winPrefs, setWinPref } from './net.js';
 
 const $ = s => document.querySelector(s);
@@ -17,6 +18,11 @@ export const isMini = () => document.documentElement.classList.contains('mini');
 const timer = end => `<span class="timer" data-end="${end}"></span>`;
 const box = (title, body) => `<section class="mn-box"><h2>${title}</h2>${body}</section>`;
 const BLOCKS = {
+  plan: ['Tu plan', () => {
+    const s = current(), over = s?.start && Date.now() >= endsAt(s);
+    return s && (s.start ? `<div class="mn-row"><span>${over ? 'Se acabó tu tiempo' : 'Te quedan'}</span>${over ? '' : timer(endsAt(s))}</div>` : '')
+      + s.items.map(x => `<label class="mn-row mn-do ${isOk(x) ? 'done' : ''}"><input type="checkbox" data-mn-plan="${esc(x.id)}" ${isOk(x) ? 'checked' : ''}> <span ${x.own ? 'data-no-tr' : ''}>${esc(x.t)}</span></label>`).join('');
+  }],
   alarm: ['Último aviso', () => { const a = lastAlarm(); return a && `<p><b>${esc(a.title)}</b><br><small>${esc(a.body)}</small></p>`; }],
   cycles: ['Ciclos', () => {
     freshCycles();
@@ -67,6 +73,7 @@ export function bindMini(h) {
   });
   $('#mini').addEventListener('change', e => {
     const d = e.target.dataset;
+    if (d.mnPlan) { hooks.plan(d.mnPlan, e.target.checked); renderMini(); }
     if (d.mnDo) { hooks.done(d.mnDo); renderMini(); }
     if (d.mnShow) {
       const off = store.setting('miniOff') || [];

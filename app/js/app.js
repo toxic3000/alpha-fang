@@ -23,6 +23,7 @@ import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { bindWindow } from './window.js';
 import { indexMini, bindMini, toggleMini, isMini, renderMini } from './mini.js';
 import { indexSession, bindSession, renderSession } from './session.js';
+import { toggleItem, newPlan } from './session.js';
 import { indexProgress, bindProgress, renderProgress, track } from './progress.js';
 import { pauseAlarms, alarmsPaused } from './alarms.js';
 import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
@@ -650,11 +651,12 @@ function bind() {
       alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
       { t: 'Actualizar el mundo en vivo', run: async () => { await loadWorld(); worldViews(); toast('Mundo actualizado'); } },
       isMini() ? { t: 'Volver a la ventana completa', run: () => toggleMini(false) } : { t: 'Cambiar a la ventanita', run: () => toggleMini(true) },
+      { t: 'Armar un plan de 30 minutos', hay: 'sesion session', run: async () => { await toggleMini(false); newPlan(30); showHome('session'); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
     ].map(a => ({ act: true, ico: '➤', ...a })),
   });
   bindWindow({ toast });
-  bindMini({ tick, refresh, done: id => { markDone(id); renderRoutineBadge(); } });
+  bindMini({ tick, refresh, done: id => { markDone(id); renderRoutineBadge(); }, plan: (id, on) => { toggleItem(id, on); renderRoutineBadge(); } });
   $('#world-refresh').addEventListener('click', async () => { await loadWorld(); renderWorld($('#world')); toast('Mundo actualizado'); });
   $('#world').addEventListener('click', e => {
     const b = e.target.closest('[data-fis]'); if (b) { world.filter = b.dataset.fis; renderWorld($('#world')); }

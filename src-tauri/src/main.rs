@@ -22,7 +22,7 @@ async fn wfm_get(path: String) -> Result<String, String> {
         ureq::get(&format!("https://api.warframe.market/{path}"))
             .set("Accept", "application/json")
             .set("Platform", "pc")
-            .set("User-Agent", "AlphaFang/0.7.8")
+            .set("User-Agent", "AlphaFang/0.7.9")
             .timeout(std::time::Duration::from_secs(12))
             .call()
             .map_err(|e| e.to_string())?
@@ -100,7 +100,7 @@ async fn world_get() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
         ureq::get("https://api.warframestat.us/pc/?language=en")
             .set("Accept", "application/json")
-            .set("User-Agent", "AlphaFang/0.7.8")
+            .set("User-Agent", "AlphaFang/0.7.9")
             .timeout(std::time::Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?

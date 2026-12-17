@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.7.9 — El plan en la ventanita
+
+- La ventanita muestra tu plan y el tiempo que te queda, y puedes palomear desde ahí.
+- Con Ctrl+K armas un plan de 30 minutos de una vez.
+
 ## Versión 0.7.8 — Tu ritmo
 
 - Cuántos puntos haces por semana y en cuánto tiempo llegas al siguiente rango.
