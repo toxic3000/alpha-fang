@@ -4,6 +4,10 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.8.5 — Abre lista
+
+- Al abrir ya están los ciclos, las fisuras y qué hacer hoy, con lo último guardado, sin esperar a internet. Lo nuevo entra solo en cuanto llega.
+
 ## Versión 0.8.4 — Sin internet
 
 - Si se va el internet, sigues viendo el mundo con lo último guardado, y te dice de hace cuánto es.

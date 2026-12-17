@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
 import { world, loadWorld, renderWorld } from './world.js';
 import { offline } from './world.js';
+import { useSaved } from './world.js';
 import { span } from './plan-core.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
 import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
@@ -799,6 +800,7 @@ renderThemes();
 bind();
 // Antes de guardar nada: ¿tus datos están bien? Si no, se ofrece el último respaldo.
 if (await offerRecovery()) { location.reload(); await new Promise(() => {}); }
+await useSaved();   // abre con lo último del mundo en vivo mientras llega lo nuevo
 refresh();
 setInterval(tick, 1000);
 // Respaldo automático: al rato de abrir y luego cada 30 min (solo si algo cambió).
