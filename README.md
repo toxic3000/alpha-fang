@@ -4,6 +4,11 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 > Proyecto de fans. No está afiliado ni respaldado por Digital Extremes. Warframe y sus nombres e imágenes son marca y propiedad de Digital Extremes Ltd.
 
+## Versión 0.5.0 — Lista para probar jugando
+
+- Inicio te recuerda qué prueba sigue, y puedes quitar el recordatorio.
+- Revisión completa en español e inglés.
+
 ## Versión 0.4.9 — Leer la pantalla ahora
 
 - Un botón para probar la lectura cuando quieras: te da 5 segundos para volver al juego y dice qué nombres reconoció.

@@ -13,6 +13,7 @@ export const TESTS = [
     good: 'Se abre una ventanita aquí con las recompensas de tu pantalla y una recomendada.' },
 ];
 /** La primera prueba sin resultado. */
+export const nextTest = results => TESTS.find(x => !results[x.id]) || null;
 
 const list = a => (a || []).join(', ');
 /** Un renglón del diario, en español (la pantalla y el informe lo traducen). */

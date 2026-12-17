@@ -775,4 +775,7 @@ export const EN = {
   "Lectura de prueba: {1}": "Test reading: {1}",
   "En la lectura de prueba reconocí: {1}": "In the test reading I recognized: {1}",
   "En la lectura de prueba no reconocí ningún nombre": "In the test reading I did not recognize any name",
+  "Recordármelo en Inicio": "Remind me on Home",
+  "Prueba en el juego: {1} de {2}": "In-game test: {1} of {2}",
+  "Sigue: {1}": "Next: {1}",
 };

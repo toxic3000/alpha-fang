@@ -34,3 +34,8 @@ test('el informe trae resultados, nota, diario y texto leído', () => {
   for (const x of ['0.4.7', '✕ Lector: Apagado', 'Falló — marcó otra', 'Sin probar', 'Terminó una misión', '  RHINO CHASIS']) assert.ok(s.includes(x), x);
   assert.ok(core.report({ version: '1' }).includes('Vacío'));
 });
+
+test('la siguiente prueba es la primera sin resultado', () => {
+  assert.equal(core.nextTest({ collect: { r: 'ok' } }).id, 'mission');
+  assert.equal(core.nextTest({ collect: {}, mission: {}, relic: {} }), null);
+});

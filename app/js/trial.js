@@ -116,6 +116,7 @@ export function renderTrial(into) {
     <div class="tl-tests">${TESTS.map(testHtml).join('')}</div>
     ${reportHtml()}
     ${diaryHtml()}
+    <label class="field check tl-home"><input type="checkbox" data-thome ${store.trial().hide ? '' : 'checked'}> Recordármelo en Inicio</label>
   `;
 }
 
@@ -148,6 +149,7 @@ export function bindTrial(root, h) {
   root.addEventListener('change', e => {
     const id = e.target.dataset.tnote;
     if (id) setResult(id, { note: e.target.value.trim().slice(0, 500) });
+    if ('thome' in e.target.dataset) store.setTrial({ hide: !e.target.checked });
   });
   root.addEventListener('toggle', e => {
     const t = e.target.dataset?.tt;

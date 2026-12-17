@@ -6,6 +6,7 @@ import { shoppingList, whereText } from './shopping.js';
 import { priceHistory } from './market.js';
 import { pending } from './routine.js';
 import { topNext } from './next.js';
+import { TESTS, nextTest } from './trial-core.js';
 import { locale } from './i18n.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -84,6 +85,9 @@ export function todayTips(catalog) {
   const top = topNext();
   if (top) tips.push({ ico: '➤', jump: 'next', title: `Sigue con ${top.n}`, sub: top.html, html: true });
 
+  // La prueba en el juego, mientras falte algo y no la hayas quitado.
+  const tr = store.trial(), test = nextTest(tr.tests);
+  if (test && !tr.hide) tips.push({ ico: '✓', jump: 'trial', title: `Prueba en el juego: ${TESTS.filter(x => tr.tests[x.id]).length} de ${TESTS.length}`, sub: `Sigue: ${test.n}` });
 
   // 5. Baro Ki'Teer.
   const baro = world.data?.voidTrader;
