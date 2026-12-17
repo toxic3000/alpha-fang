@@ -9,6 +9,7 @@ import { topNext, howFor } from './next.js';
 import { fissureFor, relicFor } from './home.js';
 import { makePlan, minutesOf, total, span } from './plan-core.js';
 import { replacement } from './plan-core.js';
+import { keyOf } from './plan-core.js';
 import { notify } from './net.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,7 +30,7 @@ const save = change => { store.data.session = change && { ...store.data.session,
 // ---------- Qué puede entrar en el plan ----------
 // w: qué tanto conviene hacerlo ahora. Lo que se acaba pronto va primero.
 function candidates() {
-  const now = Date.now(), out = [], mine = {};
+  const now = Date.now(), out = [], mine = store.setting('mins') || {};
   const add = (id, w, x) => out.push({ id, k: id.split(':')[0], w, m: minutesOf(id, mine), ...x });
 
   const ready = catalog.items.filter(i => store.status(i.u) === 'building' && store.get(i.u).end <= now);
@@ -104,6 +105,7 @@ function watch() {
 export function askHtml(title = '¿Cuánto tiempo tienes?') {
   const s = current();
   return `<div class="ss-ask"><b>${title}</b><div class="chips">${TIMES.map(n => `<button class="chip ${s?.min === n ? 'active' : ''}" data-plan="${n}">${span(n)}</button>`).join('')}</div>
+    <form data-ss-own><input type="number" min="5" max="600" step="5" placeholder="Otro" aria-label="Otro tiempo, en minutos" value="${s && !TIMES.includes(s.min) ? s.min : ''}"><span>min</span><button class="btn small ghost">Armar</button></form>
     </div>`;
 }
 
@@ -115,7 +117,7 @@ function itemHtml(x) {
   return `<div class="rt-row ss-row ${ok ? 'done' : ''}">
     <label><input type="checkbox" data-ss-ok="${id}" ${ok ? 'checked' : ''}>
     <span><b ${x.own ? 'data-no-tr' : ''}>${esc(x.t)}</b><small>${sub}</small></span></label>
-    <span class="ss-m">${x.m} min</span>
+    <span class="rt-step ss-m"><button class="btn small ghost" data-ss-less="${id}" aria-label="Menos minutos" ${x.m <= 5 ? 'disabled' : ''}>−</button><span>${x.m} min</span><button class="btn small ghost" data-ss-more="${id}" aria-label="Más minutos" ${x.m >= 240 ? 'disabled' : ''}>+</button></span>
     <button class="btn small ghost" data-ss-swap="${id}" ${ok ? 'disabled' : ''}>Cambiar</button>
     <button class="btn small ghost" data-jump="${x.jump}">Ver</button></div>`;
 }
@@ -130,6 +132,7 @@ const KEEP = { ssOk: 'data-ss-ok', ssLess: 'data-ss-less', ssMore: 'data-ss-more
 export function renderSession(el) {
   if (!catalog) return;
   const focus = el.contains(document.activeElement) ? document.activeElement : null;
+  if (focus?.closest('[data-ss-own]')) return;   // estás escribiendo el tiempo
   const keep = Object.keys(KEEP).find(k => focus?.dataset[k]), id = keep && focus.dataset[keep];
   const s = current();
   if (!s) {
@@ -148,6 +151,7 @@ export function renderSession(el) {
     <div class="bar rt-bar"><div class="bar-fill" style="width:${s.items.length ? n / s.items.length * 100 : 0}%"></div></div>
     ${s.items.length ? `<div class="rt-list ss-list">${s.items.map(itemHtml).join('')}</div>` : '<div class="empty">No encontré nada que quepa en ese tiempo. Prueba con más minutos.</div>'}
     <p class="hint">${left >= 5 && s.items.length ? `<span>${`El plan usa unos ${span(used)}; te sobran ${span(left)}.`}</span> ` : left < 0 ? `<span>${`El plan ya usa ${span(used)}: más de lo que tienes.`}</span> ` : ''}<span>Los minutos son aproximados.</span>
+      <span>Ajústalos con − y + y los recuerdo para la próxima.</span>
     </p>`;
   el.querySelectorAll('.ss-clock .timer').forEach(x => hooks.paint(x));
   if (keep) (el.querySelector(`[${KEEP[keep]}="${CSS.escape(id)}"]:not(:disabled)`) || el.querySelector(`[data-ss-ok="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
@@ -158,6 +162,14 @@ export function bindSession(el, home, h) {
   hooks = h;
   for (const root of [home, el]) {
     root.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { newPlan(Number(b.dataset.plan)); h.show(); } });
+    root.addEventListener('submit', e => {
+      if (!e.target.matches('[data-ss-own]')) return;
+      e.preventDefault();
+      const i = e.target.querySelector('input'), n = Math.round(Number(i.value));
+      if (!(n >= 5 && n <= 600)) return h.toast('Escribe entre 5 y 600 minutos');
+      document.activeElement?.blur();
+      newPlan(n); h.show();
+    });
   }
   el.addEventListener('change', e => { if (e.target.dataset.ssOk) { toggleItem(e.target.dataset.ssOk, e.target.checked); h.refresh(); } });
   el.addEventListener('click', e => {
@@ -167,6 +179,14 @@ export function bindSession(el, home, h) {
     if (d.ss === 'start') { save({ start: Date.now(), warned: 0 }); h.toast('Sesión en marcha'); h.refresh(); }
     if (d.ss === 'more') { const s = current(), late = Math.max(0, Date.now() - endsAt(s)); save({ min: s.min + 15 + Math.ceil(late / 6e4), warned: 0 }); h.refresh(); }
     if (d.ss === 'end') { finish(); h.toast('Sesión terminada'); h.refresh(); }
+    const id = d.ssLess || d.ssMore;
+    if (id) {
+      const s = current(), x = s.items.find(y => y.id === id);
+      const m = Math.max(5, Math.min(240, d.ssMore ? Math.floor(x.m / 5) * 5 + 5 : Math.ceil(x.m / 5) * 5 - 5));
+      store.setSetting('mins', { ...store.setting('mins'), [keyOf(id)]: m });
+      save({ items: s.items.map(y => (keyOf(y.id) === keyOf(id) ? { ...y, m } : y)) });
+      h.refresh();
+    }
   });
   setInterval(watch, 5000); watch();
 }
