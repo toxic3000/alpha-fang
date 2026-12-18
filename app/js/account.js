@@ -135,6 +135,28 @@ function cardHtml(a) {
   </div>`;
 }
 
+/** Una tarjeta por categoría: tu cosa con más experiencia, cuántas dominaste y cuántas vas subiendo. */
+function catsHtml(a) {
+  if (!a?.at) return '';
+  const { leveled, mastered } = tally(a), done = new Set(mastered.map(i => i.u));
+  const cards = Object.entries(catalog.categories).map(([c, label]) => {
+    const total = catalog.items.filter(i => i.c === c).length; if (!total) return '';
+    const mine = leveled.filter(i => i.c === c), m = mine.filter(i => done.has(i.u)).length, up = mine.length - m;
+    const top = mine.slice().sort((x, y) => (a.xp[y.u] || 0) - (a.xp[x.u] || 0))[0];
+    const pm = (m / total) * 100, pu = (up / total) * 100;
+    return `<div class="ac-cat">
+      <div class="ac-cat-pic">${top ? pic(top) : pic(catalog.items.find(i => i.c === c && i.img), 'ghost')}</div>
+      <div class="ac-cat-txt"><b>${esc(label)}</b>
+        <div class="ac-bar" role="img" aria-label="${esc(`${m} dominadas y ${up} subiendo, de ${total}`)}"><i class="m" style="width:${pm.toFixed(1)}%"></i><i class="u" style="width:${pu.toFixed(1)}%"></i></div>
+        <small><span>${`${m} dominadas`}</span> · <span>${`${up} subiendo`}</span> · <span>${`de ${total}`}</span></small>
+        ${top ? `<small class="ac-cat-top"><span>Tu favorita:</span> <span>${esc(top.n)}</span></small>` : ''}</div>
+    </div>`;
+  }).join('');
+  return `<section class="ac-cats"><h2>Tu arsenal por categoría</h2>
+    <p class="ac-legend"><span class="k m" aria-hidden="true"></span> <span>Dominadas</span> <span class="k u" aria-hidden="true"></span> <span>Subiendo</span></p>
+    <div class="ac-cat-grid">${cards}</div></section>`;
+}
+
 /** Lo que ya subiste de nivel y no está en tu colección (lo que estás construyendo no se toca). */
 const notMarked = () => { const a = account(); return a?.xp ? catalog.items.filter(i => a.xp[i.u] && ['none', 'want'].includes(store.status(i.u))) : []; };
 
@@ -168,6 +190,7 @@ export function render() {
     ${a ? pasteHtml(a) : ''}
     ${fillHtml(a)}
     ${newsHtml(a)}
+    ${catsHtml(a)}
     <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`;
 }
 export const renderAccount = into => { el = into; render(); };

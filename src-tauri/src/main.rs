@@ -19,7 +19,7 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlphaFang/1.1.2")
+        .set("User-Agent", "AlphaFang/1.1.3")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
@@ -57,7 +57,7 @@ async fn profile_get(id: String) -> Result<String, String> {
     if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
-        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.1.2").call() {
+        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.1.3").call() {
             Ok(r) => {
                 use std::io::Read;
                 let mut s = String::new();

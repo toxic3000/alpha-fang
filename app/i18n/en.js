@@ -1206,4 +1206,11 @@ export const EN = {
   "dominada": "mastered",
   "dominadas": "mastered",
   "por dominar": "to master",
+  "Tu arsenal por categoría": "Your arsenal by category",
+  "Dominadas": "Mastered",
+  "Subiendo": "Leveling",
+  "Tu favorita:": "Your favorite:",
+  "{1} dominadas": "{1} mastered",
+  "{1} subiendo": "{1} leveling",
+  "{1} dominadas y {2} subiendo, de {3}": "{1} mastered and {2} leveling, out of {3}",
 };

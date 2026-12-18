@@ -794,3 +794,24 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-stat { min-width: 120px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: color-mix(in oklab, var(--bg) 55%, transparent); }
 .ac-stat b { display: block; font: 700 24px/1.1 var(--display); color: var(--text); }
 .ac-stat span { color: var(--muted); font-size: 13px; }
+
+/* Tu arsenal por categoría */
+.ac-cats { margin-top: 22px; }
+.ac-cats h2 { margin: 0 0 8px; }
+.ac-legend { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.ac-legend .k { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.ac-legend .k.u { margin-left: 10px; }
+.k.m, .ac-bar .m { background: var(--accent); }
+.k.u, .ac-bar .u { background: var(--accent2); }
+.ac-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.ac-cat { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+.ac-cat-pic { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 12px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 60%, var(--a2-soft), transparent 70%), var(--surface2); }
+.ac-cat-pic img { max-width: 68px; max-height: 68px; object-fit: contain; }
+.ac-cat-txt { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.ac-cat-txt b { font: 600 15px/1.2 var(--display); }
+.ac-cat-txt small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-cat-pic img.ghost { opacity: .3; filter: grayscale(1); }
+.ac-bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+.ac-bar i { display: block; height: 100%; border-radius: 4px; }
+.ac-bar i[style="width:0.0%"] { display: none; }
