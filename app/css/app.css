@@ -762,3 +762,25 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-news h2 { margin: 0 0 6px; }
 .ac-news p { margin: 6px 0; line-height: 1.55; }
 .ac-news small { color: var(--muted); }
+
+/* Mi cuenta: invitación y tarjeta grande */
+.ac-hero { position: relative; display: flex; gap: 28px; align-items: center; flex-wrap: wrap; padding: 24px 28px; border-radius: 18px; overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--border));
+  background: radial-gradient(ellipse 70% 120% at 0% 50%, var(--a-soft), transparent 70%), radial-gradient(ellipse 60% 100% at 100% 0%, var(--a2-soft), transparent 70%), var(--surface); }
+.ac-who { flex: 1 1 320px; min-width: 0; }
+.ac-who h2 { margin: 2px 0 8px; font: 700 26px/1.15 var(--display); text-transform: none; letter-spacing: 0; color: var(--text); }
+.ac-who > p { margin: 0 0 16px; color: var(--muted); max-width: 60ch; line-height: 1.55; }
+.ac-who > small { color: var(--muted); }
+.btn.big { padding: 14px 24px; font-size: 16px; font-weight: 600; border-radius: 12px; min-height: 48px; }
+.ac-lock { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; max-width: 60ch; line-height: 1.5; }
+.ac-art { position: relative; width: 320px; height: 200px; flex: 0 0 320px; }
+.ac-art img { position: absolute; bottom: 0; width: auto; filter: drop-shadow(0 10px 24px rgb(0 0 0 / .6)); }
+.ac-art-1 { left: 50%; height: 200px; transform: translateX(-50%); z-index: 2; }
+.ac-art-2, .ac-art-3 { height: 140px; bottom: 8px !important; opacity: .7; }
+.ac-art-2 { left: 0; }
+.ac-art-3 { right: 0; }
+.ac-wait { margin: 14px 0 0; padding: 12px 16px; border-radius: 12px; border: 1px dashed var(--accent); background: var(--a-soft); max-width: 72ch; }
+.ac-alt { margin-top: 18px; max-width: 80ch; }
+.ac-alt summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+.ac-alt summary:hover { color: var(--text); }
+@media (max-width: 1050px) { .ac-art { display: none; } }

@@ -4,6 +4,7 @@
 use tauri_plugin_notification::NotificationExt;
 
 mod eelog;
+mod login;
 mod window;
 #[cfg(windows)]
 mod ocr;
@@ -18,7 +19,7 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlphaFang/1.1.0")
+        .set("User-Agent", "AlphaFang/1.1.1")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
@@ -56,7 +57,7 @@ async fn profile_get(id: String) -> Result<String, String> {
     if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
-        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.1.0").call() {
+        match agent(25)?.get(&url).set("User-Agent", "AlphaFang/1.1.1").call() {
             Ok(r) => {
                 use std::io::Read;
                 let mut s = String::new();
@@ -268,7 +269,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .setup(|app| { window::start(app.handle()); Ok(()) })
         .on_window_event(window::on_event)
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, profile_get, open_wf, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, profile_get, open_wf, login::wf_login, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alpha Fang");
 }

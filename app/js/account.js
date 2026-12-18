@@ -1,9 +1,9 @@
 // Mi cuenta: conectar tu perfil público de Warframe con tu ID de cuenta. Nunca pide tu contraseña.
 import { store } from './store.js';
-import { profileGet, openWf } from './net.js';
+import { profileGet, openWf, wfLogin, onWfId } from './net.js';
 import { findId, readProfile, waitLeft, changes } from './account-core.js';
 import { rankName, itemRank, maxRank } from './mastery.js';
-import { locale } from './i18n.js';
+import { locale, t } from './i18n.js';
 import { ask } from './ask.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +11,7 @@ const num = n => Number(n).toLocaleString(locale());
 const when = ms => new Date(ms).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const hours = ms => { const h = Math.ceil(ms / 3600e3); return h <= 1 ? 'en menos de una hora' : `en ${h} horas`; };
 
-let el = null, catalog = null, hooks = {}, busy = false, msg = null;
+let el = null, catalog = null, hooks = {}, busy = false, msg = null, waiting = false;
 export const indexAccount = c => { catalog = c; };
 /** Tu cuenta, si la conectaste: {id, at, name, mr, xp, missions, tried, ok}. */
 export const account = () => (store.data.account?.id ? store.data.account : null);
@@ -61,15 +61,42 @@ async function fetchNow() {
   busy = false; render(); hooks.refresh?.();
 }
 
+const IMG = 'https://cdn.warframestat.us/img/';
+const pic = (i, cls = '') => i?.img ? `<img class="${cls}" src="${IMG}${encodeURIComponent(i.img)}" alt="" loading="lazy" decoding="async">` : '';
+/** Tres warframes para adornar la invitación (siempre los mismos). */
+const SHOW = ['/Lotus/Powersuits/Excalibur/ExcaliburPrime', '/Lotus/Powersuits/Mag/MagPrime', '/Lotus/Powersuits/Volt/VoltPrime'];
+const showcase = () => { const byU = new Map(catalog.items.map(i => [i.u, i])), all = catalog.items.filter(i => i.c === 'warframes' && i.img);
+  return SHOW.map((u, k) => byU.get(u) || all[k]); };
+
 function connectHtml() {
-  return `<p class="hint">Conecta tu perfil público de Warframe y Alpha Fang sabrá qué has subido de nivel y tu rango de maestría. No pide tu contraseña.</p>
+  const [a, b, c] = showcase();
+  return `<div class="ac-hero ac-invite">
+      <div class="ac-art" aria-hidden="true">${pic(b, 'ac-art-2')}${pic(a, 'ac-art-1')}${pic(c, 'ac-art-3')}</div>
+      <div class="ac-who">
+        <h2>Conecta tu cuenta de Warframe</h2>
+        <p>Entra con tu cuenta en la página oficial de Warframe y Alpha Fang trae tu rango de maestría y todo lo que has subido de nivel.</p>
+        <button class="btn big" data-aclogin>${waiting ? 'Ir a la ventana de Warframe' : 'Iniciar sesión con Warframe'}</button>
+        <small class="ac-lock"><span aria-hidden="true">🔒</span> <span>Tu contraseña la escribes en warframe.com, no en Alpha Fang. La app solo toma tu ID de cuenta.</span></small>
+      </div>
+    </div>
+    ${waiting ? '<p class="ac-wait" role="status"><span>Inicia sesión en la ventana de Warframe.</span> <span>Cuando entres, se cierra sola y aquí verás tu cuenta.</span></p>' : ''}
+    <details class="ac-alt"><summary>Otra forma: pegar tu ID</summary>
     <ol class="ac-steps">
       <li><b>Abre tu página de cuenta.</b> <span>Si te lo pide, inicia sesión en warframe.com. Verás un texto con muchos datos.</span>
         <div><button class="btn ghost small" data-acopen>Abrir warframe.com</button></div></li>
       <li><b>Copia tu ID.</b> <span>Es el código de 24 letras y números que va después de «user_id». También puedes copiar toda la página: Alpha Fang solo toma tu ID y olvida lo demás.</span></li>
       <li><b>Pégalo aquí.</b>
         <form class="ac-form" data-acform><textarea id="ac-id" rows="2" spellcheck="false" aria-label="Tu ID de cuenta" placeholder="Ej. 5a1b2c3d4e5f60718293a4b5"></textarea><button class="btn">Conectar</button></form></li>
-    </ol>`;
+    </ol></details>`;
+}
+
+/** Llegó tu ID desde la ventana de Warframe. */
+function gotId(id) {
+  waiting = false;
+  if (!findId(id)) { msg = ERR.id; return render(); }
+  msg = null;
+  if (account()?.id !== id) save({ id });
+  render(); fetchNow();
 }
 
 function cardHtml(a) {
@@ -124,6 +151,7 @@ export const renderAccount = into => { el = into; render(); };
 
 export function bindAccount(root, h) {
   el = root; hooks = h;
+  onWfId(gotId);
   root.addEventListener('submit', e => {
     if (e.target.closest('[data-acpaste]')) {
       e.preventDefault();
@@ -141,6 +169,10 @@ export function bindAccount(root, h) {
   });
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if ('aclogin' in b.dataset) {
+      waiting = true; msg = null; render();
+      wfLogin(t('Inicia sesión en Warframe · Alpha Fang')).catch(() => { waiting = false; msg = 'No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».'; render(); });
+    }
     if ('acopen' in b.dataset) openWf('user-data').catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acprof' in b.dataset) openWf('profile', account()?.id).catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acget' in b.dataset) fetchNow();

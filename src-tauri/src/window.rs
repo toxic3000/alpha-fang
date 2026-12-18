@@ -65,6 +65,7 @@ pub fn start(app: &AppHandle) {
 }
 
 pub fn on_event(win: &tauri::Window, e: &WindowEvent) {
+    if win.label() != "main" { return; }   // la ventana de iniciar sesión se cierra sola, sin tocar la principal
     let Some(w) = main_window(win.app_handle()) else { return };
     match e {
         WindowEvent::Moved(_) | WindowEvent::Resized(_) => remember(&w),

@@ -28,6 +28,13 @@ Nunca pide tu contraseña. Tu perfil se pide como mucho una vez cada 12 horas y 
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.1.1 — Inicia sesión con Warframe
+
+- Conectar tu cuenta ahora es un botón: se abre la página oficial de warframe.com, entras como siempre y la app toma sola tu ID.
+- Tu contraseña la escribes en warframe.com, nunca en Alpha Fang; la app solo se queda con tu ID.
+- Pegar tu ID sigue disponible en «Otra forma: pegar tu ID».
+- Arreglo: cerrar otra ventana ya no esconde la principal cuando vive junto al reloj.
+
 ## Versión 1.1.0 — Tu cuenta, completa
 
 - Alpha Fang se conecta con tu cuenta de Warframe: tu colección, tu rango real y lo que te falta subir, sin pedir tu contraseña.

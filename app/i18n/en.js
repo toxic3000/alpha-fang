@@ -1192,4 +1192,13 @@ export const EN = {
   "En Mi cuenta toca «Abrir warframe.com». Si te lo pide, inicia sesión. En el texto que sale, tu ID es el código de 24 letras y números después de «user_id».": "In My account tap “Open warframe.com”. Sign in if asked. In the text that appears, your ID is the 24-character code of letters and numbers after “user_id”.",
   "¿Es seguro conectar mi cuenta?": "Is it safe to connect my account?",
   "Alpha Fang no pide tu contraseña. Con tu ID solo ve tu perfil público, lo mismo que ve otro jugador. Lo pide como mucho una vez cada 12 horas, porque si se pide muy seguido Warframe puede bloquear tu conexión por unas horas. Es un acceso que usa la comunidad, no uno oficial: puede dejar de funcionar.": "Alpha Fang does not ask for your password. With your ID it only sees your public profile, the same thing another player sees. It asks for it at most once every 12 hours, because if it is asked too often Warframe can block your connection for a few hours. It is access the community uses, not an official one: it may stop working.",
+  "Entra con tu cuenta en la página oficial de Warframe y Alpha Fang trae tu rango de maestría y todo lo que has subido de nivel.": "Sign in on the official Warframe page and Alpha Fang brings your mastery rank and everything you have leveled up.",
+  "Iniciar sesión con Warframe": "Sign in with Warframe",
+  "Tu contraseña la escribes en warframe.com, no en Alpha Fang. La app solo toma tu ID de cuenta.": "You type your password on warframe.com, not in Alpha Fang. The app only takes your account ID.",
+  "Otra forma: pegar tu ID": "Another way: paste your ID",
+  "Ir a la ventana de Warframe": "Go to the Warframe window",
+  "Inicia sesión en la ventana de Warframe.": "Sign in in the Warframe window.",
+  "Cuando entres, se cierra sola y aquí verás tu cuenta.": "Once you are in, it closes by itself and you will see your account here.",
+  "No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».": "The Warframe window could not be opened. Use “Another way: paste your ID”.",
+  "Inicia sesión en Warframe · Alpha Fang": "Sign in to Warframe · Alpha Fang",
 };

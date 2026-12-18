@@ -90,6 +90,18 @@ export function openWf(page, id) {
   return Promise.resolve();
 }
 
+/** Abre la ventana con la página oficial de warframe.com para iniciar sesión. Tu ID llega con el aviso «wf-id». */
+export function wfLogin(title) {
+  if (window.__fakeLogin) { setTimeout(() => window.dispatchEvent(new CustomEvent('af-wf-id', { detail: window.__fakeLogin })), 300); return Promise.resolve(); }   // pruebas en el navegador
+  if (isDesktop) return tauri.core.invoke('wf_login', { title });
+  return Promise.reject('desktop');
+}
+/** Llama a fn(id) cuando la ventana de Warframe encuentra tu ID. */
+export function onWfId(fn) {
+  window.addEventListener('af-wf-id', e => fn(e.detail));
+  if (isDesktop) tauri.event.listen('wf-id', e => fn(e.payload));
+}
+
 export function openMarket(slug) {
   if (isDesktop) return tauri.core.invoke('open_market', { slug });
   window.open('https://warframe.market/items/' + encodeURIComponent(slug), '_blank', 'noopener');
