@@ -1,0 +1,104 @@
+{
+ "tarjetas": [
+  {
+   "etiqueta": "Nueva versión",
+   "titulo": "Todo tu perfil, a la vista",
+   "subtitulo": "Tus números, lo que más usas, tus sindicatos e intrínsecos, en Mi cuenta.",
+   "abanico": [
+    {
+     "captura": "1.2.1-sindicatos.png",
+     "recorte": [
+      0,
+      0,
+      0.5,
+      1
+     ]
+    },
+    {
+     "captura": "1.2.1-numeros.png",
+     "recorte": [
+      0,
+      0.1,
+      0.52,
+      1
+     ]
+    },
+    {
+     "captura": "1.2.1-usas.png",
+     "recorte": [
+      0,
+      0,
+      0.5,
+      1
+     ]
+    }
+   ],
+   "alt": "Tres partes de Mi cuenta en abanico: sindicatos, tus números y lo que más usas. Texto: todo tu perfil, a la vista."
+  },
+  {
+   "etiqueta": "Mi cuenta",
+   "titulo": "Tu Warframe en números",
+   "subtitulo": "Horas jugadas, misiones, enemigos, créditos, revividas y escaneos, con tu clan.",
+   "captura": "1.2.1-numeros.png",
+   "recorte": [
+    0,
+    0.1,
+    0.55,
+    1
+   ],
+   "alt": "Tu Warframe en números: 357 horas jugadas, 3,120 misiones completadas, 246,000 enemigos eliminados, 48 millones de créditos, clan La Jauría."
+  },
+  {
+   "etiqueta": "Mi cuenta",
+   "titulo": "Lo que más usas",
+   "subtitulo": "Tus warframes por horas y tus armas por bajas, con su imagen y tus habilidades favoritas.",
+   "captura": "1.2.1-usas.png",
+   "recorte": [
+    0,
+    0,
+    0.62,
+    1
+   ],
+   "alt": "Lo que más usas: Saryn Prime, Mesa Prime y Wisp Prime con sus horas; Nikana Prime, Acceltra Prime y otras armas con sus bajas."
+  },
+  {
+   "etiqueta": "Mi cuenta",
+   "titulo": "Tus sindicatos",
+   "subtitulo": "Cada sindicato con su rango y su reputación, también Onda nocturna.",
+   "captura": "1.2.1-sindicatos.png",
+   "recorte": [
+    0,
+    0,
+    0.68,
+    1
+   ],
+   "alt": "Tus sindicatos: Onda nocturna rango 18, Cephalon Suda rango 5, Meridiano de Acero rango 4, Ostron, Solaris Unidos y Entrati."
+  },
+  {
+   "etiqueta": "Mi cuenta",
+   "titulo": "Railjack y Drifter",
+   "subtitulo": "Tus intrínsecos con una barra por habilidad, de 0 a 10.",
+   "captura": "1.2.1-intrinsecos.png",
+   "alt": "Intrínsecos: Railjack con Ingeniería 7, Artillería 10, Pilotaje 6, Táctica 4 y Mando 2; Drifter con Montar, Combate, Oportunidad y Resistencia.",
+   "recorte": [
+    0,
+    0,
+    0.68,
+    1
+   ]
+  },
+  {
+   "etiqueta": "Mi cuenta",
+   "titulo": "Más allá del Arsenal",
+   "subtitulo": "Misiones del mapa y Camino de Acero, y lo que subiste que la app aún no tiene: Necramechs, K-Drives y más.",
+   "captura": "1.2.1-masalla.png",
+   "recorte": [
+    0,
+    0,
+    0.56,
+    0.8
+   ],
+   "alt": "Más allá del Arsenal: 180 misiones del mapa terminadas, 35 en Camino de Acero, 2 Necramechs, 1 K-Drive, 2 amplificadores y 1 Kitgun con experiencia."
+  }
+ ]
+}
