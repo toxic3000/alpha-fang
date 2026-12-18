@@ -67,7 +67,10 @@ pub async fn wf_login(app: AppHandle, title: String) -> Result<(), String> {
             win = win.position(p.x as f64 / f + 60.0, p.y as f64 / f + 40.0);
         }
     }
-    win.build().map(|_| ()).map_err(|e| e.to_string())
+    let w = win.build().map_err(|e| e.to_string())?;
+    let h = app.clone();   // si la cierras sin entrar, Mi cuenta vuelve al botón de siempre
+    w.on_window_event(move |e| if let tauri::WindowEvent::Destroyed = e { let _ = h.emit_to("main", "wf-login-closed", ()); });
+    Ok(())
 }
 
 #[cfg(test)]

@@ -231,7 +231,7 @@ export function homeHero() {
 
 export function bindAccount(root, h) {
   el = root; hooks = h;
-  onWfId(gotId);
+  onWfId(gotId, () => { if (waiting) { waiting = false; render(); } });
   root.addEventListener('submit', e => {
     if (e.target.closest('[data-acpaste]')) {
       e.preventDefault();

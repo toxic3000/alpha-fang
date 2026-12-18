@@ -96,10 +96,11 @@ export function wfLogin(title) {
   if (isDesktop) return tauri.core.invoke('wf_login', { title });
   return Promise.reject('desktop');
 }
-/** Llama a fn(id) cuando la ventana de Warframe encuentra tu ID. */
-export function onWfId(fn) {
+/** Llama a fn(id) cuando la ventana de Warframe encuentra tu ID, y a closed() cuando esa ventana se cierra. */
+export function onWfId(fn, closed) {
   window.addEventListener('af-wf-id', e => fn(e.detail));
-  if (isDesktop) tauri.event.listen('wf-id', e => fn(e.payload));
+  window.addEventListener('af-wf-closed', () => closed?.());
+  if (isDesktop) { tauri.event.listen('wf-id', e => fn(e.payload)); tauri.event.listen('wf-login-closed', () => closed?.()); }
 }
 
 export function openMarket(slug) {

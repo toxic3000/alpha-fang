@@ -28,6 +28,11 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.2.0 — Tu cuenta, a la vista
+
+- Si cierras la ventana de Warframe sin entrar, Mi cuenta vuelve al botón de siempre.
+- Probada en el programa: iniciar sesión, traer tu perfil, Inicio y Mi cuenta con imágenes, en los ocho temas y en inglés.
+
 ## Versión 1.1.9 — Más fácil de leer
 
 - Los textos chicos de Mi cuenta e Inicio son más claros y se leen bien en los ocho temas.
