@@ -1201,4 +1201,9 @@ export const EN = {
   "Cuando entres, se cierra sola y aquí verás tu cuenta.": "Once you are in, it closes by itself and you will see your account here.",
   "No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».": "The Warframe window could not be opened. Use “Another way: paste your ID”.",
   "Inicia sesión en Warframe · Alpha Fang": "Sign in to Warframe · Alpha Fang",
+  "cosa con experiencia": "item with experience",
+  "cosas con experiencia": "items with experience",
+  "dominada": "mastered",
+  "dominadas": "mastered",
+  "por dominar": "to master",
 };

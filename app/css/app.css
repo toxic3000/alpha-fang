@@ -741,10 +741,8 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-steps li > div { margin-top: 8px; }
 .ac-form { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; flex-wrap: wrap; }
 .ac-form textarea { flex: 1 1 280px; min-height: 52px; resize: vertical; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 14px/1.4 ui-monospace, Consolas, monospace; }
-.ac-card { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
 .ac-card small { color: var(--muted); }
-.ac-card h2 { margin: 2px 0 6px; font-size: 22px; text-transform: none; letter-spacing: 0; color: var(--text); }
-.ac-card p { margin: 0; color: var(--muted); }
+.ac-card .ac-who > p { margin: 0 0 14px; }
 .ac-act { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .ac-act small { max-width: 26ch; text-align: right; }
 .ac-msg { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid #e0607e; color: var(--text); background: color-mix(in srgb, #e0607e 12%, transparent); max-width: 72ch; }
@@ -784,3 +782,15 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-alt summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
 .ac-alt summary:hover { color: var(--text); }
 @media (max-width: 1050px) { .ac-art { display: none; } }
+
+/* Emblema de maestría y números grandes */
+.ac-crest { position: relative; width: 128px; height: 128px; flex: 0 0 128px; display: grid; place-items: center; text-align: center; }
+.ac-crest svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 calc(var(--glow) * 18px) color-mix(in oklab, var(--accent) 60%, transparent)); }
+.ac-crest polygon { fill: color-mix(in oklab, var(--accent) 18%, var(--bg)); stroke: var(--accent); stroke-width: 3; }
+.ac-crest polygon.in { fill: none; stroke: color-mix(in oklab, var(--accent) 45%, transparent); stroke-width: 1.5; }
+.ac-crest b { position: relative; font: 800 40px/1 var(--display); color: var(--text); margin-top: -8px; }
+.ac-crest small { position: absolute; bottom: 30px; left: 0; right: 0; font: 600 10px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.ac-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.ac-stat { min-width: 120px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: color-mix(in oklab, var(--bg) 55%, transparent); }
+.ac-stat b { display: block; font: 700 24px/1.1 var(--display); color: var(--text); }
+.ac-stat span { color: var(--muted); font-size: 13px; }

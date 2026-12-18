@@ -99,11 +99,34 @@ function gotId(id) {
   render(); fetchNow();
 }
 
+/** Lo que hay en tu perfil, contado sobre el Arsenal: con experiencia y dominado (rango máximo). */
+function tally(a) {
+  const byU = new Map(catalog.items.map(i => [i.u, i])), leveled = [], mastered = [];
+  for (const [u, x] of Object.entries(a.xp || {})) {
+    const i = byU.get(u); if (!i) continue;
+    leveled.push(i);
+    if (itemRank(i, x) >= maxRank(i)) mastered.push(i);
+  }
+  return { leveled, mastered };
+}
+
+/** El emblema de tu rango: el número grande dentro de un hexágono. */
+function crest(mr) {
+  const big = mr == null ? '?' : mr > 30 ? `L${mr - 30}` : String(mr);
+  return `<div class="ac-crest" role="img" aria-label="${esc(mr == null ? 'Rango sin dato' : rankName(mr))}">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" /><polygon class="in" points="50,13 84,32 84,68 50,87 16,68 16,32" /></svg>
+    <b>${big}</b><small>Maestría</small></div>`;
+}
+
 function cardHtml(a) {
-  const left = waitLeft(a, Date.now()), n = Object.keys(a.xp || {}).length;
-  return `<div class="ac-card">
-    <div><small>Cuenta conectada</small><h2>${esc(a.name || 'Tu cuenta')}</h2>
-      ${a.at ? `<p><span>${a.mr != null ? rankName(a.mr) : 'Rango sin dato'}</span> · <span>${n === 1 ? '1 cosa con experiencia' : `${num(n)} cosas con experiencia`}</span> · <span>${`al día el ${when(a.at)}`}</span></p>` : '<p>Todavía no se trae tu perfil.</p>'}</div>
+  const left = waitLeft(a, Date.now()), { leveled, mastered } = tally(a), n = leveled.length, m = mastered.length;
+  const stat = (v, label) => `<div class="ac-stat"><b>${num(v)}</b><span>${label}</span></div>`;
+  return `<div class="ac-hero ac-card">
+    ${crest(a.at ? a.mr : null)}
+    <div class="ac-who"><small>Cuenta conectada</small><h2>${esc(a.name || 'Tu cuenta')}</h2>
+      ${a.at ? `<p><span>${a.mr != null ? rankName(a.mr) : 'Rango sin dato'}</span> · <span>${`al día el ${when(a.at)}`}</span></p>
+        <div class="ac-stats">${stat(n, n === 1 ? 'cosa con experiencia' : 'cosas con experiencia')}${stat(m, m === 1 ? 'dominada' : 'dominadas')}${stat(n - m, 'por dominar')}</div>`
+        : '<p>Todavía no se trae tu perfil.</p>'}</div>
     <div class="ac-act">
       <button class="btn" data-acget ${left || busy ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
       ${left && !busy ? `<small>${`Se puede pedir otra vez ${hours(left)}`}</small>` : ''}
