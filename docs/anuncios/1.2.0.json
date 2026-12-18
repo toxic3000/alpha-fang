@@ -1,0 +1,56 @@
+{
+ "tarjetas": [
+  {
+   "etiqueta": "Tu cuenta",
+   "titulo": "Conectar es un botón",
+   "subtitulo": "Entras en la página oficial de Warframe y Alfa Fang toma solo tu ID. Tu contraseña no pasa por la app.",
+   "captura": "1.2.0-conectar.png",
+   "alt": "Mi cuenta en Alfa Fang con el botón «Iniciar sesión con Warframe» y tres warframes. Texto: conectar es un botón; entras en la página oficial de Warframe y la app toma solo tu ID.",
+   "recorte": [
+    0,
+    0,
+    0.84,
+    1
+   ]
+  },
+  {
+   "etiqueta": "Mi cuenta",
+   "titulo": "Tu cuenta, a la vista",
+   "subtitulo": "Tu rango en grande y cuánto llevas: cosas con experiencia, dominadas y por dominar.",
+   "captura": "1.2.0-cuenta.png",
+   "alt": "La tarjeta de la cuenta: emblema de maestría rango 12 y tres números, 120 con experiencia, 12 dominadas y 108 por dominar.",
+   "recorte": [
+    0,
+    0,
+    0.63,
+    1
+   ]
+  },
+  {
+   "etiqueta": "Arsenal",
+   "titulo": "¿Qué te falta dominar?",
+   "subtitulo": "Una tarjeta por categoría con tu favorita y una barra de lo dominado y lo que vas subiendo.",
+   "captura": "1.2.0-arsenal.png",
+   "alt": "Tu arsenal por categoría: tarjetas de cuerpo a cuerpo, compañeros, armas de compañero y archwing, cada una con la imagen de la favorita y una barra dorada y azul.",
+   "recorte": [
+    0,
+    0.4,
+    0.67,
+    1
+   ]
+  },
+  {
+   "etiqueta": "Inicio",
+   "titulo": "Casi lo tienes",
+   "subtitulo": "Las cinco cosas que tienes más cerca de dominar, con su imagen y cuánto les falta.",
+   "captura": "1.2.0-inicio.png",
+   "alt": "La fila «Casi dominadas» de Inicio: Corvas, Imperator, Larkspur, Onorix y Akaten, cada una en rango 28 de 30.",
+   "recorte": [
+    0.485,
+    0,
+    1,
+    1
+   ]
+  }
+ ]
+}

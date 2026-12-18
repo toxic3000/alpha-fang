@@ -1,17 +1,17 @@
 """Publica las novedades de Alfa Fang en su canal de Discord (La Jauría) con el bot Jesus GPT, el mismo de
-ToxicHost y de Alfa Forever.
+ToxicHost y de Alfa Forever, y con la misma cara que los avisos de Alfa Forever: una línea, los pósters de la
+versión (tools/cartel.py) y botones de enlace.
 
 Uso:
-  py -3.11 -I tools/anunciar.py version 1.2.0 [--desde 1.1.1] [--captura img.png] [--vista]
+  py -3.11 -I tools/anunciar.py version 1.2.0 [--vista] [--editar ID] [--borrar ID]
 
---desde junta en un solo aviso todas las versiones de esa a esta (una línea por versión), para no llenar el
-canal con diez mensajes. Sin --desde, el aviso lleva las líneas de esa versión.
---captura agrega una imagen de la app al aviso.
---vista enseña el aviso sin publicarlo: no lee la clave del bot ni usa la red.
---editar ID corrige un aviso ya publicado.
+--vista enseña el aviso sin publicarlo (dibuja los pósters en dist/anuncio-<versión>-N.png); no lee la clave
+del bot ni usa la red.
+--editar ID corrige un aviso ya publicado; --borrar ID publica el nuevo y borra el anterior.
 
-El repositorio es privado, así que el aviso lleva el instalador adjunto (dist/AlfaFang_<versión>_x64-setup.exe):
-un enlace a GitHub no le abriría a nadie del Discord.
+Los botones: Descargar (el instalador de la versión en GitHub), Novedades (su página en GitHub), Donar (PayPal)
+y ¿Algo falla? (el canal de ayuda del Discord). Los dos de GitHub solo le abren a todos si el repositorio es
+público.
 
 Lee tools/anunciar_local.json (no se sube a git):
   {"bot": "C:/.../toxichost/dist_package/data/discord.json", "canal": "<id del canal de Alfa Fang>",
@@ -20,96 +20,67 @@ La clave del bot se queda en el archivo de ToxicHost; aquí solo se lee para pub
 """
 import json
 import pathlib
-import re
 import sys
-import time
 import urllib.request
 import uuid
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 LOCAL = RAIZ / "tools" / "anunciar_local.json"
-LOGO = RAIZ / "app" / "img" / "fang-1024.png"
-COLOR = 0xD9B26A   # el dorado de la app
+REPO = "https://github.com/toxic3000/alpha-fang"
+DONAR = "https://www.paypal.com/donate/?hosted_button_id=7J5BYWH9DVT9C"
+SERVIDOR = "456685085081600004"   # La Jauría
 API = "https://discord.com/api/v10"
 AGENTE = "DiscordBot (https://github.com/toxic3000, 1.0)"
 
 
-def versiones() -> list:
-    """[(versión, título, [líneas])] del README, de la más nueva a la más vieja."""
-    texto = (RAIZ / "README.md").read_text(encoding="utf-8")
-    out = []
-    for m in re.finditer(r"^## Versión (\S+) — (.+)\n\n((?:- .+\n?)+)", texto, re.M):
-        out.append((m[1], m[2].strip(), [l[2:].strip() for l in m[3].strip().splitlines()]))
-    return out
+def instalador(version: str) -> str:
+    return f"{REPO}/releases/download/v{version}/AlfaFang_{version}_x64-setup.exe"
 
 
-def clave(v: str) -> tuple:
-    return tuple(int(x) for x in v.split("."))
+def botones(version: str, ayuda: str | None) -> list:
+    """Botones de enlace (no necesitan que el bot escuche clics)."""
+    def enlace(texto, url, emoji):
+        return {"type": 2, "style": 5, "label": texto, "url": url, "emoji": {"name": emoji}}
+    fila = [enlace("Descargar Alfa Fang", instalador(version), "📥"),
+            enlace("Novedades", f"{REPO}/releases/tag/v{version}", "📜"),
+            enlace("Donar", DONAR, "💛")]
+    if ayuda:
+        fila.append(enlace("¿Algo falla?", f"https://discord.com/channels/{SERVIDOR}/{ayuda}", "🐛"))
+    return [{"type": 1, "components": fila}]
 
 
-def tarjeta(version: str, desde: str | None, captura: bool, ayuda: str | None) -> dict:
-    todas = {v: (t, ls) for v, t, ls in versiones()}
-    if version not in todas:
-        raise SystemExit(f"La {version} no está en el README")
-    titulo, lineas = todas[version]
-    if desde:
-        serie = sorted((v for v in todas if clave(desde) <= clave(v) <= clave(version)), key=clave)
-        cuerpo = "\n".join(f"**{v} · {todas[v][0]}**: {todas[v][1][0]}" for v in serie if todas[v][1])
-    else:
-        cuerpo = "\n".join(f"• {l}" for l in lineas)
-    if len(cuerpo) > 3800:
-        cuerpo = cuerpo[:3790].rsplit("\n", 1)[0] + "\n…"
-    donde = f"<#{ayuda}>" if ayuda else "el canal de ayuda"
-    embed = {
-        "title": f"🐺 Alfa Fang {version} · {titulo}",
-        "description": "La app compañera de Warframe: tu colección, tus metas, reliquias, mercado y ahora tu cuenta.\n\n" + cuerpo,
-        "color": COLOR,
-        "thumbnail": {"url": "attachment://alfa-fang.png"},
-        "fields": [
-            {"name": "📥 Instalar o actualizar", "value": "Baja el instalador que va en este mensaje y ábrelo. Tus datos se quedan.\n"
-                                                        "Si Windows avisa: *Más información* → *Ejecutar de todas formas*.", "inline": False},
-            {"name": "🐛 ¿Algo falla?", "value": f"Escríbelo en {donde}. ¡Gracias!", "inline": True},
-            {"name": "🔒 Tu cuenta", "value": "Nunca pide tu contraseña: entras en la página oficial de Warframe.", "inline": True},
-        ],
-        "footer": {"text": "Proyecto de fans, sin relación con Digital Extremes"},
-        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
-    if captura:
-        embed["image"] = {"url": "attachment://captura.png"}
-    return embed
+def aviso(version: str, ayuda: str | None):
+    """El aviso: una línea, los pósters y los botones. Devuelve (mensaje, imágenes)."""
+    sys.path.insert(0, str(RAIZ / "tools"))   # con -I la carpeta no viene sola
+    import cartel
+    imagenes, alts = cartel.imagenes(version), cartel.textos_alt(version)
+    if len(imagenes) != len(alts) or not 1 <= len(imagenes) <= 10:
+        raise SystemExit(f"El anuncio de la {version} tiene {len(imagenes)} imágenes y {len(alts)} textos alternativos")
+    # embeds va vacío a propósito: así --editar también quita la tarjeta de texto de un aviso viejo
+    return {"content": f"🐺 **Alfa Fang {version} ya está aquí.**", "embeds": [],
+            "attachments": [{"id": n, "filename": im.name, "description": alt[:1024]}
+                            for n, (im, alt) in enumerate(zip(imagenes, alts))],
+            "allowed_mentions": {"parse": []}, "components": botones(version, ayuda)}, imagenes
 
 
-def archivos(version: str, captura: str | None, vista: bool = False) -> list:
-    """[(nombre en Discord, ruta, tipo, texto alternativo)]"""
-    setup = RAIZ / "dist" / f"AlfaFang_{version}_x64-setup.exe"
-    out = [("alfa-fang.png", LOGO, "image/png", "Logo de Alfa Fang")]
-    if setup.is_file():
-        out.append((setup.name, setup, "application/octet-stream", f"Instalador de Alfa Fang {version}"))
-    elif not vista:
-        raise SystemExit(f"Falta {setup.name}: compila la versión primero")
-    else:
-        print(f"(Aviso: falta {setup.name}; al publicar hará falta)")
-    if captura:
-        out.append(("captura.png", pathlib.Path(captura), "image/png", f"Así se ve Alfa Fang {version}"))
-    return out
-
-
-def multiparte(datos: dict, adjuntos: list):
+def multiparte(datos: dict, imagenes: list):
     raya = "alfafang" + uuid.uuid4().hex
     partes = (f'--{raya}\r\nContent-Disposition: form-data; name="payload_json"\r\n'
               f'Content-Type: application/json\r\n\r\n').encode() + json.dumps(datos).encode("utf-8")
-    for n, (nombre, ruta, tipo, _) in enumerate(adjuntos):
-        partes += (f'\r\n--{raya}\r\nContent-Disposition: form-data; name="files[{n}]"; filename="{nombre}"\r\n'
-                   f'Content-Type: {tipo}\r\n\r\n').encode() + pathlib.Path(ruta).read_bytes()
+    for n, im in enumerate(imagenes):
+        partes += (f'\r\n--{raya}\r\nContent-Disposition: form-data; name="files[{n}]"; filename="{im.name}"\r\n'
+                   f'Content-Type: image/png\r\n\r\n').encode() + im.read_bytes()
     return partes + f"\r\n--{raya}--\r\n".encode(), f"multipart/form-data; boundary={raya}"
 
 
-def api(token: str, metodo: str, ruta: str, datos: dict, adjuntos: list) -> dict:
-    cuerpo, clase = multiparte(datos, adjuntos)
+def api(token: str, metodo: str, ruta: str, datos: dict | None = None, imagenes: list | None = None):
+    cuerpo, clase = (multiparte(datos, imagenes) if imagenes else
+                     (json.dumps(datos).encode("utf-8") if datos is not None else None, "application/json"))
     req = urllib.request.Request(API + ruta, method=metodo, data=cuerpo,
                                  headers={"Authorization": "Bot " + token, "Content-Type": clase, "User-Agent": AGENTE})
     with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)
+        texto = r.read()
+        return json.loads(texto) if texto else {}
 
 
 def opcion(argv: list, nombre: str):
@@ -120,26 +91,27 @@ def main(argv: list) -> int:
     if len(argv) < 2 or argv[0] != "version":
         print(__doc__)
         return 1
-    version, desde, captura = argv[1], opcion(argv, "--desde"), opcion(argv, "--captura")
-    local = json.loads(LOCAL.read_text(encoding="utf-8")) if LOCAL.is_file() and "--vista" not in argv else {}
-    adjuntos = archivos(version, captura, "--vista" in argv)
-    datos = {"content": f"🐺 **Alfa Fang {version} ya está aquí.**",
-             "embeds": [tarjeta(version, desde, bool(captura), local.get("ayuda"))],
-             "attachments": [{"id": n, "filename": a[0], "description": a[3]} for n, a in enumerate(adjuntos)],
-             "allowed_mentions": {"parse": []}}
-    if "--vista" in argv:
+    version = argv[1]
+    vista = "--vista" in argv
+    local = json.loads(LOCAL.read_text(encoding="utf-8")) if LOCAL.is_file() else {}
+    datos, imagenes = aviso(version, local.get("ayuda"))
+    if vista:
         sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps(datos, ensure_ascii=False, indent=2))
-        for a in adjuntos:
-            print(f"Adjunto: {a[0]} ({pathlib.Path(a[1]).stat().st_size // 1024} KB)")
+        for im in imagenes:
+            print(f"Imagen: {im} ({im.stat().st_size // 1024} KB)")
         return 0
     if not local.get("canal"):
         raise SystemExit("Falta el canal en tools/anunciar_local.json")
     token = json.loads(pathlib.Path(local["bot"]).read_text(encoding="utf-8"))["token"]
     canal = str(local["canal"])
     mid = opcion(argv, "--editar")
-    msg = api(token, "PATCH" if mid else "POST", f"/channels/{canal}/messages" + (f"/{mid}" if mid else ""), datos, adjuntos)
+    msg = api(token, "PATCH" if mid else "POST", f"/channels/{canal}/messages" + (f"/{mid}" if mid else ""), datos, imagenes)
     print(f"{'Editado' if mid else 'Publicado'} en el canal {canal}: mensaje {msg['id']}")
+    viejo = opcion(argv, "--borrar")
+    if viejo and not mid:
+        api(token, "DELETE", f"/channels/{canal}/messages/{viejo}")
+        print(f"Borrado el aviso anterior {viejo}")
     return 0
 
 
