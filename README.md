@@ -18,15 +18,20 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 ## Conectar tu cuenta
 
-1. En Alfa Fang abre **Mi cuenta** y toca «Abrir warframe.com». Si te lo pide, inicia sesión.
-2. Copia tu ID: el código de 24 letras y números después de `user_id`. También puedes copiar toda la página.
-3. Pégalo en Mi cuenta. Alfa Fang trae tu perfil público y marca lo que ya subiste de nivel.
+1. En Alfa Fang abre **Mi cuenta** (o Inicio) y toca «Iniciar sesión con Warframe».
+2. Se abre la página oficial de warframe.com. Entra como siempre; cuando estés dentro, la ventana se cierra sola.
+3. Alfa Fang trae tu perfil público: tu rango, lo que subiste de nivel y lo que te falta dominar.
 
-Nunca pide tu contraseña. Tu perfil se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas, porque Warframe bloquea por unas horas a quien lo pide seguido. Es un acceso que usa la comunidad, no uno oficial de Digital Extremes.
+Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no la lee ni la guarda, solo toma tu ID de cuenta. Si prefieres no iniciar sesión ahí, en «Otra forma: pegar tu ID» puedes copiar tu ID (el código de 24 letras y números después de `user_id`) y pegarlo. Tu perfil se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas, porque Warframe bloquea por unas horas a quien lo pide seguido. Es un acceso que usa la comunidad, no uno oficial de Digital Extremes.
 
 ## Qué lee y qué no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
+
+## Versión 1.1.8 — Ayuda al día
+
+- La ayuda explica cómo conectar tu cuenta con «Iniciar sesión con Warframe» y por qué es seguro.
+- El README cuenta los mismos pasos.
 
 ## Versión 1.1.7 — Novedades en Discord
 
