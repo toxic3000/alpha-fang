@@ -9,7 +9,8 @@ Uso:
 del bot ni usa la red.
 --editar ID corrige un aviso ya publicado; --borrar ID publica el nuevo y borra el anterior.
 
-Los botones: Descargar (el instalador de la versión en GitHub), Novedades (su página en GitHub), Donar (PayPal)
+Los botones: Descargar (el instalador de la versión en GitHub), Novedades (su página en GitHub), Manual (los PDF
+en 10 idiomas, docs/manual en GitHub), Donar (PayPal)
 y ¿Algo falla? (el canal de ayuda del Discord). Los dos de GitHub solo le abren a todos si el repositorio es
 público.
 
@@ -27,6 +28,7 @@ import uuid
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 LOCAL = RAIZ / "tools" / "anunciar_local.json"
 REPO = "https://github.com/toxic3000/alpha-fang"
+MANUAL = f"{REPO}/tree/main/docs/manual#readme"   # LEEME.md: los PDF en 10 idiomas
 DONAR = "https://www.paypal.com/donate/?hosted_button_id=7J5BYWH9DVT9C"
 SERVIDOR = "456685085081600004"   # La Jauría
 API = "https://discord.com/api/v10"
@@ -43,6 +45,7 @@ def botones(version: str, ayuda: str | None) -> list:
         return {"type": 2, "style": 5, "label": texto, "url": url, "emoji": {"name": emoji}}
     fila = [enlace("Descargar Alfa Fang", instalador(version), "📥"),
             enlace("Novedades", f"{REPO}/releases/tag/v{version}", "📜"),
+            enlace("Manual", MANUAL, "📖"),
             enlace("Donar", DONAR, "💛")]
     if ayuda:
         fila.append(enlace("¿Algo falla?", f"https://discord.com/channels/{SERVIDOR}/{ayuda}", "🐛"))
@@ -57,7 +60,7 @@ def aviso(version: str, ayuda: str | None):
     if len(imagenes) != len(alts) or not 1 <= len(imagenes) <= 10:
         raise SystemExit(f"El anuncio de la {version} tiene {len(imagenes)} imágenes y {len(alts)} textos alternativos")
     # embeds va vacío a propósito: así --editar también quita la tarjeta de texto de un aviso viejo
-    return {"content": f"🐺 **Alfa Fang {version} ya está aquí.**", "embeds": [],
+    return {"content": f"🐺 **Alfa Fang {version} ya está aquí.**\n📖 Con manual en PDF en 10 idiomas.", "embeds": [],
             "attachments": [{"id": n, "filename": im.name, "description": alt[:1024]}
                             for n, (im, alt) in enumerate(zip(imagenes, alts))],
             "allowed_mentions": {"parse": []}, "components": botones(version, ayuda)}, imagenes

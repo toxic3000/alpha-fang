@@ -1,0 +1,736 @@
+{
+ "idioma": "zhTW",
+ "nombre": "繁體中文",
+ "ui": {
+  "titulo_manual": "使用手冊",
+  "lema": "你在 Warframe 裡的獠牙",
+  "portada_sub": "Warframe 夥伴應用程式：缺什麼、怎麼拿到、值多少錢",
+  "portada_version": "適用於 Alfa Fang {v} · Windows 10 和 11",
+  "hecho_por": "由 toxic3000 為 La Jauría 製作",
+  "indice": "目錄",
+  "parte": "部分",
+  "consejo": "小提示",
+  "nota": "說明",
+  "importante": "重要",
+  "pie": "Alfa Fang · 使用手冊",
+  "nota_capturas": "Alfa Fang 只有英文和西班牙文版本，所以本手冊的截圖和按鈕名稱都是英文，和你在應用程式裡看到的一樣。"
+ },
+ "carta": {
+  "titulo": "歡迎使用 Alfa Fang",
+  "parrafos": [
+   "Alfa Fang 是一款 Windows 應用程式，在你玩 Warframe 時陪在身邊。它幫你管理收藏，告訴你還缺什麼、怎麼取得、該開哪個遺物、多出來的東西值多少錢、鑄造廠裡的東西還要多久，全部集中在同一個地方。",
+   "它不會碰遊戲：不讀取遊戲記憶體，不替你按任何按鍵，也不需要你的密碼。它只讀取遊戲自己寫在你電腦上的內容、你讓它看的螢幕畫面，以及你連結後的 Warframe 公開個人資料。",
+   "本手冊附有截圖、步驟和小提示，帶你一一認識應用程式的每個部分。可以從頭讀到尾，也可以從目錄直接跳到有興趣的章節：每一章都能單獨看懂。"
+  ],
+  "firma": "—— toxic3000 和 La Jauría"
+ },
+ "tres": {
+  "titulo": "三步驟上手 Alfa Fang",
+  "pasos": [
+   [
+    "安裝",
+    "下載安裝程式並開啟。你的資料只會存在你的電腦上。"
+   ],
+   [
+    "連結帳號",
+    "用「Sign in with Warframe」匯入你的段位和已經練滿的裝備。"
+   ],
+   [
+    "標記想要的東西",
+    "在 Arsenal 裡點「I need it」，每天看看 Home。"
+   ]
+  ]
+ },
+ "partes": [
+  {
+   "id": "empezar",
+   "titulo": "開始"
+  },
+  {
+   "id": "dia",
+   "titulo": "你在 Warframe 的一天"
+  },
+  {
+   "id": "coleccion",
+   "titulo": "你的收藏"
+  },
+  {
+   "id": "comercio",
+   "titulo": "白金與配卡"
+  },
+  {
+   "id": "ajustes",
+   "titulo": "個人化與說明"
+  }
+ ],
+ "capitulos": [
+  {
+   "id": "instalar",
+   "parte": "empezar",
+   "titulo": "安裝與第一步",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Alfa Fang 和其他 Windows 程式一樣安裝，不需要其他東西。第一次開啟時會有一段簡短的歡迎介紹，一分鐘就能準備好。"
+    },
+    {
+     "t": "h",
+     "texto": "安裝"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "在 La Jauría Discord 伺服器的 Alfa Fang 頻道點 **Descargar Alfa Fang**（下載）按鈕，或前往 https://github.com/toxic3000/alpha-fang/releases/latest 下載 `AlfaFang_…_x64-setup.exe`。",
+      "開啟它。如果 Windows 顯示已保護你的電腦，是因為安裝程式沒有簽章：只有從上面兩個地方下載的，才點 **其他資訊**，再點 **仍要執行**。",
+      "安裝完成後，Alfa Fang 會出現在 Windows 的開始功能表裡。"
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "更新時，直接把新版本裝在舊版本上面就好：資料會保留。每個新版本都會在 Discord 的 Alfa Fang 頻道公告。"
+    },
+    {
+     "t": "h",
+     "texto": "歡迎介紹"
+    },
+    {
+     "t": "dos",
+     "img": "welcome",
+     "pie": "歡迎介紹：選擇語言和從哪裡開始。",
+     "bloques": [
+      {
+       "t": "p",
+       "texto": "第一次開啟 Alfa Fang 時，它會用五個重點說明自己能做什麼，並讓你選擇語言（**Español** 或 **English**）。"
+      },
+      {
+       "t": "p",
+       "texto": "在這裡你可以用 **Quick load**（快速匯入）填好收藏，前往 **Home**（首頁），或點 **Start in the Arsenal**。"
+      },
+      {
+       "t": "p",
+       "texto": "隨時可以在 Appearance 裡點 **Show the welcome** 再看一次。"
+      }
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "一次填好你的收藏"
+    },
+    {
+     "t": "dos",
+     "lado": "der",
+     "img": "collect",
+     "pie": "Quick load 讀取你的軍械庫清單。",
+     "bloques": [
+      {
+       "t": "p",
+       "texto": "用 **Quick load**（在 Arsenal 裡），Alfa Fang 會從遊戲畫面讀取你已經擁有的東西。在你確認之前，什麼都不會儲存。"
+      },
+      {
+       "t": "pasos",
+       "items": [
+        "在 Warframe 裡打開軍械庫，進入更換戰甲或武器的畫面。",
+        "點 **Start reading**，然後回到遊戲。",
+        "慢慢往下捲動清單，每個畫面大約停 2 秒。每種武器和同伴都重複一次。"
+       ]
+      },
+      {
+       "t": "p",
+       "texto": "也可以直接貼上名稱清單：**Paste a list**。"
+      }
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "如果連結了帳號（下一章），Alfa Fang 已經知道你練過的所有裝備，點一下就能全部標記。"
+    }
+   ]
+  },
+  {
+   "id": "cuenta",
+   "parte": "empezar",
+   "titulo": "我的帳號",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "連結你的 Warframe 帳號後，Alfa Fang 會匯入你的段位和所有練過的裝備，就算已經賣掉也一樣：它們的精通經驗已經是你的了。"
+    },
+    {
+     "t": "img",
+     "img": "connect",
+     "pie": "連結只需要一個按鈕。"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "開啟 **My account**（我的帳號），或點 Home 上的按鈕，然後點 **Sign in with Warframe**。",
+      "warframe.com 官方頁面會在另一個視窗開啟。像平常一樣登入。",
+      "登入後視窗會自動關閉，你的帳號就會出現。"
+     ]
+    },
+    {
+     "t": "importante",
+     "texto": "密碼是在 Warframe 的頁面上輸入，不是在 Alfa Fang 裡：應用程式不會讀取或儲存密碼，只取得你的帳號 ID。用這個 ID 只能看到你的公開個人資料，和其他玩家看到的一樣。"
+    },
+    {
+     "t": "h",
+     "texto": "你的帳號一目了然"
+    },
+    {
+     "t": "img",
+     "img": "account",
+     "pie": "你的段位、你的數字，以及依類別分的軍械庫。"
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "你的徽章",
+       "大大顯示你的段位，附上名稱和更新日期。"
+      ],
+      [
+       "三個數字",
+       "有經驗值的裝備、已精通的和待精通的。"
+      ],
+      [
+       "Fill your collection",
+       "你練過但還沒標記的裝備。點 **Mark them as “I have it”** 一鍵加入。"
+      ],
+      [
+       "Your arsenal by category",
+       "每個類別一張卡片，顯示你最愛的裝備和進度條：金色是已精通，藍色是正在練的。"
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "**Refresh** 最多每 12 小時請求一次個人資料，而且只在你點的時候：請求太頻繁的話，Warframe 可能會封鎖你的連線幾個小時。如果不想登入，可以用 **Another way: paste your ID**。"
+    }
+   ]
+  },
+  {
+   "id": "inicio",
+   "parte": "dia",
+   "titulo": "首頁",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Home** 是你看到的第一個頁面：你的帳號、最接近精通的裝備，以及依照你的目標和目前遊戲狀況，今天該做什麼。"
+    },
+    {
+     "t": "img",
+     "img": "home",
+     "pie": "Home 的 Today 分頁。"
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Almost mastered",
+       "離滿等最近的五件裝備，附圖片和還差多少。"
+      ],
+      [
+       "How much time do you have?",
+       "選 15 min、30 min、1 h 或 2 h，Alfa Fang 會幫你排好計畫：已經完成的、用得上的裂縫、你的 Routine 和目標。"
+      ],
+      [
+       "你的數字",
+       "My goals、Foundry、Collection 和 Relics。點任何一個就能跳過去。"
+      ],
+      [
+       "What to do today",
+       "現在最值得做的：Routine 裡還沒做的、適合目前裂縫的遺物、去鑄造廠領取，以及接下來做什麼。"
+      ]
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "你的時段與你的進度"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Your session** 是你填寫有多少時間、並查看 Alfa Fang 為這段時間排好的計畫的地方。",
+      "**Your progress** 統計你最近 7 天取得的東西、升到下一個段位的速度，以及收藏隨時間變化的圖表。**Copy my week** 可以直接複製，貼到 Discord。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rutina",
+   "parte": "dia",
+   "titulo": "日常",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Routine** 是你的每日和每週任務清單：突擊、集團聲望、專精、Archon Hunt、The Circuit 等等。做完一項就勾掉；遊戲重置時清單會自動清空。"
+    },
+    {
+     "t": "img",
+     "img": "routine",
+     "pie": "Routine：Today 和 This week，以及距離重置還有多久。"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "每項任務都會顯示遊戲今天的內容：突擊的任務、Simaris 的目標或 The Circuit 的戰甲。",
+      "沒興趣的可以用 **×** 移除。",
+      "今天還沒做的，也會顯示在 Home 和 Mini window 裡。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mundo",
+   "parte": "dia",
+   "titulo": "即時世界",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Live world** 顯示遊戲裡此刻正在發生的事：日夜循環、Baro Ki'Teer、突擊、Archon Hunt 和虛空裂縫，以及距離每次變化還有多久。"
+    },
+    {
+     "t": "img",
+     "img": "world",
+     "pie": "Live world：循環、商人、首領和裂縫。"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Cycles：** Plains of Eidolon、Orb Vallis、Cambion Drift、Zariman、地球和 Duviri。",
+      "**Fissures：** 一般、鋼鐵之路和虛空風暴，依遺物紀元分類。",
+      "在 **Notifications** 裡選擇要通知什麼：循環變化、裂縫或價格，還可以設定時段，晚上不打擾你。"
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "資料來自社群服務 warframestat.us。如果載入很慢，點 **Refresh**。"
+    }
+   ]
+  },
+  {
+   "id": "arsenal",
+   "parte": "coleccion",
+   "titulo": "軍械庫",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Arsenal** 收錄了遊戲中所有的戰甲、武器、同伴和 Archwing。你在這裡標記已經擁有的和想要的。"
+    },
+    {
+     "t": "img",
+     "img": "arsenal",
+     "pie": "依類別篩選、依名稱搜尋或排序。"
+    },
+    {
+     "t": "h",
+     "texto": "每件裝備的詳細資料卡"
+    },
+    {
+     "t": "dos",
+     "img": "item",
+     "pie": "詳細資料卡：取得方式、價格和你的狀態。",
+     "bloques": [
+      {
+       "t": "p",
+       "texto": "點任何一張卡片打開詳細資料："
+      },
+      {
+       "t": "lista",
+       "items": [
+        "**I have it**（已擁有）、**Building**（製作中）或 **I need it**（需要）。",
+        "它的零件：勾選已經收集到的。",
+        "**How to get it**：每個零件在哪裡掉落，或由哪個遺物開出。",
+        "warframe.market 上的價格和 **Track price**。",
+        "需要的段位、鑄造時間和現金。",
+        "你的備註和 **Favorite**。"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "用 **Mark several** 可以選取多張卡片，一次改好狀態。如果弄錯了，[[Ctrl]] [[Z]] 可以復原上一步。"
+    }
+   ]
+  },
+  {
+   "id": "metas",
+   "parte": "coleccion",
+   "titulo": "我的目標與鑄造廠",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "你標記為「I need it」或「Building」的東西都會進入 **My goals**，並顯示已經收集到的零件。正在製作的東西則放在 **Foundry** 裡。"
+    },
+    {
+     "t": "img",
+     "img": "goals",
+     "pie": "My goals：每件裝備你已經有幾個零件。"
+    },
+    {
+     "t": "h",
+     "texto": "鑄造廠"
+    },
+    {
+     "t": "dos",
+     "img": "foundry",
+     "pie": "正在製作的東西還要多久。",
+     "bloques": [
+      {
+       "t": "pasos",
+       "items": [
+        "在遊戲的鑄造廠開始製作某樣東西時，在 Alfa Fang 裡打開它的詳細資料卡，點 **Start in foundry**。",
+        "Alfa Fang 會計時，完成時用 Windows 通知提醒你。",
+        "領取之後，把它標記為 **I have it**。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quesigue",
+   "parte": "coleccion",
+   "titulo": "下一步",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**What's next** 會依照你已經標記的內容和你的段位，告訴你接下來最值得取得什麼。"
+    },
+    {
+     "t": "img",
+     "img": "next",
+     "pie": "What's next 的 Get 分頁。"
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Get",
+       "快要到手的東西、離下一個段位還差多少，以及最容易取得的東西。"
+      ],
+      [
+       "Level up",
+       "你已經擁有但還沒精通的裝備：穩拿的精通經驗。"
+      ],
+      [
+       "One trip, several parts",
+       "一次就能掉落多個目標零件的任務。"
+      ],
+      [
+       "Do not sell",
+       "製作其他東西會用到的材料，最好別賣。"
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "**My mastery rank** 可以用你個人資料裡的段位，也可以自己選：What's next 只會顯示你現在已經能用的東西。"
+    }
+   ]
+  },
+  {
+   "id": "reliquias",
+   "parte": "coleccion",
+   "titulo": "遺物與讀取器",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "在 **Relics** 裡記下你的遺物，Alfa Fang 會告訴你為了目標該開哪些，並依精煉等級顯示每個零件的機率。"
+    },
+    {
+     "t": "img",
+     "img": "relics",
+     "pie": "上方是為了目標該開的遺物。你缺的零件會帶有 META 標記。"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "用 **−** 和 **+** 記下每種遺物有幾個。",
+      "選擇精煉等級（從 **Intact** 到 **Radiant**）查看機率。",
+      "依紀元、**Not vaulted**、**Mine** 或 **Useful for my goals** 篩選。"
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "EE.log 讀取器"
+    },
+    {
+     "t": "p",
+     "texto": "在 Appearance 裡開啟後，你玩遊戲時 Alfa Fang 會讀取 Warframe 自己寫在你電腦上的記錄檔（EE.log），只讀不寫。裂縫獎勵畫面出現時，它會通知你，並跳出一個小視窗，點一下就能標記你拿到的東西。"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "單人遊玩時，記錄檔裡已經寫明你的遺物開出了什麼。",
+      "組隊時你可以從 4 個獎勵中任選一個。Alfa Fang 可以用 Windows 的文字辨識讀取螢幕上的名稱，推薦一個；如果只有一個是你的目標，倒數結束時會自動標記。",
+      "任務結束時，它也會讀取結算畫面，標記你缺的零件。"
+     ]
+    },
+    {
+     "t": "importante",
+     "texto": "螢幕影像不會儲存，也不會離開你的電腦。Alfa Fang 不碰遊戲、遊戲記憶體和你的帳號。"
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "parte": "comercio",
+   "titulo": "市場",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "多出來的東西值多少錢？**Market** 彙整你可以賣的東西，告訴你它們在 warframe.market 上的價格。"
+    },
+    {
+     "t": "img",
+     "img": "market",
+     "pie": "多出來的東西價值 111 pl，馬上賣掉的話是 57 pl。"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "在 **What you can sell** 裡加入零件、套組、Mod 或遺物，並填上數量。",
+      "**Price** 是線上玩家的最低賣價；**buyers pay** 是最高的收購價。",
+      "點 ☆ 追蹤價格，查看它隨時間的變化。也可以設定降價通知。",
+      "Alfa Fang 會推薦你從裂縫裡開出、但用不到的東西。"
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Alfa Fang 只讀取 warframe.market 的價格：不會替你販售或刊登任何東西。"
+    }
+   ]
+  },
+  {
+   "id": "builds",
+   "parte": "comercio",
+   "titulo": "配卡",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "用真實容量來配卡：插槽、極性、每張 Mod 的等級、Orokin Reactor 或 Catalyst，以及需要多少 Forma。"
+    },
+    {
+     "t": "img",
+     "img": "build",
+     "pie": "一套 Saryn Prime 配卡：剩餘容量 15，用了 9 個 Forma。"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "在 **Builds** 上方搜尋戰甲或武器並選取。",
+      "點一個插槽，選擇 Mod。如果你的 Mod 沒滿等，就改一下等級。",
+      "如果容量超過，Alfa Fang 會告訴你超過多少以及該怎麼做：上 Forma、降低等級或拿掉 Mod。"
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "**Duplicate** 會複製一份，讓你試試別的想法，又不會弄丟現有的配卡。"
+    }
+   ]
+  },
+  {
+   "id": "ventanita",
+   "parte": "ajustes",
+   "titulo": "搜尋、小視窗與快速鍵",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "三個節省時間的方法：搜尋任何東西、浮在遊戲上方的小視窗，還有鍵盤。"
+    },
+    {
+     "t": "dos",
+     "img": "search",
+     "pie": "[[Ctrl]] [[K]]：搜尋戰甲、武器、遺物和頁面。",
+     "bloques": [
+      {
+       "t": "h",
+       "texto": "搜尋"
+      },
+      {
+       "t": "p",
+       "texto": "在任何地方按 [[Ctrl]] [[K]] 都能打開 **Search**。輸入後按 [[Enter]] 打開詳細資料卡。"
+      }
+     ]
+    },
+    {
+     "t": "dos",
+     "lado": "der",
+     "img": "mini",
+     "pie": "Mini window：你的計畫、循環、鑄造廠和日常。",
+     "bloques": [
+      {
+       "t": "h",
+       "texto": "小視窗"
+      },
+      {
+       "t": "p",
+       "texto": "[[Ctrl]] [[M]] 會切換成 **Mini window**，一個可以放在遊戲旁邊的小視窗：你的計畫、最新通知、循環、用得上的裂縫、鑄造廠和今天的日常。開啟 **Always on top** 後，它會一直顯示在 Warframe 上方。"
+      }
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "鍵盤快速鍵"
+    },
+    {
+     "t": "teclas",
+     "items": [
+      [
+       "Ctrl K",
+       "搜尋任何東西"
+      ],
+      [
+       "Ctrl 1 … 9",
+       "依選單順序跳到某個頁面"
+      ],
+      [
+       "Ctrl M",
+       "進入或離開 Mini window"
+      ],
+      [
+       "Ctrl Z",
+       "復原上一次標記"
+      ],
+      [
+       "Ctrl + − 0",
+       "放大、縮小或恢復正常大小"
+      ],
+      [
+       "/",
+       "在目前頁面中搜尋"
+      ],
+      [
+       "?",
+       "查看快速鍵"
+      ],
+      [
+       "Esc",
+       "關閉開著的內容"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apariencia",
+   "parte": "ajustes",
+   "titulo": "外觀與你的資料",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "在 **Appearance** 裡依你的喜好設定 Alfa Fang：語言、主題、字型、視窗、通知、EE.log 讀取器和備份。"
+    },
+    {
+     "t": "img",
+     "img": "settings",
+     "pie": "八種主題、自訂顏色和字級。"
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Themes",
+       "Orokin Void、Nebula、Lotus、Eclipse、Kuva Tide、Polar Star、Abyss 和 Light Orokin。也可以自己選顏色、圓角和星星。"
+      ],
+      [
+       "Reading",
+       "一般、大、更大或特大字級，以及 **More contrast**。"
+      ],
+      [
+       "Window",
+       "關閉後留在時鐘旁的通知區域，不錯過通知；開機時自動啟動。"
+      ],
+      [
+       "Your data",
+       "所有資料只存在你的電腦上，每天自動備份（保留最近 14 份）。**Export backup** 可以把它帶到另一台電腦。"
+      ]
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "**Check now** 會檢查你的資料、備份和 Alfa Fang 用到的網路服務。如果有什麼看起來怪怪的，先點它。"
+    }
+   ]
+  },
+  {
+   "id": "prueba",
+   "parte": "ajustes",
+   "titulo": "遊戲內測試",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Test** 是一份逐步指南，讓你在開著 Warframe 的情況下，確認通知、Quick load、Mini window 和讀取器在你的電腦上都能正常運作。"
+    },
+    {
+     "t": "img",
+     "img": "trial",
+     "pie": "開始遊戲前，Alfa Fang 會檢查讀取器、記錄檔和遊戲視窗。"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "把 Warframe 設為 **無邊框視窗**（borderless）。如果你有兩台螢幕，把 Alfa Fang 放在另一台上。",
+      "點 **Check**：它會告訴你哪些已經準備好、還缺什麼。",
+      "依序完成每項測試並記下結果。可以關掉改天繼續：進度會停在原來的地方。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ayuda",
+   "parte": "ajustes",
+   "titulo": "遇到問題？",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "最常見的問題，以及去哪裡求助。"
+    },
+    {
+     "t": "faq",
+     "items": [
+      [
+       "玩遊戲時收不到通知",
+       "Windows 在你玩遊戲時常會自動開啟「勿擾模式」。在 Windows 設定中進入 系統 → 通知 → 「自動開啟勿擾模式」，關閉和遊戲有關的選項。"
+      ],
+      [
+       "截圖是黑的",
+       "遊戲是全螢幕模式，Windows 不允許讀取畫面。在 Warframe 的顯示設定中選擇無邊框視窗。"
+      ],
+      [
+       "能讀取畫面，但認不出名稱",
+       "把遊戲視窗或遊戲選單的字放大，再試一次。"
+      ],
+      [
+       "標記了我沒拿到的東西",
+       "按 [[Ctrl]] [[Z]]，或在 My goals 的歷程記錄裡點 **Undo**。"
+      ],
+      [
+       "使用它安全嗎？",
+       "Alfa Fang 只讀取遊戲寫下的記錄檔、螢幕上顯示的內容和你的公開個人資料。它不碰遊戲、遊戲記憶體和你的帳號。這是粉絲專案，沒有獲得 Digital Extremes 背書：要不要使用由你自己決定。"
+      ],
+      [
+       "我的資料在哪裡？",
+       "只在你的電腦上，並且每天備份。解除安裝時資料會保留，除非你勾選刪除資料的選項。"
+      ]
+     ]
+    },
+    {
+     "t": "enlace",
+     "titulo": "Discord 上的 La Jauría",
+     "texto": "每個版本的更新內容在 Alfa Fang 頻道，需要幫忙請到綜合頻道。原始碼在 https://github.com/toxic3000/alpha-fang"
+    },
+    {
+     "t": "nota",
+     "texto": "Alfa Fang 是粉絲專案，與 Digital Extremes 無關。Warframe 及其名稱和圖像是 Digital Extremes Ltd. 的商標和財產。"
+    }
+   ]
+  }
+ ]
+}

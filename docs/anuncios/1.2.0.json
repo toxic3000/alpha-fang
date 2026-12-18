@@ -1,56 +1,205 @@
 {
  "tarjetas": [
   {
-   "etiqueta": "Tu cuenta",
+   "etiqueta": "Nueva versión",
+   "titulo": "Tu colmillo en Warframe",
+   "subtitulo": "Qué te falta, cómo conseguirlo y cuánto vale. Gratis, en tu PC y sin tocar el juego.",
+   "abanico": [
+    {
+     "captura": "manual/es/relics",
+     "recorte": [
+      0.2,
+      0.08,
+      0.62,
+      0.66
+     ]
+    },
+    {
+     "captura": "manual/es/home",
+     "recorte": [
+      0.2,
+      0.11,
+      0.62,
+      0.66
+     ]
+    },
+    {
+     "captura": "manual/es/item",
+     "recorte": [
+      0.6,
+      0.02,
+      0.99,
+      0.75
+     ]
+    }
+   ],
+   "alt": "Tres pantallas de Alfa Fang en abanico: Reliquias, Inicio y Builds. Texto: tu colmillo en Warframe; qué te falta, cómo conseguirlo y cuánto vale."
+  },
+  {
+   "etiqueta": "Mi cuenta",
    "titulo": "Conectar es un botón",
    "subtitulo": "Entras en la página oficial de Warframe y Alfa Fang toma solo tu ID. Tu contraseña no pasa por la app.",
-   "captura": "1.2.0-conectar.png",
-   "alt": "Mi cuenta en Alfa Fang con el botón «Iniciar sesión con Warframe» y tres warframes. Texto: conectar es un botón; entras en la página oficial de Warframe y la app toma solo tu ID.",
+   "captura": "manual/es/connect",
    "recorte": [
-    0,
-    0,
-    0.84,
-    1
-   ]
+    0.2,
+    0.07,
+    0.86,
+    0.4
+   ],
+   "llamada": {
+    "x": 0.5909090909090908,
+    "y": 0.5757575757575757,
+    "texto": "Un clic y listo",
+    "ancho": 0.3342686120463898,
+    "alto": 0.2871740662438337,
+    "lado": "abajo"
+   },
+   "alt": "Mi cuenta con el botón «Iniciar sesión con Warframe» señalado: un clic y listo."
   },
   {
    "etiqueta": "Mi cuenta",
    "titulo": "Tu cuenta, a la vista",
-   "subtitulo": "Tu rango en grande y cuánto llevas: cosas con experiencia, dominadas y por dominar.",
-   "captura": "1.2.0-cuenta.png",
-   "alt": "La tarjeta de la cuenta: emblema de maestría rango 12 y tres números, 120 con experiencia, 12 dominadas y 108 por dominar.",
+   "subtitulo": "Tu rango en grande y tu arsenal por categoría: lo dominado y lo que vas subiendo.",
+   "captura": "manual/es/account",
    "recorte": [
-    0,
-    0,
-    0.63,
-    1
-   ]
-  },
-  {
-   "etiqueta": "Arsenal",
-   "titulo": "¿Qué te falta dominar?",
-   "subtitulo": "Una tarjeta por categoría con tu favorita y una barra de lo dominado y lo que vas subiendo.",
-   "captura": "1.2.0-arsenal.png",
-   "alt": "Tu arsenal por categoría: tarjetas de cuerpo a cuerpo, compañeros, armas de compañero y archwing, cada una con la imagen de la favorita y una barra dorada y azul.",
-   "recorte": [
-    0,
-    0.4,
-    0.67,
-    1
-   ]
+    0.2,
+    0.07,
+    0.99,
+    0.86
+   ],
+   "llamada": {
+    "x": 0.092,
+    "y": 0.165,
+    "texto": "Tu rango"
+   },
+   "alt": "La cuenta conectada: emblema de maestría rango 12, 120 cosas con experiencia, 12 dominadas, 108 por dominar y el arsenal por categoría."
   },
   {
    "etiqueta": "Inicio",
-   "titulo": "Casi lo tienes",
-   "subtitulo": "Las cinco cosas que tienes más cerca de dominar, con su imagen y cuánto les falta.",
-   "captura": "1.2.0-inicio.png",
-   "alt": "La fila «Casi dominadas» de Inicio: Corvas, Imperator, Larkspur, Onorix y Akaten, cada una en rango 28 de 30.",
+   "titulo": "¿Cuánto tiempo tienes?",
+   "subtitulo": "Dile 15 min o 2 h y Alfa Fang arma tu plan: lo casi dominado, tu rutina y fisuras que te sirven.",
+   "captura": "manual/es/home",
    "recorte": [
-    0.485,
-    0,
-    1,
-    1
-   ]
+    0.2,
+    0.17,
+    0.98,
+    0.64
+   ],
+   "llamada": {
+    "x": 0.587,
+    "y": 0.62,
+    "texto": "Tu plan"
+   },
+   "alt": "Inicio: rango 12, las cinco armas casi dominadas, la pregunta ¿Cuánto tiempo tienes? con el botón Armar y tus números."
+  },
+  {
+   "etiqueta": "Arsenal",
+   "titulo": "Cómo se consigue cada cosa",
+   "subtitulo": "Toca cualquier warframe o arma: dónde cae cada pieza, cuánto vale y si ya lo tienes.",
+   "captura": "manual/es/item",
+   "recorte": [
+    0.18,
+    0.02,
+    0.99,
+    0.8
+   ],
+   "llamada": {
+    "x": 0.6790123456790124,
+    "y": 0.641025641025641,
+    "texto": "Dónde cae",
+    "r": 70
+   },
+   "alt": "La ficha de Saryn Prime en el Arsenal: cómo se consigue, 50 platinos en warframe.market y los botones Lo tengo, Haciendo y Me falta."
+  },
+  {
+   "etiqueta": "Reliquias",
+   "titulo": "Qué reliquia abrir",
+   "subtitulo": "Las piezas que te faltan llevan la marca META, con su probabilidad según el refinamiento.",
+   "captura": "manual/es/relics",
+   "recorte": [
+    0.2,
+    0.08,
+    0.98,
+    0.66
+   ],
+   "llamada": {
+    "x": 0.254,
+    "y": 0.688,
+    "texto": "Te falta"
+   },
+   "alt": "Reliquias Lith con sus piezas y probabilidades; Neurópticas de Saryn Prime lleva la marca META."
+  },
+  {
+   "etiqueta": "Mundo en vivo",
+   "titulo": "Lo que pasa ahora",
+   "subtitulo": "Ciclos, Baro Ki'Teer, incursión, Arconte y fisuras, con cuánto falta para cada cambio.",
+   "captura": "manual/es/world",
+   "recorte": [
+    0.2,
+    0.08,
+    0.99,
+    0.86
+   ],
+   "alt": "Mundo en vivo: ciclos de Eidolon, Orb Vallis, Deriva Cambion, Zariman, Tierra y Duviri; Baro Ki'Teer, incursión, Caza de Arconte y fisuras."
+  },
+  {
+   "etiqueta": "Market",
+   "titulo": "¿Cuánto vale lo que te sobra?",
+   "subtitulo": "Precios de warframe.market al momento, y un aviso cuando baje lo que sigues.",
+   "captura": "manual/es/market",
+   "recorte": [
+    0.2,
+    0.1,
+    0.98,
+    0.66
+   ],
+   "llamada": {
+    "x": 0.06,
+    "y": 0.077,
+    "texto": "Tu platino"
+   },
+   "alt": "Market: lo que te sobra vale 111 platinos; lista de cosas para vender con su precio y precios que sigues."
+  },
+  {
+   "etiqueta": "Builds",
+   "titulo": "Builds con capacidad real",
+   "subtitulo": "Ranuras, polaridades, rangos y Formas: te dice si te pasas y qué hacer.",
+   "captura": "manual/es/build",
+   "recorte": [
+    0.2,
+    0.1,
+    0.99,
+    0.73
+   ],
+   "llamada": {
+    "x": 0.747,
+    "y": 0.137,
+    "texto": "15 libres"
+   },
+   "alt": "Una build de Saryn Prime con sus mods, 15 de capacidad libre de 74 y 9 Formas."
+  },
+  {
+   "etiqueta": "Manual",
+   "titulo": "Manual en 10 idiomas",
+   "subtitulo": "Español, inglés, alemán, francés, portugués, ruso, coreano y chino, con capturas y pasos.",
+   "abanico": [
+    {
+     "captura": "pdf/deDE/6"
+    },
+    {
+     "captura": "pdf/zhCN/1"
+    },
+    {
+     "captura": "pdf/esMX/1"
+    },
+    {
+     "captura": "pdf/ruRU/1"
+    },
+    {
+     "captura": "pdf/koKR/8"
+    }
+   ],
+   "alt": "Páginas del manual de Alfa Fang en PDF en alemán, chino, español, ruso y coreano, con la portada en español al centro. Hay manual en 10 idiomas."
   }
  ]
 }

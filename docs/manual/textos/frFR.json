@@ -1,0 +1,736 @@
+{
+ "idioma": "frFR",
+ "nombre": "Français",
+ "ui": {
+  "titulo_manual": "Manuel d’utilisation",
+  "lema": "Ton croc dans Warframe",
+  "portada_sub": "L’app compagnon de Warframe : ce qu’il te manque, comment l’obtenir et ce que ça vaut",
+  "portada_version": "Pour Alfa Fang {v} · Windows 10 et 11",
+  "hecho_por": "Créé par toxic3000 pour La Jauría",
+  "indice": "Sommaire",
+  "parte": "Partie",
+  "consejo": "Astuce",
+  "nota": "Note",
+  "importante": "Important",
+  "pie": "Alfa Fang · Manuel d’utilisation",
+  "nota_capturas": "Alfa Fang existe en anglais et en espagnol. C’est pourquoi les captures montrent l’app en anglais et les noms des boutons et des sections sont ici en anglais, comme sur ton écran."
+ },
+ "carta": {
+  "titulo": "Bienvenue dans Alfa Fang",
+  "parrafos": [
+   "Alfa Fang est une app Windows qui t’accompagne quand tu joues à Warframe. Elle suit ta collection, te dit ce qu’il te manque et comment l’obtenir, quelle relique ouvrir, ce que valent tes objets en trop et combien de temps il reste à ta fonderie. Tout au même endroit.",
+   "Elle ne touche pas au jeu : elle ne lit pas sa mémoire, n’appuie sur rien à ta place et n’a pas besoin de ton mot de passe. Elle lit seulement ce que le jeu écrit lui-même sur ton PC, ce que tu lui demandes de voir à l’écran et ton profil public Warframe, si tu le connectes.",
+   "Ce manuel te guide dans chaque partie de l’app avec des captures, des étapes et des astuces. Lis-le d’une traite ou saute depuis le sommaire à ce qui t’intéresse : chaque chapitre se comprend seul."
+  ],
+  "firma": "— toxic3000 et La Jauría"
+ },
+ "tres": {
+  "titulo": "Alfa Fang en trois étapes",
+  "pasos": [
+   [
+    "Installe-la",
+    "Télécharge l’installateur et ouvre-le. Tes données restent sur ton PC."
+   ],
+   [
+    "Connecte ton compte",
+    "« Sign in with Warframe » récupère ton rang et tout ce que tu as déjà monté de niveau."
+   ],
+   [
+    "Marque ce que tu veux",
+    "Mets « I need it » dans l’Arsenal et regarde Home chaque jour."
+   ]
+  ]
+ },
+ "partes": [
+  {
+   "id": "empezar",
+   "titulo": "Bien démarrer"
+  },
+  {
+   "id": "dia",
+   "titulo": "Ta journée dans Warframe"
+  },
+  {
+   "id": "coleccion",
+   "titulo": "Ta collection"
+  },
+  {
+   "id": "comercio",
+   "titulo": "Platine et builds"
+  },
+  {
+   "id": "ajustes",
+   "titulo": "Réglages et aide"
+  }
+ ],
+ "capitulos": [
+  {
+   "id": "instalar",
+   "parte": "empezar",
+   "titulo": "Installation et premiers pas",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Alfa Fang s’installe comme n’importe quel programme Windows et n’a besoin de rien d’autre. Au premier lancement, un court accueil te prépare en une minute."
+    },
+    {
+     "t": "h",
+     "texto": "L’installer"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "Télécharge `AlfaFang_…_x64-setup.exe` avec le bouton **Descargar** (Télécharger) du salon Alfa Fang sur le Discord de La Jauría, ou depuis https://github.com/toxic3000/alpha-fang/releases/latest",
+      "Ouvre-le. Si Windows dit qu’il a protégé ton PC, c’est parce que l’installateur n’est pas signé : clique sur **Informations complémentaires** puis **Exécuter quand même**, seulement si tu l’as téléchargé depuis ces liens.",
+      "Une fois terminé, Alfa Fang apparaît dans le menu Démarrer de Windows."
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "Pour mettre à jour, installe la nouvelle version par-dessus l’ancienne : tes données sont conservées. Chaque nouvelle version est annoncée dans le salon Alfa Fang du Discord."
+    },
+    {
+     "t": "h",
+     "texto": "L’accueil"
+    },
+    {
+     "t": "dos",
+     "img": "welcome",
+     "pie": "L’accueil : la langue et par où commencer.",
+     "bloques": [
+      {
+       "t": "p",
+       "texto": "La première fois que tu ouvres Alfa Fang, elle t’explique en cinq points ce qu’elle fait et te laisse choisir la langue (**Español** ou **English**)."
+      },
+      {
+       "t": "p",
+       "texto": "De là, tu peux remplir ta collection avec **Quick load** (chargement rapide), aller sur **Home** ou choisir **Start in the Arsenal**."
+      },
+      {
+       "t": "p",
+       "texto": "Tu peux le revoir quand tu veux dans Appearance, avec **Show the welcome**."
+      }
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Remplir ta collection d’un coup"
+    },
+    {
+     "t": "dos",
+     "lado": "der",
+     "img": "collect",
+     "pie": "Quick load lit la liste de ton Arsenal.",
+     "bloques": [
+      {
+       "t": "p",
+       "texto": "Avec **Quick load** (dans l’Arsenal), Alfa Fang lit sur l’écran du jeu ce que tu possèdes déjà. Rien n’est enregistré avant que tu confirmes."
+      },
+      {
+       "t": "pasos",
+       "items": [
+        "Dans Warframe, ouvre l’Arsenal et va changer ta warframe ou une arme.",
+        "Clique sur **Start reading** et retourne dans le jeu.",
+        "Fais défiler la liste lentement, environ 2 secondes par écran. Recommence pour chaque type d’arme et tes compagnons."
+       ]
+      },
+      {
+       "t": "p",
+       "texto": "Tu peux aussi coller une liste de noms avec **Paste a list**."
+      }
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Si tu connectes ton compte (chapitre suivant), Alfa Fang sait déjà tout ce que tu as monté de niveau et le marque en un clic."
+    }
+   ]
+  },
+  {
+   "id": "cuenta",
+   "parte": "empezar",
+   "titulo": "Mon compte",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Connecte ton compte Warframe dans **My account** et Alfa Fang récupère ton rang de maîtrise et tout ce que tu as monté de niveau, même si tu l’as vendu depuis : sa maîtrise t’est acquise."
+    },
+    {
+     "t": "img",
+     "img": "connect",
+     "pie": "Se connecter, c’est un seul bouton."
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "Ouvre **My account** (ou clique sur le bouton de Home) et clique sur **Sign in with Warframe**.",
+      "La page officielle de warframe.com s’ouvre dans une fenêtre à part. Connecte-toi comme d’habitude.",
+      "Une fois connecté, la fenêtre se ferme toute seule et ton compte apparaît."
+     ]
+    },
+    {
+     "t": "importante",
+     "texto": "Tu tapes ton mot de passe sur la page de Warframe, pas dans Alfa Fang : l’app ne le lit pas et ne l’enregistre pas, elle prend seulement ton ID de compte. Avec ton ID, elle ne voit que ton profil public, comme n’importe quel autre joueur."
+    },
+    {
+     "t": "h",
+     "texto": "Ton compte en un coup d’œil"
+    },
+    {
+     "t": "img",
+     "img": "account",
+     "pie": "Ton rang, tes chiffres et ton arsenal par catégorie."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Ton emblème",
+       "Ton rang de maîtrise en grand, avec ton nom et la date de mise à jour."
+      ],
+      [
+       "Trois chiffres",
+       "Objets avec de l’expérience, maîtrisés et à maîtriser."
+      ],
+      [
+       "Fill your collection",
+       "Ce que tu as monté de niveau sans l’avoir marqué. **Mark them as “I have it”** l’ajoute en un clic."
+      ],
+      [
+       "Your arsenal by category",
+       "Une carte par catégorie avec ton favori et une barre : en or ce qui est maîtrisé, en bleu ce que tu montes."
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "**Refresh** demande ton profil au maximum une fois toutes les 12 heures, et seulement quand tu cliques : si on le demande trop souvent, Warframe peut bloquer ta connexion pendant quelques heures. Si tu préfères ne pas te connecter, utilise **Another way: paste your ID**."
+    }
+   ]
+  },
+  {
+   "id": "inicio",
+   "parte": "dia",
+   "titulo": "Accueil",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Home** est la première chose que tu vois : ton compte, ce que tu es le plus près de maîtriser et quoi faire aujourd’hui, selon tes objectifs et le jeu du moment."
+    },
+    {
+     "t": "img",
+     "img": "home",
+     "pie": "Home, onglet Today."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Almost mastered",
+       "Les cinq objets les plus proches du rang maximum, avec leur image et ce qu’il leur manque."
+      ],
+      [
+       "How much time do you have?",
+       "Choisis 15 min, 30 min, 1 h ou 2 h et Alfa Fang prépare un plan : ce qui est prêt, les fissures utiles, ta Routine et tes objectifs."
+      ],
+      [
+       "Tes chiffres",
+       "My goals, Foundry, Collection et Relics. Clique sur l’un d’eux pour y aller."
+      ],
+      [
+       "What to do today",
+       "Ce qui vaut le coup maintenant : ce qu’il reste de la Routine, les reliques utiles avec la fissure du moment, récupérer la fonderie et la suite."
+      ]
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Ta session et ta progression"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Dans **Your session**, tu indiques combien de temps tu as et tu vois le plan qu’Alfa Fang prépare pour ce moment.",
+      "**Your progress** compte ce que tu as obtenu ces 7 derniers jours, ton rythme vers le rang suivant et un graphique de ta collection dans le temps. **Copy my week** la prépare pour la coller sur Discord."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rutina",
+   "parte": "dia",
+   "titulo": "Routine",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "La **Routine** est ta liste de tâches quotidiennes et hebdomadaires : sortie, réputation des syndicats, Focus, Chasse à l’Archonte, Circuit et plus. Coche au fur et à mesure ; la liste se vide toute seule quand le jeu se réinitialise."
+    },
+    {
+     "t": "img",
+     "img": "routine",
+     "pie": "Routine : Today et This week, avec le temps avant la réinitialisation."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Chaque tâche indique ce qu’il y a aujourd’hui selon le jeu : la mission de la sortie, l’objectif de Simaris ou la warframe du Circuit.",
+      "Celles qui ne t’intéressent pas se retirent avec **×**.",
+      "Ce qu’il te reste à faire aujourd’hui apparaît aussi dans Home et dans la Mini window."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mundo",
+   "parte": "dia",
+   "titulo": "Monde en direct",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Live world** montre ce qui se passe dans le jeu en ce moment : cycles jour et nuit, Baro Ki'Teer, la sortie, la Chasse à l’Archonte et les fissures du Néant, avec le temps restant avant chaque changement."
+    },
+    {
+     "t": "img",
+     "img": "world",
+     "pie": "Live world : cycles, marchand, boss et fissures."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Cycles** : Plaines d’Eidolon, Orb Vallis, Gouffre de Cambion, Zariman, Terre et Duviri.",
+      "**Fissures** : normales, Route de l’Acier et Tempêtes du Néant, par ère de relique.",
+      "Dans **Notifications**, tu choisis ce qui te prévient : le changement d’un cycle, une fissure ou un prix, avec des horaires pour ne pas te déranger la nuit."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Les données viennent de warframestat.us, un service de la communauté. Si ça traîne, clique sur **Refresh**."
+    }
+   ]
+  },
+  {
+   "id": "arsenal",
+   "parte": "coleccion",
+   "titulo": "Arsenal",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "L’**Arsenal** contient toutes les warframes, armes, compagnons et Archwings du jeu. C’est ici que tu marques ce que tu as et ce que tu veux."
+    },
+    {
+     "t": "img",
+     "img": "arsenal",
+     "pie": "Filtre par catégorie, cherche par nom ou trie."
+    },
+    {
+     "t": "h",
+     "texto": "La fiche de chaque objet"
+    },
+    {
+     "t": "dos",
+     "img": "item",
+     "pie": "La fiche : comment l’obtenir, son prix et ton statut.",
+     "bloques": [
+      {
+       "t": "p",
+       "texto": "Clique sur n’importe quelle carte pour ouvrir sa fiche :"
+      },
+      {
+       "t": "lista",
+       "items": [
+        "**I have it**, **Building** ou **I need it**.",
+        "Ses pièces : coche celles que tu as déjà.",
+        "**How to get it** : où tombe chaque pièce ou quelle relique la donne.",
+        "Son prix sur warframe.market et **Track price**.",
+        "Maîtrise requise, temps de fonderie et crédits.",
+        "Ta note (**Your note**) et **Favorite**."
+       ]
+      }
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "Avec **Mark several**, tu sélectionnes plusieurs cartes et tu changes leur statut d’un coup. Une erreur ? [[Ctrl]] [[Z]] annule la dernière action."
+    }
+   ]
+  },
+  {
+   "id": "metas",
+   "parte": "coleccion",
+   "titulo": "Mes objectifs et Fonderie",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Tout ce que tu marques « I need it » ou « Building » arrive dans **My goals**, avec les pièces que tu as déjà. Ce que tu fabriques se trouve dans **Foundry**."
+    },
+    {
+     "t": "img",
+     "img": "goals",
+     "pie": "My goals : combien de pièces tu as pour chaque objet."
+    },
+    {
+     "t": "h",
+     "texto": "Fonderie (Foundry)"
+    },
+    {
+     "t": "dos",
+     "img": "foundry",
+     "pie": "Le temps restant pour ce que tu fabriques.",
+     "bloques": [
+      {
+       "t": "pasos",
+       "items": [
+        "Quand tu lances quelque chose dans la fonderie du jeu, ouvre sa fiche dans Alfa Fang et clique sur **Start in foundry**.",
+        "Alfa Fang compte le temps et te prévient avec une notification Windows quand c’est prêt.",
+        "Quand tu l’as récupéré, marque-le **I have it**."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quesigue",
+   "parte": "coleccion",
+   "titulo": "Et ensuite ?",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**What's next** te dit ce qu’il vaut mieux obtenir ensuite, selon ce que tu as déjà marqué et ton rang."
+    },
+    {
+     "t": "img",
+     "img": "next",
+     "pie": "What's next, onglet Get."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Get",
+       "Ce que tu as presque, ce qu’il te manque pour le rang suivant et ce qui est le plus facile à obtenir."
+      ],
+      [
+       "Level up",
+       "Ce que tu as et ne maîtrises pas encore : de la maîtrise assurée."
+      ],
+      [
+       "One trip, several parts",
+       "Des missions où tombent des pièces de plusieurs de tes objectifs à la fois."
+      ],
+      [
+       "Do not sell",
+       "Ce dont tu as besoin pour fabriquer autre chose. Mieux vaut ne pas le vendre."
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "**My mastery rank** peut être celui de ton profil ou un rang que tu choisis : What's next ne te montre que ce que tu peux déjà utiliser."
+    }
+   ]
+  },
+  {
+   "id": "reliquias",
+   "parte": "coleccion",
+   "titulo": "Reliques et le lecteur",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Note tes reliques dans **Relics** et Alfa Fang te dit lesquelles ouvrir pour tes objectifs, avec la probabilité de chaque pièce selon le raffinement."
+    },
+    {
+     "t": "img",
+     "img": "relics",
+     "pie": "En haut, quoi ouvrir pour tes objectifs. Les pièces qu’il te manque portent la marque META."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Avec **−** et **+**, tu notes combien tu as de chaque relique.",
+      "Choisis le raffinement (**Intact** à **Radiant**) pour voir les probabilités.",
+      "Filtre par ère, **Not vaulted**, **Mine** (les tiennes) ou **Useful for my goals**."
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Le lecteur d’EE.log"
+    },
+    {
+     "t": "p",
+     "texto": "Si tu l’actives dans Appearance, pendant que tu joues, Alfa Fang lit le journal que Warframe écrit lui-même sur ton PC (EE.log), en lecture seule. Quand l’écran de récompenses d’une fissure apparaît, elle te prévient et ouvre une petite fenêtre pour marquer ce que tu as obtenu en un clic."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Si tu joues seul, le journal dit déjà ce que ta relique t’a donné.",
+      "En escouade, tu peux choisir n’importe laquelle des 4. Alfa Fang peut lire les noms à l’écran avec la reconnaissance de texte de Windows, t’en recommande une et, si une seule fait partie de tes objectifs, la marque toute seule quand le temps est écoulé.",
+      "À la fin d’une mission, elle lit aussi l’écran final et marque les pièces qu’il te manquait."
+     ]
+    },
+    {
+     "t": "importante",
+     "texto": "L’image de l’écran n’est pas enregistrée et ne quitte pas ton PC. Alfa Fang ne touche ni au jeu, ni à sa mémoire, ni à ton compte."
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "parte": "comercio",
+   "titulo": "Market",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Combien valent tes objets en trop ? **Market** rassemble ce que tu peux vendre et te donne son prix sur warframe.market."
+    },
+    {
+     "t": "img",
+     "img": "market",
+     "pie": "Tes objets en trop valent 111 pl, ou 57 pl si tu vends tout de suite."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Ajoute des pièces, des sets, des mods ou des reliques dans **What you can sell**, avec la quantité que tu as.",
+      "**Price** est la vente la moins chère des joueurs en ligne ; **buyers pay** est la meilleure offre d’achat.",
+      "Avec ☆, tu suis un prix et tu vois comment il évolue. Tu peux demander une alerte quand il baisse.",
+      "Alfa Fang te propose ce qui est sorti de tes fissures et dont tu n’avais pas besoin."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Alfa Fang lit seulement les prix de warframe.market : elle ne vend rien et ne publie rien à ta place."
+    }
+   ]
+  },
+  {
+   "id": "builds",
+   "parte": "comercio",
+   "titulo": "Builds",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Dans **Builds**, monte tes builds avec leur vraie capacité : emplacements, polarités, rang de chaque mod, Réacteur ou Catalyseur et combien de Formas il te faut."
+    },
+    {
+     "t": "img",
+     "img": "build",
+     "pie": "Un build de Saryn Prime avec 15 de capacité libre et 9 Formas."
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "Cherche une warframe ou une arme en haut de **Builds** et choisis-la.",
+      "Clique sur un emplacement et choisis le mod. Change son rang s’il n’est pas au maximum chez toi.",
+      "Si tu dépasses la capacité, Alfa Fang te dit de combien et quoi faire : poser une Forma, baisser des rangs ou retirer des mods."
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "**Duplicate** fait une copie pour tester une autre idée sans perdre celle que tu as déjà."
+    }
+   ]
+  },
+  {
+   "id": "ventanita",
+   "parte": "ajustes",
+   "titulo": "Recherche, mini-fenêtre et raccourcis",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Trois raccourcis pour ne pas perdre de temps : tout chercher, une petite fenêtre par-dessus le jeu et le clavier."
+    },
+    {
+     "t": "dos",
+     "img": "search",
+     "pie": "[[Ctrl]] [[K]] : cherche warframes, armes, reliques et sections.",
+     "bloques": [
+      {
+       "t": "h",
+       "texto": "Recherche (Search)"
+      },
+      {
+       "t": "p",
+       "texto": "[[Ctrl]] [[K]] ouvre la recherche depuis n’importe où. Tape et appuie sur [[Enter]] pour ouvrir la fiche."
+      }
+     ]
+    },
+    {
+     "t": "dos",
+     "lado": "der",
+     "img": "mini",
+     "pie": "La Mini window : ton plan, cycles, fonderie et routine.",
+     "bloques": [
+      {
+       "t": "h",
+       "texto": "Mini-fenêtre (Mini window)"
+      },
+      {
+       "t": "p",
+       "texto": "[[Ctrl]] [[M]] passe à une petite fenêtre à garder à côté du jeu : ton plan, la dernière alerte, les cycles, les fissures utiles, la fonderie et la routine du jour. Avec **Always on top**, elle reste au-dessus de Warframe."
+      }
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Raccourcis clavier"
+    },
+    {
+     "t": "teclas",
+     "items": [
+      [
+       "Ctrl K",
+       "Tout chercher"
+      ],
+      [
+       "Ctrl 1 … 9",
+       "Aller à une section, dans l’ordre du menu"
+      ],
+      [
+       "Ctrl M",
+       "Ouvrir et fermer la Mini window"
+      ],
+      [
+       "Ctrl Z",
+       "Annuler le dernier marquage"
+      ],
+      [
+       "Ctrl + − 0",
+       "Agrandir, réduire ou revenir à la taille normale"
+      ],
+      [
+       "/",
+       "Chercher dans la section actuelle"
+      ],
+      [
+       "?",
+       "Voir les raccourcis"
+      ],
+      [
+       "Esc",
+       "Fermer ce qui est ouvert"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apariencia",
+   "parte": "ajustes",
+   "titulo": "Apparence et tes données",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Appearance** est l’endroit où tu règles Alfa Fang à ton goût : langue, thème, police, fenêtre, alertes, le lecteur d’EE.log et tes sauvegardes."
+    },
+    {
+     "t": "img",
+     "img": "settings",
+     "pie": "Huit thèmes, tes propres couleurs et la taille du texte."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Themes",
+       "Orokin Void, Nebula, Lotus, Eclipse, Kuva Tide, Polar Star, Abyss et Light Orokin. Tu peux aussi choisir tes couleurs, tes coins et tes étoiles."
+      ],
+      [
+       "Reading",
+       "Texte Normal, Large, Larger ou Huge et **More contrast**."
+      ],
+      [
+       "Window",
+       "Rester près de l’horloge quand tu la fermes, pour ne pas rater tes alertes, et s’ouvrir au démarrage du PC."
+      ],
+      [
+       "Your data",
+       "Tout est enregistré uniquement sur ton PC, avec une sauvegarde par jour (les 14 plus récentes). **Export backup** l’emporte sur un autre PC."
+      ]
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "**Check now** vérifie tes données, ta sauvegarde et les services internet qu’utilise Alfa Fang. C’est la première chose à faire si quelque chose te semble bizarre."
+    }
+   ]
+  },
+  {
+   "id": "prueba",
+   "parte": "ajustes",
+   "titulo": "Test en jeu",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "**Test** est un guide pas à pas pour vérifier, avec Warframe ouvert, que les alertes, le Quick load, la Mini window et le lecteur marchent sur ton PC."
+    },
+    {
+     "t": "img",
+     "img": "trial",
+     "pie": "Avant de jouer, Alfa Fang vérifie le lecteur, le journal et la fenêtre du jeu."
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "Mets Warframe en **fenêtré sans bordure**. Si tu as deux écrans, laisse Alfa Fang sur l’autre.",
+      "Clique sur **Check** : ça te dit ce qui est prêt et ce qui manque.",
+      "Fais chaque test et note comment ça s’est passé. Tu peux fermer et reprendre un autre jour : tout reste là où tu en étais."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ayuda",
+   "parte": "ajustes",
+   "titulo": "Un problème ?",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Les questions les plus fréquentes, et où demander de l’aide."
+    },
+    {
+     "t": "faq",
+     "items": [
+      [
+       "Je ne reçois pas les alertes pendant que je joue",
+       "Windows active souvent « Ne pas déranger » quand tu joues. Dans les Paramètres de Windows, va dans Système, Notifications, « Activer automatiquement Ne pas déranger » et désactive l’option des jeux."
+      ],
+      [
+       "La capture est noire",
+       "Le jeu est en plein écran et Windows ne le laisse pas voir. Dans les options d’affichage de Warframe, choisis fenêtré sans bordure."
+      ],
+      [
+       "Elle lit l’écran, mais ne reconnaît pas les noms",
+       "Agrandis la fenêtre du jeu ou le texte de ses menus et réessaie."
+      ],
+      [
+       "Elle a marqué quelque chose que je n’ai pas eu",
+       "Appuie sur [[Ctrl]] [[Z]] ou sur **Undo** dans l’historique de My goals."
+      ],
+      [
+       "Est-ce sûr de l’utiliser ?",
+       "Alfa Fang lit seulement le journal écrit par le jeu, ce qui s’affiche à l’écran et ton profil public. Elle ne touche ni au jeu, ni à sa mémoire, ni à ton compte. C’est un projet de fans que Digital Extremes ne soutient pas : l’utiliser est ton choix."
+      ],
+      [
+       "Où sont mes données ?",
+       "Uniquement sur ton PC, avec une sauvegarde par jour. Si tu désinstalles, elles restent, sauf si tu coches la case pour les effacer."
+      ]
+     ]
+    },
+    {
+     "t": "enlace",
+     "titulo": "La Jauría sur Discord",
+     "texto": "Les nouveautés de chaque version dans le salon Alfa Fang et de l’aide dans le salon général. Le code est sur https://github.com/toxic3000/alpha-fang"
+    },
+    {
+     "t": "nota",
+     "texto": "Alfa Fang est un projet de fans, sans lien avec Digital Extremes. Warframe ainsi que ses noms et images sont des marques et la propriété de Digital Extremes Ltd."
+    }
+   ]
+  }
+ ]
+}
