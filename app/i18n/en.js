@@ -1213,4 +1213,6 @@ export const EN = {
   "{1} dominadas": "{1} mastered",
   "{1} subiendo": "{1} leveling",
   "{1} dominadas y {2} subiendo, de {3}": "{1} mastered and {2} leveling, out of {3}",
+  "✔ Dominado": "✔ Mastered",
+  "más": "more",
 };

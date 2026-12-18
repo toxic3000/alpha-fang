@@ -63,6 +63,9 @@ async function fetchNow() {
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const pic = (i, cls = '') => i?.img ? `<img class="${cls}" src="${IMG}${encodeURIComponent(i.img)}" alt="" loading="lazy" decoding="async">` : '';
+/** Una cosa con su imagen y, si hace falta, una etiqueta (✔ Dominado, Rango N). */
+const tile = (i, badge = '') => `<div class="ac-tile">${pic(i)}<span>${esc(i.n)}</span>${badge}</div>`;
+const tiles = (list, max, badge) => `<div class="ac-tiles">${list.slice(0, max).map(i => tile(i, badge?.(i))).join('')}${list.length > max ? `<div class="ac-tile more"><b>+${num(list.length - max)}</b><span>más</span></div>` : ''}</div>`;
 /** Tres warframes para adornar la invitación (siempre los mismos). */
 const SHOW = ['/Lotus/Powersuits/Excalibur/ExcaliburPrime', '/Lotus/Powersuits/Mag/MagPrime', '/Lotus/Powersuits/Volt/VoltPrime'];
 const showcase = () => { const byU = new Map(catalog.items.map(i => [i.u, i])), all = catalog.items.filter(i => i.c === 'warframes' && i.img);
@@ -164,11 +167,12 @@ const notMarked = () => { const a = account(); return a?.xp ? catalog.items.filt
 function newsHtml(a) {
   const n = a?.news;
   if (!n || !n.up.length) return '';
-  const byU = new Map(catalog.items.map(i => [i.u, i])), name = u => esc(byU.get(u)?.n || '');
-  const done = new Set(n.done), rest = n.up.filter(u => !done.has(u));
+  const byU = new Map(catalog.items.map(i => [i.u, i])), done = new Set(n.done);
+  const doneList = n.done.map(u => byU.get(u)).filter(Boolean), rest = n.up.filter(u => !done.has(u)).map(u => byU.get(u)).filter(Boolean);
+  const rank = i => `<em>${rankName(itemRank(i, a.xp[i.u] || 0))}</em>`;
   return `<section class="ac-news"><h2>Desde la última vez</h2>
-    ${n.done.length ? `<p><b>${n.done.length === 1 ? 'Dominaste 1:' : `Dominaste ${n.done.length}:`}</b> ${n.done.map(name).join(', ')}</p>` : ''}
-    ${rest.length ? `<p><b>${rest.length === 1 ? 'Subiste de rango 1:' : `Subiste de rango ${rest.length}:`}</b> ${rest.slice(0, 20).map(name).join(', ')}${rest.length > 20 ? ` <span>${`y ${num(rest.length - 20)} más`}</span>` : ''}</p>` : ''}
+    ${doneList.length ? `<p><b>${doneList.length === 1 ? 'Dominaste 1:' : `Dominaste ${doneList.length}:`}</b></p>${tiles(doneList, 12, () => '<em class="ok">✔ Dominado</em>')}` : ''}
+    ${rest.length ? `<p><b>${rest.length === 1 ? 'Subiste de rango 1:' : `Subiste de rango ${rest.length}:`}</b></p>${tiles(rest, 12, rank)}` : ''}
     <small>${`Al actualizar el ${when(n.t)}`}</small></section>`;
 }
 
@@ -178,7 +182,7 @@ function fillHtml(a) {
   if (!n) return '<p class="ac-ok">✔ Todo lo que has subido de nivel ya está en tu colección.</p>';
   return `<section class="ac-fill"><h2>Llena tu colección</h2>
     <p><span>${n === 1 ? 'Encontré 1 cosa que ya subiste de nivel y no tienes marcada.' : `Encontré ${num(n)} cosas que ya subiste de nivel y no tienes marcadas.`}</span> <span>Cuentan aunque las hayas vendido: su maestría ya es tuya.</span></p>
-    <div class="chips">${list.slice(0, 14).map(i => `<span class="chip">${esc(i.n)}</span>`).join('')}${n > 14 ? `<span class="nx-more">${`y ${num(n - 14)} más`}</span>` : ''}</div>
+    ${tiles(list, 11)}
     <button class="btn" data-acfill>Marcarlas como «Lo tengo»</button></section>`;
 }
 
