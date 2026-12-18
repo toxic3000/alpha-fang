@@ -817,6 +817,34 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-bar i { display: block; height: 100%; border-radius: 4px; }
 .ac-bar i[style="width:0.0%"] { display: none; }
 
+/* Lo demás del perfil: números, lo que más usas, sindicatos, intrínsecos */
+.ac-more { margin-top: 22px; }
+.ac-more h2 { margin: 0 0 8px; }
+.ac-more h3 { margin: 0 0 4px; font: 600 14px/1.2 var(--display); color: var(--muted-strong); }
+.ac-sub { margin: 0 0 12px; color: var(--muted-strong); }
+.ac-sub b { color: var(--text); }
+.ac-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.ac-num { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+  background: radial-gradient(circle at 100% 0, var(--a-soft), transparent 60%), var(--surface); }
+.ac-num b { font: 700 26px/1.1 var(--display); color: var(--accent); }
+.ac-num > span { color: var(--text); font-size: 13.5px; }
+.ac-num small { color: var(--muted-strong); font-size: 12.5px; }
+.ac-use { display: grid; grid-template-columns: 3fr 5fr; gap: 20px; }
+.ac-use .ac-tiles { margin: 6px 0 8px; }
+@media (max-width: 900px) { .ac-use { grid-template-columns: 1fr; } }
+.ac-syn { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.ac-syn-c { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.ac-syn-c b { font: 600 14.5px/1.2 var(--display); }
+.ac-rank { justify-self: start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.ac-syn-c small { color: var(--muted-strong); font-size: 12.5px; }
+.ac-intrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.ac-intr { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+.ac-intr > b { font: 600 15px/1.2 var(--display); }
+.ac-lv { display: grid; grid-template-columns: 96px 1fr 24px; gap: 10px; align-items: center; font-size: 13px; }
+.ac-lv > i { display: block; height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+.ac-lv > i > i { display: block; height: 100%; background: var(--accent2); border-radius: 4px; }
+.ac-lv em { font-style: normal; font-weight: 700; text-align: right; }
+
 /* Cosas con imagen (Llena tu colección, Desde la última vez) */
 .ac-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 8px 0 12px; }
 .ac-tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 8px; border-radius: 12px; text-align: center;

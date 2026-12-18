@@ -1,7 +1,7 @@
 // Mi cuenta: conectar tu perfil público de Warframe con tu ID de cuenta. Nunca pide tu contraseña.
 import { store } from './store.js';
 import { profileGet, openWf, wfLogin, onWfId } from './net.js';
-import { findId, readProfile, waitLeft, changes } from './account-core.js';
+import { findId, readProfile, waitLeft, changes, outside, pathName } from './account-core.js';
 import { rankName, itemRank, maxRank } from './mastery.js';
 import { locale, t } from './i18n.js';
 import { ask } from './ask.js';
@@ -33,7 +33,8 @@ function use(p) {
   const before = account()?.at ? account().xp : null, byU = new Map(catalog.items.map(i => [i.u, i]));
   // La primera vez no hay con qué comparar; después, lo que subiste desde la última vez.
   const news = before ? { t: now, ...changes(before, xp, (u, x) => itemRank(byU.get(u), x), u => maxRank(byU.get(u))) } : account()?.news;
-  save({ tried: now, ok: true, at: now, name: p.name, mr: p.mr, missions: p.missions, xp, news });
+  const out = outside(p.xp, known);   // lo que subiste y no está en el Arsenal (Necramechs, K-Drives…): solo se cuenta
+  save({ tried: now, ok: true, at: now, name: p.name, mr: p.mr, missions: p.missions, xp, news, more: { ...(p.more || {}), out } });
   hooks.toast(news?.t === store.data.account.at && news.up.length ? `Subiste ${news.up.length} desde la última vez` : 'Tu perfil está al día');
 }
 
@@ -160,6 +161,63 @@ function catsHtml(a) {
     <div class="ac-cat-grid">${cards}</div></section>`;
 }
 
+/** Sindicatos: el nombre de cada uno (Warframe solo da su clave). */
+const SYN = {
+  SteelMeridianSyndicate: 'Meridiano de Acero', ArbitersSyndicate: 'Árbitros de Hexis', CephalonSudaSyndicate: 'Cephalon Suda',
+  PerrinSyndicate: 'Secuencia Perrin', RedVeilSyndicate: 'Velo Rojo', NewLokaSyndicate: 'Nueva Loka', CetusSyndicate: 'Ostron',
+  QuillsSyndicate: 'Los Quills', SolarisSyndicate: 'Solaris Unidos', VoxSyndicate: 'Vox Solaris', VentKidsSyndicate: 'Ventkids',
+  EntratiSyndicate: 'Entrati', NecraloidSyndicate: 'Necraloide', ZarimanSyndicate: 'Los Aferrados', KahlSyndicate: 'Guarnición de Kahl',
+  EntratiLabSyndicate: 'Cavia', HexSyndicate: 'El Hex', LibrarySyndicate: 'Cephalon Simaris', ConclaveSyndicate: 'Cónclave',
+};
+const synName = tag => SYN[tag] || (/^RadioLegion/.test(tag) ? 'Onda nocturna' : pathName(tag.replace(/Syndicate$/, '')));
+const KIND = { necramech: ['Necramech', 'Necramechs'], kdrive: ['K-Drive', 'K-Drives'], amp: ['amplificador', 'amplificadores'],
+  kitgun: ['Kitgun', 'Kitguns'], zaw: ['Zaw', 'Zaws'], moa: ['MOA', 'MOA'], hound: ['Sabueso', 'Sabuesos'], kubrow: ['mascota', 'mascotas'],
+  plexus: ['Railjack', 'Railjack'], parazon: ['Parazon', 'Parazon'], archwing: ['Archwing', 'Archwing'], other: ['otra cosa', 'otras cosas'] };
+const RJ = { engineering: 'Ingeniería', gunnery: 'Artillería', piloting: 'Pilotaje', tactical: 'Táctica', command: 'Mando' };
+const DR = { riding: 'Montar', combat: 'Combate', opportunity: 'Oportunidad', endurance: 'Resistencia' };
+
+/** Lo demás de tu perfil: tus números, lo que más usas, sindicatos, intrínsecos, mapa y lo que no está en el Arsenal. */
+function moreHtml(a) {
+  const m = a?.more; if (!a?.at || !m) return '';
+  const byU = new Map(catalog.items.map(i => [i.u, i])), st = m.stats, parts = [];
+  const big = (v, label, sub = '') => `<div class="ac-num"><b>${v}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  if (st) {
+    const h = Math.round(st.secs / 3600);
+    parts.push(`<section class="ac-more"><h2>Tu Warframe en números</h2>
+      ${m.clan || m.since ? `<p class="ac-sub">${m.clan ? `<span>Clan:</span> <b>${esc(m.clan.name)}</b>` : ''}${m.clan && m.since ? ' · ' : ''}${m.since ? `<span>${`Tenno desde ${new Date(m.since).toLocaleDateString(locale(), { month: 'long', year: 'numeric' })}`}</span>` : ''}</p>` : ''}
+      <div class="ac-nums">
+        ${big(num(h), h === 1 ? 'hora jugada' : 'horas jugadas')}
+        ${big(num(st.done), 'misiones completadas')}
+        ${big(num(st.kills), 'enemigos eliminados', st.headshots ? `<span>${`${num(st.headshots)} tiros a la cabeza`}</span>` : '')}
+        ${big(num(st.credits), 'créditos ganados')}
+        ${big(num(st.revives), 'aliados revividos')}
+        ${big(num(st.scans), 'escaneos del Códice')}
+      </div></section>`);
+    const use = (list, unit) => list.map(e => { const i = byU.get(e.u);
+      return `<div class="ac-tile">${pic(i)}<span>${esc(i?.n || pathName(e.u))}</span><em>${unit(e.n)}</em></div>`; }).join('');
+    const cols = [];
+    if (st.suits.length) cols.push(`<div><h3>Tus warframes</h3><div class="ac-tiles">${use(st.suits, s => `${num(Math.max(1, Math.round(s / 3600)))} h`)}</div></div>`);
+    if (st.weapons.length) cols.push(`<div><h3>Tus armas</h3><div class="ac-tiles">${use(st.weapons, k => `${num(k)} bajas`)}</div></div>`);
+    if (cols.length) parts.push(`<section class="ac-more"><h2>Lo que más usas</h2><div class="ac-use">${cols.join('')}</div>
+      ${st.abilities.length ? `<p class="ac-sub"><span>Tus habilidades favoritas:</span> ${st.abilities.map(e => `<b>${esc(pathName(e.u))}</b> <span>${`(${num(e.n)} veces)`}</span>`).join(' · ')}</p>` : ''}</section>`);
+  }
+  const syn = (m.syn || []).filter(s => s.title || s.standing).sort((x, y) => y.title - x.title || y.standing - x.standing);
+  if (syn.length) parts.push(`<section class="ac-more"><h2>Tus sindicatos</h2><div class="ac-syn">${syn.map(s => `<div class="ac-syn-c">
+      <b>${esc(synName(s.tag))}</b><span class="ac-rank">${`Rango ${s.title}`}</span><small>${`${num(s.standing)} de reputación`}</small></div>`).join('')}</div></section>`);
+  const intr = m.intr, lv = o => Object.values(o).reduce((s, v) => s + v, 0);
+  if (intr && (lv(intr.railjack) || lv(intr.drifter))) {
+    const card = (title, o, names) => `<div class="ac-intr"><b>${title}</b>${Object.entries(o).map(([k, v]) => `<div class="ac-lv"><span>${names[k]}</span>
+      <i role="img" aria-label="${esc(`${v} de 10`)}"><i style="width:${Math.min(100, v * 10)}%"></i></i><em>${v}</em></div>`).join('')}</div>`;
+    parts.push(`<section class="ac-more"><h2>Intrínsecos</h2><div class="ac-intrs">${card('Railjack', intr.railjack, RJ)}${card('Drifter', intr.drifter, DR)}</div></section>`);
+  }
+  const out = m.out || {}, kinds = Object.entries(out).filter(([, l]) => l.length);
+  if (m.nodes || kinds.length) parts.push(`<section class="ac-more"><h2>Más allá del Arsenal</h2><div class="ac-nums">
+      ${m.nodes ? big(num(m.nodes.done), 'misiones del mapa terminadas', m.nodes.steel ? `<span>${`${num(m.nodes.steel)} en Camino de Acero`}</span>` : '') : ''}
+      ${kinds.map(([k, l]) => big(num(l.length), KIND[k]?.[l.length === 1 ? 0 : 1] || k, `<span>${'con experiencia'}</span>`)).join('')}</div>
+      ${kinds.length ? '<p class="hint">Estas cosas cuentan para tu maestría, pero Alfa Fang todavía no las tiene en el Arsenal.</p>' : ''}</section>`);
+  return parts.join('');
+}
+
 /** Lo que ya subiste de nivel y no está en tu colección (lo que estás construyendo no se toca). */
 const notMarked = () => { const a = account(); return a?.xp ? catalog.items.filter(i => a.xp[i.u] && ['none', 'want'].includes(store.status(i.u))) : []; };
 
@@ -194,6 +252,7 @@ export function render() {
     ${a ? pasteHtml(a) : ''}
     ${fillHtml(a)}
     ${newsHtml(a)}
+    ${moreHtml(a)}
     ${catsHtml(a)}
     <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`;
 }
