@@ -1281,4 +1281,10 @@ export const EN = {
   "Cephalon Simaris": "Cephalon Simaris",
   "Cónclave": "Conclave",
   "Onda nocturna": "Nightwave",
+  // Reliquias: la marca de lo que te falta y la probabilidad de «Qué abrir»
+  "meta": "goal",
+  "{1} % intacta": "{1}% intact",
+  "{1} % excepcional": "{1}% exceptional",
+  "{1} % impecable": "{1}% flawless",
+  "{1} % radiante": "{1}% radiant",
 };
