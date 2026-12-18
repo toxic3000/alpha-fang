@@ -77,7 +77,7 @@ async fn profile_get(id: String) -> Result<String, String> {
 #[tauri::command]
 fn open_wf(page: String, id: Option<String>) -> Result<(), String> {
     let url = match (page.as_str(), id) {
-        ("user-data", _) => "https://www.warframe.com/api/user-data".to_string(),
+        ("home", _) => "https://www.warframe.com/".to_string(),
         ("profile", Some(id)) if id.len() == 24 && id.chars().all(|c| c.is_ascii_hexdigit()) =>
             format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase()),
         _ => return Err("enlace no permitido".into()),

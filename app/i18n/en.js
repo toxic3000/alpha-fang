@@ -1220,7 +1220,7 @@ export const EN = {
   "Casi dominadas": "Almost mastered",
   "¿Cómo conecto mi cuenta?": "How do I connect my account?",
   "En Mi cuenta toca «Iniciar sesión con Warframe». Se abre la página oficial de warframe.com: entra como siempre y la ventana se cierra sola. Si prefieres no hacerlo ahí, usa «Otra forma: pegar tu ID».": "In My account tap “Sign in with Warframe”. The official warframe.com page opens: sign in as usual and the window closes by itself. If you would rather not do it there, use “Another way: paste your ID”.",
-  "Con «Iniciar sesión con Warframe» no hace falta buscarlo: la app lo toma sola. A mano: en «Otra forma: pegar tu ID» toca «Abrir warframe.com»; tu ID es el código de 24 letras y números después de «user_id».": "With “Sign in with Warframe” you do not need to look for it: the app takes it by itself. By hand: in “Another way: paste your ID” tap “Open warframe.com”; your ID is the 24-character code of letters and numbers after “user_id”.",
+  "Con «Iniciar sesión con Warframe» no hace falta buscarlo: la app lo toma sola. A mano: entra a warframe.com en tu navegador, pulsa F12 → Aplicación → Cookies → https://www.warframe.com → user-info, copia su valor y pégalo en «Otra forma: pegar tu ID».": "With “Sign in with Warframe” you don’t need to look for it: the app takes it by itself. By hand: go to warframe.com in your browser, press F12 → Application → Cookies → https://www.warframe.com → user-info, copy its value and paste it in “Another way: paste your ID”.",
   "Tu contraseña la escribes en la página oficial de Warframe, no en Alfa Fang: la app no la lee ni la guarda, solo toma tu ID. Con tu ID solo ve tu perfil público, lo mismo que ve otro jugador. Lo pide como mucho una vez cada 12 horas, porque si se pide muy seguido Warframe puede bloquear tu conexión por unas horas. Es un acceso que usa la comunidad, no uno oficial: puede dejar de funcionar.": "You type your password on the official Warframe page, not in Alfa Fang: the app does not read or keep it, it only takes your ID. With your ID it only sees your public profile, the same thing another player sees. It asks for it at most once every 12 hours, because if it is asked too often Warframe can block your connection for a few hours. It is access the community uses, not an official one: it may stop working.",
   // Mi cuenta: lo demás del perfil
   "Tu Warframe en números": "Your Warframe in numbers",
@@ -1287,4 +1287,10 @@ export const EN = {
   "{1} % excepcional": "{1}% exceptional",
   "{1} % impecable": "{1}% flawless",
   "{1} % radiante": "{1}% radiant",
+  // Mi cuenta: pegar tu ID desde la cookie «user-info»
+  "Entra a warframe.com en tu navegador.": "Go to warframe.com in your browser.",
+  "Inicia sesión con tu cuenta, como siempre.": "Sign in with your account, as usual.",
+  "Copia la cookie «user-info».": "Copy the “user-info” cookie.",
+  "Pulsa F12 y abre Aplicación (Chrome o Edge) o Almacenamiento (Firefox) → Cookies → https://www.warframe.com → user-info, y copia su valor.": "Press F12 and open Application (Chrome or Edge) or Storage (Firefox) → Cookies → https://www.warframe.com → user-info, and copy its value.",
+  "Alfa Fang solo toma tu ID de 24 letras y números y olvida lo demás.": "Alfa Fang only takes your 24-character ID and forgets the rest.",
 };

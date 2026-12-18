@@ -86,9 +86,9 @@ function connectHtml() {
     ${waiting ? '<p class="ac-wait" role="status"><span>Inicia sesión en la ventana de Warframe.</span> <span>Cuando entres, se cierra sola y aquí verás tu cuenta.</span></p>' : ''}
     <details class="ac-alt"><summary>Otra forma: pegar tu ID</summary>
     <ol class="ac-steps">
-      <li><b>Abre tu página de cuenta.</b> <span>Si te lo pide, inicia sesión en warframe.com. Verás un texto con muchos datos.</span>
+      <li><b>Entra a warframe.com en tu navegador.</b> <span>Inicia sesión con tu cuenta, como siempre.</span>
         <div><button class="btn ghost small" data-acopen>Abrir warframe.com</button></div></li>
-      <li><b>Copia tu ID.</b> <span>Es el código de 24 letras y números que va después de «user_id». También puedes copiar toda la página: Alfa Fang solo toma tu ID y olvida lo demás.</span></li>
+      <li><b>Copia la cookie «user-info».</b> <span>Pulsa F12 y abre Aplicación (Chrome o Edge) o Almacenamiento (Firefox) → Cookies → https://www.warframe.com → user-info, y copia su valor.</span> <span>Alfa Fang solo toma tu ID de 24 letras y números y olvida lo demás.</span></li>
       <li><b>Pégalo aquí.</b>
         <form class="ac-form" data-acform><textarea id="ac-id" rows="2" spellcheck="false" aria-label="Tu ID de cuenta" placeholder="Ej. 5a1b2c3d4e5f60718293a4b5"></textarea><button class="btn">Conectar</button></form></li>
     </ol></details>`;
@@ -309,7 +309,7 @@ export function bindAccount(root, h) {
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aclogin' in b.dataset) startLogin();
-    if ('acopen' in b.dataset) openWf('user-data').catch(() => hooks.toast('No se pudo abrir el navegador'));
+    if ('acopen' in b.dataset) openWf('home').catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acprof' in b.dataset) openWf('profile', account()?.id).catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acget' in b.dataset) fetchNow();
     if ('acfill' in b.dataset) {   // se puede deshacer con Ctrl+Z o desde el aviso

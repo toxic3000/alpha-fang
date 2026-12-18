@@ -1,7 +1,8 @@
 // «Iniciar sesión con Warframe»: una ventana con la página oficial de warframe.com.
 // Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app nunca la lee ni la guarda.
-// Cuando ya entraste, la misma página pide tu ID (warframe.com/api/user-data, como si lo abrieras tú)
-// y la app se queda solo con ese código de 24 letras y números. Lo demás (correo, nombre) se ignora.
+// Cuando ya entraste, warframe.com deja tu ID en la cookie «user-info» de esa ventana: la app la lee,
+// se queda solo con el código de 24 letras y números y cierra la ventana. Lo demás (correo, nombre) se ignora.
+// (La página vieja warframe.com/api/user-data ya no existe: responde 404.)
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 const LABEL: &str = "wflogin";
@@ -23,17 +24,38 @@ fn script(host: &str) -> String {
   if (location.host !== {host:?} || window.top !== window) return;
   var n = 0, done = false;
   function look() {{
-    if (done || n++ > 120) return;   // como mucho 10 minutos, cada 5 segundos
-    fetch('/api/user-data', {{ credentials: 'include', headers: {{ Accept: 'application/json' }} }})
-      .then(function (r) {{ return r.ok ? r.json() : null; }})
-      .then(function (j) {{
-        var id = j && (j.user_id || j.userId || j.accountId || j.id);
-        if (typeof id === 'string' && /^[0-9a-f]{{24}}$/i.test(id)) {{ done = true; location.replace('https://{CATCH}/id?v=' + id); }}
-      }}).catch(function () {{}});
+    if (done || n++ > 300) return;   // como mucho 10 minutos, cada 2 segundos
+    var c = document.cookie.split(/;\s*/).filter(function (x) {{ return x.indexOf('user-info=') === 0; }})[0];
+    if (!c) return;
+    var v = c.slice(10); try {{ v = decodeURIComponent(v); }} catch (e) {{}}
+    var m = /user_?id\W+([0-9a-f]{{24}})/i.exec(v);
+    if (m) {{ done = true; location.replace('https://{CATCH}/id?v=' + m[1]); }}
   }}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', look); else look();
-  setInterval(look, 5000);
+  setInterval(look, 2000);
 }})();"#)
+}
+
+/// Saca tu ID del valor de la cookie «user-info» (JSON, a veces con %XX): el código tras «user_id».
+pub(crate) fn id_from_cookie(raw: &str) -> Option<String> {
+    let mut v = String::new();
+    let b = raw.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(x) = u8::from_str_radix(&raw[i + 1..i + 3], 16) { v.push(x as char); i += 3; continue; }
+        }
+        v.push(b[i] as char); i += 1;
+    }
+    let low = v.to_ascii_lowercase();
+    let at = low.find("user_id").or_else(|| low.find("userid"))?;
+    let rest: Vec<char> = low[at..].chars().collect();
+    let mut run = String::new();
+    for c in rest.into_iter().skip(6) {
+        if c.is_ascii_hexdigit() { run.push(c); if run.len() == 24 { return Some(run); } }
+        else if !run.is_empty() { run.clear(); }
+    }
+    None
 }
 
 fn valid(id: &str) -> bool { id.len() == 24 && id.chars().all(|c| c.is_ascii_hexdigit()) }
@@ -70,6 +92,23 @@ pub async fn wf_login(app: AppHandle, title: String) -> Result<(), String> {
     let w = win.build().map_err(|e| e.to_string())?;
     let h = app.clone();   // si la cierras sin entrar, Mi cuenta vuelve al botón de siempre
     w.on_window_event(move |e| if let tauri::WindowEvent::Destroyed = e { let _ = h.emit_to("main", "wf-login-closed", ()); });
+    // Cada 2 segundos mira si ya entraste: la cookie «user-info» de warframe.com trae tu ID.
+    // En su propio hilo, porque en Windows leer cookies desde un aviso traba la ventana.
+    let h = app.clone();
+    let site: tauri::Url = format!("{b}/").parse().map_err(|_| "dirección".to_string())?;
+    std::thread::spawn(move || {
+        for _ in 0..300 {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            let Some(w) = h.get_webview_window(LABEL) else { return };
+            let id = w.cookies_for_url(site.clone()).ok()
+                .and_then(|cs| cs.iter().filter(|c| c.name() == "user-info").find_map(|c| id_from_cookie(c.value())));
+            if let Some(id) = id.filter(|i| valid(i)) {
+                let _ = h.emit_to("main", "wf-id", id);
+                let _ = w.close();
+                return;
+            }
+        }
+    });
     Ok(())
 }
 
@@ -87,6 +126,15 @@ mod tests {
         let s = script("www.warframe.com");
         assert!(s.contains("location.host !== \"www.warframe.com\""));
         assert!(s.contains("https://alfafang.invalid/id?v="));
+        assert!(s.contains("user-info="));
         assert!(!s.contains("password") && !s.contains("input"));
+    }
+    #[test]
+    fn id_de_la_cookie() {
+        let id = "5a1b2c3d4e5f60718293a4b5";
+        assert_eq!(id_from_cookie(&format!(r#"{{"user_id":"{id}","name":"x"}}"#)).as_deref(), Some(id));
+        assert_eq!(id_from_cookie(&format!("%7B%22user_id%22%3A%22{}%22%7D", id.to_uppercase())).as_deref(), Some(id));
+        assert_eq!(id_from_cookie(r#"{"name":"5a1b2c3d4e5f60718293a4b5"}"#), None);
+        assert_eq!(id_from_cookie(r#"{"user_id":"123"}"#), None);
     }
 }

@@ -96,3 +96,10 @@ test('lo que subiste y no está en el Arsenal se agrupa por tipo', () => {
   assert.equal(pathName('/Lotus/Powersuits/Saryn/SarynSporesAbility'), 'Saryn Spores');
   assert.equal(pathName('/Lotus/Types/Friendly/Pets/CatbrowPetPowerSuit'), 'Catbrow Pet');
 });
+
+test('findId lee la cookie «user-info» de warframe.com, aunque venga con %XX', () => {
+  const id = '5a1b2c3d4e5f60718293a4b5';
+  assert.equal(findId(`%7B%22user_id%22%3A%22${id}%22%2C%22name%22%3A%22Tenno%22%7D`), id);
+  assert.equal(findId(`{"user_id":"${id.toUpperCase()}"}`), id);
+  assert.equal(findId('%E0%A4%A'), null);
+});

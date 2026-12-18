@@ -5,7 +5,8 @@ export const WAIT_FAIL = 3600e3;      // después de uno que falló
 
 /** Tu ID de cuenta (24 letras y números). Sirve pegar solo el ID, toda la página de warframe.com o la línea del registro del juego. */
 export function findId(text) {
-  const s = String(text || '');
+  let s = String(text || '');
+  try { s = decodeURIComponent(s); } catch { /* no venía con %XX */ }   // la cookie «user-info» viene así
   const m = s.match(/"user_?id"\s*:\s*"?([0-9a-f]{24})(?![0-9a-z])/i)
     || s.match(/Logged in [^\n]*?\(([0-9a-f]{24})\)/i)
     || s.match(/(?:^|[^0-9a-z])([0-9a-f]{24})(?![0-9a-z])/i);
