@@ -48,16 +48,16 @@ function checks() {
 }
 const checksHtml = () => `
   <div class="tl-head"><h2>Antes de jugar</h2><span class="tl-btns"><button class="btn ghost small" data-tnotify>Probar el aviso</button><button class="btn small" data-tcheck ${check.busy ? 'disabled' : ''}>${check.busy ? 'Revisando…' : 'Revisar'}</button></span></div>
-  <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alpha Fang en otro monitor.</p>
+  <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alfa Fang en otro monitor.</p>
   <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${c.ok ? '✔' : '✕'}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- Guía ----------
 const STEPS = {
-  open: ['Abre Warframe', 'Ponlo en ventana sin bordes. Si tienes dos monitores, deja Alpha Fang en el otro.', ''],
+  open: ['Abre Warframe', 'Ponlo en ventana sin bordes. Si tienes dos monitores, deja Alfa Fang en el otro.', ''],
   reader: ['Enciende el lector', 'Lee el registro que escribe el juego, para saber cuándo terminas una misión o sale una recompensa.', '<button class="btn" data-treader>Encender el lector</button>'],
   check: ['Comprueba que se ve el juego', 'Deja Warframe a la vista, en cualquier pantalla que no sea de carga.', '<button class="btn" data-tcheck>Revisar</button>'],
   report: ['Cuéntame qué falló', 'Ya probaste todo y algo no salió. Copia el informe y compártelo para arreglarlo.', '<button class="btn" data-tcopy>Copiar el informe</button>'],
-  done: ['Todo funciona', 'Ya puedes jugar con Alpha Fang abierta. No hay nada más que probar.', ''],
+  done: ['Todo funciona', 'Ya puedes jugar con Alfa Fang abierta. No hay nada más que probar.', ''],
 };
 const step = () => guide({ open: !!check.game && check.game.win !== 'Warframe no está abierto', reader: reader.on, seen: check.seen, results: results() });
 function guideHtml() {
@@ -181,8 +181,8 @@ export function bindTrial(root, h) {
     else if ('tcollect' in d) return hooks.collect();
     else if ('tcheck' in d) return runCheck(true);
     else if ('treader' in d) hooks.reader(true);
-    else if ('tnotify' in d) { notify('Alpha Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
-    else if ('tdelay' in d) { setTimeout(() => notify('Alpha Fang', 'Así te aviso mientras juegas.'), 8000); return hooks.toast('Vuelve al juego: el aviso sale en 8 segundos'); }
+    else if ('tnotify' in d) { notify('Alfa Fang', 'Así te aviso mientras juegas.'); return hooks.toast('Aviso enviado'); }
+    else if ('tdelay' in d) { setTimeout(() => notify('Alfa Fang', 'Así te aviso mientras juegas.'), 8000); return hooks.toast('Vuelve al juego: el aviso sale en 8 segundos'); }
     else if ('tmini' in d) return hooks.mini();
     else if ('tempty' in d) { diary.clear(); return; }
     else if ('tcopy' in d) {

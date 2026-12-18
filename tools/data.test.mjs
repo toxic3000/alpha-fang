@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tidy, parseBackup, summary, isBlank } from '../app/js/data-core.js';
 
-const good = { version: 1, exported: '2026-12-16T10:00:00Z', app: 'Alpha Fang', items: { a: { st: 'owned', parts: {} }, b: { st: 'want', parts: { p: true } } }, relics: { 'Lith A1': 2 }, history: [{ t: 1, n: 'x' }], settings: { mr: 5 } };
+const good = { version: 1, exported: '2026-12-16T10:00:00Z', app: 'Alfa Fang', items: { a: { st: 'owned', parts: {} }, b: { st: 'want', parts: { p: true } } }, relics: { 'Lith A1': 2 }, history: [{ t: 1, n: 'x' }], settings: { mr: 5 } };
 
 test('lo sano queda igual', () => {
   const { data, lost } = tidy(good);
@@ -22,7 +22,7 @@ test('lo dañado se quita sin perder lo demás', () => {
 });
 test('lo que no es un respaldo se dice con claridad', () => {
   assert.throws(() => parseBackup('{"version":1,'), /dañado/);
-  for (const t of ['null', '[]', '{}', '{"version":1}', '{"version":1,"items":null}', '{"version":1,"items":[]}', '{"version":2,"items":{}}']) assert.throws(() => parseBackup(t), /no es un respaldo de Alpha Fang/, t);
+  for (const t of ['null', '[]', '{}', '{"version":1}', '{"version":1,"items":null}', '{"version":1,"items":[]}', '{"version":2,"items":{}}']) assert.throws(() => parseBackup(t), /no es un respaldo de Alfa Fang/, t);
   assert.deepEqual(summary(parseBackup(JSON.stringify(good))), { t: Date.parse(good.exported), owned: 1, goals: 1, relics: 2 });
 });
 test('sin nada tuyo no hay qué respaldar', () => {

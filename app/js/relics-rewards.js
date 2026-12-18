@@ -1,6 +1,6 @@
 // Recompensas de fisura: el lector de EE.log avisa cuándo sale la pantalla de recompensas y qué soltó
 // tu reliquia. Si juegas solo, eso basta para registrarla. En escuadrón puedes elegir cualquiera de las 4
-// y EE.log no dice cuál: Alpha Fang lee los nombres con el OCR de Windows (si lo dejaste encendido).
+// y EE.log no dice cuál: Alfa Fang lee los nombres con el OCR de Windows (si lo dejaste encendido).
 import { store } from './store.js';
 import { hay } from './catalog.js';
 import { eelogPoll, notify, rewardOcr } from './net.js';
@@ -237,7 +237,7 @@ export function renderHistory(el) {
 }
 
 export function rewardNotify() {
-  notify('Recompensas de fisura', 'Abre Alpha Fang y toca lo que te salió para marcarlo.');
+  notify('Recompensas de fisura', 'Abre Alfa Fang y toca lo que te salió para marcarlo.');
 }
 
 // ---------- Fin de misión ----------

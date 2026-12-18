@@ -61,7 +61,7 @@ async function run() {
 export function renderReview(box = el) {
   el = box;
   const bad = rows.filter(r => r.ok === false).length;
-  el.innerHTML = `<p class="hint">Comprueba tus datos, tu respaldo y los servicios de internet que usa Alpha Fang.</p>
+  el.innerHTML = `<p class="hint">Comprueba tus datos, tu respaldo y los servicios de internet que usa Alfa Fang.</p>
     ${rows.length && !busy ? '<p class="hint">El informe es el mismo que en Prueba: trae también el diario del lector y el texto leído, donde pueden salir nombres de tu escuadrón. Revísalo antes de compartirlo.</p>' : ''}
     <div class="field-row"><button class="btn" data-rv="run" ${busy ? 'disabled' : ''}>${busy ? 'Revisando…' : 'Revisar ahora'}</button>
       ${rows.length && !busy ? '<button class="btn ghost" data-rv="copy">Copiar el informe</button>' : ''}

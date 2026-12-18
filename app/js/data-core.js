@@ -32,7 +32,7 @@ export function tidy(raw) {
 export function parseBackup(text) {
   let raw;
   try { raw = JSON.parse(text); } catch { throw new Error('Ese archivo está dañado o no es un respaldo.'); }
-  if (!isObj(raw) || raw.version !== 1 || !isObj(raw.items)) throw new Error('El archivo no es un respaldo de Alpha Fang.');
+  if (!isObj(raw) || raw.version !== 1 || !isObj(raw.items)) throw new Error('El archivo no es un respaldo de Alfa Fang.');
   return raw;
 }
 

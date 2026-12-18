@@ -94,7 +94,7 @@ export function weekText() {
   return [t('Mi semana en Warframe'),
     `${t('Objetos')}: ${num(a.items)}${a.names.length ? ` (${a.names.slice(0, 15).join(', ')}${a.names.length > 15 ? '…' : ''})` : ''}`,
     `${t('Piezas')}: ${num(a.parts)}`, `${t('Puntos de maestría')}: ${num(a.pts)}`,
-    `${t('Colección')}: ${num(owned().length)} / ${num(catalog.items.length)}`, '— Alpha Fang'].join('\n');
+    `${t('Colección')}: ${num(owned().length)} / ${num(catalog.items.length)}`, '— Alfa Fang'].join('\n');
 }
 
 export function renderProgress(el) {

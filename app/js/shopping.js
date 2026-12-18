@@ -97,7 +97,7 @@ export function renderShopping(el, catalog) {
 /** La lista como texto, para pegarla donde quieras. */
 export function shoppingText(catalog) {
   const { rows, credits, missing } = shoppingList(catalog);
-  const out = [`Alpha Fang · Lista de compras (${new Date().toLocaleDateString(locale())})`, `${missing} cosas por conseguir · ${num(credits)} créditos`, ''];
+  const out = [`Alfa Fang · Lista de compras (${new Date().toLocaleDateString(locale())})`, `${missing} cosas por conseguir · ${num(credits)} créditos`, ''];
   for (const [k, title] of GROUPS) {
     const list = rows[k];
     if (!list.length) continue;

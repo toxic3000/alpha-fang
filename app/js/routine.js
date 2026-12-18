@@ -101,7 +101,7 @@ export function renderRoutine(el) {
     + `<h2>Agrega una tarea tuya</h2><form class="rt-add" id="rt-add"><input id="rt-new" maxlength="80" placeholder="Ej. Subir la Soma a rango 30" aria-label="Nombre de la tarea" value="${esc(draft)}">
       <select id="rt-per" aria-label="Cada cuánto"><option value="day">Cada día</option><option value="week" ${per === 'week' ? 'selected' : ''}>Cada semana</option></select><button class="btn">Agregar</button></form>`
     + (gone.length ? `<h2>Más tareas · ${gone.length}</h2><p class="hint">Las que quitaste y otras opcionales. Toca una para agregarla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}" title="${esc(t.s)}">+ <span>${esc(t.n)}</span></button>`).join('')}</div>` : '')
-    + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alpha Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
+    + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alfa Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
   if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
   if (typing) { const i = el.querySelector('#rt-new'); i.focus({ preventScroll: true }); i.setSelectionRange(draft.length, draft.length); }
 }

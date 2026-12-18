@@ -40,7 +40,7 @@ const chosen = () => Object.keys(BLOCKS).filter(k => !(store.setting('miniOff') 
 export function renderMini() {
   if (!isMini()) return;
   $('#mini').innerHTML = `
-    <header class="mn-head"><b>Alpha Fang</b>
+    <header class="mn-head"><b>Alfa Fang</b>
       <button class="btn small ghost" data-mn="top" aria-pressed="${top}" title="Siempre visible">${top ? '★' : '☆'} Siempre visible</button>
       <button class="btn small ghost" data-mn="pick" aria-pressed="${picking}" title="Elegir qué se ve" aria-label="Elegir qué se ve">⚙</button>
       <button class="btn small" data-mn="full" title="Volver a la ventana completa">Completa</button>

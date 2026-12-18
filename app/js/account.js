@@ -77,9 +77,9 @@ function connectHtml() {
       <div class="ac-art" aria-hidden="true">${pic(b, 'ac-art-2')}${pic(a, 'ac-art-1')}${pic(c, 'ac-art-3')}</div>
       <div class="ac-who">
         <h2>Conecta tu cuenta de Warframe</h2>
-        <p>Entra con tu cuenta en la página oficial de Warframe y Alpha Fang trae tu rango de maestría y todo lo que has subido de nivel.</p>
+        <p>Entra con tu cuenta en la página oficial de Warframe y Alfa Fang trae tu rango de maestría y todo lo que has subido de nivel.</p>
         <button class="btn big" data-aclogin>${waiting ? 'Ir a la ventana de Warframe' : 'Iniciar sesión con Warframe'}</button>
-        <small class="ac-lock"><span aria-hidden="true">🔒</span> <span>Tu contraseña la escribes en warframe.com, no en Alpha Fang. La app solo toma tu ID de cuenta.</span></small>
+        <small class="ac-lock"><span aria-hidden="true">🔒</span> <span>Tu contraseña la escribes en warframe.com, no en Alfa Fang. La app solo toma tu ID de cuenta.</span></small>
       </div>
     </div>
     ${waiting ? '<p class="ac-wait" role="status"><span>Inicia sesión en la ventana de Warframe.</span> <span>Cuando entres, se cierra sola y aquí verás tu cuenta.</span></p>' : ''}
@@ -87,7 +87,7 @@ function connectHtml() {
     <ol class="ac-steps">
       <li><b>Abre tu página de cuenta.</b> <span>Si te lo pide, inicia sesión en warframe.com. Verás un texto con muchos datos.</span>
         <div><button class="btn ghost small" data-acopen>Abrir warframe.com</button></div></li>
-      <li><b>Copia tu ID.</b> <span>Es el código de 24 letras y números que va después de «user_id». También puedes copiar toda la página: Alpha Fang solo toma tu ID y olvida lo demás.</span></li>
+      <li><b>Copia tu ID.</b> <span>Es el código de 24 letras y números que va después de «user_id». También puedes copiar toda la página: Alfa Fang solo toma tu ID y olvida lo demás.</span></li>
       <li><b>Pégalo aquí.</b>
         <form class="ac-form" data-acform><textarea id="ac-id" rows="2" spellcheck="false" aria-label="Tu ID de cuenta" placeholder="Ej. 5a1b2c3d4e5f60718293a4b5"></textarea><button class="btn">Conectar</button></form></li>
     </ol></details>`;
@@ -202,7 +202,7 @@ export const renderAccount = into => { el = into; render(); };
 /** Abre la ventana de Warframe para iniciar sesión (desde Mi cuenta o desde Inicio). */
 export function startLogin() {
   waiting = true; msg = null; render();
-  wfLogin(t('Inicia sesión en Warframe · Alpha Fang')).catch(() => { waiting = false; msg = 'No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».'; render(); });
+  wfLogin(t('Inicia sesión en Warframe · Alfa Fang')).catch(() => { waiting = false; msg = 'No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».'; render(); });
 }
 
 /** Lo primero en Inicio: tu cuenta en grande, o la invitación a conectarla. */
@@ -213,7 +213,7 @@ export function homeHero() {
     return `<div class="ac-hero h-hero">
       <div class="ac-art sm" aria-hidden="true">${pic(y, 'ac-art-2')}${pic(x, 'ac-art-1')}${pic(z, 'ac-art-3')}</div>
       <div class="ac-who"><h2>Conecta tu cuenta de Warframe</h2>
-        <p>Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alpha Fang.</p>
+        <p>Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alfa Fang.</p>
         <button class="btn big" data-jump="account" data-login>Iniciar sesión con Warframe</button></div></div>`;
   }
   if (!a.at) return '';

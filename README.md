@@ -1,4 +1,4 @@
-# Alpha Fang
+# Alfa Fang
 
 Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cuánto le falta a la fundición y qué necesitas para conseguir cada Warframe, arma, compañero o Archwing.
 
@@ -6,7 +6,7 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 ## Instalar
 
-1. Baja `AlphaFang_…_x64-setup.exe` de la [versión más reciente](https://github.com/toxic3000/alpha-fang/releases/latest) y ábrelo.
+1. Baja `AlfaFang_…_x64-setup.exe` de la [versión más reciente](https://github.com/toxic3000/alpha-fang/releases/latest) y ábrelo.
 2. Si Windows dice que protegió tu PC, es porque el instalador no está firmado. Toca «Más información» y «Ejecutar de todas formas» solo si lo bajaste de aquí.
 3. Para actualizar, instala la nueva encima: tus datos se quedan.
 
@@ -18,15 +18,21 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 
 ## Conectar tu cuenta
 
-1. En Alpha Fang abre **Mi cuenta** y toca «Abrir warframe.com». Si te lo pide, inicia sesión.
+1. En Alfa Fang abre **Mi cuenta** y toca «Abrir warframe.com». Si te lo pide, inicia sesión.
 2. Copia tu ID: el código de 24 letras y números después de `user_id`. También puedes copiar toda la página.
-3. Pégalo en Mi cuenta. Alpha Fang trae tu perfil público y marca lo que ya subiste de nivel.
+3. Pégalo en Mi cuenta. Alfa Fang trae tu perfil público y marca lo que ya subiste de nivel.
 
 Nunca pide tu contraseña. Tu perfil se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas, porque Warframe bloquea por unas horas a quien lo pide seguido. Es un acceso que usa la comunidad, no uno oficial de Digital Extremes.
 
 ## Qué lee y qué no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
+
+## Versión 1.1.6 — Alfa Fang
+
+- La app ahora se llama Alfa Fang (antes Alpha Fang).
+- Al instalarla se quita sola la instalación vieja de Alpha Fang; tu colección, tu cuenta y tus respaldos se quedan.
+- Si Alpha Fang arrancaba con Windows, Alfa Fang también.
 
 ## Versión 1.1.5 — Inicio con tu cuenta
 
@@ -50,13 +56,13 @@ Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de War
 ## Versión 1.1.1 — Inicia sesión con Warframe
 
 - Conectar tu cuenta ahora es un botón: se abre la página oficial de warframe.com, entras como siempre y la app toma sola tu ID.
-- Tu contraseña la escribes en warframe.com, nunca en Alpha Fang; la app solo se queda con tu ID.
+- Tu contraseña la escribes en warframe.com, nunca en Alfa Fang; la app solo se queda con tu ID.
 - Pegar tu ID sigue disponible en «Otra forma: pegar tu ID».
 - Arreglo: cerrar otra ventana ya no esconde la principal cuando vive junto al reloj.
 
 ## Versión 1.1.0 — Tu cuenta, completa
 
-- Alpha Fang se conecta con tu cuenta de Warframe: tu colección, tu rango real y lo que te falta subir, sin pedir tu contraseña.
+- Alfa Fang se conecta con tu cuenta de Warframe: tu colección, tu rango real y lo que te falta subir, sin pedir tu contraseña.
 - El README explica cómo conectarla y qué se envía.
 
 ## Versión 1.0.9 — Desconectar y ayuda
@@ -77,7 +83,7 @@ Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de War
 ## Versión 1.0.6 — Si tu perfil no carga
 
 - En Mi cuenta, «¿No carga tu perfil?» lo abre en tu navegador para que lo pegues aquí.
-- Sirve si Warframe no deja que Alpha Fang lo traiga.
+- Sirve si Warframe no deja que Alfa Fang lo traiga.
 
 ## Versión 1.0.5 — Súbelos
 
@@ -191,7 +197,7 @@ Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de War
 
 ## Versión 0.8.1 — Tus datos, a salvo
 
-- Si tus datos se dañan o desaparecen, Alpha Fang te ofrece volver al último respaldo en vez de empezar de cero.
+- Si tus datos se dañan o desaparecen, Alfa Fang te ofrece volver al último respaldo en vez de empezar de cero.
 - Antes, al dañarse, lo siguiente que marcabas borraba lo anterior. Ahora queda una copia aparte.
 - Un respaldo vacío ya no puede tapar uno bueno.
 
@@ -240,7 +246,7 @@ Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de War
 
 ## Versión 0.7.1 — Plan según tu tiempo
 
-- Di si tienes 15 minutos, 30, una hora o dos y Alpha Fang arma qué hacer: lo que ya está listo en la fundición, tus reliquias con fisura abierta, tu Rutina y tus metas.
+- Di si tienes 15 minutos, 30, una hora o dos y Alfa Fang arma qué hacer: lo que ya está listo en la fundición, tus reliquias con fisura abierta, tu Rutina y tus metas.
 - Está en Inicio, en la pestaña Tu sesión.
 
 ## Versión 0.7.0 — Siempre a la mano, completo
@@ -269,16 +275,16 @@ Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de War
 
 ## Versión 0.6.5 — Junto al reloj
 
-- Puedes hacer que Alpha Fang siga junto al reloj al cerrarla, para no perder tus avisos. Se enciende en Apariencia, sección Ventana.
+- Puedes hacer que Alfa Fang siga junto al reloj al cerrarla, para no perder tus avisos. Se enciende en Apariencia, sección Ventana.
 - Un clic en su icono la muestra; con clic derecho puedes salir.
 
 ## Versión 0.6.4 — Una sola ventana
 
-- Si abres Alpha Fang y ya estaba abierta, aparece la misma ventana en lugar de otra copia.
+- Si abres Alfa Fang y ya estaba abierta, aparece la misma ventana en lugar de otra copia.
 
 ## Versión 0.6.3 — La ventana recuerda su lugar
 
-- Alpha Fang se abre donde la dejaste, con su tamaño y en el mismo monitor.
+- Alfa Fang se abre donde la dejaste, con su tamaño y en el mismo monitor.
 - Si ese monitor ya no está conectado, se abre en el principal.
 
 ## Versión 0.6.2 — Atajos de teclado
@@ -484,7 +490,7 @@ Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de War
 
 Llena tu colección sin marcar los objetos uno por uno. En el Arsenal, botón «Carga rápida»:
 
-- **Leer del juego:** abre la lista de tu Arsenal en Warframe y ve bajando; Alpha Fang lee los nombres que se ven (OCR de Windows). Las imágenes no se guardan ni salen de tu PC.
+- **Leer del juego:** abre la lista de tu Arsenal en Warframe y ve bajando; Alfa Fang lee los nombres que se ven (OCR de Windows). Las imágenes no se guardan ni salen de tu PC.
 - **Pegar una lista:** un nombre por renglón, en español o en inglés.
 - Nada se guarda hasta que revisas y confirmas. Lo dudoso sale aparte, sin marcar. El último cambio se puede deshacer.
 - **Marcar varios** en el Arsenal: elige tarjetas (con Mayús, un rango) y márcalas juntas.
@@ -496,7 +502,7 @@ Llena tu colección sin marcar los objetos uno por uno. En el Arsenal, botón «
 
 - **Señales de EE.log corregidas** con registros reales de partidas. La 0.1.1 y la 0.1.2 tomaban «Got rewards» como que ya habías elegido, cuando es que la pantalla se abrió.
 - **Lo que soltó tu reliquia sale del registro**, sin depender de leer la pantalla. Si juegas solo, queda registrado al momento; en escuadrón aparece señalado como «tu reliquia».
-- **En escuadrón** Alpha Fang espera a que termine el tiempo para elegir y solo marca una pieza si pudo leer todas las recompensas y una sola es de tus metas.
+- **En escuadrón** Alfa Fang espera a que termine el tiempo para elegir y solo marca una pieza si pudo leer todas las recompensas y una sola es de tus metas.
 - **Fin de misión:** usa la señal correcta, empieza a leer al segundo (la pantalla dura entre 10 y 17 s) y ya no confunde el menú de la nave con una misión abandonada.
 - Si otra ventana tapa a Warframe, no lee nada; así no marca piezas que vio en otra parte.
 - El aviso ahora dice dónde deshacer: en «Mis metas».
@@ -504,13 +510,13 @@ Llena tu colección sin marcar los objetos uno por uno. En el Arsenal, botón «
 
 ## Versión 0.1.2 — Recompensas de fin de misión
 
-- Al terminar una misión (EE.log avisa cuando extraes), Alpha Fang lee la pantalla de fin de misión con el OCR de Windows durante un minuto y marca solas las piezas de tus metas que aparezcan ahí. Te avisa y se puede deshacer.
+- Al terminar una misión (EE.log avisa cuando extraes), Alfa Fang lee la pantalla de fin de misión con el OCR de Windows durante un minuto y marca solas las piezas de tus metas que aparezcan ahí. Te avisa y se puede deshacer.
 - Solo cuenta un renglón si trae el nombre completo de la pieza y nada más; el plano principal tiene que decir «plano» o «blueprint». Los recursos (Célula orokin, etc.) no se marcan.
 - Si la misión falla o la abandonas, no lee nada.
 
 ## Versión 0.1.1 — Recompensas leídas de la pantalla y nombres en español
 
-- **Lee la pantalla de recompensas de fisura** con el OCR que trae Windows (nada que instalar). Cuando EE.log dice que se abrió la pantalla, Alpha Fang captura la ventana de Warframe, reconoce las 4 recompensas (juego en español o inglés) y te muestra cuál te falta, cuánto vale cada una y cuál te recomienda. La imagen no se guarda ni sale de tu PC; se puede apagar en Apariencia.
+- **Lee la pantalla de recompensas de fisura** con el OCR que trae Windows (nada que instalar). Cuando EE.log dice que se abrió la pantalla, Alfa Fang captura la ventana de Warframe, reconoce las 4 recompensas (juego en español o inglés) y te muestra cuál te falta, cuánto vale cada una y cuál te recomienda. La imagen no se guarda ni sale de tu PC; se puede apagar en Apariencia.
 - **Marca sola la pieza que te sale:** si en pantalla había una sola pieza de tus metas, al elegir en el juego queda marcada y te avisa (se puede deshacer).
 - **Nombres oficiales en español** de warframes, armas, piezas, recursos, mods y reliquias, con descripciones y efectos de mods. Puedes buscar en español o en inglés.
 - Para regenerar los nombres: `py -3.11 -I tools/build_names_es.py <es.json> app/data/catalog.json app/data/names-es.json` (es.json de `@wfcd/items/data/json/i18n/es.json`).
@@ -603,7 +609,7 @@ Llena tu colección sin marcar los objetos uno por uno. En el Arsenal, botón «
 - 8 temas espaciales y personalización de colores, brillo, esquinas, tamaño de tarjetas, estrellas y animaciones.
 - Todo se guarda solo en tu PC. Puedes exportar e importar un respaldo.
 
-**Seguridad de tu cuenta:** Alpha Fang no toca el juego, no lee su memoria y no inicia sesión en nada. Tú marcas lo que tienes.
+**Seguridad de tu cuenta:** Alfa Fang no toca el juego, no lee su memoria y no inicia sesión en nada. Tú marcas lo que tienes.
 
 ## Probarla
 ```

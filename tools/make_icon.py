@@ -1,4 +1,4 @@
-"""Dibuja el ícono de Alpha Fang (1024 px) con los mismos trazos que app/img/fang.svg."""
+"""Dibuja el ícono de Alfa Fang (1024 px) con los mismos trazos que app/img/fang.svg."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 

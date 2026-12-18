@@ -1,4 +1,4 @@
-// Temas espaciales de Alpha Fang. Sin verdes, a pedido.
+// Temas espaciales de Alfa Fang. Sin verdes, a pedido.
 export const THEMES = [
   { id: 'vacio', name: 'Vacío Orokin', desc: 'Negro profundo y oro',
     bg: '#06070c', bg2: '#0e1122', surface: '#11152a', surface2: '#181d38', border: '#272d4f',

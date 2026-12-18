@@ -125,7 +125,7 @@ export const store = {
   },
   setLook(look) { this.data.look = { ...this.data.look, ...look }; this.save(); },
   export() {
-    return JSON.stringify({ app: 'Alpha Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
+    return JSON.stringify({ app: 'Alfa Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
   },
   import(text) {
     const { data } = tidy(parseBackup(text));

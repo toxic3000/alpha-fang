@@ -1,4 +1,4 @@
-// Avisos: eliges qué te importa y Alpha Fang te avisa con un aviso de Windows mientras está abierto.
+// Avisos: eliges qué te importa y Alfa Fang te avisa con un aviso de Windows mientras está abierto.
 // Solo usa datos públicos que la app ya consulta; no mira el juego.
 import { store } from './store.js';
 import { world, freshCycles, CYCLE_RULES, missionName } from './world.js';
@@ -166,7 +166,7 @@ export function renderAlarms(into) {
   if (!el || el.hidden || !el.closest('.view.active')) return;
   if (el.contains(document.activeElement) && document.activeElement.matches('input[type=number]')) return;   /* estás escribiendo */
   el.innerHTML = `
-    <p class="hint">Alpha Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
+    <p class="hint">Alfa Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
     ${startHtml()}
     ${cyclesHtml()}
     ${fissuresHtml()}

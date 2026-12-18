@@ -1,4 +1,4 @@
-// La ventana de Alpha Fang: dónde la dejaste, una sola a la vez, junto al reloj y la ventanita.
+// La ventana de Alfa Fang: dónde la dejaste, una sola a la vez, junto al reloj y la ventanita.
 // Lo que recuerda está en %APPDATA%\AlphaFang\ventana.json. No toca nada del juego.
 use serde_json::{json, Value};
 use std::sync::Mutex;
@@ -88,7 +88,7 @@ fn suffix() -> &'static str { if std::env::var("ALPHAFANG_BACKUP_DIR").is_ok() {
 #[cfg(windows)]
 static SIGNAL: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
 
-/// false si Alpha Fang ya estaba abierta: en ese caso le avisa que se muestre.
+/// false si Alfa Fang ya estaba abierta: en ese caso le avisa que se muestre.
 pub fn only_one() -> bool {
     #[cfg(windows)]
     unsafe {
@@ -127,7 +127,7 @@ static LABELS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 fn label(i: usize, fallback: &str) -> String { LABELS.lock().ok().and_then(|l| l.get(i).cloned()).unwrap_or_else(|| fallback.into()) }
 fn tray_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{Menu, MenuItem};
-    let open = MenuItem::with_id(app, "open", label(0, "Abrir Alpha Fang"), true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", label(0, "Abrir Alfa Fang"), true, None::<&str>)?;
     let mini = MenuItem::with_id(app, "mini", label(2, "Ventanita"), true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", label(1, "Salir"), true, None::<&str>)?;
     Menu::with_items(app, &[&open, &mini, &quit])
@@ -136,7 +136,7 @@ fn show_tray(app: &AppHandle) {
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
     if app.tray_by_id("af").is_some() { return; }
     let Ok(menu) = tray_menu(app) else { return };
-    let mut b = TrayIconBuilder::with_id("af").tooltip("Alpha Fang").menu(&menu).show_menu_on_left_click(false)
+    let mut b = TrayIconBuilder::with_id("af").tooltip("Alfa Fang").menu(&menu).show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
             "open" => reveal(app),
             "mini" => { reveal(app); let _ = app.emit("af-mini", ()); }
@@ -191,12 +191,12 @@ const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 #[cfg(windows)]
 fn autostart() -> bool {
     use windows::{core::HSTRING, Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ}};
-    unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN), &HSTRING::from(format!("Alpha Fang{}", suffix())), RRF_RT_REG_SZ, None, None, None).is_ok() }
+    unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN), &HSTRING::from(format!("Alfa Fang{}", suffix())), RRF_RT_REG_SZ, None, None, None).is_ok() }
 }
 #[cfg(windows)]
 fn set_autostart(on: bool) -> Result<(), String> {
     use windows::{core::HSTRING, Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ}};
-    let (key, name) = (HSTRING::from(RUN), HSTRING::from(format!("Alpha Fang{}", suffix())));
+    let (key, name) = (HSTRING::from(RUN), HSTRING::from(format!("Alfa Fang{}", suffix())));
     let r = if on {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let cmd: Vec<u16> = format!("\"{}\" --segundo-plano", exe.display()).encode_utf16().chain([0]).collect();

@@ -398,7 +398,7 @@ function tick() {
       const name = byId.get(u)?.n || 'Un objeto';
       if (s.end > lastTick) {   // terminó desde la última vuelta (aunque la PC haya estado dormida), no antes de abrir
         toast(`${name} está listo en la fundición`);
-        notify('Alpha Fang', `${name} está listo en la fundición`);
+        notify('Alfa Fang', `${name} está listo en la fundición`);
       }
     }
   }
@@ -524,7 +524,7 @@ function bind() {
       const name = recordReward(catalog, s.i?.u, s.p?.u, s.p ? null : s.n);
       diary.add('solo', { n: name });
       toast(`Te salió ${name}`);
-      notify('Alpha Fang', `Te salió ${name}. Ya quedó en tu historial.`);
+      notify('Alfa Fang', `Te salió ${name}. Ya quedó en tu historial.`);
       refresh(); return;
     }
     scanScreen(catalog, round, ocrOn() && !round.ended, renderSeen);
@@ -538,7 +538,7 @@ function bind() {
     const name = recordReward(catalog, s.i.u, s.p.u);
     if (reward.open) reward.close();
     toast(`Marcado: ${name}`);
-    notify('Alpha Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Mis metas.`);
+    notify('Alfa Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Mis metas.`);
     refresh();
   };
   // Fin de misión: si en la pantalla de recompensas sale una pieza que te falta, se marca sola.
@@ -553,7 +553,7 @@ function bind() {
     const names = hits.map(h => recordReward(catalog, h.i.u, h.p.u)).filter(Boolean);
     const list = names.join(', ');
     toast(`Marcado: ${list}`);
-    notify('Alpha Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
+    notify('Alfa Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
     refresh();
   };
   const eeToggle = (on, quiet) => {
@@ -824,13 +824,13 @@ function bind() {
 
   $('#test-notify').addEventListener('click', async () => {
     await askNotifyPermission();
-    await notify('Alpha Fang', 'Así se verán los avisos de la fundición.');
+    await notify('Alfa Fang', 'Así se verán los avisos de la fundición.');
     toast('Aviso de prueba enviado');
   });
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([store.export()], { type: 'application/json' }));
-    a.download = `alpha-fang-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `alfa-fang-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
     a.click(); URL.revokeObjectURL(a.href); toast('Respaldo exportado');
   });
   $('#import').addEventListener('change', async e => {

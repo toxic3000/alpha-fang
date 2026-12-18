@@ -72,7 +72,7 @@ export function autoResults(diary, since = {}) {
 
 /** Informe en texto para pasarlo a quien arregla la app. tr traduce; when da formato a la hora. */
 export function report({ version, checks = [], services = [], results = {}, diary = [], errors = [] }, tr = s => s, when = t => new Date(t).toISOString()) {
-  const out = [`Alpha Fang ${version} · ${tr('Informe de prueba')}`, ''];
+  const out = [`Alfa Fang ${version} · ${tr('Informe de prueba')}`, ''];
   if (checks.length) out.push(tr('Revisión previa'), ...checks.map(c => `${c.ok ? '✔' : '✕'} ${tr(c.n)}: ${tr(c.s)}`), '');
   if (services.length) out.push(tr('Revisión'), ...services.map(c => `${c.ok ? '✔' : '✕'} ${tr(c.n)}: ${tr(c.s)}`), '');
   out.push(tr('Pruebas'));

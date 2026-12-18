@@ -24,7 +24,7 @@ fn find_warframe() -> Result<(POINT, i32, i32, Option<HWND>), String> {
         let (w, h) = (rc.right - rc.left, rc.bottom - rc.top);
         if w < 200 || h < 200 { return Err("ventana demasiado chica".into()); }
         // Lo que se copia es la pantalla: si otra ventana tapa el juego se leería esa ventana y se marcarían
-        // piezas que no te salieron. La ventanita de Alpha Fang sí puede ir encima: se quita de la copia.
+        // piezas que no te salieron. La ventanita de Alfa Fang sí puede ir encima: se quita de la copia.
         let (mut other, n, mut ours) = (0, 8, None);
         for gy in 0..n { for gx in 0..n {
             let p = POINT { x: tl.x + w * (2 * gx + 1) / (2 * n), y: tl.y + h * (2 * gy + 1) / (2 * n) };
@@ -44,7 +44,7 @@ fn find_warframe() -> Result<(POINT, i32, i32, Option<HWND>), String> {
 fn capture_warframe() -> Result<(i32, i32, Vec<u8>), String> {
     let (tl, w, h, ours) = find_warframe()?;
     unsafe {
-        // Alpha Fang sale de la copia solo durante este instante; en tu pantalla no cambia nada.
+        // Alfa Fang sale de la copia solo durante este instante; en tu pantalla no cambia nada.
         if let Some(o) = ours {
             SetWindowDisplayAffinity(o, WDA_EXCLUDEFROMCAPTURE).map_err(|_| "Otra ventana tapa a Warframe".to_string())?;
             std::thread::sleep(std::time::Duration::from_millis(80));   // lo que tarda Windows en redibujar

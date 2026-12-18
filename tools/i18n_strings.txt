@@ -90,7 +90,7 @@ relics-rewards.js	hoy
 relics-rewards.js	en total
 relics-rewards.js	Registrar una recompensa
 relics-rewards.js	Recompensas de fisura
-relics-rewards.js	Abre Alpha Fang y toca lo que te salió para marcarlo.
+relics-rewards.js	Abre Alfa Fang y toca lo que te salió para marcarlo.
 relics.js	Común
 relics.js	Poco común
 relics.js	{1} % para tus metas
@@ -121,9 +121,9 @@ shopping.js	Ya tienes todo lo de tus metas. ¡A la fundición!
 shopping.js	Lista de compras
 shopping.js	cosas por conseguir
 shopping.js	créditos para construir
-shopping.js	Alpha Fang · Lista de compras ({1})
+shopping.js	Alfa Fang · Lista de compras ({1})
 shopping.js	{1} cosas por conseguir · {2} créditos
-store.js	El archivo no es un respaldo de Alpha Fang.
+store.js	El archivo no es un respaldo de Alfa Fang.
 themes.js	Vacío Orokin
 themes.js	Corona de sol, ámbar
 themes.js	Rojo carmesí
@@ -213,10 +213,10 @@ index.html	Esquinas
 index.html	Tamaño de tarjetas
 index.html	Estrellas de fondo
 index.html	Animaciones
-index.html	Alpha Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.
+index.html	Alfa Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.
 index.html	Enviar aviso de prueba
 index.html	Lector de EE.log
-index.html	Mientras juegas, Alpha Fang lee el registro que el propio Warframe escribe en tu PC (EE.log),
+index.html	Mientras juegas, Alfa Fang lee el registro que el propio Warframe escribe en tu PC (EE.log),
 index.html	solo en modo lectura
 index.html	Activar el lector de EE.log
 index.html	Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.

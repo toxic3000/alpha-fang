@@ -93,7 +93,7 @@ export async function renderBackups(el) {
   const when = t => new Date(t).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const last = lastBackupAt();
   el.innerHTML = `
-    <p class="hint small"><span>Cada día que usas Alpha Fang se guarda una copia de tus datos en tu PC; se quedan los 14 más recientes.</span>
+    <p class="hint small"><span>Cada día que usas Alfa Fang se guarda una copia de tus datos en tu PC; se quedan los 14 más recientes.</span>
       ${last ? `<span>Último respaldo:</span> <b>${when(last)}</b>` : '<span>Aún no hay respaldo automático.</span>'}</p>
     ${list.length ? `<div class="bk-list">${list.map(b => `
       <div class="bk-row"><span><b>${b.n.includes('antes-de-restaurar') ? 'Antes de restaurar' : 'Respaldo del día'}</b><small>${when(b.t)} · ${Math.max(1, Math.round(b.size / 1024))} KB</small></span>

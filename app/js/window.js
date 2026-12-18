@@ -11,7 +11,7 @@ export async function renderWindow() {
 }
 /** h: {toast} */
 export function bindWindow({ toast }) {
-  trayLabels(['Abrir Alpha Fang', 'Salir', 'Ventanita']);
+  trayLabels(['Abrir Alfa Fang', 'Salir', 'Ventanita']);
   renderWindow();
   const change = (id, key, on, off) => $(id).addEventListener('change', async e => {
     const want = e.target.checked;
@@ -24,7 +24,7 @@ export function bindWindow({ toast }) {
   onWindow('af-hidden', () => {
     if (store.setting('trayTold')) return;
     store.setSetting('trayTold', true);
-    notify('Alpha Fang sigue abierta', 'Está junto al reloj. Para apagarla: clic derecho en su icono y Salir.');
+    notify('Alfa Fang sigue abierta', 'Está junto al reloj. Para apagarla: clic derecho en su icono y Salir.');
   });
   onWindow('af-mini', () => toggleMini(true));
 }
