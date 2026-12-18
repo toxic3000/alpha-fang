@@ -28,6 +28,14 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.2.1 — Todo tu perfil
+
+- Mi cuenta muestra tu Warframe en números: horas jugadas, misiones, enemigos, créditos, revividas y escaneos, con tu clan.
+- Lo que más usas: tus warframes por horas y tus armas por bajas, con su imagen, y tus habilidades favoritas.
+- Tus sindicatos con su rango y reputación, y tus intrínsecos de Railjack y Drifter.
+- Más allá del Arsenal: misiones del mapa terminadas (y en Camino de Acero) y lo que subiste que la app aún no tiene, como Necramechs, K-Drives y amplificadores.
+- Manual de usuario en PDF en 10 idiomas, en docs/manual.
+
 ## Versión 1.2.0 — Tu cuenta, a la vista
 
 - Si cierras la ventana de Warframe sin entrar, Mi cuenta vuelve al botón de siempre.
