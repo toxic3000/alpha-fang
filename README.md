@@ -28,6 +28,12 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.2.2 — Conectar tu cuenta, de verdad
+
+- «Iniciar sesión con Warframe» vuelve a funcionar: entras en warframe.com, Alfa Fang toma tu ID y la ventana se cierra sola. Antes se quedaba abierta sin hacer nada, porque warframe.com quitó la página que daba el ID.
+- La forma manual explica cómo copiar tu ID desde la cookie «user-info» de warframe.com (F12 → Aplicación → Cookies).
+- Reliquias en inglés: la marca de meta y la probabilidad de «Qué abrir» ya salen traducidas.
+
 ## Versión 1.2.1 — Todo tu perfil
 
 - Mi cuenta muestra tu Warframe en números: horas jugadas, misiones, enemigos, créditos, revividas y escaneos, con tu clan.

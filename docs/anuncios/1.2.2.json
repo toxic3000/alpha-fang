@@ -1,0 +1,25 @@
+{
+ "tarjetas": [
+  {
+   "etiqueta": "Arreglo",
+   "titulo": "Conectar tu cuenta ya funciona",
+   "subtitulo": "Entras en warframe.com, Alfa Fang toma tu ID y la ventana se cierra sola.",
+   "captura": "manual/es/connect",
+   "recorte": [
+    0.2,
+    0.07,
+    0.86,
+    0.4
+   ],
+   "llamada": {
+    "x": 0.5909090909090908,
+    "y": 0.5757575757575757,
+    "texto": "Se cierra sola",
+    "ancho": 0.3342686120463898,
+    "alto": 0.2871740662438337,
+    "lado": "abajo"
+   },
+   "alt": "Mi cuenta con el botón «Iniciar sesión con Warframe» señalado. Texto: conectar tu cuenta ya funciona; la ventana se cierra sola."
+  }
+ ]
+}
