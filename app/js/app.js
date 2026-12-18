@@ -27,7 +27,7 @@ import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending, markDone } from './routine.js';
 import { indexNext, renderNext, bindNext, howFor } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
-import { indexAccount, renderAccount, bindAccount, account } from './account.js';
+import { indexAccount, renderAccount, bindAccount, account, startLogin } from './account.js';
 import { diary } from './diary.js';
 import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
 import { indexFinder, bindFinder, openFinder } from './finder.js';
@@ -467,6 +467,7 @@ function bind() {
     if (j?.dataset.jump === 'session') return showHome('session');
     if (j?.dataset.jump === 'alarms') { document.querySelector('.nav-btn[data-view="world"]').click(); return worldTab('alarms'); }
     if (j) document.querySelector(`.nav-btn[data-view="${j.dataset.jump}"]`)?.click();
+    if (j && 'login' in j.dataset) startLogin();   // «Iniciar sesión con Warframe» desde Inicio
   });
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
     ui.view = b.dataset.view;

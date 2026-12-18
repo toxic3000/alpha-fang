@@ -827,3 +827,17 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 .ac-tile.more { place-content: center; }
 .ac-tile.more b { font: 700 22px/1 var(--display); color: var(--text); }
 .ac-tile.more span { color: var(--muted); }
+
+/* Inicio: tu cuenta arriba */
+.h-hero { margin: 0 0 18px; padding: 18px 22px; gap: 22px; }
+.h-hero .ac-who h2 { font-size: 22px; }
+.h-hero .ac-who > p { margin-bottom: 12px; }
+.h-hero .ac-crest { width: 104px; height: 104px; flex-basis: 104px; }
+.h-hero .ac-crest b { font-size: 32px; }
+.h-hero .ac-crest small { bottom: 24px; font-size: 9px; }
+.ac-art.sm { width: 260px; height: 150px; flex-basis: 260px; }
+.ac-art.sm .ac-art-1 { height: 150px; }
+.ac-art.sm .ac-art-2, .ac-art.sm .ac-art-3 { height: 104px; }
+.h-close { flex: 1 1 420px; min-width: 0; }
+.h-close > small { color: var(--muted); font: 600 11px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.h-close .ac-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 0; }

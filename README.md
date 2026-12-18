@@ -28,6 +28,11 @@ Nunca pide tu contraseña. Tu perfil se pide como mucho una vez cada 12 horas y 
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.1.5 — Inicio con tu cuenta
+
+- Lo primero en Inicio es tu cuenta: tu emblema de rango y las cinco cosas que tienes más cerca de dominar, con su imagen.
+- Sin cuenta conectada, Inicio te invita con un botón «Iniciar sesión con Warframe» que te lleva directo.
+
 ## Versión 1.1.4 — Con imágenes
 
 - «Llena tu colección» enseña la imagen de cada cosa en vez de solo su nombre.

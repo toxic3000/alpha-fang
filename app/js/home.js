@@ -13,7 +13,7 @@ import { current } from './session.js';
 import { game } from './game.js';
 import { reader } from './relics-rewards.js';
 import { locale } from './i18n.js';
-import { account } from './account.js';
+import { account, homeHero } from './account.js';
 import { waitLeft } from './account-core.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
@@ -153,13 +153,14 @@ export function renderHome(el, catalog) {
   const need = neededParts();
   const myRelics = Object.values(store.data.relics || {}).reduce((a, b) => a + b, 0);
   const date = new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
-  const tips = todayTips(catalog);
+  const tips = todayTips(catalog).filter(x => x.jump !== 'account' || account());   // la invitación ya va arriba, en grande
   freshCycles();
   const d = world.data;
   const cyc = d ? [['Llanuras de Eidolon', d.cetusCycle, s => s === 'day' ? 'Día' : 'Noche'], ['Orb Vallis', d.vallisCycle, s => s === 'warm' ? 'Cálido' : 'Frío'], ['Deriva Cambion', d.cambionCycle, s => s === 'fass' ? 'Fass' : 'Vome']]
     .filter(c => c[1]) : [];
   el.innerHTML = `
     <p class="h-date">${esc(date)}</p>
+    ${homeHero()}
     ${askHtml()}
     <div class="h-tiles">
       ${tile('Mis metas', goals.length, goals.length ? (need.size ? `${need.size} piezas por conseguir` : 'todo en la fundición') : 'Ninguna todavía', 'goals')}

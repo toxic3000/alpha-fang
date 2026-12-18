@@ -1215,4 +1215,7 @@ export const EN = {
   "{1} dominadas y {2} subiendo, de {3}": "{1} mastered and {2} leveling, out of {3}",
   "✔ Dominado": "✔ Mastered",
   "más": "more",
+  "Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alpha Fang.": "Your real rank and everything you leveled up, in one click. Without giving your password to Alpha Fang.",
+  "Ver mi cuenta": "See my account",
+  "Casi dominadas": "Almost mastered",
 };

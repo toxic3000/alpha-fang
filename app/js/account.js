@@ -199,6 +199,36 @@ export function render() {
 }
 export const renderAccount = into => { el = into; render(); };
 
+/** Abre la ventana de Warframe para iniciar sesión (desde Mi cuenta o desde Inicio). */
+export function startLogin() {
+  waiting = true; msg = null; render();
+  wfLogin(t('Inicia sesión en Warframe · Alpha Fang')).catch(() => { waiting = false; msg = 'No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».'; render(); });
+}
+
+/** Lo primero en Inicio: tu cuenta en grande, o la invitación a conectarla. */
+export function homeHero() {
+  const a = account();
+  if (!a) {
+    const [x, y, z] = showcase();
+    return `<div class="ac-hero h-hero">
+      <div class="ac-art sm" aria-hidden="true">${pic(y, 'ac-art-2')}${pic(x, 'ac-art-1')}${pic(z, 'ac-art-3')}</div>
+      <div class="ac-who"><h2>Conecta tu cuenta de Warframe</h2>
+        <p>Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alpha Fang.</p>
+        <button class="btn big" data-jump="account" data-login>Iniciar sesión con Warframe</button></div></div>`;
+  }
+  if (!a.at) return '';
+  const { leveled, mastered } = tally(a), done = new Set(mastered.map(i => i.u));
+  // las que están más cerca de dominarse
+  const close = leveled.filter(i => !done.has(i.u)).map(i => [i, itemRank(i, a.xp[i.u]) / maxRank(i)]).sort((p, q) => q[1] - p[1]).slice(0, 5).map(p => p[0]);
+  return `<div class="ac-hero h-hero">
+    ${crest(a.mr)}
+    <div class="ac-who"><small>${esc(a.name || 'Tu cuenta')}</small><h2>${a.mr != null ? rankName(a.mr) : 'Rango sin dato'}</h2>
+      <p><span>${`${num(mastered.length)} dominadas`}</span> · <span>${`${num(leveled.length - mastered.length)} subiendo`}</span></p>
+      <button class="btn ghost small" data-jump="account">Ver mi cuenta</button></div>
+    ${close.length ? `<div class="h-close"><small>Casi dominadas</small>${tiles(close, 5, i => `<em>${`${itemRank(i, a.xp[i.u])} / ${maxRank(i)}`}</em>`)}</div>` : ''}
+  </div>`;
+}
+
 export function bindAccount(root, h) {
   el = root; hooks = h;
   onWfId(gotId);
@@ -219,10 +249,7 @@ export function bindAccount(root, h) {
   });
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if ('aclogin' in b.dataset) {
-      waiting = true; msg = null; render();
-      wfLogin(t('Inicia sesión en Warframe · Alpha Fang')).catch(() => { waiting = false; msg = 'No se pudo abrir la ventana de Warframe. Usa «Otra forma: pegar tu ID».'; render(); });
-    }
+    if ('aclogin' in b.dataset) startLogin();
     if ('acopen' in b.dataset) openWf('user-data').catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acprof' in b.dataset) openWf('profile', account()?.id).catch(() => hooks.toast('No se pudo abrir el navegador'));
     if ('acget' in b.dataset) fetchNow();
