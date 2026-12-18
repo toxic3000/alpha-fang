@@ -28,6 +28,11 @@ Nunca pide tu contraseña. Tu perfil se pide como mucho una vez cada 12 horas y 
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.1.7 — Novedades en Discord
+
+- Las versiones nuevas se anuncian en el canal de Alfa Fang del Discord de La Jauría, con el bot Jesus GPT.
+- Cada aviso trae lo nuevo, una captura y el instalador para bajarlo ahí mismo.
+
 ## Versión 1.1.6 — Alfa Fang
 
 - La app ahora se llama Alfa Fang (antes Alpha Fang).
