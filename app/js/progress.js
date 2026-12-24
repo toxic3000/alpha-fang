@@ -10,6 +10,8 @@ import { copyText } from './net.js';
 import { t } from './i18n.js';
 import { locale } from './i18n.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
+import { myRank } from './account.js';
 import { bar as gauge } from './look.js';
 import { pic, ring, crest } from './look-a.js';
 
@@ -74,7 +76,17 @@ function weekHtml() {
     <p class="hint">Cuenta lo que marcas de uno en uno. Lo de la Carga rápida y «Marcar varios» no cuenta como logro.</p>`;
 }
 // ---------- Tu ritmo ----------
+/** Con tu rango de verdad: el ritmo sale de lo que marcas, y cuánto te falta a ti lo sabe Maestría. */
+function realPace(r) {
+  const perWeek = weekly(store.data.gains || [], Date.now(), byId(), masteryPoints);
+  if (r >= MAX_RANK) return '';
+  return `<h2>Tu ritmo</h2><div class="pg-pace">${crest(r, 'sm')}<div><p>${perWeek ? `<span>${`Vas a unos ${num(perWeek)} puntos por semana.`}</span>` : '<span>Marca lo que vayas consiguiendo unos días y te digo a qué ritmo vas.</span>'}
+      <span>${`De ${rankName(r)} a ${rankName(r + 1)} son ${num(xpForRank(r + 1) - xpForRank(r))} puntos.`}</span> <span>En Maestría ves cuántos te faltan a ti.</span></p></div>${crest(r + 1, 'sm goal')}
+    <small>El ritmo sale de lo que marcas, como si todo llegara a su rango máximo. No incluye misiones ni intrínsecos.</small></div>`;
+}
 function paceHtml() {
+  const real = myRank();
+  if (real != null) return realPace(real);
   const perWeek = weekly(store.data.gains || [], Date.now(), byId(), masteryPoints);
   const xp = points(), r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1), w = Math.ceil((hi - xp) / perWeek);
   if (r >= MAX_RANK) return '';   // ya no hay otro rango
@@ -113,8 +125,8 @@ export function weekText() {
     `${t('Colección')}: ${num(owned().length)} / ${num(catalog.items.length)}`, '— Alfa Fang'].join('\n');
 }
 
-export function renderProgress(el) {
-  if (!catalog) return;
+export function renderProgress(el) { if (catalog) keepFocus(el, () => draw(el)); }
+function draw(el) {
   const open = el.querySelector('details')?.open;
   el.innerHTML = `
     ${weekHtml()}

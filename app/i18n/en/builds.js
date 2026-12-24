@@ -74,7 +74,7 @@ export default {
   'tu Riven': 'your Riven',
   // pestañas y tablero
   'Qué poner': 'What to add', 'Colección': 'Collection', 'Arcanos': 'Arcanes', 'Fragmentos': 'Shards', 'Helminth': 'Helminth', 'Números': 'Numbers', 'Números clave': 'Key numbers',
-  'Comparar': 'Compare', 'Compartir': 'Share', 'Arcano': 'Arcane', 'Arcano {1}': 'Arcane {1}', 'arcano {1}': 'arcane {1}', 'Vacío': 'Empty', 'vacío': 'empty', 'vacío.': 'empty.', 'Fuera del catálogo': 'Not in the catalog',
+  'Comparar': 'Compare', 'Compartir': 'Share', 'Arcano': 'Arcane', 'Arcano {1}': 'Arcane {1}', 'arcano {1}': 'arcane {1}', 'Sin poner': 'Empty', 'vacío': 'empty', 'vacío.': 'empty.', 'Fuera del catálogo': 'Not in the catalog',
   'Fragmentos de Archon': 'Archon Shards', 'Fragmento': 'Shard', 'Fragmento {1}': 'Shard {1}', 'Helminth {1}': 'Helminth {1}', 'Sin cambio': 'No change', 'Riven propio': 'Your own Riven',
   'Estos arcanos están repetidos o no van en ese hueco, y no cuentan:': 'These arcanes are repeated or do not go in that slot, and are not counted:', 'Cargando…': 'Loading…', 'No se pudieron leer los datos.': 'The data could not be read.',
   'Buscar arcano o efecto…': 'Search arcane or effect…', 'Buscar habilidad o Warframe…': 'Search ability or Warframe…', 'Nada coincide con lo que buscas.': 'Nothing matches your search.',

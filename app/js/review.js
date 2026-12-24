@@ -7,6 +7,7 @@ import { errors, clearErrors } from './errors.js';
 import { copyText } from './net.js';
 import { locale } from './i18n.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = ms => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
@@ -63,12 +64,12 @@ async function run() {
 export function renderReview(box = el) {
   el = box;
   const bad = rows.filter(r => r.ok === false).length;
-  el.innerHTML = `<p class="hint">Comprueba tus datos, tu respaldo y los servicios de internet que usa Alfa Fang.</p>
+  keepFocus(el, () => { el.innerHTML = `<p class="hint">Comprueba tus datos, tu respaldo y los servicios de internet que usa Alfa Fang.</p>
     ${rows.length && !busy ? '<p class="hint">El informe es el mismo que en Prueba: trae también el diario del lector y el texto leído, donde pueden salir nombres de tu escuadrón. Revísalo antes de compartirlo.</p>' : ''}
-    <div class="field-row"><button class="btn" data-rv="run" ${busy ? 'disabled' : ''}>${busy ? 'Revisando…' : 'Revisar ahora'}</button>
+    <div class="field-row"><button class="btn" data-rv="run" ${busy ? 'aria-disabled="true"' : ''}>${busy ? 'Revisando…' : 'Revisar ahora'}</button>
       ${rows.length && !busy ? '<button class="btn ghost" data-rv="copy">Copiar el informe</button>' : ''}
       ${rows.length && !busy ? `<b class="rv-sum">${!bad ? 'Todo está bien' : bad === 1 ? 'Hay 1 cosa que ver' : `Hay ${bad} cosas que ver`}</b>` : ''}</div>
-    ${rows.length ? `<ul class="tl-checks rv">${rows.map(r => `<li class="${r.ok == null ? '' : r.ok ? 'ok' : 'no'}"><span${r.ok == null ? ' aria-hidden="true">…' : `>${icon(r.ok ? 'check' : 'warn', { label: r.ok ? 'Bien' : 'Hay que verlo' })}`}</span><b>${icon(ICO[r.n])}${r.n}</b><span>${esc(r.s)}</span></li>`).join('')}</ul>` : ''}`;
+    ${rows.length ? `<ul class="tl-checks rv">${rows.map(r => `<li class="${r.ok == null ? '' : r.ok ? 'ok' : 'no'}"><span${r.ok == null ? ' aria-hidden="true">…' : `>${icon(r.ok ? 'check' : 'warn', { label: r.ok ? 'Bien' : 'Hay que verlo' })}`}</span><b>${icon(ICO[r.n])}${r.n}</b><span>${esc(r.s)}</span></li>`).join('')}</ul>` : ''}`; });
 }
 
 /** h: {toast} */

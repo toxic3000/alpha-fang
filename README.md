@@ -22,11 +22,22 @@ Seguimiento de tu colección de Warframe: qué tienes, qué estás haciendo, cu�
 2. Se abre la página oficial de warframe.com. Entra como siempre; cuando estés dentro, la ventana se cierra sola.
 3. Alfa Fang trae tu perfil público: tu rango, lo que subiste de nivel y lo que te falta dominar.
 
-Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no la lee ni la guarda, solo toma tu ID de cuenta. Si prefieres no iniciar sesión ahí, en «Otra forma: pegar tu ID» puedes copiar tu ID (el código de 24 letras y números después de `user_id`) y pegarlo. Tu perfil se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas, porque Warframe bloquea por unas horas a quien lo pide seguido. Es un acceso que usa la comunidad, no uno oficial de Digital Extremes.
+Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no la lee ni la guarda, solo toma tu ID de cuenta. Si prefieres no iniciar sesión ahí, en «Otra forma: pegar tu ID» puedes pegarlo a mano: entra a warframe.com en tu navegador, pulsa F12 → Aplicación → Cookies → https://www.warframe.com → `user-info` y copia su valor (dentro va tu ID, el código de 24 letras y números después de `user_id`). Tu perfil se pide como mucho una vez cada 12 horas y solo cuando tú lo tocas, porque Warframe bloquea por unas horas a quien lo pide seguido. Es un acceso que usa la comunidad, no uno oficial de Digital Extremes.
 
 ## Qué lee y qué no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
+
+Por internet solo consulta datos públicos: los precios y anuncios de warframe.market, el estado del mundo y las imágenes de warframestat.us, el catálogo nuevo y las tablas de premios de la comunidad (jsDelivr). A esos sitios no les manda tu colección ni tu ID.
+
+## Versión 2.1.0 — Correcciones
+
+- Fisuras: una pieza que se pide por pares ya no se cuenta dos veces entre la fisura y el fin de misión, y el lector reconoce mejor los nombres si la app y el juego están en idiomas distintos (español o inglés) o en pantallas muy anchas.
+- Mis ventas: puedes vender lo que apartaste para una meta, y anotar la venta de un Riven desde su carta.
+- Tus datos: si se dañan, se ofrece cualquier respaldo que tenga algo tuyo; si un respaldo no cabe, se avisa y no se cambia nada.
+- Con el teclado, el foco ya no se pierde al tocar botones y filtros.
+- La ventana para iniciar sesión es privada: no deja tu sesión guardada.
+- El manual está al día en los 10 idiomas.
 
 ## Versión 2.0.0 — Comercio y avisos
 

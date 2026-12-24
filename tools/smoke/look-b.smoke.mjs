@@ -24,13 +24,13 @@ export default async ({ window, document, lang, state, go, click, type, wait, as
   assert.ok(!$('#grid .c-st'), 'sin marcar no lleva estado'); assert.equal($$('#drawer .st-btn[aria-pressed="true"]').length, 0);
   await click('#drawer .st-btn[data-st="want"]');
   assert.match($('#grid .c-st').textContent.replace(/\s+/g, ' '), en ? /I need it ?\d\/\d/ : /Me falta ?\d\/\d/, 'la tarjeta no dice su estado');
-  const parts = $$('#drawer .part input'), had = parts.filter(p => p.checked).length;
-  await click($$('#drawer .part input').find(p => !p.checked));
+  const parts = $$('#drawer .part input'), had = parts.filter(p => p.checked).length, real = parts.filter(p => !p.closest('.res')), got = real.filter(p => p.checked).length + 1;   // en Mis metas los recursos no cuentan como piezas
+  await click(real.find(p => !p.checked));
   assert.equal(+$('#drawer .d-need .af-bar').getAttribute('aria-valuenow'), Math.round((had + 1) / parts.length * 100));
   await click('#drawer-close');
 
   await go('goals');
-  assert.match(goal('Rhino Prime').querySelector('.ring').textContent, new RegExp(`${had + 1}/${parts.length}`)); assert.equal(goal('Rhino Prime').querySelectorAll('.g-part.got').length, had + 1);
+  assert.match(goal('Rhino Prime').querySelector('.ring').textContent, new RegExp(`${got}/${real.length}`)); assert.equal(goal('Rhino Prime').querySelectorAll('.g-part.got').length, had + 1);
   assert.ok($$('#goals .g-sum .af-stat').length >= 2 && $('#shopping .shop-row .p-pic'));
 
   // Fundición: el anillo avanza con el reloj, también en lo guardado antes, que no traía el inicio.
@@ -42,7 +42,7 @@ export default async ({ window, document, lang, state, go, click, type, wait, as
 
   // En la fundición también se ve cuántas piezas llevabas; y los Necramechs dicen que lo son.
   store.patch(u, { st: 'building', start: Date.now(), end: Date.now() + 9e6 }); await go('home'); await go('goals');
-  assert.match(goal('Rhino Prime').querySelector('.g-mid').textContent, new RegExp(`${had + 1} ${en ? 'of' : 'de'} ${parts.length} `), 'se perdió cuántas piezas llevas'); store.patch(u, { st: 'want', start: undefined, end: undefined });
+  assert.match(goal('Rhino Prime').querySelector('.g-mid').textContent, new RegExp(`${got} ${en ? 'of' : 'de'} ${real.length} `), 'se perdió cuántas piezas llevas'); store.patch(u, { st: 'want', start: undefined, end: undefined });
   await go('arsenal'); await type('#q', 'voidrig'); await click('#grid .card'); assert.deepEqual($$('#drawer .d-tags .tag').map(x => x.textContent.trim()), ['Warframes', 'Necramech']); await click('#drawer-close'); await type('#q', '');
 
   await go('goals'); await tap('#reward-open'); assert.ok($('#reward').open, 'el + no abre la ventana');

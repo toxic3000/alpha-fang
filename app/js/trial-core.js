@@ -81,7 +81,7 @@ export function report({ version, checks = [], services = [], results = {}, diar
     out.push(`${!r ? '·' : r.r === 'ok' ? '✔' : '✕'} ${tr(x.n)}: ${tr(!r ? 'Sin probar' : r.r === 'ok' ? 'Funcionó' : 'Falló')}${r?.note ? ` — ${r.note}` : ''}`);
   }
   if (errors.length) out.push('', tr('Errores'), ...errors.map(e => `${when(e.t)}  ${e.m}${e.w ? ` (${e.w})` : ''}`));
-  out.push('', tr('Diario del lector'), ...(diary.length ? diary.slice(0, 60).map(e => `${when(e.t)}  ${tr(lineFor(e))}`) : [tr('Vacío')]));
+  out.push('', tr('Diario del lector'), ...(diary.length ? diary.slice(0, 60).map(e => `${when(e.t)}  ${tr(lineFor(e))}`) : [tr('Todavía nada.')]));
   const reads = diary.filter(e => e.d?.text?.length).slice(0, 4);
   for (const e of reads) out.push('', `${tr('Texto leído')} · ${when(e.t)}`, ...e.d.text.map(x => '  ' + x));
   return out.join('\n');

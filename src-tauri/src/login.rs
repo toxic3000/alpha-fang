@@ -43,7 +43,7 @@ pub(crate) fn id_from_cookie(raw: &str) -> Option<String> {
     let mut i = 0;
     while i < b.len() {
         if b[i] == b'%' && i + 2 < b.len() {
-            if let Ok(x) = u8::from_str_radix(&raw[i + 1..i + 3], 16) { v.push(x as char); i += 3; continue; }
+            if let Some(x) = raw.get(i + 1..i + 3).and_then(|h| u8::from_str_radix(h, 16).ok()) { v.push(x as char); i += 3; continue; }
         }
         v.push(b[i] as char); i += 1;
     }
@@ -58,6 +58,26 @@ pub(crate) fn id_from_cookie(raw: &str) -> Option<String> {
     None
 }
 
+/// Lo que WebView2 recibe al arrancar, tomado de la ventana principal (tauri.conf.json): las ventanas que comparten
+/// carpeta de datos deben llevar lo mismo, o la segunda no se puede crear.
+fn browser_args(c: &tauri::Config) -> Option<&str> { c.app.windows.iter().find(|w| w.label == "main")?.additional_browser_args.as_deref() }
+
+fn of_warframe(domain: &str) -> bool { let d = domain.trim_start_matches('.'); d == "warframe.com" || d.ends_with(".warframe.com") }
+/// Hasta la 2.0 la sesión de warframe.com se quedaba guardada en la app: la borra. true si ya no queda nada.
+/// Se llama desde un hilo aparte: en Windows, leer cookies en el principal lo traba.
+pub fn forget_old(app: &AppHandle) -> bool {
+    let Some(w) = app.get_webview_window("main") else { return false };
+    let ours = || w.cookies().map(|cs| cs.into_iter().filter(|c| c.domain().is_some_and(of_warframe)).collect::<Vec<_>>());
+    let Ok(old) = ours() else { return false };
+    for c in old {
+        let mut dotted = c.clone();   // Cookie quita un punto del dominio al leerlo; con dos, llega «.warframe.com», que es como se guardó
+        dotted.set_domain(format!("..{}", c.domain().unwrap_or_default()));
+        let _ = w.delete_cookie(dotted);
+        let _ = w.delete_cookie(c);
+    }
+    ours().is_ok_and(|l| l.is_empty())
+}
+
 fn valid(id: &str) -> bool { id.len() == 24 && id.chars().all(|c| c.is_ascii_hexdigit()) }
 
 /// Abre (o trae al frente) la ventana para iniciar sesión, junto a la de Alfa Fang.
@@ -70,6 +90,7 @@ pub async fn wf_login(app: AppHandle, title: String) -> Result<(), String> {
     let handle = app.clone();
     let mut win = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::External(url))
         .title(title)
+        .incognito(true)   // la sesión se olvida al cerrar la ventana: así «Desconectar» de verdad desconecta y puedes entrar con otra cuenta
         .inner_size(520.0, 760.0)
         .min_inner_size(420.0, 560.0)
         .initialization_script(&script(&host))
@@ -83,6 +104,7 @@ pub async fn wf_login(app: AppHandle, title: String) -> Result<(), String> {
             tauri::async_runtime::spawn(async move { if let Some(w) = h.get_webview_window(LABEL) { let _ = w.close(); } });
             false
         });
+    if let Some(a) = browser_args(app.config()) { win = win.additional_browser_args(a); }
     // junto a la ventana principal, en el mismo monitor
     if let Some(m) = app.get_webview_window("main") {
         if let (Ok(p), Ok(f)) = (m.outer_position(), m.scale_factor()) {
@@ -136,5 +158,26 @@ mod tests {
         assert_eq!(id_from_cookie(&format!("%7B%22user_id%22%3A%22{}%22%7D", id.to_uppercase())).as_deref(), Some(id));
         assert_eq!(id_from_cookie(r#"{"name":"5a1b2c3d4e5f60718293a4b5"}"#), None);
         assert_eq!(id_from_cookie(r#"{"user_id":"123"}"#), None);
+        // un «%» suelto junto a una letra de varios bytes no debe cerrar la app
+        assert_eq!(id_from_cookie("100%€"), None);
+        assert_eq!(id_from_cookie(&format!(r#"{{"n":"5%añ","user_id":"{id}"}}"#)).as_deref(), Some(id));
+    }
+    #[test]
+    fn solo_cookies_de_warframe() {
+        for d in ["warframe.com", ".warframe.com", "www.warframe.com"] { assert!(of_warframe(d), "{d}"); }
+        for d in ["warframe.market", "cdn.warframestat.us", "nowarframe.com", "warframe.com.mx", ""] { assert!(!of_warframe(d), "{d}"); }
+        let mut c = tauri::webview::Cookie::new("a", "b");
+        c.set_domain("..warframe.com");
+        assert_eq!(c.domain(), Some(".warframe.com"));
+    }
+    /// Con la ventana tapada, minimizada o junto al reloj los avisos siguen a tiempo; y se conserva lo que wry pone de fábrica.
+    #[test]
+    fn argumentos_del_navegador() {
+        let c: tauri::Config = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let a: Vec<&str> = browser_args(&c).unwrap().split(' ').collect();
+        for f in ["--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"] { assert!(a.contains(&f), "falta {f}"); }
+        let off: Vec<&str> = a.iter().filter_map(|x| x.strip_prefix("--disable-features=")).collect();
+        assert_eq!(off.len(), 1, "si se repite, solo vale el último");
+        for f in ["msWebOOUI", "msPdfOOUI", "msSmartScreenProtection", "IntensiveWakeUpThrottling"] { assert!(off[0].split(',').any(|x| x == f), "falta {f}"); }
     }
 }

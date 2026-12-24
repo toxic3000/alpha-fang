@@ -55,3 +55,10 @@ test('las búsquedas de Rivens viajan en el respaldo', () => {
   assert.ok(!isBlank({ items: {}, rivenWatch: { list: [s] } })); assert.ok(isBlank({ items: {}, rivenWatch: { on: true, list: [] } }), 'el vigilante sin búsquedas no es algo tuyo');
   assert.ok(!('rivenWatch' in tidy(good).data)); assert.equal(tidy({ ...good, rivenWatch: 'x' }).lost, 1); assert.ok(!('hunts' in summary(good)));
 });
+test('listas de adentro dañadas: se quita solo eso, para que la app abra', () => {
+  const { data, lost } = tidy({ ...good, routine: { done: null, mine: 4, hidden: ['sortie', 7] }, next: { hidden: null, quests: ['The Duviri Paradox'] }, alarms: { cycles: null, fis: 5, before: 10, mine: true, log: [null, { t: 1 }] }, trial: { tests: [] } });
+  assert.deepEqual([data.routine, data.next, data.alarms, data.trial], [{ hidden: ['sortie'] }, { quests: ['The Duviri Paradox'] }, { before: 10, mine: true, log: [{ t: 1 }] }, {}]);
+  assert.equal(lost, 8); assert.deepEqual(data.items, good.items);
+  const ok = { routine: { done: { sortie: { until: 9, n: 1 } }, hidden: [], shown: ['x'], mine: [{ id: 'my:1', n: 'a', p: 'day' }] }, next: { hidden: ['/a'], quests: [] }, alarms: { cycles: ['cetusCycle:night'], fis: [{ tier: 'any', mission: 'any', kind: 'hard' }], prices: { a: 5 }, hits: {}, sent: { 'f:1': 2 }, log: [], quiet: { on: true, from: 23, to: 8 }, hours: 2 }, trial: { tests: { open: { r: 'ok', t: 1 } } } };
+  const same = tidy({ ...good, ...ok }); assert.equal(same.lost, 0); for (const k in ok) assert.deepEqual(same.data[k], ok[k], k);
+});

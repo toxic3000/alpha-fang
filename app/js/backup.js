@@ -3,8 +3,9 @@
 import { store } from './store.js';
 import { isDesktop } from './net.js';
 import { locale } from './i18n.js';
-import { parseBackup, summary, isBlank } from './data-core.js';
+import { parseBackup, summary, isBlank, tidy } from './data-core.js';
 import { ask } from './ask.js';
+import { keepFocus } from './focus.js';
 
 const tauri = window.__TAURI__;
 const LS = 'alphafang.backups', HASH = 'alphafang.bk.last';
@@ -43,9 +44,10 @@ export async function autoBackup(force = false) {
 export const lastBackupAt = () => JSON.parse(localStorage.getItem(HASH) || '{}').t || null;
 
 const day = t => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
-/** Lo que trae un respaldo, en dos frases cortas (y una más por el historial de comercio y otra por las búsquedas de Rivens, si trae). */
+/** Lo que trae un respaldo, en dos frases cortas (y una más por cada cosa que además traiga: historial de comercio, búsquedas de Rivens, builds y Rivens). */
 const whatHas = s => [`objetos: ${s.owned}, metas: ${s.goals}, reliquias: ${s.relics}.`, `Inventario: piezas sueltas: ${s.pieces}, recursos distintos: ${s.res}, mods y arcanos: ${s.mods}, a la venta: ${s.spare}.`,
-  ...(s.moves ? [s.moves === 1 ? 'Historial de comercio: 1 movimiento.' : `Historial de comercio: ${s.moves.toLocaleString(locale())} movimientos.`] : []), ...(s.hunts ? [`Búsquedas de Rivens guardadas: ${s.hunts}.`] : [])];
+  ...(s.moves ? [s.moves === 1 ? 'Historial de comercio: 1 movimiento.' : `Historial de comercio: ${s.moves.toLocaleString(locale())} movimientos.`] : []), ...(s.hunts ? [`Búsquedas de Rivens guardadas: ${s.hunts}.`] : []),
+  ...(s.builds ? [`Builds guardadas: ${s.builds}.`] : []), ...(s.rivens ? [`Rivens guardados: ${s.rivens}.`] : [])];
 /** Pregunta, enseñando qué trae y qué tienes ahora; guarda una copia de lo tuyo y lo reemplaza. false si dijiste que no. */
 export async function useBackup(text) {
   const raw = parseBackup(text), a = summary(raw), b = summary(store.data), [a1, ...a2] = whatHas(a), [b1, ...b2] = whatHas(b);
@@ -75,7 +77,7 @@ export async function offerRecovery() {
   let found = null;
   try {
     for (const b of await listBackups()) {
-      try { const text = await read(b.n), s = summary(parseBackup(text)); if (s.owned || s.goals || s.relics || s.pieces || s.res || s.mods || s.spare || s.leveled || s.moves || s.hunts) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
+      try { const text = await read(b.n), raw = parseBackup(text), s = summary(raw); if (!isBlank(tidy(raw).data)) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
     }
   } catch { /* sin carpeta de respaldos */ }
   const broken = p.kind === 'broken', title = broken ? 'Tus datos se dañaron' : 'No encuentro tus datos', aside = broken ? ['Guardé aparte una copia de lo dañado.'] : [];
@@ -84,9 +86,15 @@ export async function offerRecovery() {
     yes = await ask({ title, yes: 'Sí, recuperarlos', no: p.lost ? 'Seguir con lo que hay' : 'Empezar de cero', lines: [
       `Hay un respaldo del ${new Date(found.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}. Trae ${whatHas(found.s)[0]}`, ...whatHas(found.s).slice(1), '¿Quieres volver a él?', ...aside] });
   } else if (broken) await ask({ title, yes: 'Entendido', lines: [p.lost ? 'Quité lo que no servía y dejé lo demás.' : 'No encontré un respaldo que sirva, así que se empieza de cero.', ...aside] });
+  if (yes) {
+    try { store.import(found.text); } catch (e) {   // no cupo: se abre como estaba y no se guarda nada encima; el respaldo sigue en su lugar
+      await ask({ title: 'No se pudo guardar', yes: 'Entendido', lines: [e.message] });
+      return false;
+    }
+    localStorage.removeItem(HASH);
+  }
   store.problem = null;
-  if (yes) { store.import(found.text); localStorage.removeItem(HASH); }
-  else store.save();   // ya contestaste: no se vuelve a preguntar
+  if (!yes) store.save();   // ya contestaste: no se vuelve a preguntar
   return yes;
 }
 export const openBackupFolder = () => isDesktop && tauri.core.invoke('backup_open');
@@ -96,11 +104,11 @@ export async function renderBackups(el) {
   try { list = await listBackups(); } catch { el.innerHTML = '<p class="hint small">No se pudo leer la carpeta de respaldos.</p>'; return; }
   const when = t => new Date(t).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const last = lastBackupAt();
-  el.innerHTML = `
+  keepFocus(el, () => { el.innerHTML = `
     <p class="hint small"><span>Cada día que usas Alfa Fang se guarda una copia de tus datos en tu PC; se quedan los 14 más recientes.</span>
       ${last ? `<span>Último respaldo:</span> <b>${when(last)}</b>` : '<span>Aún no hay respaldo automático.</span>'}</p>
     ${list.length ? `<div class="bk-list">${list.map(b => `
       <div class="bk-row"><span><b>${b.n.includes('antes-de-restaurar') ? 'Antes de restaurar' : 'Respaldo del día'}</b><small>${when(b.t)} · ${Math.max(1, Math.round(b.size / 1024))} KB</small></span>
         <button class="btn small ghost" data-restore="${b.n}">Restaurar</button></div>`).join('')}</div>` : ''}
-    <div class="field-row"><button class="btn ghost" id="bk-now">Respaldar ahora</button>${isDesktop ? '<button class="btn ghost" id="bk-folder">Abrir carpeta</button>' : ''}</div>`;
+    <div class="field-row"><button class="btn ghost" id="bk-now">Respaldar ahora</button>${isDesktop ? '<button class="btn ghost" id="bk-folder">Abrir carpeta</button>' : ''}</div>`; });
 }

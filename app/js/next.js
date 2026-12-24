@@ -10,6 +10,7 @@ import { STORY, SIDE } from './next-data.js';
 import { modularList } from './mastery-core.js';
 import { loadCollection } from './inventory.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { bar, badge } from './look.js';
 import { pic as picture, crest, headRing, tileIco } from './look-a.js';
 
@@ -96,7 +97,7 @@ function pathHtml(recs) {
     <div class="nx-steps">${p.take.slice(0, 10).map(a => `<button class="nx-step" data-open="${esc(a.i.u)}">${pic(a.i)}<b data-no-tr>${esc(a.i.n)}</b> <small data-no-tr>+${num(a.pts)}</small></button>`).join('')}${p.take.length > 10 ? `<span class="nx-more">${`y ${p.take.length - 10} más`}</span>` : ''}</div></div>${crest(r + 1, 'sm goal')}</section>`;
 }
 
-const WAYS = { all: 'De cualquier forma', market: 'Mercado del juego', dojo: 'Clan', mission: 'Misiones', quest: 'Aventuras', relic: 'Reliquias', vendor: 'Vendedores' };
+const WAYS = { all: 'De cualquier forma', market: 'Mercado del juego', dojo: 'Clan', mission: 'Misiones', quest: 'Aventuras', relic: 'Reliquias', vendor: 'Vendedores del juego' };
 function filterHtml() {
   const cats = [['all', 'Todo'], ...Object.entries(catalog.categories)];
   return `<div class="toolbar"><div class="chips">${cats.map(([k, l]) => `<button class="chip ${nui.cat === k ? 'active' : ''}" data-ncat="${k}">${esc(l)}</button>`).join('')}</div>
@@ -180,7 +181,8 @@ function getHtml() {
     ${rest ? `<p class="hint small">${`Quedan fuera ${num(rest)} que están en la bóveda o dependen de Baro, un lich, un evento o algo que no tengo seguro.`}</p>` : ''}`;
 }
 
-export function renderNext(el) {
+export function renderNext(el) { keepFocus(el, () => draw(el)); }
+function draw(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   if (!extra.size && store.next().hidden.some(u => !ctx.byId.has(u))) loadCollection().then(d => { if (!d || extra.size) return; extra = new Map(modularList(d, lang === 'es').map(i => [i.u, i])); if (el.isConnected) renderNext(el); });
   const open = el.querySelector('.nx-hidden')?.open;

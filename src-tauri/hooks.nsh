@@ -1,5 +1,13 @@
 ; Pasos propios del instalador de Alfa Fang.
 Var OldRun
+Var HadRun
+
+; Al actualizar, la opción que viene marcada desinstala la versión anterior, y eso apaga «Arrancar con Windows».
+; Se mira al abrir el instalador, antes de esa página, y se vuelve a poner al terminar.
+!define MUI_CUSTOMFUNCTION_GUIINIT AfRememberRun
+Function AfRememberRun
+  ReadRegStr $HadRun HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Alfa Fang"
+FunctionEnd
 
 ; Antes se llamaba «Alpha Fang». Al instalar Alfa Fang se quita esa instalación vieja sin tocar tus datos
 ; (el desinstalador en silencio no borra la carpeta de datos), y si arrancaba con Windows lo sigue haciendo.
@@ -21,7 +29,7 @@ Var OldRun
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  ${If} $OldRun != ""
+  ${If} "$OldRun$HadRun" != ""
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Alfa Fang" '"$INSTDIR\${MAINBINARYNAME}.exe" --segundo-plano'
   ${EndIf}
 !macroend

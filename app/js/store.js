@@ -250,8 +250,10 @@ export const store = {
     const raw = parseBackup(text), { data } = tidy(raw);
     since(raw, data);
     delete data.lastBulk;
-    this.data = { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
+    const next = { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
+    // Primero se guarda: si no cabe, lo que tenías sigue igual, aquí y en el disco.
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { throw new Error('No hay espacio para guardar ese respaldo, así que no cambié nada.'); }
+    this.data = next; this.failed = false;
     this.undo.clear();
-    this.save();
   },
 };

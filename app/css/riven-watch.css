@@ -1,8 +1,8 @@
 /* Pestaña «Buscar y avisar» de Rivens. Se carga después de rivens.css y usa sus piezas (.ri-ad, .ri-f, .ri-warn…).
    Todo estado lleva icono y texto; el color solo acompaña. */
-.rw, .rw-edit, .rw-list { display: grid; gap: 14px; min-width: 0; }
-.rw :is(.btn, .chip) { min-height: 34px; } .rw .chip { display: inline-flex; align-items: center; gap: 7px; } .rw .chip .ic { width: 13px; height: 13px; stroke-width: 3; }
-.rw :is(h2, h3):focus { outline: none; } .rw :is(h2, h3):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 4px; }
+.rw-view, .rw-edit, .rw-list { display: grid; gap: 14px; min-width: 0; }
+.rw-view :is(.btn, .chip) { min-height: 34px; } .rw-view .chip { display: inline-flex; align-items: center; gap: 7px; } .rw-view .chip .ic { width: 13px; height: 13px; stroke-width: 3; }
+.rw-view :is(h2, h3):focus { outline: none; } .rw-view :is(h2, h3):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 4px; }
 .rw-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 /* estado */

@@ -18,6 +18,7 @@ import { rivenDraft, checkRiven, numOf } from './build-extra.js';
 import { BUILD_CATS, getBuild, newBuild, putRiven, syncRiven, openBuild } from './builds.js';
 import { readRivens, fixCard, toRiven, pairUp } from './riven-read.js';
 import { rivenAds, FULL } from './market.js';
+import { openMove } from './ledger.js';
 import { GONE } from './market-core.js';
 import * as view from './riven-view.js';
 import { makeOdds, inSlices, recipes } from './riven-odds.js';
@@ -448,6 +449,7 @@ async function put(bid, id) {
 }
 
 /* ---------- acciones ---------- */
+function drop(id) { store.undo.note('rivens'); store.data.rivens = saved().filter(r => r?.id !== id); store.save(); }
 const go = tab => { if (tab !== 'watch') seek.leave(); vui.tab = tab; vui.readErr = ''; typing = null; redraw(); $(`#ri-t-${tab}`)?.focus({ preventScroll: true }); root.closest('.main')?.scrollTo?.(0, 0); };
 /** Abre la sección en una pestaña. o: { tab, slug, id }. La llaman el buscador y otras secciones. */
 export function openRivens({ tab = 'mine', slug = null } = {}) { vui.tab = tab; vui.readErr = ''; hooks.go('rivens'); if (slug && ready() && weapon(slug)) pickWeapon(slug); redraw(); }
@@ -457,10 +459,16 @@ const ACT = {
   edit: d => loadMine(d.id) && go('check'),
   cmp(d) { if (!loadMine(d.id)) return; vui.b = blank(); vui.errs.b = false; go('compare'); $('[data-f="b:k0"]')?.focus(); },
   sell(d) { if (!loadMine(d.id)) return; vui.want = 'like'; go('market'); },
+  /** Ya lo vendiste en el juego: pasa a «Mis ventas» y sale de aquí. Deshacer regresa las dos cosas. */
+  sold(d) {
+    const x = mine().find(r => r.id === d.id), w = x && weapon(K.R.weapon(x.r.weapon)?.slug); if (!x) return;
+    openMove({ n: [w?.name || x.r.weapon, x.r.name || 'Riven'].filter(Boolean).join(' '), img: w?.img || null, gone: { text: 'Quitarlo de Mis Rivens',
+      run: () => drop(d.id), after: () => { paint(); $('#ri-t-mine')?.focus({ preventScroll: true }); } } });
+  },
   put: d => openPut(d.id), shut: () => $('#ri-dlg').close(), inbuild: d => put(d.b, d.id),
   newbuild: d => put(newBuild(K.at.get(d.u)).id, d.id),
   del(d) {
-    store.undo.note('rivens'); store.data.rivens = saved().filter(r => r?.id !== d.id); store.save(); paint(); $('#ri-t-mine')?.focus({ preventScroll: true });
+    drop(d.id); paint(); $('#ri-t-mine')?.focus({ preventScroll: true });
     hooks.toast('Riven borrado. Las builds que lo usan lo conservan.');
   },
   save() { const had = !!rowOf(vui.a), id = keep('a'); if (id) { paint(); hooks.toast(had ? 'Cambios guardados' : 'Riven guardado'); say(had ? 'Cambios guardados' : 'Riven guardado'); if (vui.tab === 'odds') $('[data-k="ro-edit"]')?.focus(); } },

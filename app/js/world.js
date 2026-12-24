@@ -5,6 +5,7 @@ import { kvGet, kvSet } from './catalog.js';
 import { span } from './plan-core.js';
 import { store } from './store.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { badge, skeleton } from './look.js';
 import { eraIcon, scene, poster, timeBar, runClocks } from './art.js';
 
@@ -122,7 +123,8 @@ function cycleHtml(c, k, name, label) {
     <div class="wcard-s"><span>${next ? `cambia a ${esc(label(next[0]))} en` : 'cambia en'}</span> ${ends(c.expiry)}</div>${next ? timeBar(to - next[1], to, 'Avance del ciclo') : ''}</div></article>`;
 }
 
-export function renderWorld(el) {
+export function renderWorld(el) { keepFocus(el, () => draw(el)); }
+function draw(el) {
   freshCycles();
   if (!world.data) {
     el.innerHTML = world.error ? `<div class="empty">${world.error}</div>` : `<p class="hint">Cargando el mundo en vivo…</p>${skeleton(3, 'card')}`;

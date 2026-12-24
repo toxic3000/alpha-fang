@@ -22,6 +22,7 @@ import { waitLeft } from './account-core.js';
 import { itemRank, maxRank, rankName } from './mastery.js';
 import { CYCLE_NAMES } from './alarms-core.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { bar, badge, ribbon } from './look.js';
 import { pic, partsOf, skyIcon, skyTone } from './look-a.js';
 
@@ -211,7 +212,8 @@ function coverHtml(c, catalog, date) {
 
 const tile = (label, value, sub, jump, { img = '', v = null } = {}) => `<button class="h-tile" data-jump="${jump}">${img ? pic(img, jump) : ''}${icon(jump)}<small>${label}</small><b>${value}</b><span>${sub}</span>${v == null ? '' : bar(v, label)}</button>`;
 
-export function renderHome(el, catalog) {
+export function renderHome(el, catalog) { keepFocus(el, () => draw(el, catalog)); }
+function draw(el, catalog) {
   const now = Date.now();
   const items = catalog.items;
   const goals = items.filter(isGoal).sort(byClose);

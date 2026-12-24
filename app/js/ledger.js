@@ -5,6 +5,7 @@
 //   bindLedger(el, h)            una sola vez, desde bindMarket. h: { toast, market(ref), prices() (vuelve a «Precios»), redraw() (vuelve a dibujar lo que se ve), found(intercambio) (el registro trajo uno nuevo) }
 //   ledgerBtn(ref, { k, text, cls })   el botón que abre el formulario con ese objeto. Sirve en cualquier sección: el clic se atiende aquí, para todo el documento
 //   openMove({ k, ref })         abre el formulario. ref opcional; k: 'sell' | 'buy' | 'ducats' | 'spend'
+//       n, img: algo que no tiene ref de Market. gone: { text, run(), after() } si al venderlo sale de otra lista (un Riven): su casilla y lo que hace al guardar
 //   feedLog(líneas)              líneas nuevas de EE.log: si terminó un intercambio por platino, lo deja pendiente de confirmar. Devuelve cuántos encontró
 //   offerTrade(intercambio)      lo mismo con uno ya leído (lo que devuelve createTradeReader().feed). Avisa con h.found(intercambio)
 //   pendingTrades()              cuántos esperan que los confirmes
@@ -250,10 +251,11 @@ async function link(ref, name = '') {
   const all = await allRows(), v = parseRef(ref), rel = REL.exec(v.slug), same = r => r.ref && r.ref.split('@')[0] === v.slug;
   if (rel) { const r = all.find(x => x.k === 'relic' && x.n.toLowerCase() === `${rel[1]} ${rel[2]}`); return r ? { relic: r.n } : {}; }
   const low = name.toLowerCase(), r = all.find(x => (x.k === 'part' || x.k === 'mod') && (ref ? same(x) : low && String(x.en || x.n).toLowerCase() === low));
-  if (r) return { u: r.u, mod: r.k === 'mod' };
+  const of = l => l.flatMap(x => (x.of || []).map(o => ({ i: o.i.u, n: o.i.n, u: x.u, q: o.q })));   // en qué fichas puede estar marcada
+  if (r) return { u: r.u, mod: r.k === 'mod', of: of([r]) };
   if (!itemOf(ref)?.g.includes('set')) return {};
-  const i = all.flatMap(x => x.of || []).map(o => o.i).find(i => slugSync(i.u, i.en || i.n) === v.slug), parts = i ? all.filter(x => x.k === 'part' && x.of.some(o => o.i === i)).map(x => [x.u, x.of.find(o => o.i === i).q]) : [];
-  return parts.length ? { parts } : {};
+  const i = all.flatMap(x => x.of || []).map(o => o.i).find(i => slugSync(i.u, i.en || i.n) === v.slug), rows = i ? all.filter(x => x.k === 'part' && x.of.some(o => o.i === i)) : [], parts = rows.map(x => [x.u, x.of.find(o => o.i === i).q]);
+  return parts.length ? { parts, of: of(rows) } : {};
 }
 /** Lo que se sumaría al inventario al comprar. null: no se sabe a qué caja va. */
 function buyInv() {
@@ -284,18 +286,23 @@ function suggest() {
   const h = hints()[0]; f.amt = h ? String(total(h.v)) : '';
 }
 
+/** Lo que está marcado en la ficha de un objeto (casi siempre, apartado para una meta): se vende de ahí solo si la casilla lo dice. */
+const namesOf = marks => [...new Set(marks.map(x => x.n))].join(', ');
+const markHtml = marks => `<label class="iv-ch"><input type="checkbox" id="lg-mark" data-k="mark"${f.mark ? ' checked' : ''}><span><span>Desmarcarlo en la ficha de</span> ${raw(namesOf(marks))}</span></label>
+  <p class="iv-hint">${marks.some(x => store.status(x.i) === 'want') ? 'Está apartado para esa meta: si lo vendiste, te vuelve a faltar.' : 'Ahí lo tienes marcado como conseguido.'}</p>`;
 function invHtml() {
   if (f.edit || !f.n) return '';
   const q = intOf(f.q); if (!q) return '';
   const box = (on, text) => `<label class="iv-ch"><input type="checkbox" id="lg-inv" data-k="inv"${on ? ' checked' : ''}><span>${text}</span></label>`;
   if (f.k === 'buy') return f.ref && buyInv() ? box(f.add, 'Sumarlo a mi inventario') : '';
   if (f.k === 'spend') return '';
-  const p = core.planInv(store.data, draft()), by = {};
+  if (f.gone && f.k === 'sell') return `<label class="iv-ch"><input type="checkbox" id="lg-gone" data-k="gone"${f.drop ? ' checked' : ''}><span>${f.gone.text}</span></label>`;
+  const F = core.toFree(store.data, draft(), f.link?.of), p = core.planInv(store.data, draft()), by = {}, miss = F.marks.length ? F.plan.miss : p.miss;
   for (const [b, , n] of p.inv) by[b] = (by[b] || 0) - n;
   if (f.link?.parts && by.stock) by.stock = q - p.miss - (by.spare || 0);   // de un set se cuentan sets, no piezas
-  if (!p.inv.length) return `<p class="iv-hint">${icon('info')} <span>No está en tu inventario ni en tu lista de venta: solo se anota.</span></p>`;
+  if (!p.inv.length && !F.marks.length) return `<p class="iv-hint">${icon('info')} <span>No está en tu inventario ni en tu lista de venta: solo se anota.</span></p>`;
   const from = { spare: ['Sale 1 de tu lista de venta.', x => `Salen ${x} de tu lista de venta.`], stock: f.link?.parts ? ['Las piezas de 1 set salen de tus sueltas.', x => `Las piezas de ${x} sets salen de tus sueltas.`] : ['Sale 1 de tus piezas sueltas.', x => `Salen ${x} de tus piezas sueltas.`], mods: ['Sale 1 de tus mods y arcanos.', x => `Salen ${x} de tus mods y arcanos.`], relics: ['Sale 1 de tus reliquias.', x => `Salen ${x} de tus reliquias.`] };
-  return `${box(f.inv, 'Descontarlo de mi inventario')}${f.inv ? `<p class="iv-hint">${Object.entries(by).map(([b, n]) => `<span>${n === 1 ? from[b][0] : from[b][1](num(n))}</span>`).join(' ')}${p.miss ? ` <span>${p.miss === 1 ? '1 no estaba anotado.' : `${num(p.miss)} no estaban anotados.`}</span>` : ''}</p>` : ''}`;
+  return `${box(f.inv, 'Descontarlo de mi inventario')}${f.inv ? `${p.inv.length || miss ? `<p class="iv-hint">${Object.entries(by).map(([b, n]) => `<span>${n === 1 ? from[b][0] : from[b][1](num(n))}</span>`).join(' ')}${miss ? ` <span>${miss === 1 ? '1 no estaba anotado.' : `${num(miss)} no estaban anotados.`}</span>` : ''}</p>` : ''}${F.marks.length ? markHtml(F.marks) : ''}` : ''}`;
 }
 function liveHtml() {
   const q = intOf(f.q), a = intOf(f.amt), h = hints();
@@ -362,10 +369,10 @@ async function choose(ref, { n, img } = {}) {
 }
 function show(first) { if (!dlg.open) dlg.showModal(); focusOn(first); }
 /** Abre el formulario. Con ref, solo falta revisar el precio y guardar. */
-export function openMove({ k = 'sell', ref = '' } = {}) {
+export function openMove({ k = 'sell', ref = '', n = '', img = null, gone = null } = {}) {
   ready(); const s = (store.data.spare || []).find(x => x.slug === ref);
-  f = { id: core.newId(), edit: false, k, ref: '', n: '', img: null, link: null, rank: null, q: '1', amt: '', touched: false, unit: null, t: null, who: '', note: '', inv: true, add: false, more: false, find: '', price: null };
-  f.start = written(); draw(); show('#lg-find');
+  f = { id: core.newId(), edit: false, k, ref: '', n, img, gone, drop: true, mark: true, link: null, rank: null, q: '1', amt: '', touched: false, unit: null, t: null, who: '', note: '', inv: true, add: false, more: false, find: '', price: null };
+  f.start = written(); draw(); show(n ? '#lg-amt' : '#lg-find'); if (n) return;
   if (ref) { choose(ref, s ? { n: label(s).n, img: s.img } : {}); f.start = written(); return focusOn('#lg-amt'); }
   const my = ++seq; tradeReady().then(() => { if (f && my === seq && !f.n) put('#lg-res', resultsHtml()); }, () => { /* sin la lista se puede escribir el nombre */ });
 }
@@ -406,6 +413,8 @@ function onChange(e) {
     if (f.ref && plat() && !f.edit && !lastQuote(f.ref)) choose(f.ref, { n: f.n, img: f.img });
   }
   if (x.id === 'lg-inv') { if (f.k === 'buy') f.add = x.checked; else f.inv = x.checked; put('#lg-invb', invHtml()); }
+  if (x.id === 'lg-mark') f.mark = x.checked;
+  if (x.id === 'lg-gone') f.drop = x.checked;
   if (x.id === 'lg-rank' || x.id === 'lg-sub') {
     const it = itemOf(f.ref), v = parseRef(f.ref, it), b = baseOf(it);
     f.rank = null;
@@ -413,7 +422,7 @@ function onChange(e) {
   }
 }
 /** Lo que llevas escrito, para no perderlo con un clic fuera. */
-const written = () => JSON.stringify([f.k, f.ref || f.n, f.find.trim(), f.q, f.touched ? f.amt : '', f.unit, f.t, f.who, f.note, f.inv, f.add]);
+const written = () => JSON.stringify([f.k, f.ref || f.n, f.find.trim(), f.q, f.touched ? f.amt : '', f.unit, f.t, f.who, f.note, f.inv, f.add, f.mark, f.drop]);
 function onDialog(e) {
   if (e.target === dlg) {   // en el fondo o en el margen de la ventanita: solo el fondo la cierra, y nunca con algo escrito
     const r = dlg.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
@@ -425,14 +434,14 @@ function onDialog(e) {
   if (d.lgsug) { const h = hints()[+d.lgsug]; if (h) { f.unit = h.v; f.touched = true; suggest(); live(); } return; }
   if (d.lgpick) { const s = (store.data.spare || []).find(x => x.slug === d.lgpick); choose(d.lgpick, s || {}); return focusOn('#lg-amt'); }
   if (d.lg === 'asis') { seq++; Object.assign(f, { ref: '', n: f.find.trim().slice(0, 120), img: null, link: null, rank: null, price: null, unit: null }); suggest(); draw(); return focusOn('#lg-amt'); }
-  if (d.lg === 'other') { seq++; Object.assign(f, { ref: '', n: '', img: null, link: null, rank: null, price: null, unit: null }); suggest(); draw(); return focusOn('#lg-find'); }
+  if (d.lg === 'other') { seq++; Object.assign(f, { gone: null, ref: '', n: '', img: null, link: null, rank: null, price: null, unit: null }); suggest(); draw(); return focusOn('#lg-find'); }
 }
 function saveForm() {
   if (!f) return;
   if (!f.n) { say('Elige qué objeto fue, o escribe su nombre y toca «Usar este nombre».'); return focusOn('#lg-find'); }
   if (!intOf(f.q)) { say('La cantidad va de 1 a 99,999.'); return focusOn('#lg-qty'); }
   if (!intOf(f.amt)) { say(plat() ? 'Escribe cuánto platino fue en total.' : 'Escribe cuántos ducados fueron en total.'); return focusOn('#lg-amt'); }
-  const m = draft(), k = f.k;
+  const m = draft(), k = f.k; let after = null;
   try {
     if (m.t > Date.now() + 3e5 && m.t !== f.t0) { dlg.querySelector('.lg-fold').open = true; focusOn('#lg-t'); core.fail('future'); }   // 5 minutos de margen, por si el reloj va justo
     if (f.edit) {
@@ -441,12 +450,18 @@ function saveForm() {
       const r = store.editMove(f.id, m);
       dlg.close(); hooks.toast(!r ? 'Ese movimiento ya no está' : missText('Cambios guardados', r.miss));
     } else {
-      const add = k === 'buy' ? (f.add && buyInv()) || false : k === 'spend' ? false : f.inv, r = store.addMove(m, { inv: add });
-      dlg.close(); lui.n = PAGE;
-      hooks.toast(r.dup ? 'Ese movimiento ya estaba anotado' : missText(`${{ sell: 'Venta anotada', buy: 'Compra anotada', ducats: 'Cambio anotado', spend: 'Gasto anotado' }[k]}: ${num(m.pl ?? m.duc)} ${m.pl ? 'pl' : 'ducados'}`, add === true ? r.miss : 0));
+      const add = k === 'buy' ? (f.add && buyInv()) || false : k === 'spend' || f.gone ? false : f.inv;
+      const F = add === true ? core.toFree(store.data, m, f.link?.of) : null, marks = F && f.mark ? F.marks : [], gone = k === 'sell' && f.drop ? f.gone : null;
+      core.makeMove(m); if (list().length >= core.MAX_MOVES) core.fail('full');   // antes de tocar nada
+      const r = store.together(() => {   // todo junto: «Deshacer» lo regresa de una vez
+        if (!list().some(x => x.id === m.id)) { for (const x of marks) { store.addQty('stock', x.u, x.q); store.togglePart(x.i, x.u); } gone?.run(); }
+        return store.addMove(m, { inv: add });
+      });
+      after = gone?.after; dlg.close(); lui.n = PAGE;
+      hooks.toast(r.dup ? 'Ese movimiento ya estaba anotado' : missText(`${{ sell: 'Venta anotada', buy: 'Compra anotada', ducats: 'Cambio anotado', spend: 'Gasto anotado' }[k]}: ${num(m.pl ?? m.duc)} ${m.pl ? 'pl' : 'ducados'}`, F?.plan.miss));
     }
   } catch (err) { return say(String(err.message || err)); }
-  again();
+  again(); after?.();
 }
 const missText = (text, n) => (n ? `${text}. ${n === 1 ? '1 no estaba en tu inventario' : `${num(n)} no estaban en tu inventario`}` : text);
 
@@ -496,13 +511,17 @@ async function saveTrade(form) {
   if (pls.some(v => !v)) { err.textContent = 'Escribe cuánto fue por cada cosa, de 1 en adelante.'; return form.elements[`pl${pls.findIndex(v => !v)}`].focus(); }
   if (sum !== x.pl) { err.textContent = `Suman ${num(sum)} pl y el intercambio fue de ${num(x.pl)} pl.`; return form.elements.pl0.focus(); }
   try {
-    let miss = 0;
+    let miss = 0; const still = new Set();
     busy.add(x.key);
     const known = await Promise.all(props.map(p => link(p.slug || '', p.slug ? '' : p.n).catch(() => ({}))));   // de qué piezas o mods sale; sin eso solo se descuenta de la lista de venta
     if (!trades().some(y => y.key === x.key)) return;
     if (list().length + props.length > core.MAX_MOVES) core.fail('full');
-    store.together(() => { props.forEach(({ share, doubt, ...p }, i) => { const { u, parts } = known[i]; miss += store.addMove({ ...p, ...(u && { u }), ...(parts && { parts }), pl: pls[i] }, { inv: x.k === 'sell' }).miss; }); dropTrade(x.key); });
-    hooks.toast(missText(`${x.k === 'sell' ? 'Venta anotada' : 'Compra anotada'}: ${num(x.pl)} pl`, miss));
+    store.together(() => { props.forEach(({ share, doubt, ...p }, i) => {
+      const { u, parts, of } = known[i], m = { ...p, ...(u && { u }), ...(parts && { parts }), pl: pls[i] }, marks = x.k === 'sell' ? core.toFree(store.data, m, of).marks : [], r = store.addMove(m, { inv: x.k === 'sell' }).miss;
+      if (r && (marks.length || core.isMyRiven(store.data.rivens, p.n))) still.add(marks.length ? namesOf(marks) : ''); else miss += r;   // sí lo tienes, en otra parte: se dice dónde
+    }); dropTrade(x.key); });
+    const mark = [...still].filter(Boolean).join(', ');
+    hooks.toast(`${missText(`${x.k === 'sell' ? 'Venta anotada' : 'Compra anotada'}: ${num(x.pl)} pl`, miss)}${mark ? `. Sigue marcado en la ficha de ${mark}` : ''}${still.has('') ? '. El Riven sigue en Mis Rivens' : ''}`);
   } catch (e) { const el = err.isConnected ? err : [...root.querySelectorAll('[data-trade]')].find(y => y.dataset.trade === x.key)?.querySelector('.lg-err'); if (el) el.textContent = String(e.message || e); return; } finally { busy.delete(x.key); }
   again();
 }

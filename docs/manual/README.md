@@ -2,8 +2,9 @@
 
 <img src="imagenes/colmillo.png" width="96" align="right" alt="">
 
-El manual de usuario de Alfa Fang en PDF, con capturas y pasos: instalarla, conectar tu cuenta, Inicio, Rutina,
-Mundo en vivo, Arsenal, metas y Fundición, Qué sigue, Reliquias y el lector de EE.log, Market, Builds, atajos,
+El manual de usuario de Alfa Fang en PDF, con capturas y pasos: instalarla, conectar tu cuenta, qué lee y qué no,
+Inicio, Rutina, Mundo en vivo, la franja de arriba y los avisos; Arsenal, Inventario, Maestría, Mis metas y Fundición,
+Qué sigue, Reliquias y el Planeador; Market, Mis ventas, Builds, Rivens y Buscar y avisar; la versión mini, atajos,
 Apariencia y preguntas frecuentes. Toca tu idioma para bajarlo.
 
 The Alfa Fang user manual as a PDF, with screenshots and steps. Pick your language to download it.
@@ -27,7 +28,10 @@ The app is in Spanish and English: manuals in other languages use the English sc
 ## Para quien lo mantiene
 
 - Los textos están en `textos/<idioma>.json`, todos con los mismos bloques; `esMX.json` manda.
-- Las capturas están en `imagenes/es/` e `imagenes/en/` (1944 px de ancho, JPG).
+- Las capturas están en `imagenes/es/` e `imagenes/en/` (JPG, 1944 × 1290; la de la versión mini, 880 × 1120). Cuáles
+  hacen falta lo dicen los textos: cada bloque con `img`.
+- Al cambiar un texto: `py -3.11 -I tools/manual.py --validar` revisa que los 10 idiomas tengan los mismos bloques, que
+  nombren las secciones de la app de hoy y qué capturas faltan. No imprime ni abre nada.
 - Para rehacer los PDF (Microsoft Edge y Playwright para Python): `py -3.11 -I tools/manual.py` desde la raíz,
   o solo unos idiomas: `py -3.11 -I tools/manual.py esMX enUS`. Con `--revisar CARPETA` además deja cada página
   en PNG y una hoja con todas, para mirarlas.

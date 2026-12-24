@@ -136,7 +136,7 @@
       },
       {
        "t": "p",
-       "texto": "You can also **Paste a list** of names."
+       "texto": "You can also **Paste a list** of names, or of parts, relics, resources, mods and arcanes with their amounts."
       }
      ]
     },
@@ -210,13 +210,63 @@
    ]
   },
   {
+   "id": "lee",
+   "parte": "empezar",
+   "titulo": "What it reads and what it doesn't",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Alfa Fang doesn't touch the game. This is everything it reads, what it's for and where it stops."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "The game's log",
+       "EE.log, the file Warframe writes on your PC. Read-only, and only if you turn the reader on."
+      ],
+      [
+       "Your screen",
+       "The Warframe window, for Quick load, rewards and Rivens. The image is never saved and never leaves your PC."
+      ],
+      [
+       "Your public profile",
+       "Only if you connect your account: your rank and what you've leveled. It has no parts, relics, mods or resources."
+      ],
+      [
+       "Internet",
+       "Prices and listings from warframe.market, the state of the game from warframestat.us, and community data and images."
+      ]
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "What it doesn't do"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "It doesn't read the game's memory, play for you or ask for your password.",
+      "It doesn't buy, sell, post or message anyone: it copies the message and you paste it.",
+      "It can't read your full inventory: Warframe offers no official way to do it.",
+      "It doesn't guess: anything that's an approximate calculation is labeled **Estimate**."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Your data is stored only on your PC. Your account ID is only sent to Warframe's servers."
+    }
+   ]
+  },
+  {
    "id": "inicio",
    "parte": "dia",
    "titulo": "Home",
    "bloques": [
     {
      "t": "intro",
-     "texto": "Home is the first thing you see: your account, what you're closest to mastering and what to do today, based on your goals and what's happening in the game right now."
+     "texto": "Home is the first thing you see: your warframe, your account, your goals and what's worth doing today."
     },
     {
      "t": "img",
@@ -228,8 +278,12 @@
      "cols": 2,
      "items": [
       [
-       "Almost mastered",
-       "The five items closest to max rank, with their picture and how much they have left."
+       "The cover",
+       "Your most used warframe, a favorite or your closest goal, with what comes next beside it."
+      ],
+      [
+       "Your account",
+       "Your rank and **Almost mastered**: the five items closest to max rank. If you haven't connected it, the button is here."
       ],
       [
        "How much time do you have?",
@@ -242,6 +296,10 @@
       [
        "What to do today",
        "What's worth doing now: what's left of your Routine, relics that fit the current fissure, collecting from the foundry and what's next."
+      ],
+      [
+       "Your goals",
+       "How many parts you have for each one, or how long it has left in the foundry."
       ]
      ]
     },
@@ -301,12 +359,67 @@
      "items": [
       "**Cycles:** Plains of Eidolon, Orb Vallis, Cambion Drift, Zariman, Earth and Duviri.",
       "**Fissures:** normal, Steel Path and Void Storms, by relic era.",
-      "In **Notifications** you choose what alerts you: a cycle change, a fissure or a price, with quiet hours so it doesn't bother you at night."
+      "The **Notifications** tab has its own chapter: it's the next one."
      ]
     },
     {
      "t": "nota",
      "texto": "The data comes from warframestat.us, a community service. If it's slow, click **Refresh**."
+    },
+    {
+     "t": "h",
+     "texto": "The bar at the top"
+    },
+    {
+     "t": "p",
+     "texto": "Every section shows the cycles, a fissure that helps you and Baro Ki'Teer at the top, with their countdowns. Click any of them to open the details."
+    },
+    {
+     "t": "img",
+     "img": "sky",
+     "pie": "The details: places, fissures, Baro and what to show."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "In **Fissures** you filter by type, era and mission, or see only the ones that open your relics.",
+      "Click the bell and it alerts you.",
+      "In **Choose what to show** you remove, reorder or hide the bar. To bring it back: Appearance, **Window**."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "avisos",
+   "parte": "dia",
+   "titulo": "Notifications",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Choose what Alfa Fang alerts you about, with a Windows notification. It's in **Live world**, **Notifications** tab."
+    },
+    {
+     "t": "img",
+     "img": "alarms",
+     "pie": "Each kind of alert is turned on separately."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Cycles and fissures:** the ones you choose; for cycles, also a few minutes early.",
+      "**Rewards and visits:** Baro and rewards that don't last long.",
+      "**Prices:** set a limit on what you track in Market. It checks every 10 minutes.",
+      "**Rivens, trades and Routine:** what **Search & alert** found, a trade to confirm or what you haven't checked off.",
+      "**Quiet:** a 1 or 4 hour pause, or fixed hours."
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "If you're not sure which ones, click **Turn on the recommended ones**."
+    },
+    {
+     "t": "nota",
+     "texto": "Alerts arrive while Alfa Fang is open, even minimized. If you close it completely, it won't alert you."
     }
    ]
   },
@@ -331,7 +444,7 @@
     {
      "t": "dos",
      "img": "item",
-     "pie": "The item page: how to get it, its price and your status.",
+     "pie": "The item page: how to get it, its numbers, its price and your status.",
      "bloques": [
       {
        "t": "p",
@@ -340,12 +453,11 @@
       {
        "t": "lista",
        "items": [
-        "**I have it**, **Building** or **I need it**.",
-        "Its parts: check off the ones you've collected.",
-        "**How to get it**: where each part drops or which relic gives it.",
-        "Its price on warframe.market and **Track price**.",
-        "Mastery required, foundry time and credits.",
-        "Your note and **Favorite**."
+        "**I have it**, **Building** or **I need it**, your note and **Favorite**.",
+        "**Overview:** **Best option now** tells you what to open or where to go. Below are its parts and where each one comes from.",
+        "**Stats:** its numbers without mods, compared with others of its kind.",
+        "**Abilities:** what each one does, for warframes.",
+        "**Builds** and **Market:** your builds for that item, and the price of the set and of each part."
        ]
       }
      ]
@@ -353,6 +465,93 @@
     {
      "t": "consejo",
      "texto": "With **Mark several** you pick many cards and change their status at once. If you make a mistake, [[Ctrl]] [[Z]] undoes the last change."
+    }
+   ]
+  },
+  {
+   "id": "inventario",
+   "parte": "coleccion",
+   "titulo": "Inventory",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "What you own, what it's worth and what to do with your spares."
+    },
+    {
+     "t": "img",
+     "img": "inventory",
+     "pie": "At the top, what it's all worth. Below, your parts and what to do with each one."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Prime parts and sets",
+       "How many you have, how many are spare and which sets are nearly complete."
+      ],
+      [
+       "Relics",
+       "How many you have at each refinement."
+      ],
+      [
+       "Resources",
+       "How much your goals need, how much you have and how much is left."
+      ],
+      [
+       "Mods and arcanes",
+       "The duplicates you could sell, by rank."
+      ]
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "How it gets filled"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**By hand:** search for the part and type how many you have.",
+      "**From your fissures:** if the reader is on, what drops is saved here or set aside for your goal.",
+      "**With Quick load:** paste a list with amounts."
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "**Sell or trade for ducats?** It compares the last price you checked with the ducats. By default it suggests ducats from 10 per platinum: it's your own rule and you can change it."
+    },
+    {
+     "t": "nota",
+     "texto": "The inventory isn't read from the game by itself. If you sell or use something, change it here too. Prices are checked when you click the button."
+    }
+   ]
+  },
+  {
+   "id": "maestria",
+   "parte": "coleccion",
+   "titulo": "Mastery",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "How far you are from your next rank and the least-effort way to get there."
+    },
+    {
+     "t": "img",
+     "img": "mastery",
+     "pie": "Your progress and the shortest path."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Your shortest path** puts first what gives the most points for the least effort: what you already own, then what's easy to get.",
+      "Filter it with **Only what I own**, **Without spending platinum** or **Weapons only**.",
+      "**I leveled it** adds the points here. When you refresh your profile, Warframe's data wins.",
+      "Further down you see what you're missing by category."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "The order is an estimate. Without your profile connected, whatever you marked as “I have it” is assumed to be at max rank."
     }
    ]
   },
@@ -424,6 +623,10 @@
       [
        "Do not sell",
        "What you need to build something else. Better not to sell it."
+      ],
+      [
+       "Story",
+       "The main quests in order, so you know which one is next."
       ]
      ]
     },
@@ -436,7 +639,7 @@
   {
    "id": "reliquias",
    "parte": "coleccion",
-   "titulo": "Relics and the reader",
+   "titulo": "Relics, Planner and the reader",
    "bloques": [
     {
      "t": "intro",
@@ -445,7 +648,7 @@
     {
      "t": "img",
      "img": "relics",
-     "pie": "At the top, what to open for your goals. The parts you're missing are marked META."
+     "pie": "At the top, what to open for your goals. The parts you're missing are marked GOAL."
     },
     {
      "t": "lista",
@@ -457,18 +660,43 @@
     },
     {
      "t": "h",
+     "texto": "The Planner"
+    },
+    {
+     "t": "p",
+     "texto": "In the **Planner** tab you say what you want to get and Alfa Fang sorts the relics from best to worst."
+    },
+    {
+     "t": "img",
+     "img": "planner",
+     "pie": "The best one to open, why, and the full list."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Choose platinum, ducats, what you're missing or a mix, and how many of you are in the squad.",
+      "**Is refining it worth it?** compares what you gain with the traces it costs.",
+      "**What to spend your traces on** splits them among the relics you have."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "The value is an average over many openings, with the last prices seen: a single one can drop anything."
+    },
+    {
+     "t": "h",
      "texto": "The EE.log reader"
     },
     {
      "t": "p",
-     "texto": "If you turn it on in Appearance, Alfa Fang reads the log Warframe itself writes on your PC (EE.log) while you play, read-only. When a fissure's reward screen comes up, it lets you know and opens a small window so you can mark what you got with one click."
+     "texto": "If you turn it on in Appearance, Alfa Fang reads the log Warframe itself writes on your PC (EE.log) while you play, read-only. When a fissure's reward screen comes up, it lets you know and opens a box so you can mark what you got with one click."
     },
     {
      "t": "lista",
      "items": [
       "If you play solo, the log already says what your relic gave you.",
       "In a squad you can pick any of the 4. Alfa Fang can read the names on screen with the Windows text reader, recommends one and, if only one is for your goals, marks it by itself when time runs out.",
-      "When a mission ends, it also reads the end screen and marks the parts you were missing."
+      "When a mission ends, it also reads the end screen and marks the parts you were missing. With the game in any language other than English or Spanish, it doesn't read the names on screen: mark them by hand."
      ]
     },
     {
@@ -484,25 +712,62 @@
    "bloques": [
     {
      "t": "intro",
-     "texto": "What's your spare stuff worth? Market gathers what you have to sell and tells you its price on warframe.market."
+     "texto": "Search for anything that can be traded and see its price, who's selling it and who's buying it on warframe.market."
     },
     {
      "t": "img",
      "img": "market",
-     "pie": "Your spare stuff is worth 111 pl, or 57 pl if you sell it right now."
+     "pie": "What's moving right now, what your goals are missing, the prices you track and what you can sell."
     },
     {
      "t": "lista",
      "items": [
-      "Add parts, sets, mods or relics in **What you can sell**, with how many you have.",
-      "**Price** is the lowest sell offer from online players; **buyers pay** is the best buy offer.",
-      "With ☆ you track a price and see how it changes over time. You can ask for an alert when it drops.",
-      "Alfa Fang suggests what came out of your fissures that you didn't need."
+      "When you open something you see the lowest sell price, the best buy offer and a 48-hour or 90-day chart. For mods and arcanes you pick the rank.",
+      "**Full set or separate parts** tells you which one is cheaper.",
+      "**Copy message** gets the text for the seller ready: paste it in the game chat.",
+      "**Track price** records how it changes, and in Notifications you can set a limit.",
+      "**I have spare** adds it to **What you can sell**, which adds up what it's all worth."
      ]
     },
     {
      "t": "nota",
-     "texto": "Alfa Fang only reads prices from warframe.market: it doesn't sell or post anything for you."
+     "texto": "The price is what online players are asking right now, not a guaranteed sale. Alfa Fang doesn't sell or post anything for you."
+    }
+   ]
+  },
+  {
+   "id": "ventas",
+   "parte": "comercio",
+   "titulo": "My trades",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "The history of what you sell, buy and trade for ducats. It's the second tab in Market."
+    },
+    {
+     "t": "img",
+     "img": "sales",
+     "pie": "Your platinum over time and what earned you the most."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Log a sale** is in Market, in Inventory and on each item's page. You can take it out of your inventory when you save. It's also on the card of each saved Riven. If what you sell is marked in an item's details, a checkbox unmarks it when you save.",
+      "The chart can be viewed by day, week or month, in platinum or in ducats.",
+      "**Export CSV** and **Import CSV** take your history to a spreadsheet and back."
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Detected trades"
+    },
+    {
+     "t": "p",
+     "texto": "With the EE.log reader on and **the game in English**, Alfa Fang sees when you finish a trade and offers to log it. Nothing is saved until you confirm it."
+    },
+    {
+     "t": "nota",
+     "texto": "With the game in any other language it doesn't detect them: log them by hand."
     }
    ]
   },
@@ -513,24 +778,159 @@
    "bloques": [
     {
      "t": "intro",
-     "texto": "Put together your builds with their real capacity: slots, polarities, each mod's rank, Reactor or Catalyst, and how many Formas you need."
+     "texto": "A board like the one in the game, with the capacity always in view and the numbers your build gives."
     },
     {
      "t": "img",
      "img": "build",
-     "pie": "A Saryn Prime build with 15 free capacity and 9 Formas."
+     "pie": "The board: aura, Exilus, 8 slots and the mod collection."
     },
     {
      "t": "pasos",
      "items": [
-      "Search for a warframe or weapon at the top of **Builds** and pick it.",
-      "Click a slot and pick the mod. Change its rank if you don't have it maxed.",
-      "If you go over capacity, Alfa Fang tells you by how much and what to do: add a Forma, lower ranks or remove mods."
+      "Search for a warframe or weapon in **Builds** and pick it.",
+      "Drag a mod onto the board or click it to place it.",
+      "Right-click a slot: change the mod's rank and the polarity (**Forma**).",
+      "If it doesn't fit, **Make it fit** adds the missing Forma or lowers ranks."
      ]
     },
     {
      "t": "consejo",
      "texto": "**Duplicate** makes a copy so you can try another idea without losing the one you have."
+    },
+    {
+     "t": "h",
+     "texto": "More than mods"
+    },
+    {
+     "t": "img",
+     "img": "buildnums",
+     "pie": "The numbers, with what each mod changes."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Arcanes",
+       "With their rank."
+      ],
+      [
+       "Archon Shards",
+       "Normal or Tauforged, on warframes."
+      ],
+      [
+       "Helminth",
+       "Choose which ability you replace and which one you put in."
+      ],
+      [
+       "Your own Riven",
+       "Save it once and use it in every build for that weapon."
+      ],
+      [
+       "Numbers",
+       "Stats and damage as you build. Turn on the conditions you use when you play."
+      ],
+      [
+       "Compare and Share",
+       "Two builds side by side, and a code or a text for Discord. With **Open a code** you see someone else's build before saving it."
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "The numbers are calculated from the game's data. What can't be calculated with certainty isn't added, and the app says so."
+    }
+   ]
+  },
+  {
+   "id": "rivens",
+   "parte": "comercio",
+   "titulo": "Rivens",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Grade your Rivens, decide whether they're worth cycling and see what sellers ask for a similar one."
+    },
+    {
+     "t": "img",
+     "img": "rivens",
+     "pie": "My Rivens: the score and the grades of each one."
+    },
+    {
+     "t": "h",
+     "texto": "Reading a Riven"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "Open the Riven in the game, with the whole card in view.",
+      "In Rivens, click **Read from the screen**. There's also a keyboard shortcut: turn it on in Appearance.",
+      "Check what it read, choose the polarity and confirm. You can also type it in by hand."
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Before and after cycling"
+    },
+    {
+     "t": "img",
+     "img": "odds",
+     "pie": "Odds: better, similar or worse on the next cycle."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Odds",
+       "How likely it is to come out better, how much Kuva what you're after would cost on average, and whether locking a trait is worth it."
+      ],
+      [
+       "Compare",
+       "The previous one against the new one: which to keep and why."
+      ],
+      [
+       "By weapon",
+       "Which stats to look for and which negatives barely matter."
+      ],
+      [
+       "On Market",
+       "Listings similar to yours and a range of what sellers ask, if there are enough."
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "The score, the grades and the odds are estimates: the game doesn't publish them. **How it is calculated and what is not known** explains it."
+    }
+   ]
+  },
+  {
+   "id": "vigilar",
+   "parte": "comercio",
+   "titulo": "Search & alert",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Say which Riven you want and how much you'd pay. Alfa Fang checks warframe.market and alerts you when one like it shows up or drops in price."
+    },
+    {
+     "t": "img",
+     "img": "watch",
+     "pie": "Your searches and what each one found."
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "In Rivens, open **Search & alert** and click **New search**.",
+      "Choose the weapon, the positives you want, the negatives you accept and your highest price.",
+      "Click **Save and watch**. When one shows up, copy the message and paste it yourself in the game chat."
+     ]
+    },
+    {
+     "t": "importante",
+     "texto": "It only searches while the app is open, even if it's minimized or by the clock. If you close it completely, it stops. Each search waits at least 5 minutes, so someone else may get there first."
     }
    ]
   },
@@ -541,7 +941,7 @@
    "bloques": [
     {
      "t": "intro",
-     "texto": "Three shortcuts to save time: search for anything, a small window on top of the game, and the keyboard."
+     "texto": "Three ways to save time: search for anything, a small window on top of the game, and the keyboard."
     },
     {
      "t": "dos",
@@ -562,7 +962,7 @@
      "t": "dos",
      "lado": "der",
      "img": "mini",
-     "pie": "The Mini window: your plan, cycles, foundry and routine.",
+     "pie": "The Mini window: your plan, the world now, foundry and routine.",
      "bloques": [
       {
        "t": "h",
@@ -570,7 +970,7 @@
       },
       {
        "t": "p",
-       "texto": "[[Ctrl]] [[M]] switches to a small window you can keep next to the game: your plan, the latest alert, the cycles, fissures that help you, the foundry and today's routine. With **Always on top** it stays above Warframe."
+       "texto": "[[Ctrl]] [[M]] switches to a small window you can keep next to the game: your plan, the latest alert, the same things as the bar at the top, fissures that help you, the foundry and today's routine. The eye lets you choose what to show. With **Always on top** it stays above Warframe."
       }
      ]
     },
@@ -604,6 +1004,10 @@
       [
        "/",
        "Search in the current section"
+      ],
+      [
+       "Alt ← →",
+       "On an item page: the previous or next one"
       ],
       [
        "?",
@@ -644,8 +1048,16 @@
        "Normal, Large, Larger or Huge text, and **More contrast**."
       ],
       [
+       "Effects and motion",
+       "**Full**, **Soft** or **Off**. While you play, nothing moves."
+      ],
+      [
        "Window",
        "Stay by the clock when you close it, so you don't miss alerts, and open when your PC starts."
+      ],
+      [
+       "Readers",
+       "The EE.log one, the reward screen one and the shortcut for reading Rivens, which starts off."
       ],
       [
        "Your data",
@@ -705,11 +1117,23 @@
       ],
       [
        "It reads the screen but doesn't recognize names",
-       "Make the game window or its menu text bigger and try again."
+       "It only reads the game in English or Spanish. If yours already is, make the game window or its menu text bigger and try again."
       ],
       [
        "It marked something I didn't get",
        "Press [[Ctrl]] [[Z]] or **Undo** in the My goals history."
+      ],
+      [
+       "Why doesn't it detect my trades?",
+       "It needs the EE.log reader turned on and the game in English. In another language, log them by hand in **My trades**."
+      ],
+      [
+       "Does it alert me when the app is closed?",
+       "No. In Appearance you can choose to keep it by the clock when you close it: that way it keeps alerting you."
+      ],
+      [
+       "How accurate are the prices and scores?",
+       "Prices are what other players are asking at that moment. Riven scores and odds are estimates."
       ],
       [
        "Is it safe to use?",

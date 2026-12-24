@@ -33,7 +33,7 @@ export function compareHtml({ a, b, listA, listB, r, colors, back, ctxA = [], ct
   const rows = [
     ...r.slots.filter(s => !['same', 'empty'].includes(s.diff) || s.rank || s.pol).map(s => gearRow(KIND[s.kind], modName(s.a), modName(s.b), DIFF[s.diff] || (s.rank ? 'Otro rango' : 'Otra polaridad'))),
     ...r.arcanes.filter(s => !['same', 'empty'].includes(s.diff) || s.rank).map(s => gearRow('Arcano', ...[s.a, s.b].map(x => modName(x && { m: x.m, u: x.u, rank: x.rank })), DIFF[s.diff] || 'Otro rango')),
-    ...r.shards.filter(s => !['same', 'empty'].includes(s.diff)).map(s => gearRow('Fragmento', ...[s.a, s.b].map(x => (x ? `<span class="cp-sh">${crystal(x.id, { tau: x.tau })}<span data-no-tr>${esc(shardText(x, colors))}</span></span>` : '<span class="cp-0">Vacío</span>')), DIFF[s.diff])),
+    ...r.shards.filter(s => !['same', 'empty'].includes(s.diff)).map(s => gearRow('Fragmento', ...[s.a, s.b].map(x => (x ? `<span class="cp-sh">${crystal(x.id, { tau: x.tau })}<span data-no-tr>${esc(shardText(x, colors))}</span></span>` : '<span class="cp-0">Sin poner</span>')), DIFF[s.diff])),
     ...(['same', 'empty'].includes(r.helminth.diff) ? [] : [gearRow('Helminth', ...[r.helminth.a, r.helminth.b].map(h => (h ? `<span data-no-tr>${esc(h.ability)}</span>` : '<span class="cp-0">Sin cambio</span>')), DIFF[r.helminth.diff])]),
   ];
   const pair = (label, x, f = v => esc(v)) => (x.a === x.b ? '' : gearRow(label, f(x.a), f(x.b), 'Cambia'));

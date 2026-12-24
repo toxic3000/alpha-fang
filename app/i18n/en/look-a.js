@@ -21,6 +21,8 @@ export default {
   'Rango': 'Rank',
   'El warframe más fácil de conseguir': 'Easiest Warframe to get',
   // avance y cuenta
+  'En Maestría ves cuántos te faltan a ti.': 'Mastery shows how many you still need.',
+  'El ritmo sale de lo que marcas, como si todo llegara a su rango máximo. No incluye misiones ni intrínsecos.': 'The pace comes from what you mark, as if everything reached its max rank. It does not include missions or intrinsics.',
   'Tu colección por categoría': 'Your collection by category',
   'Todo lo que has subido de nivel ya está en tu colección.': 'Everything you have leveled up is already in your collection.',
 };

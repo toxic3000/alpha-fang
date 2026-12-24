@@ -215,3 +215,18 @@ test('sin contar doble: se nota lo que ya anotaste a mano', () => {
   for (const o of [{ k: 'buy' }, { q: 2 }, { pl: 24 }, { slug: 'lex_prime_stock' }, { t: T0 - 11 * 6e4 }, { t: T0 + 13 * 36e5 }, { src: 'log:b:0' }]) assert.equal(L.twinOf([{ ...m, ...o }], p), undefined, JSON.stringify(o));
   assert.ok(L.twinOf([{ ...m, pl: 9 }], { ...p, pl: null }), 'si fueron varias cosas, el precio de cada una no se sabe');
 });
+test('lo apartado en una meta: se desmarca, se descuenta y se puede deshacer', async () => {
+  const d = { items: { r: { st: 'want', parts: { p1: true, p2: true } }, s: { st: 'none', parts: { p1: true } }, o: { st: 'owned', parts: { p1: true } } }, stock: {}, spare: [] };
+  const of = [{ i: 'o', n: 'O', u: 'p1', q: 1 }, { i: 'r', n: 'R', u: 'p1', q: 1 }, { i: 's', n: 'S', u: 'p1', q: 1 }, { i: 'r', n: 'R', u: 'p2', q: 2 }], one = (x = {}) => ({ k: 'sell', q: 1, u: 'p1', ...x }), ids = F => F.marks.map(x => x.i + x.u);
+  assert.equal(L.planInv(d, one()).miss, 1);
+  let F = L.toFree(d, one(), of); assert.deepEqual([ids(F), F.plan], [['sp1'], { inv: [['stock', 'p1', -1]], miss: 0 }], 'primero la que ninguna meta pide');
+  F = L.toFree(d, one({ q: 3 }), of); assert.deepEqual([ids(F), F.plan.miss], [['sp1', 'rp1'], 1], 'lo de un objeto que ya tienes no cuenta');
+  assert.deepEqual(L.toFree({ ...d, stock: { p1: 1 } }, one(), of).marks, [], 'si hay suelta, la meta no se toca');
+  F = L.toFree(d, { k: 'sell', q: 1, parts: [['p1', 1], ['p2', 2]] }, of); assert.deepEqual([ids(F), F.plan], [['sp1', 'rp2'], { inv: [['stock', 'p1', -1], ['stock', 'p2', -2]], miss: 0 }]);
+  assert.deepEqual(L.toFree(d, { k: 'sell', q: 1, parts: [['p1', 1], ['p9', 1]] }, of).marks, [], 'un set a medias no desmarca nada');
+  assert.deepEqual(L.toFree(d, one({ k: 'buy' }), of), { marks: [], plan: { inv: [], miss: 0 } });
+});
+test('reconoce un Riven tuyo por su nombre en el registro', () => {
+  const mine = [{ weapon: 'torid', name: 'Visi-critatox' }, null, { weapon: 'rubico', name: '' }];
+  assert.ok(L.isMyRiven(mine, 'Torid Visi-critatox')); assert.ok(!L.isMyRiven(mine, 'Rubico Visi-critatox')); assert.ok(!L.isMyRiven(mine, 'Rubico Prime Set')); assert.ok(!L.isMyRiven(undefined, 'Torid'));
+});

@@ -3,6 +3,7 @@ import { TXT_EN } from '../../js/riven-core.js';
 import { TXT_EN as ODDS_EN } from '../../js/riven-odds.js';
 
 export default {
+  'Quitarlo de Mis Rivens': 'Remove it from My Rivens',
   'Ya van muchas búsquedas en este minuto. Espera un momento y toca «Actualizar».': 'That is a lot of searches for one minute. Wait a moment and press “Refresh”.', 'Esto es lo que se alcanzó a juntar.': 'This is what could be gathered.',
   ...ODDS_EN,   // supuestos, metas, traba, uniones y consejo de riven-odds.js
   ...TXT_EN,   // calificación, avisos y precios de riven-core.js

@@ -12,6 +12,7 @@ import { diary, textOf } from './diary.js';
 import { recognize } from './collect-ui.js';
 import { locale, t as tr } from './i18n.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { badge } from './look.js';
 import { tileIco, headRing } from './look-a.js';
 
@@ -50,7 +51,7 @@ function checks() {
   ];
 }
 const checksHtml = () => `
-  <div class="tl-head"><h2>Antes de jugar</h2><span class="tl-btns"><button class="btn ghost small" data-tnotify>${icon('alarms')}Probar el aviso</button><button class="btn small" data-tcheck ${check.busy ? 'disabled' : ''}>${check.busy ? 'Revisando…' : 'Revisar'}</button></span></div>
+  <div class="tl-head"><h2>Antes de jugar</h2><span class="tl-btns"><button class="btn ghost small" data-tnotify>${icon('alarms')}Probar el aviso</button><button class="btn small" data-tcheck ${check.busy ? 'aria-disabled="true"' : ''}>${check.busy ? 'Revisando…' : 'Revisar'}</button></span></div>
   <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alfa Fang en otro monitor.</p>
   <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${icon(c.ok ? 'check' : 'close')}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
 
@@ -124,7 +125,7 @@ function rowHtml(e) {
 }
 const diaryHtml = () => `
   <div class="tl-head"><h2>Diario del lector</h2><span class="tl-btns">
-    <button class="btn ghost small" data-tnow ${now.left || now.msg === 'Leyendo…' ? 'disabled' : ''}>${now.left ? `Vuelve al juego: ${now.left}` : 'Leer la pantalla ahora'}</button>
+    <button class="btn ghost small" data-tnow ${now.left || now.msg === 'Leyendo…' ? 'aria-disabled="true"' : ''}>${now.left ? `Vuelve al juego: ${now.left}` : 'Leer la pantalla ahora'}</button>
     ${diary.list.length ? '<button class="link" data-tempty>Vaciar</button>' : ''}</span></div>
   <p class="hint">Lo que el lector vio y lo que hizo. Se guarda solo en esta PC, con el texto de las últimas 8 lecturas; las imágenes nunca se guardan.</p>
   ${now.msg ? `<p class="tl-last" role="status">${esc(now.msg)}</p>` : ''}
@@ -150,7 +151,7 @@ export function renderTrial(into) {
   if (el.contains(document.activeElement) && document.activeElement.matches('textarea')) return;   /* estás escribiendo */
   if (!check.game && !check.busy) { check.busy = true; gameCheck(false).then(g => { check.game = g; }, () => {}).finally(() => { check.busy = false; renderTrial(); }); }
   const done = TESTS.filter(x => results()[x.id]?.r === 'ok').length;
-  el.innerHTML = `
+  keepFocus(el, () => { el.innerHTML = `
     ${guideHtml()}
     ${checksHtml()}
     ${headRing({ n: done, of: TESTS.length, title: 'Qué probar' })}
@@ -159,7 +160,7 @@ export function renderTrial(into) {
     ${reportHtml()}
     ${diaryHtml()}
     <label class="field check tl-home"><input type="checkbox" data-thome ${store.trial().hide ? '' : 'checked'}> Recordármelo en Inicio</label>
-  `;
+  `; });
 }
 
 /** h: {toast, refresh, reader(on), collect, rehearse} */
@@ -179,7 +180,7 @@ export function bindTrial(root, h) {
   };
   root.addEventListener('click', async e => {
     const b = e.target.closest('button'), d = b?.dataset;
-    if (!b) return;
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
     if (d.tok) { setResult(d.tok, { r: 'ok' }); hooks.toast('Anotado: funcionó'); }
     else if (d.tbad) { setResult(d.tbad, { r: 'bad' }); hooks.toast('Anotado. Cuéntame qué pasó y copia el informe.'); }
     else if (d.tclear) setResult(d.tclear, null);

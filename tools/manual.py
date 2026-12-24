@@ -4,6 +4,7 @@ Uso (desde la raíz del proyecto):
   py -3.11 -I tools/manual.py                    los 10 PDF
   py -3.11 -I tools/manual.py esMX enUS          solo esos idiomas
   py -3.11 -I tools/manual.py esMX --revisar CARPETA   además, cada página a PNG y una hoja de muestra
+  py -3.11 -I tools/manual.py --validar          revisa los textos y dice qué capturas usan, sin imprimir ni abrir nada
 
 Cómo está hecho (la misma idea que el manual de Alfa Forever):
   - Los textos de cada idioma están en docs/manual/textos/<idioma>.json, con los mismos bloques en todos; el
@@ -88,7 +89,7 @@ ol.pasos li::before { content: counter(p); position: absolute; left: 0; top: 0; 
 .nota { background: #eef2fc; border-color: #ccd8f5; } .nota .tit { color: #2f4ea8; }
 .importante { background: #fcefee; border-color: #f0c9c5; } .importante .tit { color: #a3261c; }
 figure { margin: 0 0 4.5mm; break-inside: avoid; text-align: center; }
-figure img { max-width: 100%; max-height: 98mm; margin: 0 auto; border-radius: 2mm; border: 1px solid #1d2240; box-shadow: 0 1.5mm 4mm rgba(10,14,40,.18); display: block; }
+figure img { max-width: 100%; max-height: 80mm; margin: 0 auto; border-radius: 2mm; border: 1px solid #1d2240; box-shadow: 0 1.5mm 4mm rgba(10,14,40,.18); display: block; }
 figure.media img { max-width: 72%; } figure.chica img { max-width: 52%; }
 .dos figure img { max-height: none; width: 100%; }
 figcaption { font-size: 8.6pt; color: var(--gris); margin-top: 2mm; }
@@ -280,20 +281,68 @@ def version_app() -> str:
     return json.loads((RAIZ / "package.json").read_text(encoding="utf-8"))["version"]
 
 
+def forma(x):
+    """La estructura sin los textos: tipos de bloque, capturas, cuántos elementos y cómo se acomodan (también los de adentro)."""
+    if isinstance(x, dict):
+        return {k: v if k in ("id", "parte", "t", "img", "lado", "ancho", "cols") else forma(v) for k, v in x.items()}
+    return [forma(y) for y in x] if isinstance(x, list) else ""
+
+
+def capturas(d: dict) -> list:
+    """Las capturas que usa un manual, en el orden en que salen."""
+    return list(dict.fromkeys(b["img"] for c in d["capitulos"] for b in c["bloques"] if b.get("img")))
+
+
 def revisar_estructura(d: dict, base: dict) -> list:
     avisos = []
-    def forma(x):
-        return [(c["id"], c["parte"], [(b["t"], b.get("img"), len(b.get("items", b.get("bloques", []))))
-                                       for b in c["bloques"]]) for c in x["capitulos"]]
-    if forma(d) != forma(base):
-        for a, b in zip(forma(d), forma(base)):
-            if a != b:
-                avisos.append(f"estructura distinta en el capítulo {b[0]}")
-        if len(d["capitulos"]) != len(base["capitulos"]):
-            avisos.append("cantidad de capítulos distinta")
+    if [c["id"] for c in d["capitulos"]] != [c["id"] for c in base["capitulos"]]:
+        avisos.append("capítulos distintos o en otro orden")
+    else:
+        avisos += [f"estructura distinta en el capítulo {b['id']}" for a, b in zip(d["capitulos"], base["capitulos"])
+                   if forma(a) != forma(b)]
     if set(d["ui"]) != set(base["ui"]):
         avisos.append(f"claves de ui distintas: {set(d['ui']) ^ set(base['ui'])}")
+    if forma({**d, "capitulos": [], "ui": {}}) != forma({**base, "capitulos": [], "ui": {}}):
+        avisos.append("carta, partes o primeros pasos distintos")
     return avisos
+
+
+def revisar_contenido(d: dict, idioma: str) -> list:
+    """Que el manual hable de la app de hoy: cada sección del menú con su nombre y sin nombres viejos."""
+    todo = json.dumps(d, ensure_ascii=False)
+    avisos = []
+    if IDIOMAS[idioma][2] == "es":
+        menu = re.findall(r'class="nav-btn[^>]*data-view="\w+"[^>]*>(.*?)</button>',
+                          (RAIZ / "app" / "index.html").read_text(encoding="utf-8"), re.S)
+        nombres = [re.sub(r"<span.*?</span>", "", x).strip() for x in menu]
+        if not nombres:
+            avisos.append("no encontré el menú en app/index.html")
+        avisos += [f"no menciona la sección «{n}»" for n in nombres if n not in todo]
+        # «ventanita» solo queda como id interno del capítulo
+        if "ventanita" in todo.replace('"id": "ventanita"', "").lower():
+            avisos.append("dice «ventanita»: ahora es «versión mini»")
+    elif "Mini window" not in todo or "Rivens" not in todo or "Inventory" not in todo or "Planner" not in todo:
+        avisos.append("faltan nombres de la app de hoy (Mini window, Rivens, Inventory, Planner)")
+    return avisos
+
+
+def validar(idiomas: list, base: dict) -> int:
+    malos = 0
+    for i in idiomas:
+        d = json.loads((TEXTOS / f"{i}.json").read_text(encoding="utf-8"))
+        avisos = revisar_estructura(d, base) + revisar_contenido(d, i)
+        largo = len(cuerpo(d, i, {})) + len(portada(d, i, version_app()))   # arma el HTML: truena si falta algo
+        malos += bool(avisos)
+        print(f"{i}: {len(d['capitulos'])} capítulos, {largo // 1024} KB de HTML" + (" · AVISOS: " + "; ".join(avisos) if avisos else " · bien"))
+    for carpeta in sorted({IDIOMAS[i][2] for i in idiomas}):
+        faltan = faltantes(base, carpeta)
+        print(f"Capturas {carpeta}: {', '.join(capturas(base))}" + (f" · POR TOMAR: {', '.join(faltan)}" if faltan else ""))
+    print("RESULTADO: " + ("hay avisos" if malos else "textos bien"))
+    return 1 if malos else 0
+
+
+def faltantes(d: dict, carpeta: str) -> list:
+    return [n for n in capturas(d) if not (IMAGENES / carpeta / f"{n}.jpg").is_file()]
 
 
 def imprimir(navegador, contenido: str, pdf: pathlib.Path, pie: str | None):
@@ -376,12 +425,19 @@ def armar(navegador, idioma: str, base: dict, revisar: pathlib.Path | None) -> l
 
 
 def main(argv: list) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # la consola de Windows no siempre escribe «⌂» o coreano
     revisar = None
     if "--revisar" in argv:
         revisar = pathlib.Path(argv[argv.index("--revisar") + 1])
         argv = [a for a in argv if a not in ("--revisar", str(revisar))]
     idiomas = [a for a in argv if a in IDIOMAS] or list(IDIOMAS)
     base = json.loads((TEXTOS / "esMX.json").read_text(encoding="utf-8"))
+    if "--validar" in argv:
+        return validar(idiomas, base)
+    faltan = [f"{c}/{n}.jpg" for c in sorted({IDIOMAS[i][2] for i in idiomas}) for n in faltantes(base, c)]
+    if faltan:   # sin esto, el PDF saldría con huecos
+        print("Faltan capturas en docs/manual/imagenes: " + ", ".join(faltan))
+        return 1
     colmillo()
     from playwright.sync_api import sync_playwright
     todos = {}

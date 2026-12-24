@@ -56,6 +56,13 @@ pub fn start(app: &AppHandle) {
     if let Some(r) = saved_rect(&w, "normal") { place(&w, r); }
     listen(app.clone());
     if get("tray") == json!(true) { show_tray(app); }
+    if get("sesion-wf") != json!(false) {   // una sola vez: quita la sesión de warframe.com que dejaban las versiones anteriores
+        let app = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            if super::login::forget_old(&app) { put("sesion-wf", json!(false)); save(); }
+        });
+    }
     if background() {   // la abrió Windows: junto al reloj, o minimizada
         if get("tray") != json!(true) { let _ = w.minimize(); let _ = w.show(); }   // show: para que salga en la barra de tareas
         return;
@@ -66,6 +73,8 @@ pub fn start(app: &AppHandle) {
 
 pub fn on_event(win: &tauri::Window, e: &WindowEvent) {
     if win.label() != "main" { return; }   // la ventana de iniciar sesión se cierra sola, sin tocar la principal
+    // Cerrada de verdad, se termina el programa aunque siga abierta la de iniciar sesión: si no, volver a abrirlo no haría nada.
+    if let WindowEvent::Destroyed = e { win.app_handle().exit(0); return; }
     let Some(w) = main_window(win.app_handle()) else { return };
     match e {
         WindowEvent::Moved(_) | WindowEvent::Resized(_) => remember(&w),
@@ -163,6 +172,7 @@ pub fn win_prefs() -> Value {
         "tray": get("tray") == json!(true),
         "auto": autostart(),
         "top": get("top") != json!(false),
+        "mini": MINI.load(Ordering::Relaxed),
     })
 }
 #[tauri::command]

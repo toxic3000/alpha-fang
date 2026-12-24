@@ -6,6 +6,7 @@ import { rankName, itemRank, maxRank, masteryPoints } from './mastery.js';
 import { locale, t } from './i18n.js';
 import { ask } from './ask.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { crest, pic as pedestal } from './look-a.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -146,7 +147,7 @@ function cardHtml(a) {
         : '<p>Todavía no se trae tu perfil.</p>'}</div>
     ${fav ? `<div class="ac-fav">${pic(fav.i)}<small>${fav.secs ? 'Tu warframe más usado' : 'El warframe que más has subido'}</small><b data-no-tr>${esc(fav.i.n)}</b></div>` : ''}
     <div class="ac-act">
-      <button class="btn" data-acget ${left || busy ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
+      <button class="btn" data-acget ${busy ? 'aria-disabled="true"' : left ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
       ${left && !busy ? `<small>${`Se puede pedir otra vez ${hours(left)}`}</small>` : ''}
       ${a.at ? '<button class="btn ghost small" data-goto="mastery">Mi camino al siguiente rango</button>' : ''}
       <button class="btn ghost small" data-acout>Desconectar</button>
@@ -262,14 +263,14 @@ function fillHtml(a) {
 export function render() {
   if (!el) return;
   const a = account();
-  el.innerHTML = `${a ? cardHtml(a) : connectHtml()}
+  keepFocus(el, () => { el.innerHTML = `${a ? cardHtml(a) : connectHtml()}
     ${msg ? `<p class="ac-msg" role="alert">${msg}</p>` : ''}
     ${a ? pasteHtml(a) : ''}
     ${fillHtml(a)}
     ${newsHtml(a)}
     ${moreHtml(a)}
     ${catsHtml(a)}
-    <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`;
+    <p class="hint ac-safe">Tu ID no es tu contraseña: con él solo se ve lo mismo que ve otro jugador en tu perfil. Se guarda en esta PC y solo se envía a los servidores de Warframe, como mucho una vez cada 12 horas y solo cuando tú lo pides.</p>`; });
 }
 export const renderAccount = into => { el = into; render(); };
 

@@ -136,7 +136,7 @@
       },
       {
        "t": "p",
-       "texto": "También puedes **pegar una lista** de nombres."
+       "texto": "También puedes **pegar una lista** de nombres, o de piezas, reliquias, recursos, mods y arcanos con su cantidad."
       }
      ]
     },
@@ -210,13 +210,63 @@
    ]
   },
   {
+   "id": "lee",
+   "parte": "empezar",
+   "titulo": "Qué lee y qué no",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Alfa Fang no toca el juego. Esto es todo lo que lee, para qué lo usa y hasta dónde llega."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "El registro del juego",
+       "EE.log, el archivo que Warframe escribe en tu PC. Solo lo lee, y solo si activas el lector."
+      ],
+      [
+       "Tu pantalla",
+       "La ventana de Warframe, para Carga rápida, las recompensas y los Rivens. La imagen no se guarda ni sale de tu PC."
+      ],
+      [
+       "Tu perfil público",
+       "Solo si conectas tu cuenta: tu rango y lo que has subido de nivel. No trae piezas, reliquias, mods ni recursos."
+      ],
+      [
+       "Internet",
+       "Precios y anuncios de warframe.market, el estado del juego de warframestat.us y los datos e imágenes de la comunidad."
+      ]
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Lo que no hace"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "No lee la memoria del juego, no juega por ti ni pide tu contraseña.",
+      "No compra, no vende, no publica y no le escribe a nadie: te copia el mensaje y tú lo pegas.",
+      "No puede leer tu inventario completo: Warframe no ofrece una forma oficial.",
+      "No adivina: lo que es un cálculo aproximado lleva la etiqueta **Estimación**."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Tus datos se guardan solo en tu PC. Tu ID de cuenta solo se envía a los servidores de Warframe."
+    }
+   ]
+  },
+  {
    "id": "inicio",
    "parte": "dia",
    "titulo": "Inicio",
    "bloques": [
     {
      "t": "intro",
-     "texto": "Inicio es lo primero que ves: tu cuenta, lo que tienes más cerca de dominar y qué hacer hoy, según tus metas y lo que pasa ahora en el juego."
+     "texto": "Inicio es lo primero que ves: tu warframe, tu cuenta, tus metas y qué conviene hacer hoy."
     },
     {
      "t": "img",
@@ -228,8 +278,12 @@
      "cols": 2,
      "items": [
       [
-       "Casi dominadas",
-       "Las cinco cosas que tienes más cerca del rango máximo, con su imagen y lo que les falta."
+       "La portada",
+       "Tu warframe más usado, un favorito o tu meta más cercana, y a un lado lo que sigue."
+      ],
+      [
+       "Tu cuenta",
+       "Tu rango y **Casi dominadas**: las cinco cosas más cerca de su rango máximo. Si no la has conectado, aquí está el botón."
       ],
       [
        "¿Cuánto tiempo tienes?",
@@ -242,6 +296,10 @@
       [
        "Qué hacer hoy",
        "Lo que conviene ahora: lo que te queda de la Rutina, reliquias que sirven con la fisura actual, recoger la fundición y qué sigue."
+      ],
+      [
+       "Tus metas",
+       "Cuántas piezas llevas de cada una o cuánto le falta en la fundición."
       ]
      ]
     },
@@ -277,7 +335,7 @@
      "items": [
       "Cada tarea dice qué toca hoy en el juego: la misión de la incursión, el objetivo de Simaris o el warframe del Circuito.",
       "Las que no te interesan se quitan con **×**.",
-      "Lo que te queda de hoy también aparece en Inicio y en la Ventanita."
+      "Lo que te falta de hoy también sale en Inicio y en la versión mini."
      ]
     }
    ]
@@ -301,12 +359,67 @@
      "items": [
       "**Ciclos:** Llanuras de Eidolon, Orb Vallis, Deriva Cambion, Zariman, Tierra y Duviri.",
       "**Fisuras:** normales, Camino de Acero y Tormentas del Vacío, por era de reliquia.",
-      "En **Avisos** eliges qué te avisa: el cambio de un ciclo, una fisura o un precio, con un horario para que no te moleste por la noche."
+      "La pestaña **Avisos** tiene su propio capítulo: es el siguiente."
      ]
     },
     {
      "t": "nota",
      "texto": "Los datos vienen de warframestat.us, un servicio de la comunidad. Si tarda, pulsa **Actualizar**."
+    },
+    {
+     "t": "h",
+     "texto": "La franja de arriba"
+    },
+    {
+     "t": "p",
+     "texto": "En todas las secciones ves arriba los ciclos, una fisura que te sirve y a Baro Ki'Teer, con su cuenta regresiva. Pulsa cualquiera para abrir el detalle."
+    },
+    {
+     "t": "img",
+     "img": "sky",
+     "pie": "El detalle: lugares, fisuras, Baro y qué se ve."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "En **Fisuras** filtras por tipo, era y misión, o solo las que abren tus reliquias.",
+      "Pulsa la campana y te avisa.",
+      "En **Elegir qué se ve** quitas, ordenas u ocultas la franja. Para que vuelva: Apariencia, **Ventana**."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "avisos",
+   "parte": "dia",
+   "titulo": "Avisos",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Elige qué te avisa Alfa Fang, con una notificación de Windows. Están en **Mundo en vivo**, pestaña **Avisos**."
+    },
+    {
+     "t": "img",
+     "img": "alarms",
+     "pie": "Cada tipo de aviso se activa por separado."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Ciclos y fisuras:** los que tú elijas; los ciclos, también unos minutos antes.",
+      "**Premios y visitas:** Baro y los premios que duran poco.",
+      "**Precios:** pon un tope a lo que sigues en Market. Revisa cada 10 minutos.",
+      "**Rivens, intercambios y Rutina:** lo que ha encontrado **Buscar y avisar**, un intercambio por confirmar o lo que no has marcado.",
+      "**Silencio:** una pausa de 1 o 4 horas, o un horario fijo."
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "Si no sabes cuáles, pulsa **Activar lo recomendado**."
+    },
+    {
+     "t": "nota",
+     "texto": "Los avisos llegan mientras Alfa Fang está abierta, aunque esté minimizada. Si la cierras del todo, no avisa."
     }
    ]
   },
@@ -331,7 +444,7 @@
     {
      "t": "dos",
      "img": "item",
-     "pie": "La ficha: cómo se consigue, su precio y tu estado.",
+     "pie": "La ficha: cómo se consigue, sus números, su precio y tu estado.",
      "bloques": [
       {
        "t": "p",
@@ -340,12 +453,11 @@
       {
        "t": "lista",
        "items": [
-        "**Lo tengo**, **Haciendo** o **Me falta**.",
-        "Sus piezas: marca las que ya has reunido.",
-        "**Cómo se consigue**: dónde cae cada pieza o qué reliquia la da.",
-        "Su precio en warframe.market y **Seguir precio**.",
-        "Maestría que pide, tiempo de fundición y créditos.",
-        "Tu nota y **Favorito**."
+        "**Lo tengo**, **Haciendo** o **Me falta**, tu nota y **Favorito**.",
+        "**Resumen:** **Lo mejor ahora** te dice qué abrir o dónde ir. Abajo están sus piezas y de dónde sale cada una.",
+        "**Estadísticas:** sus números sin mods, comparados con los demás de su tipo.",
+        "**Habilidades:** qué hace cada una, en los warframes.",
+        "**Builds** y **Market:** tus builds de ese objeto, y el precio del set y de cada pieza."
        ]
       }
      ]
@@ -353,6 +465,93 @@
     {
      "t": "consejo",
      "texto": "Con **Marcar varios** eliges muchas tarjetas y les cambias el estado de una vez. Si te equivocas, [[Ctrl]] [[Z]] deshace lo último."
+    }
+   ]
+  },
+  {
+   "id": "inventario",
+   "parte": "coleccion",
+   "titulo": "Inventario",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Lo que tienes, cuánto vale y qué te conviene hacer con lo que sobra."
+    },
+    {
+     "t": "img",
+     "img": "inventory",
+     "pie": "Arriba, cuánto vale todo. Abajo, tus piezas y qué conviene con cada una."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Piezas prime y sets",
+       "Cuántas tienes, cuántas sobran y a qué set le falta poco."
+      ],
+      [
+       "Reliquias",
+       "Cuántas tienes de cada refinamiento."
+      ],
+      [
+       "Recursos",
+       "Cuánto piden tus metas, cuánto tienes y cuánto falta."
+      ],
+      [
+       "Mods y arcanos",
+       "Los repetidos que podrías vender, por rango."
+      ]
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Cómo se llena"
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**A mano:** busca la pieza y escribe cuántas tienes.",
+      "**Con tus fisuras:** si el lector está activado, lo que sale se guarda aquí o se aparta para tu meta.",
+      "**Con Carga rápida:** pega una lista con cantidades."
+     ]
+    },
+    {
+     "t": "consejo",
+     "texto": "**¿Vender o ducados?** Compara el último precio que has consultado con los ducados. De fábrica sugiere ducados desde 10 por cada platino: es una regla tuya y la puedes cambiar."
+    },
+    {
+     "t": "nota",
+     "texto": "El inventario no se lee solo del juego. Si vendes o gastas algo, cámbialo aquí también. Los precios se consultan cuando pulsas el botón."
+    }
+   ]
+  },
+  {
+   "id": "maestria",
+   "parte": "coleccion",
+   "titulo": "Maestría",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Cuánto te falta para tu siguiente rango y el camino con menos esfuerzo para llegar."
+    },
+    {
+     "t": "img",
+     "img": "mastery",
+     "pie": "Tu avance y el camino más corto."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Tu camino más corto** pone primero lo que da más puntos con menos esfuerzo: lo que ya tienes, luego lo fácil de conseguir.",
+      "Fíltralo con **Solo lo que ya tengo**, **Sin comprar platino** o **Solo armas**.",
+      "**Ya lo subí** suma los puntos aquí. Al actualizar tu perfil manda lo que diga Warframe.",
+      "Abajo ves lo que te falta por categoría."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "El orden es una estimación. Sin tu perfil conectado, se supone que lo que has marcado como «Lo tengo» ya está al máximo."
     }
    ]
   },
@@ -424,6 +623,10 @@
       [
        "No lo vendas",
        "Lo que necesitas para construir otra cosa. Mejor no venderlo."
+      ],
+      [
+       "Historia",
+       "Las aventuras principales en orden, para saber cuál te toca."
       ]
      ]
     },
@@ -436,7 +639,7 @@
   {
    "id": "reliquias",
    "parte": "coleccion",
-   "titulo": "Reliquias y el lector",
+   "titulo": "Reliquias, Planeador y lector",
    "bloques": [
     {
      "t": "intro",
@@ -457,18 +660,43 @@
     },
     {
      "t": "h",
+     "texto": "El Planeador"
+    },
+    {
+     "t": "p",
+     "texto": "En la pestaña **Planeador** dices qué quieres sacar y Alfa Fang ordena las reliquias de mejor a peor."
+    },
+    {
+     "t": "img",
+     "img": "planner",
+     "pie": "La que más conviene, por qué y la lista completa."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "Elige platino, ducados, lo que te falta o una mezcla, y cuántos sois en el escuadrón.",
+      "**¿Conviene refinarla?** compara lo que ganas con las trazas que cuesta.",
+      "**En qué gastar tus trazas** las reparte entre las reliquias que tienes."
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "El valor es un promedio de muchas aperturas, con los últimos precios vistos: en una sola puede salir cualquier cosa."
+    },
+    {
+     "t": "h",
      "texto": "El lector de EE.log"
     },
     {
      "t": "p",
-     "texto": "Si lo activas en Apariencia, mientras juegas Alfa Fang lee el registro que el propio Warframe escribe en tu PC (EE.log), solo para leer. Cuando aparece la pantalla de recompensas de una fisura, te avisa y abre una ventanita para marcar lo que te ha tocado con un clic."
+     "texto": "Si lo activas en Apariencia, mientras juegas Alfa Fang lee el registro que el propio Warframe escribe en tu PC (EE.log), solo para leer. Cuando aparece la pantalla de recompensas de una fisura, te avisa y abre un cuadro para marcar lo que te ha tocado con un clic."
     },
     {
      "t": "lista",
      "items": [
       "Si juegas solo, el registro ya dice qué te ha dado tu reliquia.",
       "En escuadra puedes elegir cualquiera de las 4. Alfa Fang puede leer los nombres de la pantalla con el lector de texto de Windows, te recomienda una y, si solo una es de tus metas, la marca sola cuando se acaba el tiempo.",
-      "Al terminar una misión también lee la pantalla final y marca las piezas que te faltaban."
+      "Al terminar una misión también lee la pantalla final y marca las piezas que te faltaban. Con el juego en otro idioma que no sea español o inglés, no lee los nombres de la pantalla: márcalos a mano."
      ]
     },
     {
@@ -484,25 +712,62 @@
    "bloques": [
     {
      "t": "intro",
-     "texto": "¿Cuánto vale lo que te sobra? Market reúne lo que tienes para vender y te dice su precio en warframe.market."
+     "texto": "Busca cualquier cosa que se comercie, en español o en inglés, y mira su precio, quién la vende y quién la compra en warframe.market."
     },
     {
      "t": "img",
      "img": "market",
-     "pie": "Lo que te sobra vale 111 pl, o 57 pl si lo vendes ya."
+     "pie": "Lo que se mueve ahora, lo que falta en tus metas, los precios que sigues y lo que tienes para vender."
     },
     {
      "t": "lista",
      "items": [
-      "Añade piezas, sets, mods o reliquias en **Lo que tienes para vender**, con cuántas tienes.",
-      "**Precio** es la venta más barata de jugadores conectados; **compran a** es la mejor oferta de compra.",
-      "Con ☆ sigues un precio y ves cómo cambia con el tiempo. Puedes pedir un aviso cuando baje.",
-      "Alfa Fang te sugiere lo que te ha salido en las fisuras y no te hacía falta."
+      "Al abrir algo ves la venta más baja, la mejor compra y una gráfica de 48 horas o 90 días. En mods y arcanos eliges el rango.",
+      "**Set completo o por piezas** te dice qué sale más barato.",
+      "**Copiar mensaje** deja listo el texto para el vendedor: pégalo en el chat del juego.",
+      "**Seguir precio** guarda cómo cambia, y en Avisos le pones un tope.",
+      "**Tengo de sobra** lo añade a **Lo que tienes para vender**, que suma cuánto vale."
      ]
     },
     {
      "t": "nota",
-     "texto": "Alfa Fang solo lee precios de warframe.market: no vende ni publica nada por ti."
+     "texto": "El precio es lo que piden ahora los jugadores conectados, no una venta segura. Alfa Fang no vende ni publica nada por ti."
+    }
+   ]
+  },
+  {
+   "id": "ventas",
+   "parte": "comercio",
+   "titulo": "Mis ventas",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "El historial de lo que vendes, compras y cambias por ducados. Es la segunda pestaña de Market."
+    },
+    {
+     "t": "img",
+     "img": "sales",
+     "pie": "Tu platino en el tiempo y lo que más te ha dejado."
+    },
+    {
+     "t": "lista",
+     "items": [
+      "**Anotar venta** está en Market, en Inventario y en la ficha de cada objeto. Puedes descontarlo de tu inventario al guardar. También está en la carta de cada Riven guardado. Si lo que vendes está marcado en una ficha, una casilla lo desmarca al guardar.",
+      "La gráfica se ve por día, semana o mes, en platino o en ducados.",
+      "**Exportar CSV** e **Importar CSV** llevan tu historial a una hoja de cálculo y de regreso."
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Intercambios detectados"
+    },
+    {
+     "t": "p",
+     "texto": "Con el lector de EE.log activado y **el juego en inglés**, Alfa Fang ve cuándo terminas un intercambio y te propone apuntarlo. Nada se guarda hasta que lo confirmas."
+    },
+    {
+     "t": "nota",
+     "texto": "Con el juego en español o en otro idioma no los detecta: apúntalos a mano."
     }
    ]
   },
@@ -513,35 +778,170 @@
    "bloques": [
     {
      "t": "intro",
-     "texto": "Monta tus builds con su capacidad real: ranuras, polaridades, rango de cada mod, Reactor o Catalizador y cuántas Formas necesitas."
+     "texto": "Un tablero como el del juego, con la capacidad siempre a la vista y los números que da tu build."
     },
     {
      "t": "img",
      "img": "build",
-     "pie": "Una build de Saryn Prime con 15 de capacidad libre y 9 Formas."
+     "pie": "El tablero: aura, Exilus, 8 ranuras y la colección de mods."
     },
     {
      "t": "pasos",
      "items": [
-      "Busca un warframe o un arma en la parte de arriba de **Builds** y elígelo.",
-      "Pulsa una ranura y elige el mod. Cambia su rango si no lo tienes al máximo.",
-      "Si te pasas de capacidad, Alfa Fang te dice cuánto y qué hacer: poner una Forma, bajar rangos o quitar mods."
+      "Busca un warframe o arma en **Builds** y elígelo.",
+      "Arrastra un mod al tablero o púlsalo para ponerlo.",
+      "Clic derecho en una ranura: cambia el rango del mod y la polaridad (**Forma**).",
+      "Si no cabe, **Acomodar** pone las Formas que faltan o baja rangos."
      ]
     },
     {
      "t": "consejo",
      "texto": "**Duplicar** hace una copia para probar otra idea sin perder la que ya tienes."
+    },
+    {
+     "t": "h",
+     "texto": "Más que mods"
+    },
+    {
+     "t": "img",
+     "img": "buildnums",
+     "pie": "Los números, con lo que cambia cada mod."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Arcanos",
+       "Con su rango."
+      ],
+      [
+       "Fragmentos de Archon",
+       "Normales o Tauforged, en los warframes."
+      ],
+      [
+       "Helminth",
+       "Elige qué habilidad sustituyes y cuál pones."
+      ],
+      [
+       "Riven propio",
+       "Lo guardas una vez y sirve en todas las builds de esa arma."
+      ],
+      [
+       "Números",
+       "Estadísticas y daño al momento. Activa las condiciones que uses al jugar."
+      ],
+      [
+       "Comparar y Compartir",
+       "Dos builds lado a lado, y un código o un texto para Discord. Con **Abrir un código** ves la de otra persona antes de guardarla."
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "Los números son un cálculo con los datos del juego. Lo que no se puede calcular con certeza no se suma, y la app lo dice."
+    }
+   ]
+  },
+  {
+   "id": "rivens",
+   "parte": "comercio",
+   "titulo": "Rivens",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Califica tus Rivens, decide si conviene ciclarlos y mira cuánto piden por uno parecido."
+    },
+    {
+     "t": "img",
+     "img": "rivens",
+     "pie": "Mis Rivens: la calificación y la letra de cada uno."
+    },
+    {
+     "t": "h",
+     "texto": "Leer un Riven"
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "Abre el Riven en el juego, con la carta completa a la vista.",
+      "En Rivens pulsa **Leer de la pantalla**. También hay un atajo de teclado: se activa en Apariencia.",
+      "Revisa lo que ha leído, elige la polaridad y confirma. También lo puedes escribir a mano."
+     ]
+    },
+    {
+     "t": "h",
+     "texto": "Antes y después de ciclar"
+    },
+    {
+     "t": "img",
+     "img": "odds",
+     "pie": "Probabilidades: mejor, parecido o peor en el siguiente ciclo."
+    },
+    {
+     "t": "tarjetas",
+     "cols": 2,
+     "items": [
+      [
+       "Probabilidades",
+       "Qué tan probable es que salga mejor, cuánta Kuva costaría en promedio lo que buscas y si conviene trabar un rasgo."
+      ],
+      [
+       "Comparar",
+       "El anterior contra el nuevo: con cuál quedarte y por qué."
+      ],
+      [
+       "Por arma",
+       "Qué estadísticas buscar y qué malas casi no estorban."
+      ],
+      [
+       "En Market",
+       "Anuncios parecidos al tuyo y un rango de lo que piden, si hay suficientes."
+      ]
+     ]
+    },
+    {
+     "t": "nota",
+     "texto": "La calificación, las letras y las probabilidades son estimaciones: el juego no las publica. **Cómo se calcula y qué no se sabe** lo explica."
+    }
+   ]
+  },
+  {
+   "id": "vigilar",
+   "parte": "comercio",
+   "titulo": "Buscar y avisar",
+   "bloques": [
+    {
+     "t": "intro",
+     "texto": "Di qué Riven quieres y cuánto pagarías. Alfa Fang revisa warframe.market y te avisa cuando aparece uno así o baja de precio."
+    },
+    {
+     "t": "img",
+     "img": "watch",
+     "pie": "Tus búsquedas y lo que ha encontrado cada una."
+    },
+    {
+     "t": "pasos",
+     "items": [
+      "En Rivens abre **Buscar y avisar** y pulsa **Nueva búsqueda**.",
+      "Elige el arma, las buenas que buscas, las malas que aceptas y tu precio máximo.",
+      "Pulsa **Guardar y vigilar**. Cuando salga uno, copia el mensaje y pégalo tú en el chat del juego."
+     ]
+    },
+    {
+     "t": "importante",
+     "texto": "Solo busca mientras la app está abierta, aunque esté minimizada o junto al reloj. Si la cierras del todo, se detiene. Cada búsqueda espera al menos 5 minutos, así que otra persona puede adelantarse."
     }
    ]
   },
   {
    "id": "ventanita",
    "parte": "ajustes",
-   "titulo": "Buscar, Ventanita y atajos",
+   "titulo": "Buscar, versión mini y atajos",
    "bloques": [
     {
      "t": "intro",
-     "texto": "Tres atajos para no perder tiempo: buscar cualquier cosa, una ventanita encima del juego y el teclado."
+     "texto": "Tres formas de no perder tiempo: buscar cualquier cosa, una ventana pequeña encima del juego y el teclado."
     },
     {
      "t": "dos",
@@ -562,15 +962,15 @@
      "t": "dos",
      "lado": "der",
      "img": "mini",
-     "pie": "La Ventanita: tu plan, ciclos, fundición y rutina.",
+     "pie": "La versión mini: tu plan, el mundo ahora, fundición y rutina.",
      "bloques": [
       {
        "t": "h",
-       "texto": "Ventanita"
+       "texto": "Versión mini"
       },
       {
        "t": "p",
-       "texto": "[[Ctrl]] [[M]] cambia a una ventana pequeña para dejarla junto al juego: tu plan, el último aviso, los ciclos, las fisuras que te sirven, la fundición y la rutina de hoy. Con **Siempre visible** se queda encima de Warframe."
+       "texto": "[[Ctrl]] [[M]] cambia a una ventana pequeña para dejarla junto al juego: tu plan, el último aviso, lo mismo que la franja de arriba, fisuras que te sirven, la fundición y la rutina de hoy. Con el ojo eliges qué se ve. Con **Siempre visible** se queda encima de Warframe."
       }
      ]
     },
@@ -591,7 +991,7 @@
       ],
       [
        "Ctrl M",
-       "Entrar y salir de la Ventanita"
+       "Entrar y salir de la versión mini"
       ],
       [
        "Ctrl Z",
@@ -604,6 +1004,10 @@
       [
        "/",
        "Buscar en la sección en la que estás"
+      ],
+      [
+       "Alt ← →",
+       "En una ficha: la anterior o la siguiente"
       ],
       [
        "?",
@@ -644,8 +1048,16 @@
        "Letra normal, grande, más grande o enorme y **Más contraste**."
       ],
       [
+       "Efectos y movimiento",
+       "**Completo**, **Suave** o **Apagado**. Mientras juegas, nada se mueve."
+      ],
+      [
        "Ventana",
        "Quedarse junto al reloj al cerrarla, para no perderte los avisos, y abrirse al encender el PC."
+      ],
+      [
+       "Lectores",
+       "El de EE.log, el de la pantalla de recompensas y el atajo para leer Rivens, que viene desactivado."
       ],
       [
        "Tus datos",
@@ -666,7 +1078,7 @@
    "bloques": [
     {
      "t": "intro",
-     "texto": "Prueba es una guía paso a paso para comprobar, con Warframe abierto, que los avisos, la Carga rápida, la Ventanita y el lector funcionan en tu PC."
+     "texto": "Prueba es una guía paso a paso para comprobar, con Warframe abierto, que los avisos, la Carga rápida, la versión mini y el lector funcionan en tu PC."
     },
     {
      "t": "img",
@@ -705,11 +1117,23 @@
       ],
       [
        "Lee la pantalla, pero no reconoce los nombres",
-       "Amplía la ventana del juego o la letra de sus menús y vuelve a probar."
+       "Solo lee el juego en español o inglés. Si ya está en uno de esos, amplía la ventana del juego o la letra de sus menús y vuelve a probar."
       ],
       [
        "Ha marcado algo que no me ha salido",
        "Pulsa [[Ctrl]] [[Z]] o **Deshacer** en el historial de Mis metas."
+      ],
+      [
+       "¿Por qué no detecta mis intercambios?",
+       "Hace falta el lector de EE.log activado y el juego en inglés. En otro idioma, apúntalos a mano en **Mis ventas**."
+      ],
+      [
+       "¿Me avisa con la app cerrada?",
+       "No. En Apariencia puedes elegir que siga junto al reloj al cerrarla: así sigue avisando."
+      ],
+      [
+       "¿Qué tan exactos son los precios y las calificaciones?",
+       "Los precios son lo que piden otros jugadores en ese momento. Las calificaciones y probabilidades de Rivens son estimaciones."
       ],
       [
        "¿Es seguro usarla?",

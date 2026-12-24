@@ -106,3 +106,6 @@ assert.match(bar(.625), /--v:0.625".*aria-valuenow="63"/); assert.match(bar(NaN)
 assert.equal((skeleton(4).match(/af-skel/g) || []).length, 4); assert.match(badge('Ojo', { tone: 'warn' }), /<svg/);
 for (const n of [...Object.values(RAR_NAMES), ...Object.values(DMG_NAMES)]) assert.ok(look[n] || ['Prime', 'Riven', 'Gas', 'Viral', 'Tau'].includes(n), 'sin inglés: ' + n);
 console.log(`look: todo bien (${iconNames().length} iconos, ${THEMES.length} temas; el par más justo: ${low[1]})`);
+
+/* la pestaña «Buscar y avisar» no comparte clase con los renglones de recompensas de Reliquias (.rw) */
+assert.doesNotMatch(fs.readFileSync(new URL('css/riven-watch.css', app), 'utf8'), /\.rw(?![-a-z0-9])/); assert.doesNotMatch(fs.readFileSync(new URL('js/riven-watch-view.js', app), 'utf8'), /class="rw[" ]/);

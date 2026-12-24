@@ -185,7 +185,7 @@ export function makeWatchTab(ctx) {
   /* ---------- dibujar ---------- */
   function shell() {
     if (D) fit();
-    return `<div class="rw"><section class="af-panel" id="rw-st" aria-labelledby="rw-sth"></section>
+    return `<div class="rw-view"><section class="af-panel" id="rw-st" aria-labelledby="rw-sth"></section>
       ${D ? `<section class="rw-edit" aria-labelledby="rw-fh"><h2 id="rw-fh" tabindex="-1">${D.id ? 'Editar la búsqueda' : 'Nueva búsqueda'}</h2>${ctx.bar()}${ctx.slug() ? '<form class="af-panel" id="rw-form" novalidate></form>' : `<p class="ri-hint">Primero elige el arma. Luego verás qué estadísticas le convienen.</p><div class="ri-acts">${btn('cancel', 'close', 'Cancelar', { cls: 'btn ghost' })}</div>`}</section>` : ''}
       <div class="rw-list" id="rw-list"></div></div>`;
   }

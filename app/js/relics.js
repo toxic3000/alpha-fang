@@ -5,6 +5,7 @@ import { icon, rarity, rarityKey } from './icons.js';
 import { eraIcon, ring } from './art.js';
 import { renderPlan } from './relic-plan.js';
 import { place } from './world.js';
+import { keepFocus } from './focus.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -154,7 +155,7 @@ export function renderRelics(el) {
     .slice(0, 6);
   const owned = Object.values(store.data.relics || {}).reduce((a, b) => a + b, 0);
 
-  b.innerHTML = `
+  keepFocus(b, () => { b.innerHTML = `
     <section class="pick">
       <div class="pick-h"><h2>Qué abrir para tus metas</h2><span class="af-badge">${REFINE_LABEL[rui.refine]}</span></div>
       ${need.size === 0 ? '<p class="hint">Marca algo como «Me falta» en el Arsenal y aquí verás qué reliquias te sirven.</p>'
@@ -180,5 +181,5 @@ export function renderRelics(el) {
     ${ctx.catalog.drops ? `<p class="hint small"><span>Qué reliquias salen hoy:</span> <span>${esc(dropsText(ctx.catalog))}</span></p>` : ''}
     <div class="relics">${list.slice(0, 240).map(r => relicCard(r, need)).join('')}</div>
     ${list.length > 240 ? `<p class="hint small">Mostrando 240 de ${list.length}. Usa el buscador o los filtros.</p>` : ''}
-    ${list.length === 0 ? '<div class="empty">No hay reliquias con ese filtro.</div>' : ''}`;
+    ${list.length === 0 ? '<div class="empty">No hay reliquias con ese filtro.</div>' : ''}`; });
 }

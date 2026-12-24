@@ -10,7 +10,9 @@ import { pending } from './routine.js';
 import { resetAt } from './routine-core.js';
 import { t, locale } from './i18n.js';
 import * as core from './alarms-core.js';
+import { fissures, pickFissure, skewOf } from './skybar-core.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { scene } from './art.js';
 import { watch } from './riven-watch.js';
 import { stateText } from './riven-watch-view.js';
@@ -23,20 +25,26 @@ const set = change => store.setAlarms(change);
 const toggleIn = (list, x) => (list.includes(x) ? list.filter(y => y !== x) : [...list, x]);
 
 // ---------- Revisar y avisar ----------
-/** Tus reliquias que pueden dar piezas de tus metas, de mejor a peor. */
-function myRelics() {
-  const need = neededParts();
-  return (catalog.relics || []).filter(r => store.relicCount(r.n) > 0)
-    .map(r => ({ n: r.n, e: r.e, c: usefulChance(r, need, 0) })).filter(r => r.c > 0).sort((a, b) => b.c - a.c);
+/** Tus reliquias: las que pueden dar piezas de tus metas (goal) y las demás (mine), de mejor a peor, en el orden de la franja. */
+function sides() {
+  const need = neededParts(), l = (catalog.relics || []).filter(r => store.relicCount(r.n) > 0)
+    .map(r => ({ n: r.n, e: r.e, c: usefulChance(r, need, 0), q: store.relicCount(r.n) })).sort((a, b) => b.c - a.c || b.q - a.q || a.n.localeCompare(b.n));
+  return { goal: l.filter(r => r.c > 0), mine: l.filter(r => !(r.c > 0)) };
 }
+const myRelics = () => sides().goal;
 /** Lo que trae Baro y marcaste «Me falta» (el objeto o una de sus piezas). */
 function baroWanted(d) {
   const inv = new Set((d?.voidTrader?.inventory || []).flatMap(x => [x.uniqueName?.replace('/StoreItems/', '/'), x.item]).filter(Boolean));
   return catalog.items.filter(i => store.status(i.u) === 'want' && (inv.has(i.u) || inv.has(i.en || i.n) || i.parts.some(p => inv.has(p.u)))).map(i => i.n);
 }
+/** La que recomienda la franja de arriba para una reliquia tuya, aunque su misión no sea rápida. */
+function bestNow(now) {
+  const at = now + skewOf(world.data, world.at), p = pickFissure(fissures(world.data, at), sides(), at);
+  return p ? [{ id: 'f:' + p.f.id, at: p.f.from, title: `Abre tu ${p.r.n}`, body: `${missionName(p.f.mis)}${p.f.node ? ` en ${p.f.node}` : ''} · termina en ${core.span(p.f.end - at)}` }] : [];
+}
 /** Fisuras abiertas ahora para tus reliquias y las que pediste, sin repetir. */
 export function fissuresNow(now = Date.now()) {
-  return core.fresh([...core.mineDue(world.data, myRelics(), now, missionName), ...core.fissuresDue(world.data, cfg(), now, missionName)]);
+  return core.fresh([...bestNow(now), ...core.mineDue(world.data, myRelics(), now, missionName), ...core.fissuresDue(world.data, cfg(), now, missionName)]);
 }
 function due(now) {
   freshCycles();
@@ -196,7 +204,7 @@ export function renderAlarms(into) {
   el = into || el;
   if (!el || el.hidden || !el.closest('.view.active')) return;
   if (el.contains(document.activeElement) && document.activeElement.matches('input[type=number]')) return;   /* estás escribiendo */
-  el.innerHTML = `
+  keepFocus(el, () => { el.innerHTML = `
     <p class="hint">Alfa Fang te avisa con un aviso de Windows mientras esté abierta, aunque esté minimizada.</p>
     ${startHtml()}
     ${cyclesHtml()}
@@ -209,7 +217,7 @@ export function renderAlarms(into) {
     ${quietHtml()}
     ${logHtml()}
   `;
-  watchAlarm();
+  watchAlarm(); });
 }
 
 /** h: {toast, section('rivens:watch')} */

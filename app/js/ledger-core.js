@@ -145,6 +145,21 @@ export function planInv(d, m) {
   if (m.k === 'sell') { spare(); loose(); } else { loose(); spare(); }
   return { inv, miss: left };
 }
+/**
+ * Lo vendido que no está suelto ni en venta, pero sí marcado en la ficha de un objeto: { marks, plan }. of: [{ i, n, u, q }] objetos que llevan esas piezas.
+ * marks: lo que hay que desmarcar (sus q piezas pasan a sueltas y de ahí se descuentan, así que borrar el movimiento las regresa a sueltas). plan: el descuento que queda.
+ */
+export function toFree(d, m, of = []) {
+  const plan = planInv(d, m), parts = m.parts?.length ? m.parts : m.u ? [[m.u, 1]] : [], none = { marks: [], plan };
+  if (!plan.miss || !parts.length) return none;
+  const st = x => d.items?.[x.i]?.st || 'none', rank = x => (st(x) === 'none' ? 0 : 1), held = of.filter(x => ['none', 'want'].includes(st(x)) && d.items?.[x.i]?.parts?.[x.u]).sort((a, b) => rank(a) - rank(b));   // primero lo que ninguna meta pide
+  const spare = plan.inv.reduce((n, x) => n + (x[0] === 'spare' ? -x[2] : 0), 0), loose = m.q - plan.miss - spare, have = u => num(d.stock?.[u]), sum = u => held.reduce((n, x) => n + (x.u === u ? x.q : 0), 0);
+  const w = Math.min(m.q - spare, ...parts.map(([u, q]) => Math.floor((have(u) + sum(u)) / q)));
+  if (w <= loose) return none;
+  const marks = [], stock = { ...d.stock };
+  for (const [u, q] of parts) for (const x of held) if (x.u === u && num(stock[u]) < w * q) { marks.push(x); stock[u] = num(stock[u]) + x.q; }
+  return { marks, plan: planInv({ ...d, stock }, m) };
+}
 export const reverse = inv => (inv || []).map(([b, k, n]) => [b, k, -n]);
 /** Al cambiar la cantidad de una compra: lo que sumó crece igual. Si no se puede repartir, queda como estaba. */
 export const scale = (inv, from, to) => (inv.every(x => (x[2] * to) % from === 0) ? inv.map(([b, k, n]) => [b, k, n * to / from]) : inv);
@@ -370,6 +385,8 @@ export function proposals(x, find = () => null) {
     return { k: x.k, t: x.t, n: f.n || y.n, q: y.q, ...(slug && { slug }), ...(f.u && { u: f.u }), ...(f.img && { img: f.img }), ...(y.rank != null && { rank: y.rank }), pl: more ? null : x.pl, who: x.who, src: `log:${x.key}:${i}`, ...(more && { share: { total: x.pl, of: of.length } }), ...(y.doubt && { doubt: true }) };
   });
 }
+/** ¿Ese nombre del registro («Torid Visi-critatox») es de uno de tus Rivens guardados? */
+export const isMyRiven = (rivens, n) => (Array.isArray(rivens) ? rivens : []).some(r => typeof r?.name === 'string' && r.name.trim() && typeof r.weapon === 'string' && plain(n).includes(plain(r.name)) && plain(n).startsWith(plain(r.weapon.replace(/_/g, ' '))));
 export const seen = (list, key) => list.some(m => m.src?.startsWith(`log:${key}:`));
 /** Lo mismo, igual cantidad y platino, anotado a mano desde 10 minutos antes hasta 12 horas después del intercambio. Sin platino por cosa (fueron varias), no se compara. */
 export function twinOf(list, p) {

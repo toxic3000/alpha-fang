@@ -158,7 +158,7 @@ const pict = (img, ico) => `<span class="gx-pic">${icon(ico)}${img ? `<img src="
 const gear = (attrs, on, pic, top, name, note = '', noTr = true) => `<button class="gx" type="button" ${attrs} aria-pressed="${on}">${pic}<span><small>${top}</small><b${noTr ? ' data-no-tr' : ''}>${esc(name)}</b></span>${note}</button>`;
 /** arcs: [{ a: arcano | null, rank, u }] de cada hueco */
 export function arcaneTiles(arcs, on) {
-  return arcs.map((x, k) => gear(`data-arc="${k}" data-fk="arc:${k}"${rarOf(x.a)}`, on === k, pict(x.a?.img, 'arcanes'), arcs.length > 1 ? `Arcano ${k + 1}` : 'Arcano', x.a ? x.a.n : x.u ? 'Fuera del catálogo' : 'Vacío', x.a ? `<i class="gx-r">${vh('Rango')}<span data-no-tr>${x.rank}</span></i>` : '', !!x.a)).join('');
+  return arcs.map((x, k) => gear(`data-arc="${k}" data-fk="arc:${k}"${rarOf(x.a)}`, on === k, pict(x.a?.img, 'arcanes'), arcs.length > 1 ? `Arcano ${k + 1}` : 'Arcano', x.a ? x.a.n : x.u ? 'Fuera del catálogo' : 'Sin poner', x.a ? `<i class="gx-r">${vh('Rango')}<span data-no-tr>${x.rank}</span></i>` : '', !!x.a)).join('');
 }
 export function shardTiles(shards, colors, on) {
   return `<div class="gs-row" role="group" aria-label="Fragmentos de Archon">${Array.from({ length: 5 }, (_, i) => { const s = shards[i]; return `<button class="gs" type="button" data-shard="${i}" data-fk="shard:${i}" aria-pressed="${on === i}">${crystal(s?.id, { tau: s?.tau })}${vh(`Fragmento ${i + 1}`)}${s ? `<span class="bd-vh" data-no-tr>${esc(shardText(s, colors))}</span>` : vh('vacío')}</button>`; }).join('')}</div>`;

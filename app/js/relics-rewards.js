@@ -18,21 +18,30 @@ import { badge } from './look.js';
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// ---------- Lo registrado en esta misión ----------
+// El fin de misión vuelve a listar lo que ya salió en las fisuras, y en una misión sin fin su aviso llega varias veces.
+// Se recuerda qué se registró para no sumarlo otra vez. El registro no dice cuándo empieza otra misión: part separa lo de
+// antes y después de cada aviso de fin (la fisura siguiente puede ser de otra misión o la ronda que sigue de esta).
+const trip = { list: [], rounds: [], part: 0, over: false };   // list: [{ u, t, part }]; rounds: rondas de fisura (offer: lo que ofreció, known: cuántas recompensas se supieron, got: lo registrado, fin: lo que registró por ella el fin de misión, finT: su hora en el historial)
+const newTrip = () => Object.assign(trip, { list: [], rounds: [], part: 0, over: false });
+
 // ---------- Lector ----------
-export const reader = { on: false, found: null, offset: null, lastScreen: null, timer: null };
+export const reader = { on: false, found: null, offset: null, lastScreen: null, timer: null, lang: null };   // lang: idioma del juego, si el registro lo dijo
 
 /** on: { screen(round), end(round), mission(), status(), log(líneas del registro que sirven al historial de comercio) } */
 export function startReader(on) {
   stopReader();
-  reader.on = true; reader.offset = null;
+  reader.on = true; reader.offset = null; reader.lang = null; newTrip();
   const rounds = createRounds();
   const act = {
     // Las 4 recompensas para elegir no son lo que te salió: se deja de buscar el fin de misión.
     screen: a => { diary.add('screen');
+      if (trip.over) { trip.part++; trip.over = false; }
+      a.round.part = trip.part; trip.rounds.push(a.round);
       cancelMissionScan(); reader.lastScreen = Date.now(); on.screen(a.round); },
     end: a => { diary.add('end'); on.end(a.round); },
-    mission: () => { diary.add('mission'); on.mission(); },
-    failed: () => { diary.add('failed'); cancelMissionScan(); },
+    mission: () => { diary.add('mission'); trip.over = true; on.mission(); },
+    failed: () => { diary.add('failed'); newTrip(); cancelMissionScan(); },
   };
   let busy = false;
   let was = null;
@@ -48,6 +57,7 @@ export function startReader(on) {
     if (!reader.on) return;
     if (reader.found !== was) { was = reader.found; diary.add(was ? 'log' : 'nolog'); }
     const log = events.filter(e => e.startsWith('log:')).map(e => e.slice(4));
+    for (const l of log) reader.lang = /\]: Using language: _?([a-z]+)/i.exec(l)?.[1].toLowerCase() || reader.lang;
     if (log.length) on.log?.(log);
     for (const a of rounds.feed(events.filter(e => !e.startsWith('log:')))) act[a.type](a);
     on.status();
@@ -102,6 +112,15 @@ const choiceBtn = ({ i, p, name }) => i ? `
 // ---------- Lo que se ve en la pantalla (OCR) ----------
 export const seen = { list: [], at: 0, status: '', round: null, read: 0, done: false };
 
+/** El juego puede estar en español aunque la app esté en inglés: el lector busca los dos nombres. */
+let es = null;
+async function spanish() {
+  try { es ??= (await (await fetch('data/names-es.json')).json()).n; } catch { /* solo los de la app */ }
+  return es;
+}
+const NO_LANG = 'Solo leo el juego en español o inglés';
+const otherLang = () => !!reader.lang && !['es', 'en'].includes(reader.lang);
+
 /** La recompensa de EE.log (/Lotus/StoreItems/…) como recompensa del catálogo, o null. */
 function fromLog(catalog, path) {
   const u = path.replace('/Lotus/StoreItems/', '/Lotus/');
@@ -126,10 +145,13 @@ export function sureReward(catalog, round) {
 
 /** Junta lo que dice EE.log (tu reliquia) con lo que se lee en la pantalla y elige la recomendada. */
 export async function scanScreen(catalog, round, useOcr, onUpdate) {
-  const own = round.own.map(o => fromLog(catalog, o.path)).filter(Boolean);
-  Object.assign(seen, { list: fill([...own]), at: Date.now(), round, read: 0, done: false, fake: false, status: useOcr ? 'Leyendo tu pantalla…' : '' });
+  const own = round.own.map(o => fromLog(catalog, o.path)).filter(Boolean), other = useOcr && otherLang();
+  if (other) useOcr = false;
+  round.offer = new Set(fill(own).map(s => s.p?.u || s.u)); round.known = own.length;
+  Object.assign(seen, { list: fill([...own]), at: Date.now(), round, read: 0, done: false, fake: false, status: useOcr ? 'Leyendo tu pantalla…' : other ? `${NO_LANG}. Marca la tuya abajo.` : '' });
   pickBest(); onUpdate();
   let err = '', last = [], ms = 0;
+  const names = useOcr && await spanish();
   for (const wait of useOcr ? [800, 2000, 2500, 3000] : []) {   // los nombres tardan un momento en aparecer
     await new Promise(r => setTimeout(r, wait));
     if (seen.round !== round || round.ended) break;             // ya no están en pantalla
@@ -137,17 +159,20 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
     try { lines = await rewardOcr(); } catch (e) { err = String(e.message || e); if (seen.round === round) { seen.status = err; onUpdate(); } continue; }
     if (seen.round !== round) return;
     err = ''; ms++; if (lines.length >= last.length) last = lines;
-    const got = matchRewards(catalog, lines);
+    const got = matchRewards(catalog, lines, names);
     if (got.length <= seen.read) continue;
     seen.read = got.length; seen.status = '';
     const mine = new Set(own.map(o => o.u));
     for (const g of got) g.own = mine.has(g.u);
     seen.list = fill([...got, ...own.filter(o => !got.some(g => g.u === o.u))]);
+    for (const s of seen.list) round.offer.add(s.p?.u || s.u);
+    round.known = seen.list.length;
     pickBest(); onUpdate();
     if (seen.read >= (round.ids.size || 4)) break;
   }
   if (seen.round !== round) return;
   if (useOcr && !seen.read) seen.status = ms ? 'Leí la pantalla, pero no reconocí los nombres. Marca la tuya abajo.' : err ? `No pude leer la pantalla: ${err.replace(/\.$/, '')}. Marca la tuya abajo.` : 'No pude leer los nombres. Marca la tuya abajo.';
+  else if (useOcr && seen.list.length < round.ids.size) seen.status = `Solo pude leer ${seen.read} de ${round.ids.size}. Marca la tuya abajo.`;
   const hits = seen.list.slice(0, seen.read).map(s => s.p?.fn || s.n);
   if (useOcr && (ms || err)) diary.add('relic', ms ? { hits, text: textOf(last) } : { err });
   onUpdate();
@@ -161,6 +186,7 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
   pickBest(); onUpdate();
 }
 function pickBest() {
+  if (seen.list.length < (seen.round?.ids.size || 0)) { for (const s of seen.list) s.best = false; return; }   // faltan por leer: no se recomienda a ciegas
   const pool = seen.list.filter(s => s.need).length ? seen.list.filter(s => s.need) : seen.list;
   const best = [...pool].sort((a, b) => (b.pl ?? -1) - (a.pl ?? -1))[0];
   for (const s of seen.list) s.best = s === best;
@@ -191,8 +217,12 @@ export function renderSeen() {
   if (el) el.innerHTML = seenHtml();
 }
 
-export function openRewardPicker(catalog) {
+let asked = null;   // la ronda por la que se abrió la ventana; null si la abriste tú desde el historial
+/** De qué ronda es el botón que tocaste, o null: los de tu pantalla son de la que se leyó; los demás, de la que abrió la ventana si no salió otra después. */
+export const roundOf = b => (seen.done ? null : b.closest('#reward-seen') ? seen.round : asked && (trip.rounds.at(-1) || asked) === asked ? asked : null);
+export function openRewardPicker(catalog, round = null) {
   const dlg = document.getElementById('reward');
+  asked = round;
   renderSeen();
   const goals = goalChoices(catalog);
   dlg.querySelector('#reward-goals').innerHTML = goals.length
@@ -217,12 +247,20 @@ function stamp() { const used = new Set((store.data.history || []).map(h => h.t)
  * Registra lo que te salió, en un solo lugar: si a ese objeto todavía le falta la pieza, queda apartada para él;
  * si ya la tenías, va a tus piezas sueltas del Inventario. Si pide varias iguales, se juntan sueltas hasta completar.
  * En el historial, marked: quedó apartada (q: cuántas usó) · to: 'stock' suelta en tu inventario, 'spare' en tu lista de venta.
+ * round: la ronda de fisura en que salió, si se sabe.
  */
-export function recordReward(catalog, itemU, partU, name) {
+export function recordReward(catalog, itemU, partU, name, round) {
+  if (round && name) round.got = name;
   if (name) { store.addHistory({ t: stamp(), n: name, marked: false }); return name; }
   const i = catalog.items.find(x => x.u === itemU);
   const p = i?.parts.find(x => x.u === partU);
   if (!p) return null;
+  if (round) {
+    const told = round.fin === partU && !round.got && store.data.history?.some(h => h.t === round.finT);   // el fin de misión ya la registró por esta ronda y no lo deshiciste
+    round.got = partU;
+    if (told) return p.fn;
+  }
+  trip.list.push({ u: partU, t: Date.now(), part: trip.part });
   const q = split(i, new Map(catalog.items.map(x => [x.u, x]))).parts.find(x => x.u === partU)?.q || 1;
   const wants = !store.get(itemU).parts?.[partU] && !['owned', 'building'].includes(store.status(itemU));
   let marked = wants && q === 1;
@@ -231,6 +269,27 @@ export function recordReward(catalog, itemU, partU, name) {
   store.addHistory({ t: stamp(), u: itemU, pu: partU, n: p.fn, marked, ...(marked ? q > 1 && { q } : { to: 'stock' }) });
   diary.add('mark', { n: p.fn });
   return p.fn;
+}
+
+/** Registra lo que se vio en el fin de misión (scanMission), sin repetir lo que ya se registró en sus fisuras. Devuelve los nombres de lo nuevo. */
+export function recordMission(catalog, hits) {
+  const names = [];
+  for (const h of hits) {
+    const u = h.p.u, relic = (catalog.relics || []).some(r => r.r.some(w => (rewardTarget(w.u)?.part || w.u) === u));
+    // Lo que no sale de reliquias no tiene ronda que lo explique: solo se descarta si es la misma pantalla leída otra vez.
+    const had = trip.list.filter(x => x.u === u && (relic || Date.now() - x.t < 60000));
+    const now = had.filter(x => x.part === trip.part).length;
+    const free = trip.rounds.filter(r => r.part === trip.part && !r.got && !r.fin), due = free.filter(r => r.offer?.has(u));   // rondas que la ofrecieron y quedaron sin registrar
+    if (relic && !now && !due.length) due.push(...free.filter(r => (r.known || 0) < (r.ids.size || 4)).slice(-1));   // o la que no se pudo leer completa
+    let add = Math.max(h.n - had.length, Math.min(due.length, h.n - now));
+    if (!h.exact) add = Math.min(add, had.length ? due.length : Math.max(1, due.length));   // un nombre repetido en pantalla no prueba que sean dos
+    for (let k = 0; k < add; k++) {
+      const name = recordReward(catalog, h.i.u, u), r = due[k] || free.filter(r => !r.fin).at(-1);
+      if (name) names.push(name);
+      if (r) Object.assign(r, { fin: u, finT: store.data.history[0].t });
+    }
+  }
+  return names;
 }
 
 /** Dónde quedó lo último que se registró, en una frase. names: si fueron varias. */
@@ -293,6 +352,8 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
   let left = tries;
   let err = '', ms = 0, last = [];
   mission.err = '';
+  if (otherLang()) { mission.err = NO_LANG; diary.add('fin', { err: NO_LANG }); return []; }
+  const es = await spanish();
   for (let k = 0; k < left; k++) {
     await new Promise(r => setTimeout(r, k ? every : first));
     if (run !== mission.run) return [];
@@ -302,10 +363,10 @@ export async function scanMission(catalog, { tries = 10, every = 2500, first = 1
     try { lines = await rewardOcr(); } catch (e) { err = String(e.message || e); continue; }   // juego minimizado, tapado o cargando
     if (run !== mission.run) return [];
     ms++; if (!found.size && lines.length >= last.length) last = lines;
-    for (const h of matchMissionParts(parts, lines)) {
+    for (const h of matchMissionParts(parts, lines, es)) {
       if (!found.size) left = Math.min(left, k + 3);           // dos lecturas más por si faltaba algo
       if (!found.size) last = lines;
-      found.set(h.p.u, h);
+      if (!(found.get(h.p.u)?.n >= h.n)) found.set(h.p.u, h);
     }
   }
   const hits = [...found.values()].map(h => h.p.fn);

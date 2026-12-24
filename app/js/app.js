@@ -4,9 +4,11 @@ import { watchGame } from './game.js';
 import { THEMES, FX, applyLook, fxChange, lessMotion, DEFAULT_LOOK } from './themes.js';
 import { bindLook, paintIcons, stat, bar, emptyState } from './look.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
+import { partsOf } from './look-a.js';
 import { catIcon, ring, runClocks } from './art.js';
 import { store } from './store.js';
-import { notify, askNotifyPermission, copyText, openMarket, setZoom } from './net.js';
+import { notify, askNotifyPermission, copyText, openMarket, setZoom, winPrefs } from './net.js';
 import { world, indexWorld, loadWorld, renderWorld, offline, useSaved } from './world.js';
 import { indexSky, bindSky, renderSky, tickSky, openSky } from './skybar.js';
 import { span } from './plan-core.js';
@@ -22,7 +24,7 @@ import { indexBuilds, renderBuilds, bindBuilds, undoName, openBuild } from './bu
 import { indexRivens, renderRivens, bindRivens, openRivens, readScreen } from './rivens.js';
 import { watch as rivenWatch } from './riven-watch.js';
 import { resetOcrIndex } from './ocr-match.js';
-import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, savedText, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
+import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, roundOf, recordReward, recordMission, savedText, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
 import { enterPlan } from './relic-plan.js';
@@ -119,8 +121,8 @@ function renderCats() {
   for (const i of catalog.items) counts[i.c] = (counts[i.c] || 0) + 1;
   const cats = [['all', 'Todo', catalog.items.length], ...Object.entries(catalog.categories)
     .filter(([id], idx, arr) => arr.findIndex(a => a[0] === id) === idx).map(([id, label]) => [id, label, counts[id] || 0])];
-  $('#cats').innerHTML = cats.map(([id, label, n]) =>
-    `<button class="chip ${ui.cat === id ? 'active' : ''}" data-cat="${id}">${catIcon(id)}${esc(label)} <small>${n}</small></button>`).join('');
+  keepFocus($('#cats'), () => { $('#cats').innerHTML = cats.map(([id, label, n]) =>
+    `<button class="chip ${ui.cat === id ? 'active' : ''}" data-cat="${id}">${catIcon(id)}${esc(label)} <small>${n}</small></button>`).join(''); });
 }
 
 function filtered() {
@@ -145,9 +147,9 @@ function rankLabel(i) {
   return r >= maxRank(i) ? 'Dominado' : rankName(r);
 }
 const ST_ICON = { owned: 'check', building: 'foundry', want: 'goals' };
-/** Cuántas piezas llevas y, si está en la fundición, su tiempo: [inicio, fin]. */
+/** Cuántas piezas (sin recursos, como en Inicio) llevas y, si está en la fundición, su tiempo: [inicio, fin]. */
 function advance(i, s = store.get(i.u)) {
-  const n = i.parts?.length || 0, got = (i.parts || []).filter(p => s.parts?.[p.u]).length;
+  const { got, total: n } = partsOf(i, s);
   const clock = s.st === 'building' && s.end ? [s.start || s.end - (i.bt || 0) * 1000, s.end] : null;
   return { n, got, v: n ? got / n : 0, clock };
 }
@@ -182,7 +184,10 @@ function renderMulti() {
   $('#multi-undo').hidden = !store.lastBulk();
   document.querySelectorAll('[data-multi]').forEach(b => { b.disabled = !n; });
 }
-function setMulti(on) { ui.multi = on ? new Set() : null; ui.anchor = null; closeDrawer(); renderGrid(); renderMulti(); }
+function setMulti(on) { ui.multi = on ? new Set() : null; ui.anchor = null; closeDrawer(); renderGrid();
+  const lost = !on && $('#multi').contains(document.activeElement); renderMulti();
+  if (lost) $('#multi-on').focus({ preventScroll: true });   // la barra se esconde con el botón que tocaste
+}
 function paintSel() {
   for (const c of document.querySelectorAll('#grid .card')) { const s = ui.multi.has(c.dataset.u); c.classList.toggle('sel', s); c.setAttribute('aria-pressed', s); }
   renderMulti();
@@ -297,7 +302,7 @@ function renderGoals() {
     : emptyState({ title: 'Aún no tienes metas', text: 'Abre cualquier objeto del Arsenal y márcalo como «Me falta».' });
   runClocks($('#goals'));
   renderShopping($('#shopping'), catalog);
-  renderHistory($('#history'));
+  keepFocus($('#history'), () => renderHistory($('#history')));
   const copy = $('#shop-copy');
   if (copy) copy.addEventListener('click', async () => {
     try { await copyText(shoppingText(catalog)); copy.textContent = '¡Copiada!'; toast('Lista copiada. Pégala donde quieras.'); }
@@ -348,13 +353,13 @@ function tick() {
 /* ---------- apariencia ---------- */
 function renderThemes() {
   const look = store.data.look;
-  $('#themes').innerHTML = THEMES.map(t => `
+  keepFocus($('#themes'), () => { $('#themes').innerHTML = THEMES.map(t => `
     <button class="theme ${look.theme === t.id ? 'active' : ''}" data-theme="${t.id}" aria-pressed="${look.theme === t.id}">
       <div class="theme-prev" style="--p-bg:${t.bg};--p-bg2:${t.bg2};--p-a:${t.accent};--p-a2:${t.accent2};--p-line:${t.border}">
         ${[t.accent, t.accent2, t.surface2].map((c, k) => `<i style="--k:${k};--p-c:${c}"></i>`).join('')}
       </div>
       <div class="theme-meta"><div class="theme-name">${esc(t.name)}${look.theme === t.id ? icon('check') : ''}</div><div class="theme-desc">${esc(t.desc)}</div></div>
-    </button>`).join('');
+    </button>`).join(''); });
   const { accent, accent2, fx } = applyLook(look);
   $('#c-accent').value = accent; $('#c-accent2').value = accent2;
   $('#c-glow').value = look.glow; $('#c-radius').value = look.radius; $('#c-card').value = look.card;
@@ -457,7 +462,7 @@ function bind() {
     const b = e.target.closest('[data-rp], [data-rn]');
     if (b && seen.fake) { reward.close(); return toast('Era un ensayo: no guardé nada'); }
     if (b) {
-      const name = recordReward(catalog, b.dataset.ru, b.dataset.rp, b.dataset.rn);
+      const name = recordReward(catalog, b.dataset.ru, b.dataset.rp, b.dataset.rn, roundOf(b));
       seen.done = true;   // ya elegiste tú: no se marca nada solo
       reward.close();
       if (name) toast(savedText(name));
@@ -485,7 +490,7 @@ function bind() {
   const onScreen = round => {
     const s = sureReward(catalog, round);
     if (s) {                                  // jugando solo: EE.log ya dice qué te tocó
-      const name = recordReward(catalog, s.i?.u, s.p?.u, s.p ? null : s.n);
+      const name = recordReward(catalog, s.i?.u, s.p?.u, s.p ? null : s.n, round);
       diary.add('solo', { n: name });
       toast(`Te salió ${name}`);
       const to = store.data.history[0];
@@ -493,14 +498,14 @@ function bind() {
       refresh(); return;
     }
     scanScreen(catalog, round, ocrOn() && !round.ended, renderSeen);
-    rewardNotify(); openRewardPicker(catalog);
+    rewardNotify(); openRewardPicker(catalog, round);
   };
   // Terminó el tiempo para elegir: si en pantalla había una sola pieza de tus metas, se marca sola.
   const onEnd = round => {
     const s = ocrOn() && obviousPick(round);
     if (!s) return;
     seen.done = true;
-    const name = recordReward(catalog, s.i.u, s.p.u);
+    const name = recordReward(catalog, s.i.u, s.p.u, null, round);
     if (reward.open) reward.close();
     toast(savedText(name));
     notify('Alfa Fang', store.data.history[0].marked ? `Marqué ${name}. Si elegiste otra, deshazlo en Mis metas.` : `Sumé ${name} a tu inventario. Si elegiste otra, deshazlo en Mis metas.`);
@@ -514,8 +519,8 @@ function bind() {
     const hits = await scanMission(catalog);
     // Si no se pudo leer la pantalla, se dice por qué, una sola vez por causa.
     if (mission.err && !told.has(mission.err)) { told.add(mission.err); notify('No pude leer el fin de misión', mission.err); }
-    if (!hits.length) return;
-    const names = hits.map(h => recordReward(catalog, h.i.u, h.p.u)).filter(Boolean);
+    const names = recordMission(catalog, hits);   // sin repetir lo que ya se registró en las fisuras
+    if (!names.length) return;
     const list = names.join(', ');
     toast(savedText(list));
     notify('Alfa Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
@@ -726,6 +731,7 @@ bindLook({ onMotion: renderThemes });
 if (await offerRecovery()) { location.reload(); await new Promise(() => {}); }
 await useSaved();   // abre con lo último del mundo en vivo mientras llega lo nuevo
 refresh();
+winPrefs().then(p => { if (p.mini) toggleMini(true); });   // se recargó (F5) estando en mini: la ventana sigue chica
 setInterval(tick, 1000);
 // Respaldo automático: al rato de abrir y luego cada 30 min (solo si algo cambió).
 // Primera vez: bienvenida (también si cambiaste el idioma desde ella y se recargó).

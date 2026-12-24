@@ -15,6 +15,7 @@ import { between } from './progress-core.js';
 import { masteryPoints } from './mastery.js';
 import { locale } from './i18n.js';
 import { icon } from './icons.js';
+import { keepFocus } from './focus.js';
 import { pic, tileIco, headRing } from './look-a.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -157,12 +158,11 @@ function lastHtml() {
     ${l.length > 1 ? `<details class="nx-hidden"><summary>${`Sesiones anteriores · ${l.length - 1}`}</summary><table class="pg-table"><thead><tr><th>Cuándo</th><th>Tiempo</th><th>Plan</th></tr></thead><tbody>${l.slice(0, -1).slice(-20).reverse().map(y => `<tr><td data-no-tr>${esc(when(y.s))}</td><td>${span((y.e - y.s) / 6e4)}</td><td>${`${y.ok} de ${y.of}`}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
 }
 
-const KEEP = { ssOk: 'data-ss-ok', ssLess: 'data-ss-less', ssMore: 'data-ss-more', ssSwap: 'data-ss-swap' };
 export function renderSession(el) {
-  if (!catalog) return;
-  const focus = el.contains(document.activeElement) ? document.activeElement : null;
-  if (focus?.closest('[data-ss-own]')) return;   // estás escribiendo el tiempo
-  const keep = Object.keys(KEEP).find(k => focus?.dataset[k]), id = keep && focus.dataset[keep];
+  if (!catalog || (el.contains(document.activeElement) && document.activeElement.closest('[data-ss-own]'))) return;   // estás escribiendo el tiempo
+  keepFocus(el, () => draw(el));
+}
+function draw(el) {
   const s = current();
   if (!s) {
     el.innerHTML = `${askHtml()}<div class="empty">Elige un tiempo y te armo qué hacer: lo que ya está listo, las fisuras que te sirven, tu Rutina y tus metas.</div>
@@ -181,7 +181,6 @@ export function renderSession(el) {
       <span>Ajústalos con − y + y los recuerdo para la próxima.</span>
     </p>`;
   el.querySelectorAll('.ss-clock .timer').forEach(x => hooks.paint(x));
-  if (keep) (el.querySelector(`[${KEEP[keep]}="${CSS.escape(id)}"]:not(:disabled)`) || el.querySelector(`[data-ss-ok="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
 }
 
 /** h: {toast, refresh, show(): abre la pestaña, paint(el): pinta un cronómetro} */

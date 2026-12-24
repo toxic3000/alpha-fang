@@ -20,6 +20,27 @@ export function fitRefined(total, ref) {
   return r.some(Boolean) ? r : null;
 }
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const isText = x => typeof x === 'string', any = () => true;
+/** Lo de adentro de Rutina, Qué sigue, Avisos y Prueba: [¿es lista?, cómo debe ser cada cosa]. Las pantallas lo recorren sin preguntar. */
+const INNER = {
+  routine: { done: [false, isObj], hidden: [true, isText], shown: [true, isText], mine: [true, x => isObj(x) && isText(x.id)] },
+  next: { hidden: [true, isText], quests: [true, isText] },
+  alarms: { cycles: [true, isText], fis: [true, isObj], log: [true, isObj], prices: [false, any], hits: [false, any], sent: [false, any], quiet: [false, any] },
+  trial: { tests: [false, isObj] },
+};
+/** Quita lo que no tiene la forma correcta (vale entonces lo de fábrica). Devuelve [sano, cuánto se quitó]. */
+function tidyInner(box, rules) {
+  const out = { ...box };
+  let lost = 0;
+  for (const [k, [list, ok]] of Object.entries(rules)) {
+    if (!(k in out)) continue;
+    if (list ? !Array.isArray(out[k]) : !isObj(out[k])) { delete out[k]; lost++; continue; }
+    const all = Object.entries(out[k]), good = all.filter(([, x]) => ok(x));
+    if (good.length === all.length) continue;
+    lost += all.length - good.length; out[k] = list ? good.map(x => x[1]) : Object.fromEntries(good);
+  }
+  return [out, lost];
+}
 
 /** Deja solo lo que se puede usar. lost: cuántas cosas venían dañadas. */
 export function tidy(raw) {
@@ -32,6 +53,7 @@ export function tidy(raw) {
     const ok = data[k].filter(x => (k === 'favs' ? typeof x === 'string' : !!x && typeof x === 'object'));
     lost += data[k].length - ok.length; data[k] = ok;
   }
+  for (const k in INNER) { const [ok, n] = tidyInner(data[k], INNER[k]); data[k] = ok; lost += n; }
   const items = {};
   for (const [u, s] of Object.entries(data.items)) {
     if (!isObj(s) || (s.st && !STATES.includes(s.st))) { lost++; continue; }
@@ -76,12 +98,13 @@ export function parseBackup(text) {
   return raw;
 }
 
-/** Qué trae: cuándo se hizo y cuánto hay (pieces: piezas sueltas; res: clases de recursos; mods: mods y arcanos; spare: lo que tienes a la venta; leveled: lo que marcaste como subido; moves: movimientos de tu historial de comercio, solo si hay; hunts: búsquedas de Rivens guardadas, solo si hay). */
+/** Qué trae: cuándo se hizo y cuánto hay (pieces: piezas sueltas; res: clases de recursos; mods: mods y arcanos; spare: lo que tienes a la venta; leveled: lo que marcaste como subido; moves: movimientos de tu historial de comercio, solo si hay; hunts: búsquedas de Rivens guardadas, builds y rivens: los que guardaste, solo si hay). */
 export function summary(raw) {
   const { data } = tidy(raw), st = Object.values(data.items).map(s => s.st);
   return { t: Date.parse(raw.exported) || 0, owned: st.filter(s => s === 'owned').length, goals: st.filter(s => s === 'want' || s === 'building').length, relics: Object.values(data.relics).reduce((a, n) => a + n, 0),
     pieces: Object.values(data.stock).reduce((a, n) => a + n, 0), res: Object.keys(data.res).length, mods: Object.values(data.mods).reduce((a, n) => a + n, 0),
-    spare: data.spare.reduce((a, x) => a + x.q, 0), leveled: Object.keys(data.leveled).length, ...(data.ledger.length && { moves: data.ledger.length }), ...(data.rivenWatch?.list.length && { hunts: data.rivenWatch.list.length }) };
+    spare: data.spare.reduce((a, x) => a + x.q, 0), leveled: Object.keys(data.leveled).length, ...(data.ledger.length && { moves: data.ledger.length }), ...(data.rivenWatch?.list.length && { hunts: data.rivenWatch.list.length }),
+    ...(data.builds.length && { builds: data.builds.length }), ...(Array.isArray(data.rivens) && data.rivens.length && { rivens: data.rivens.length }) };
 }
 
 /** ¿No hay nada tuyo todavía? Un respaldo así no sirve y podría tapar uno bueno. */

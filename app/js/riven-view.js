@@ -58,7 +58,7 @@ export function rivenCard(x, R) {
     <div class="ri-id"><h3 id="ri-n-${esc(x.id)}" data-no-tr>${esc(title)}</h3><p><b data-no-tr>${esc(x.weapon)}</b>${s?.ok ? ` · <span>${esc(s.word)}</span>` : ''}</p></div>
     <ul class="ri-sts">${x.stats.map(y => statRow(y, r.weapon, o, R)).join('')}</ul>${s && !s.ok ? `<p class="ri-warn">${icon('warn')}<span>${esc(s.why)}</span></p>` : ''}
     <p class="ri-facts">${rarity('riven')}${facts.map(f => `<span>${f}</span>`).join('')}${pips(r.rank ?? 8, 8)}</p>
-    <div class="ri-acts">${btn('edit', 'edit', 'Analizar', { attrs: at })}${btn('cmp', 'refresh', 'Comparar', { attrs: at })}${x.can.build ? btn('put', 'builds', 'Poner en una build', { attrs: at }) : ''}${btn('sell', 'market', 'Ver en Market', { attrs: at })}<button class="btn small ghost" type="button" data-ri="del" ${at} aria-label="Borrar ${esc(title)}" title="Borrar">${icon('trash')}</button></div></article>`;
+    <div class="ri-acts">${btn('edit', 'edit', 'Analizar', { attrs: at })}${btn('cmp', 'refresh', 'Comparar', { attrs: at })}${x.can.build ? btn('put', 'builds', 'Poner en una build', { attrs: at }) : ''}${btn('sell', 'market', 'Ver en Market', { attrs: at })}${btn('sold', 'upload', 'Anotar venta', { attrs: at })}<button class="btn small ghost" type="button" data-ri="del" ${at} aria-label="Borrar ${esc(title)}" title="Borrar">${icon('trash')}</button></div></article>`;
 }
 
 /* ---------- el arma: se elige una vez y vale para toda la sección ---------- */

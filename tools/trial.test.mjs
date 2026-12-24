@@ -32,7 +32,7 @@ test('el informe trae resultados, nota, diario y texto leído', () => {
   const s = core.report({ version: '0.4.7', checks: [{ n: 'Lector', ok: false, s: 'Apagado' }], results: { mission: { r: 'bad', note: 'marcó otra' } },
     diary: [{ t: 0, k: 'fin', d: { hits: [], text: ['RHINO CHASIS', 'Créditos'] } }, { t: 0, k: 'mission' }] });
   for (const x of ['0.4.7', '✕ Lector: Apagado', 'Falló — marcó otra', 'Sin probar', 'Terminó una misión', '  RHINO CHASIS']) assert.ok(s.includes(x), x);
-  assert.ok(core.report({ version: '1' }).includes('Vacío'));
+  assert.ok(core.report({ version: '1' }).includes('Todavía nada.'));
 });
 
 test('la siguiente prueba es la primera sin resultado', () => {
