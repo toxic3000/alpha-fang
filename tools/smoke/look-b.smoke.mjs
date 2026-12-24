@@ -55,9 +55,9 @@ export default async ({ window, document, lang, state, go, click, type, wait, as
   await go('builds'); if ($('#build-back')) await click('#build-back'); if (!$('#builds [data-build]')) { await type('#build-q', 'rhino'); await click('#builds [data-new]'); await click('#build-back'); }
   await click('#builds [data-build]'); const n0 = store.data.builds.length;
   await tap('#build-dup'); assert.equal(store.data.builds.length, n0 + 1, 'el icono de Duplicar no hace nada');
-  await click('#builds [data-slot="3"]'); const opts = $$('#builds .mod-opt'); assert.ok(opts.length > 20);
+  await click('#builds [data-slot="3"]'); const opts = $$('#builds .bm[data-mod]:not([data-state="used"])'); assert.ok(opts.length > 20);
   for (const o of opts) assert.ok(/\/img\/.+\.\w+$/.test(o.querySelector('img[loading="lazy"]')?.src) && ['common', 'uncommon', 'rare', 'legendary'].includes(o.dataset.rar) && o.querySelector('.af-rar svg') && o.querySelector('.af-pol'), 'mod sin imagen o rareza: ' + o.textContent);
-  await click(opts[0]); const slot = $('#builds .slot.filled[data-rar]'); assert.ok(slot?.querySelector('.slot-mod img') && slot.querySelector('.af-rar svg'), 'la ranura no muestra el mod');
+  await click(opts[0]); const slot = $('#builds .bd-slot.filled[data-rar]'); assert.ok(slot?.querySelector('.bm-art img') && slot.querySelector('.af-rar svg'), 'la ranura no muestra el mod');
   await tap('#build-back'); assert.ok(!$('#build-back'), 'el icono de volver no hace nada'); store.data.builds = JSON.parse(builds0); store.save();
 
   // La portada no dice que un warframe es lo más fácil de todo cuando solo lo es entre los warframes.

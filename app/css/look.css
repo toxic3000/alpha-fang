@@ -101,7 +101,7 @@
 .view-head > .btn, .view-head > .mk-home { margin-left: 0; }
 .view-head .btn.ghost, .view-head .search input { background-color: var(--surface); }
 .search input { border-color: var(--muted); }
-.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .search input::placeholder { color: var(--muted-strong); opacity: 1; }
 #view-home > .view-head, [data-art="home"] { --art: url(../img/sec/home.svg); }
 #view-routine > .view-head, [data-art="routine"] { --art: url(../img/sec/routine.svg); }

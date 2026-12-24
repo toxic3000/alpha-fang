@@ -23,7 +23,7 @@ import { masteryPoints, rankFromXp, xpForRank, rankName, itemRank, maxRank } fro
 import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
-import { bui, indexBuilds, renderBuilds, newBuild, updateBuild, deleteBuild, duplicateBuild, getBuild } from './builds.js';
+import { indexBuilds, renderBuilds, bindBuilds, undoName } from './builds.js';
 import { resetOcrIndex } from './ocr-match.js';
 import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
@@ -78,12 +78,14 @@ function toast(msg, noUndo) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show', 'act'), can ? 5000 : 2200);
 }
 function doUndo() {
+  const build = undoName();
   const g = store.undoLast();
   if (!g) return toast('No hay nada que deshacer');
   const has = box => g.ops.filter(o => o.box === box).map(o => o.key), names = [...new Set(has('items').map(u => byId.get(u)?.n).filter(Boolean))];
-  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : 'lo último');
+  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : 'lo último');
   refresh(); renderRoutineBadge(); renderMulti(); renderMini();
   toast(`Deshecho: ${what}`, true);
+  if (what === 'tu build' && build) { const n = document.createElement('span'); n.dataset.noTr = ''; n.textContent = ` «${build}»`; $('#toast').append(n); }   // el nombre lo pusiste tú: no se traduce
 }
 
 /* ---------- carga ---------- */
@@ -597,61 +599,7 @@ function bind() {
   if (store.setting('eelog')) eeToggle(true, true); else eeStatus();
   bindTrial($('#trial'), { mini: () => toggleMini(true), toast, refresh, collect: openCollect, reader: eeToggle, rehearse: id => { if (rehearse(catalog, id) && id === 'mission') toast('Ensayo enviado: mira el aviso de Windows'); },
   });
-  // ---------- Builds ----------
-  const bEl = $('#builds');
-  const bRender = keep => {
-    const pos = keep && document.activeElement?.id === keep ? document.activeElement.selectionStart : null;
-    renderBuilds(bEl);
-    if (pos !== null) { const f = document.getElementById(keep); f.focus(); f.setSelectionRange(pos, pos); }
-  };
-  const bOpen = id => { bui.open = id; bui.slot = null; bui.q = ''; bRender(); bEl.closest('.main')?.scrollTo?.(0, 0); };
-  bEl.addEventListener('input', e => {
-    if (e.target.id === 'build-q') { bui.pickQ = e.target.value; bRender('build-q'); }
-    if (e.target.id === 'mod-q') { bui.q = e.target.value; bRender('mod-q'); }
-    if (e.target.id === 'build-name') updateBuild(bui.open, b => ({ ...b, name: e.target.value.slice(0, 80) || 'Build' }));
-  });
-  bEl.addEventListener('change', e => {
-    const t = e.target;
-    if (t.id === 'build-boost') updateBuild(bui.open, b => ({ ...b, boost: t.checked }));
-    else if (t.id === 'slot-pol') updateBuild(bui.open, b => { b.slots[bui.slot].pol = t.value || null; return b; });
-    else if (t.dataset.rank) updateBuild(bui.open, b => { b.slots[+t.dataset.rank].rank = +t.value; return b; });
-    else return;
-    bRender();
-  });
-  bEl.addEventListener('click', e => {
-    const t = e.target;
-    if (t.closest('select, label.slot-rank')) return;
-    const nw = t.closest('[data-new]');
-    if (nw) { const b = newBuild(byId.get(nw.dataset.new)); bui.pickQ = ''; toast('Build creada'); return bOpen(b.id); }
-    const row = t.closest('[data-build]');
-    if (row) return bOpen(row.dataset.build);
-    const btn = t.closest('button'), id = btn?.id;   // el botón, aunque toques su dibujo
-    if (id === 'build-back') { bui.open = null; return bRender(); }
-    if (id === 'build-dup') { const c = duplicateBuild(bui.open); toast('Build duplicada'); return bOpen(c.id); }
-    if (id === 'build-del') {
-      // Confirmación dentro de la app: el primer toque pide confirmar; el segundo (en 4 s) borra.
-      if (!btn.dataset.armed) {
-        btn.dataset.armed = '1'; btn.textContent = '¿Seguro? Toca otra vez';
-        setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = 'Borrar'; } }, 4000);
-        return;
-      }
-      deleteBuild(bui.open); bui.open = null; toast('Build borrada'); return bRender();
-    }
-    if (id === 'slot-clear') { updateBuild(bui.open, b => { b.slots[bui.slot].mod = null; b.slots[bui.slot].rank = null; return b; }); return bRender(); }
-    const opt = t.closest('[data-mod]');
-    if (opt) {
-      updateBuild(bui.open, b => { b.slots[bui.slot].mod = opt.dataset.mod; b.slots[bui.slot].rank = null; return b; });
-      const b = getBuild(bui.open); const next = b.slots.findIndex((s, i) => i > bui.slot && !s.mod && s.kind === 'mod');
-      bui.slot = next >= 0 ? next : null; bui.q = '';
-      return bRender();
-    }
-    const slot = t.closest('[data-slot]');
-    if (slot) { bui.slot = +slot.dataset.slot === bui.slot ? null : +slot.dataset.slot; bui.q = ''; bRender(); }
-  });
-  bEl.addEventListener('keydown', e => {
-    const s = e.target.closest?.('[data-slot], [data-build]');
-    if (s && (e.key === 'Enter' || e.key === ' ') && e.target === s) { e.preventDefault(); s.click(); }
-  });
+  bindBuilds($('#builds'), { toast, undo: doUndo });
   // ---------- Market ----------
   // Enlaces a warframe.market: en el programa se abren en tu navegador.
   document.addEventListener('click', e => {

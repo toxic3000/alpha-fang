@@ -213,7 +213,7 @@ input[type=range] { accent-color: var(--accent); width: 130px; }
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; }
@@ -712,7 +712,7 @@ dialog.finder[open] { display: flex; flex-direction: column; }
 #mini { overflow-x: hidden; } .mn-head { flex-wrap: wrap; }
 /* Más contraste */
 :root.contrast .rt-row.done { opacity: .8; }
-:root.contrast :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:root.contrast :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 /* Revisión */
 .rv-sum { align-self: center; }
 .tl-checks.rv { margin-bottom: 20px; }

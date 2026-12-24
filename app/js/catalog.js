@@ -3,6 +3,7 @@
 // Misma lógica que tools/build_catalog.py.
 import { cache } from './net.js';
 import { lang } from './i18n.js';
+import { buildMods, FORMAT } from './catalog-core.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@wfcd/items@';
 const META = 'https://data.jsdelivr.com/v1/package/npm/@wfcd/items';
@@ -39,12 +40,12 @@ const cmp = (a, b) => {
   return 0;
 };
 
-/** Carga el catálogo más nuevo que haya: el guardado o el incluido. */
+/** Carga el catálogo más nuevo que haya: el guardado o el incluido. Uno armado por una versión vieja de la app no cuenta. */
 export async function loadCatalog() {
   const bundled = await (await fetch('data/catalog.json')).json();
   try {
     const saved = await kvGet('catalog');
-    if (saved && cmp(saved.version, bundled.version) > 0) return saved;
+    if (saved?.format === bundled.format && cmp(saved.version, bundled.version) > 0) return saved;
   } catch { /* sin IndexedDB: se usa el incluido */ }
   return bundled;
 }
@@ -114,18 +115,6 @@ function buildRelics(raw) {
   }).sort((a, b) => (ERA[a.e] ?? 9) - (ERA[b.e] ?? 9) || a.n.localeCompare(b.n, 'en', { numeric: true }));
 }
 
-const MOD_TYPES = new Set(['Warframe Mod', 'Primary Mod', 'Shotgun Mod', 'Secondary Mod', 'Melee Mod', 'Stance Mod']);
-function buildMods(raw) {
-  const seen = new Set(), out = [];
-  const mods = raw.filter(m => MOD_TYPES.has(m.type) && m.baseDrain != null && !(m.name || '').includes('Riven')).map(m => {
-    const stats = (m.levelStats || [{}]).at(-1)?.stats || [];
-    return { u: m.uniqueName, n: m.name, ty: m.type, cn: m.compatName ?? null, pol: m.polarity || 'universal', d: m.baseDrain,
-      r: m.fusionLimit || 0, ra: m.rarity, img: m.imageName, ex: !!m.isUtility, aug: !!m.isAugment, st: stats.join(' · ').replace(/<[^>]+>/g, '').slice(0, 160) };
-  }).sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0) || b.r - a.r || a.u.includes('Beginner') - b.u.includes('Beginner'));
-  for (const m of mods) { const k = m.n + '|' + m.ty; if (!seen.has(k)) { seen.add(k); out.push(m); } }
-  return out;
-}
-
 async function build(version) {
   const get = async name => (await fetch(`${CDN}${version}/data/json/${name}.json`)).json();
   const lookup = new Map();
@@ -152,7 +141,7 @@ async function build(version) {
     }
   }
   items.sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n));
-  return { version, categories: labels, items, relics: buildRelics(await get('Relics')), mods: buildMods(await get('Mods')) };
+  return { version, format: FORMAT, categories: labels, items, relics: buildRelics(await get('Relics')), mods: buildMods(await get('Mods')) };
 }
 
 /** Revisa (máx. una vez al día) si hay datos nuevos. Devuelve el catálogo nuevo o null. */

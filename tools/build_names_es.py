@@ -80,7 +80,7 @@ def main(es_path: Path, catalog_path: Path, out: Path):
         if ls:
             st = ' · '.join(clean(s) for s in ls[-1].get('stats', []))
             if st:
-                stats[m['u']] = st[:160]
+                stats[m['u']] = st
 
     short = {en: c.most_common(1)[0][0] for en, c in votes.items()}
     out.write_text(json.dumps({'n': names, 'p': short, 'd': descs, 'st': stats}, ensure_ascii=False, separators=(',', ':')), encoding='utf8')

@@ -83,7 +83,7 @@ assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length);
 assert.match(css, /:root\.fx-full :is\(\[data-rar\], \[data-prime\]\) \{ --rar-glow: /); assert.equal((css.match(/--rar-glow: /g) || []).length, 1, 'en Suave y Apagado no hay luz');
 assert.match(css, /::before \{ content: "";[^}]*var\(--rar, var\(--accent\)\) 26%/);
 /* ---------- buscador con teclado, menú y letra grande ---------- */
-assert.match(css, /\.search input:focus-visible \{ outline: 2px solid var\(--accent\); outline-offset: 2px; \}/);
+assert.match(css, /\.search input:focus-visible \{ outline: 2px solid var\(--accent-text\); outline-offset: 2px; \}/);
 assert.ok(!/<kbd/.test(html.slice(html.indexOf('class="quick"'), html.indexOf('</nav>'))), 'con «Ctrl K» dentro del botón, «Versión mini» se corta');
 assert.match(css.slice(css.lastIndexOf('@media (max-width: 760px)')), /\.view-head::before, \.view-head:has\(> \.sec-t ~ \*\)::before \{ opacity: \.15; \}/);
 

@@ -70,7 +70,7 @@ const keepSpace = (s, depth) => {
 /** Para textos que no van a pantalla (avisos de Windows, portapapeles, preguntas). */
 export const t = s => keepSpace(String(s), 0);
 
-const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-valuetext', 'alt'];
 function translateTree(root) {
   if (root.nodeType === 3) { fixText(root); return; }
   if (root.nodeType !== 1 || root.closest?.('script, style, textarea, [data-no-tr]')) return;

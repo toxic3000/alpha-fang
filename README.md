@@ -28,6 +28,15 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.5.0 — Tablero de builds como en Warframe
+
+- Tablero con aura o postura, Exilus y 8 ranuras, con la imagen de tu equipo y la capacidad siempre a la vista.
+- Cartas de mod ilustradas, con marco por rareza, polaridad, costo y rango.
+- Arrastra, haz clic o usa el teclado; Forma, reactor y rango en cada ranura.
+- Acomodar: pone las Forma que faltan o baja rangos para que quepa.
+- Corregidos 80 mods con rango o costo equivocado, y ya hay mods de Necramech.
+- Tus builds guardadas se conservan.
+
 ## Versión 1.4.0 — Nueva imagen
 
 - Inicio con portada, tarjetas con imagen e ilustración propia en cada sección.
