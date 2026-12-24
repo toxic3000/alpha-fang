@@ -54,7 +54,7 @@
 .mk-link small, #view-market .mk-p small, #view-market .mk-range small { color: var(--muted-strong); font-size: 12px; }
 .mk-need { font-weight: 700; font-variant-numeric: tabular-nums; }
 #view-market .mk-none { font-weight: 400; color: var(--muted-strong); }
-#view-market .mk-trend.up { color: var(--accent2); } #view-market .mk-trend.down { color: var(--accent); }
+#view-market .mk-trend.up { color: var(--accent2-text); } #view-market .mk-trend.down { color: var(--accent-text); }
 #view-market .mk-spark.empty, #view-market .mk-sum small, #view-market .mk-sugg small { color: var(--muted-strong); font-size: 12px; }
 #view-market .mk-go { padding: 7px 10px; }
 #view-market .chip { min-height: 32px; }

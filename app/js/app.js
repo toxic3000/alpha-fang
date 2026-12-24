@@ -1,7 +1,12 @@
 import './errors.js';
 import './images.js';
 import { watchGame } from './game.js';
-import { THEMES, applyLook, DEFAULT_LOOK } from './themes.js';
+import { THEMES, FX, applyLook, fxChange, lessMotion, DEFAULT_LOOK } from './themes.js';
+import { bindLook, paintIcons } from './look.js';
+import { icon } from './icons.js';
+import { stat, bar, emptyState } from './look.js';
+import { catIcon, eraIcon, ring, runClocks } from './art.js';
+import { indexWorld } from './world.js';
 import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
 import { world, loadWorld, renderWorld } from './world.js';
@@ -88,6 +93,7 @@ function useCatalog(c) {
   catalog = c;
   byId = new Map(catalog.items.map(i => [i.u, i]));
   indexRelics(catalog);
+  indexWorld(catalog);
   indexCollect(catalog);
   indexBuilds(catalog);
   indexAlarms(catalog);
@@ -110,7 +116,7 @@ function renderCats() {
   const cats = [['all', 'Todo', catalog.items.length], ...Object.entries(catalog.categories)
     .filter(([id], idx, arr) => arr.findIndex(a => a[0] === id) === idx).map(([id, label]) => [id, label, counts[id] || 0])];
   $('#cats').innerHTML = cats.map(([id, label, n]) =>
-    `<button class="chip ${ui.cat === id ? 'active' : ''}" data-cat="${id}">${esc(label)} <small>${n}</small></button>`).join('');
+    `<button class="chip ${ui.cat === id ? 'active' : ''}" data-cat="${id}">${catIcon(id)}${esc(label)} <small>${n}</small></button>`).join('');
 }
 
 function filtered() {
@@ -135,15 +141,22 @@ function rankLabel(i) {
   const r = itemRank(i, x);
   return r >= maxRank(i) ? 'Dominado' : rankName(r);
 }
+const ST_ICON = { owned: 'check', building: 'foundry', want: 'goals' };
+/** Cuántas piezas llevas y, si está en la fundición, su tiempo: [inicio, fin]. */
+function advance(i, s = store.get(i.u)) {
+  const n = i.parts?.length || 0, got = (i.parts || []).filter(p => s.parts?.[p.u]).length;
+  const clock = s.st === 'building' && s.end ? [s.start || s.end - (i.bt || 0) * 1000, s.end] : null;
+  return { n, got, v: n ? got / n : 0, clock };
+}
 function cardHtml(i) {
-  const st = store.status(i.u), rl = rankLabel(i);
+  const st = store.status(i.u), rl = rankLabel(i), a = st === 'want' ? advance(i) : null;
   const sel = ui.multi?.has(i.u);
-  return `<article class="card${sel ? ' sel' : ''}" role="button" ${ui.multi ? `aria-pressed="${!!sel}"` : ''} tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" title="${esc(i.n)} — ${ST_LABEL[st]}">
-    ${i.prime ? `<span class="tag prime">Prime</span>` : ''}
-    ${store.note(i.u) ? '<span class="c-mark note" title="Tiene nota">✎</span>' : ''}
-    ${store.isFav(i.u) ? '<span class="c-mark" title="Favorito">★</span>' : ''}
-    <div class="card-img">${img(i.img)}</div>
-    <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}${rl ? `<span> · </span><span class="${rl === 'Dominado' ? 'c-done' : ''}">${rl}</span>` : ''}</div></div>
+  return `<article class="card${sel ? ' sel' : ''}" role="button" ${ui.multi ? `aria-pressed="${!!sel}"` : ''} tabindex="0" aria-label="${esc(i.n)}, ${ST_LABEL[st]}" data-u="${esc(i.u)}" data-st="${st}" data-c="${esc(i.c)}"${i.prime ? ' data-prime' : ''} title="${esc(i.n)} — ${ST_LABEL[st]}">
+    <div class="card-img">${img(i.img)}
+      ${i.prime ? '<span class="tag prime">Prime</span>' : ''}
+      ${store.note(i.u) || store.isFav(i.u) ? `<span class="c-marks">${store.note(i.u) ? `<span class="c-mark note" title="Tiene nota">${icon('note')}</span>` : ''}${store.isFav(i.u) ? `<span class="c-mark" title="Favorito">${icon('star-on')}</span>` : ''}</span>` : ''}
+      ${ST_ICON[st] ? `<span class="c-st" data-st="${st}">${icon(ST_ICON[st])}<span>${ST_LABEL[st]}</span>${a?.n ? `<small>${a.got}/${a.n}</small>` : ''}</span>` : ''}</div>
+    <div class="card-body"><div class="card-name">${esc(i.n)}</div><div class="card-type">${catIcon(i.c)}${esc(i.t || '')}${i.vault ? ' · En la bóveda' : ''}${rl ? `<span> · </span><span class="${rl === 'Dominado' ? 'c-done' : ''}">${rl}</span>` : ''}</div></div>
   </article>`;
 }
 
@@ -227,7 +240,7 @@ function dropsHtml(d) {
     const rel = relicByName(x.l.replace(/ Relic$/, ''));
     const extra = rel ? (rel.v ? ' <span class="tag vault">bóveda</span>' : ' <span class="tag avail">se consigue</span>')
       + (store.relicCount(rel.n) ? ` <span class="tag meta">tienes ${store.relicCount(rel.n)}</span>` : '') : '';
-    return `<li>${esc(x.l)} <em>${x.c} %</em>${extra}</li>`;
+    return `<li>${rel ? eraIcon(rel.e) : ''}<span>${esc(x.l)} <em>${x.c} %</em>${extra}</span></li>`;
   }).join('')}</ul></div>`;
 }
 
@@ -238,48 +251,53 @@ function openDrawer(u) {
   const st = s.st || 'none';
   const parts = i.parts || [];
   const got = parts.filter(p => s.parts?.[p.u]).length;
-  const building = st === 'building' && s.end;
+  const building = st === 'building' && s.end, a = advance(i, s), fav = store.isFav(u);
   $('#drawer-body').innerHTML = `
-    <div class="d-hero">${img(i.img)}</div>
-    <h2 class="d-name">${esc(i.n)}</h2>
-    <div class="d-tags">
-      <span class="tag vault">${esc(catalog.categories[i.c] || i.c)}</span>
-      ${i.t ? `<span class="tag vault">${esc(i.t)}</span>` : ''}
-      ${i.prime ? '<span class="tag prime">Prime</span>' : ''}
-      ${i.vault ? '<span class="tag vault">En la bóveda</span>' : ''}
+    <div class="d-cover" data-c="${esc(i.c)}"${i.prime ? ' data-prime' : ''}>
+      <div class="d-hero">${img(i.img)}</div>
+      <div class="d-cap"><h2 class="d-name">${esc(i.n)}</h2>
+        <div class="d-tags">
+          ${i.prime ? '<span class="tag prime">Prime</span>' : ''}
+          <span class="tag vault">${catIcon(i.c)}${esc(catalog.categories[i.c] || i.c)}</span>
+          ${i.t && i.t !== 'Warframe' ? `<span class="tag vault">${esc(i.t)}</span>` : ''}
+          ${i.vault ? `<span class="tag vault">${icon('lock')}En la bóveda</span>` : ''}
+        </div></div>
     </div>
+    <div class="status">
+      ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}" aria-pressed="${st === k}">${icon(ST_ICON[k])}<span>${ST_LABEL[k]}</span></button>`).join('')}
+    </div>
+    ${building ? `<div class="d-fnd">${ring(0, { clock: a.clock, label: 'Avance en la fundición', html: '<b data-pc></b>' })}
+      <div><b class="timer ${s.end <= Date.now() ? 'done' : ''}" data-end="${s.end}">${fmtDuration((s.end - Date.now()) / 1000)}</b><span>Termina ${new Date(s.end).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>
+      <div class="field-row"><button class="btn" data-act="claim">Ya lo reclamé</button><button class="btn ghost" data-act="cancel">Cancelar</button></div></div>`
+      : (st !== 'owned' && i.bt ? `<button class="btn alt wide d-start" data-act="start">${icon('foundry')}<span>Empezar en fundición</span></button>` : '')}
     <p class="d-desc">${esc(i.desc)}</p>
-    <button class="btn small ghost d-fav" data-fav aria-pressed="${store.isFav(u)}">${store.isFav(u) ? '★ Favorito' : '☆ Favorito'}</button>
+    <button class="btn small ghost d-fav" data-fav aria-pressed="${fav}">${icon(fav ? 'star-on' : 'star')}<span>Favorito</span></button>
     ${st !== 'owned' && howFor(u) ? `<p class="d-how"><b>Cómo se consigue</b>${howFor(u)}</p>` : ''}
     <div class="price" id="price" data-u="${esc(i.u)}"><span class="wcard-s">Buscando precio en warframe.market…</span></div>
-    <div class="status">
-      ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}">${ST_LABEL[k]}</button>`).join('')}
-    </div>
     <label class="d-note"><span>Tu nota</span><textarea id="d-note" rows="2" maxlength="500" placeholder="Ej. Le falta Forma. Lo cambio por otro.">${esc(store.note(u))}</textarea></label>
     <div class="stats">
-      ${account()?.xp?.[u] ? `<div class="stat"><b>${itemRank(i, account().xp[u])} / ${maxRank(i)}</b><span>Tu rango</span></div>` : ''}
-      <div class="stat"><b>${i.mr}</b><span>Maestría req.</span></div>
-      <div class="stat"><b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
-      <div class="stat"><b>${i.bp ? fmtNum(i.bp) : '—'}</b><span>Créditos</span></div>
+      ${account()?.xp?.[u] ? `<div class="stat">${icon('progress')}<b>${itemRank(i, account().xp[u])} / ${maxRank(i)}</b><span>Tu rango</span></div>` : ''}
+      <div class="stat">${icon('account')}<b>${i.mr}</b><span>Maestría req.</span></div>
+      <div class="stat">${icon('foundry')}<b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
+      <div class="stat">${icon('credits')}<b>${i.bp ? fmtNum(i.bp) : '—'}</b><span>Créditos</span></div>
     </div>
-    ${building ? `<div class="stat" style="margin-bottom:12px"><b class="timer ${s.end <= Date.now() ? 'done' : ''}" data-end="${s.end}">${fmtDuration((s.end - Date.now()) / 1000)}</b><span>Termina ${new Date(s.end).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>
-      <div class="field-row" style="margin-bottom:16px"><button class="btn wide" data-act="claim">Ya lo reclamé</button><button class="btn ghost" data-act="cancel">Cancelar</button></div>`
-      : (st !== 'owned' && i.bt ? `<button class="btn alt wide" data-act="start" style="margin-bottom:16px">Empezar en fundición</button>` : '')}
-    ${parts.length ? `<h2>Qué necesita · ${got} de ${parts.length}</h2>
+    ${parts.length ? `<div class="d-need"><h2>Qué necesita · ${got} de ${parts.length}</h2>${bar(a.v, 'Piezas que ya tienes')}</div>
     <div class="parts">${parts.map(p => `
       <label class="part ${s.parts?.[p.u] ? 'got' : ''}">
         <input type="checkbox" data-part="${esc(p.u)}" ${s.parts?.[p.u] ? 'checked' : ''}>
-        ${img(p.img) || '<span></span>'}
+        <span class="p-pic">${img(p.img)}</span>
         <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span><span class="part-price" data-pu="${esc(p.u)}" data-pn="${esc(p.efn)}"></span>${dropsHtml(p.d)}</div>
       </label>`).join('')}</div>` : ''}
     ${i.d?.length ? `<h2>Dónde se consigue</h2>${dropsHtml(i.d)}` : ''}
   `;
   $('#drawer').classList.add('open');
+  runClocks($('#drawer-body'));
   loadPrices(i);
   $('#drawer').setAttribute('aria-hidden', 'false');
 }
 
-const watchBtn = slug => `<button class="btn small ghost" data-dwatch="${esc(slug)}">${isWatched(slug) ? '★ Siguiendo precio' : '☆ Seguir precio'}</button>`;
+const watchText = slug => `${icon(isWatched(slug) ? 'star-on' : 'star')}<span>${isWatched(slug) ? 'Siguiendo precio' : 'Seguir precio'}</span>`;
+const watchBtn = slug => `<button class="btn small ghost" data-dwatch="${esc(slug)}">${watchText(slug)}</button>`;
 
 // Precios: el del objeto (o su set) y el de cada pieza que se pueda comerciar. Si cierras la ficha, lo que falte ya no se pide.
 async function loadPrices(i) {
@@ -349,18 +367,24 @@ function refresh() {
 }
 
 /* ---------- metas y fundición ---------- */
-function rowHtml(i, right, sub) {
-  return `<div class="row" role="button" tabindex="0" aria-label="${esc(i.n)}" data-u="${esc(i.u)}">${img(i.img)}<div><div class="row-name">${esc(i.n)}</div><div class="row-sub">${sub}</div></div><div class="row-right">${right}</div></div>`;
+function rowHtml(i, right, sub, more = '') {
+  return `<div class="row big" role="button" tabindex="0" aria-label="${esc(i.n)}" data-u="${esc(i.u)}" data-c="${esc(i.c)}"${i.prime ? ' data-prime' : ''}><span class="g-pic">${img(i.img)}</span><div class="g-mid"><div class="row-name">${esc(i.n)}</div><div class="row-sub">${catIcon(i.c)}${sub}</div>${more}</div><div class="row-right">${right}</div></div>`;
 }
+/** Las piezas como miniaturas: con palomita las que ya juntaste. */
+const partPics = (i, s) => (i.parts.length ? `<div class="g-parts">${i.parts.slice(0, 9).map(p => { const has = !!s.parts?.[p.u]; return `<span class="g-part${has ? ' got' : ''}" title="${esc(p.n)}${has ? ' — Ya la tienes' : ''}">${img(p.img)}${has ? icon('check') : ''}</span>`; }).join('')}</div>` : '');
+const timeRing = (clock, end) => `${ring(0, { clock, label: 'Avance en la fundición', html: '<b data-pc></b>' })}<div class="timer ${end <= Date.now() ? 'done' : ''}" data-end="${end}">${fmtDuration((end - Date.now()) / 1000)}</div>`;
 
 function renderGoals() {
   const list = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
-  $('#goals').innerHTML = list.length ? list.map(i => {
-    const s = store.get(i.u); const n = i.parts.length; const got = i.parts.filter(p => s.parts?.[p.u]).length;
-    const pct = n ? Math.round(got / n * 100) : 0;
-    return rowHtml(i, `<div class="row-sub">${got} de ${n} piezas</div><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`,
-      `${ST_LABEL[s.st]} · ${esc(catalog.categories[i.c])}`);
-  }).join('') : '<div class="empty">Aún no tienes metas. Abre cualquier objeto del Arsenal y márcalo como «Me falta».</div>';
+  // Lo que está en la fundición ya gastó sus piezas: ahí cuenta el tiempo.
+  const all = list.map(i => ({ i, s: store.get(i.u) })).map(x => ({ ...x, a: advance(x.i, x.s) })), want = all.filter(x => x.s.st === 'want' && x.a.n);
+  const sum = k => want.reduce((t, x) => t + x.a[k], 0);
+  $('#goals').innerHTML = list.length ? `<div class="g-sum">${stat({ ico: 'goals', value: list.length, label: list.length === 1 ? 'meta' : 'metas' })}${want.length ? stat({ ico: 'check', value: `${sum('got')} / ${sum('n')}`, label: 'piezas juntadas' }) + stat({ ico: 'forma', value: want.filter(x => x.a.got === x.a.n).length, label: 'con todas sus piezas' }) : ''}${stat({ ico: 'foundry', value: list.length - all.filter(x => x.s.st === 'want').length, label: 'en la fundición' })}</div>
+    <div class="list g-grid">${all.map(({ i, s, a }) => rowHtml(i,
+    a.clock ? timeRing(a.clock, s.end) : a.n ? `${ring(a.v, { html: `<b>${a.got}/${a.n}</b>`, label: 'Piezas que ya tienes' })}<div class="row-sub">${a.got} de ${a.n} piezas</div>` : '',
+    `${ST_LABEL[s.st]} · ${esc(catalog.categories[i.c])}${a.clock && a.got ? ` · ${a.got} de ${a.n} piezas` : ''}`, s.st === 'want' ? partPics(i, s) : '')).join('')}</div>`
+    : emptyState({ title: 'Aún no tienes metas', text: 'Abre cualquier objeto del Arsenal y márcalo como «Me falta».' });
+  runClocks($('#goals'));
   renderShopping($('#shopping'), catalog);
   renderHistory($('#history'));
   const copy = $('#shop-copy');
@@ -374,17 +398,18 @@ function renderGoals() {
 function renderFoundry() {
   const list = catalog.items.filter(i => store.status(i.u) === 'building' && store.get(i.u).end)
     .sort((a, b) => store.get(a.u).end - store.get(b.u).end);
-  $('#foundry').innerHTML = list.length ? list.map(i => {
-    const end = store.get(i.u).end;
-    return rowHtml(i, `<div class="timer ${end <= Date.now() ? 'done' : ''}" data-end="${end}">${fmtDuration((end - Date.now()) / 1000)}</div>`,
-      `Termina ${new Date(end).toLocaleString(locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`);
-  }).join('') : '<div class="empty">No hay nada en la fundición.</div>';
+  $('#foundry').innerHTML = list.length ? `<div class="list g-grid">${list.map(i => {
+    const { clock } = advance(i), end = clock[1];
+    return rowHtml(i, timeRing(clock, end), `Termina ${new Date(end).toLocaleString(locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`);
+  }).join('')}</div>` : emptyState({ title: 'No hay nada en la fundición', text: 'Cuando empieces algo en el juego, abre su ficha y toca «Empezar en fundición».' });
+  runClocks($('#foundry'));
 }
 
 // Cronómetros: se actualizan cada segundo y avisan cuando algo termina.
 const notified = new Set();
 let worldExpired = false, lastWorldPaint = 0, lastTick = Date.now();
 function tick() {
+  if (!document.hidden) runClocks();
   for (const el of document.querySelectorAll('.timer[data-end]')) {
     const left = (Number(el.dataset.end) - Date.now()) / 1000;
     el.textContent = left <= 0 && 'world' in el.dataset ? 'cambiando…' : fmtDuration(left);
@@ -413,16 +438,17 @@ function tick() {
 function renderThemes() {
   const look = store.data.look;
   $('#themes').innerHTML = THEMES.map(t => `
-    <button class="theme ${look.theme === t.id ? 'active' : ''}" data-theme="${t.id}">
-      <div class="theme-prev" style="background:radial-gradient(circle at 75% 20%, ${t.accent2}55, transparent 60%), radial-gradient(circle at 15% 90%, ${t.accent}44, transparent 60%), linear-gradient(180deg, ${t.bg}, ${t.bg2})">
-        <i style="left:12px;background:${t.accent}"></i><i style="left:44px;background:${t.accent2}"></i><i style="left:76px;background:${t.surface2}"></i>
+    <button class="theme ${look.theme === t.id ? 'active' : ''}" data-theme="${t.id}" aria-pressed="${look.theme === t.id}">
+      <div class="theme-prev" style="--p-bg:${t.bg};--p-bg2:${t.bg2};--p-a:${t.accent};--p-a2:${t.accent2};--p-line:${t.border}">
+        ${[t.accent, t.accent2, t.surface2].map((c, k) => `<i style="--k:${k};--p-c:${c}"></i>`).join('')}
       </div>
-      <div class="theme-meta"><div class="theme-name">${esc(t.name)}</div><div class="theme-desc">${esc(t.desc)}</div></div>
+      <div class="theme-meta"><div class="theme-name">${esc(t.name)}${look.theme === t.id ? icon('check') : ''}</div><div class="theme-desc">${esc(t.desc)}</div></div>
     </button>`).join('');
-  const { accent, accent2 } = applyLook(look);
+  const { accent, accent2, fx } = applyLook(look);
   $('#c-accent').value = accent; $('#c-accent2').value = accent2;
   $('#c-glow').value = look.glow; $('#c-radius').value = look.radius; $('#c-card').value = look.card;
-  $('#c-stars').checked = look.stars; $('#c-motion').checked = look.motion;
+  $('#c-stars').checked = look.stars; $('#c-fx').value = fx;
+  $('#c-fx-note').textContent = !look.fx && look.motion && lessMotion() ? 'Windows pide menos movimiento, por eso empieza apagado. Aquí puedes cambiarlo.' : FX[fx][1];
   $('#c-zoom').value = look.zoom; $('#c-contrast').checked = look.contrast;
 }
 
@@ -503,13 +529,13 @@ function bind() {
       if (name) toast(`Marcado: ${name}`);
       refresh(); return;
     }
-    if (e.target.id === 'reward-close' || e.target.id === 'reward-none' || e.target === reward) reward.close();
+    if (e.target.closest('#reward-close, #reward-none') || e.target === reward) reward.close();
   });
   reward.addEventListener('close', endRehearsal);
   let rwTimer;
   $('#reward-q').addEventListener('input', e => { clearTimeout(rwTimer); rwTimer = setTimeout(() => searchRewards(catalog, e.target.value), 120); });
   $('#history').addEventListener('click', e => {
-    if (e.target.id === 'reward-open') return openRewardPicker(catalog);
+    if (e.target.closest('#reward-open')) return openRewardPicker(catalog);
     const u = e.target.closest('[data-undo]');
     if (u) { undoReward(Number(u.dataset.undo)); toast('Recompensa deshecha'); refresh(); }
   });
@@ -599,18 +625,19 @@ function bind() {
     if (nw) { const b = newBuild(byId.get(nw.dataset.new)); bui.pickQ = ''; toast('Build creada'); return bOpen(b.id); }
     const row = t.closest('[data-build]');
     if (row) return bOpen(row.dataset.build);
-    if (t.id === 'build-back') { bui.open = null; return bRender(); }
-    if (t.id === 'build-dup') { const c = duplicateBuild(bui.open); toast('Build duplicada'); return bOpen(c.id); }
-    if (t.id === 'build-del') {
+    const btn = t.closest('button'), id = btn?.id;   // el botón, aunque toques su dibujo
+    if (id === 'build-back') { bui.open = null; return bRender(); }
+    if (id === 'build-dup') { const c = duplicateBuild(bui.open); toast('Build duplicada'); return bOpen(c.id); }
+    if (id === 'build-del') {
       // Confirmación dentro de la app: el primer toque pide confirmar; el segundo (en 4 s) borra.
-      if (!t.dataset.armed) {
-        t.dataset.armed = '1'; t.textContent = '¿Seguro? Toca otra vez';
-        setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Borrar'; } }, 4000);
+      if (!btn.dataset.armed) {
+        btn.dataset.armed = '1'; btn.textContent = '¿Seguro? Toca otra vez';
+        setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = 'Borrar'; } }, 4000);
         return;
       }
       deleteBuild(bui.open); bui.open = null; toast('Build borrada'); return bRender();
     }
-    if (t.id === 'slot-clear') { updateBuild(bui.open, b => { b.slots[bui.slot].mod = null; b.slots[bui.slot].rank = null; return b; }); return bRender(); }
+    if (id === 'slot-clear') { updateBuild(bui.open, b => { b.slots[bui.slot].mod = null; b.slots[bui.slot].rank = null; return b; }); return bRender(); }
     const opt = t.closest('[data-mod]');
     if (opt) {
       updateBuild(bui.open, b => { b.slots[bui.slot].mod = opt.dataset.mod; b.slots[bui.slot].rank = null; return b; });
@@ -640,7 +667,7 @@ function bind() {
     if (!b) return;
     const i = byId.get(ui.open);
     toggleWatch({ slug: b.dataset.dwatch, n: i?.n || b.dataset.dwatch, img: i?.img });
-    b.textContent = isWatched(b.dataset.dwatch) ? '★ Siguiendo precio' : '☆ Seguir precio';
+    b.innerHTML = watchText(b.dataset.dwatch);
     toast(isWatched(b.dataset.dwatch) ? 'Precio en seguimiento (sección Market)' : 'Dejaste de seguir el precio');
   });
   bindMarket({ toast, open: openDrawer, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
@@ -700,7 +727,7 @@ function bind() {
       { t: 'Revisar que todo esté bien', hay: 'revision checkup', run: async () => { await toggleMini(false); goTo('settings'); $('#review-h').scrollIntoView(); runReview(); } },
       { t: 'Ayuda: si algo no sale', hay: 'ayuda help problemas', run: async () => { await toggleMini(false); goTo('trial'); $('#trial-help').scrollIntoView(); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
-    ].map(a => ({ act: true, ico: '➤', ...a })),
+    ].map(a => ({ act: true, ico: 'next', ...a })),
   });
   bindWindow({ toast });
   bindMini({ tick, refresh, done: id => { markDone(id); renderRoutineBadge(); }, plan: (id, on) => { toggleItem(id, on); renderRoutineBadge(); } });
@@ -728,7 +755,7 @@ function bind() {
   $('#multi-off').addEventListener('click', () => setMulti(false));
   $('#multi-all').addEventListener('click', () => { for (const i of filtered()) ui.multi.add(i.u); paintSel(); });
   $('#multi').addEventListener('click', e => {
-    const st = e.target.dataset.multi;
+    const st = e.target.closest('[data-multi]')?.dataset.multi;
     if (!st) return;
     const n = store.bulkStatus([...ui.multi], st);
     ui.multi.clear(); ui.anchor = null; refresh(); renderMulti();
@@ -801,8 +828,8 @@ function bind() {
   $('#c-radius').addEventListener('input', e => setLook({ radius: +e.target.value }));
   $('#c-card').addEventListener('input', e => setLook({ card: +e.target.value }));
   $('#c-stars').addEventListener('change', e => setLook({ stars: e.target.checked }));
-  $('#c-motion').addEventListener('change', e => setLook({ motion: e.target.checked }));
-  $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, theme: store.data.look.theme, zoom: store.data.look.zoom, contrast: store.data.look.contrast }));
+  $('#c-fx').addEventListener('change', e => setLook(fxChange(e.target.value)));
+  $('#c-reset').addEventListener('click', () => setLook({ ...DEFAULT_LOOK, ...Object.fromEntries(['theme', 'zoom', 'contrast', 'fx', 'motion'].map(k => [k, store.data.look[k]])) }));
   $('#c-zoom').addEventListener('change', e => zoomTo(+e.target.value));
   $('#c-contrast').addEventListener('change', e => setLook({ contrast: e.target.checked }));
   bindReview($('#review'), { toast, report: fullReport });
@@ -835,11 +862,13 @@ window.addEventListener('blur', away); window.addEventListener('focus', away); d
 away();
 startI18n();
 applyLook(store.data.look);
+paintIcons();
 if (store.data.look.zoom !== 100) setZoom(store.data.look.zoom);
 await load();
 renderCats();
 renderThemes();
 bind();
+bindLook({ onMotion: renderThemes });
 // Antes de guardar nada: ¿tus datos están bien? Si no, se ofrece el último respaldo.
 if (await offerRecovery()) { location.reload(); await new Promise(() => {}); }
 await useSaved();   // abre con lo último del mundo en vivo mientras llega lo nuevo

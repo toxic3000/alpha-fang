@@ -2,15 +2,18 @@
 import { store } from './store.js';
 import { hay } from './catalog.js';
 import { maxRank } from './mastery.js';
+import { icon, polIcon, rarity, rarityKey } from './icons.js';
+import { emptyState } from './look.js';
+import { catIcon } from './art.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const BUILD_CATS = ['warframes', 'primary', 'secondary', 'melee'];
-// Polaridades: nombre propio del juego + un símbolo corto para la ranura.
+// Polaridades: nombre propio del juego. El símbolo sale de icons.js (polIcon).
 export const POLS = {
-  madurai: ['Madurai', 'V'], vazarin: ['Vazarin', 'D'], naramon: ['Naramon', '—'], zenurik: ['Zenurik', '≡'],
-  unairu: ['Unairu', 'Ʉ'], penjaga: ['Penjaga', 'Y'], umbra: ['Umbra', 'Ʊ'], universal: ['Universal', '✦'],
+  madurai: ['Madurai'], vazarin: ['Vazarin'], naramon: ['Naramon'], zenurik: ['Zenurik'],
+  unairu: ['Unairu'], penjaga: ['Penjaga'], umbra: ['Umbra'], universal: ['Universal'],
 };
 
 let ctx = { catalog: null, mods: [], byU: new Map() };
@@ -97,21 +100,24 @@ export function duplicateBuild(id) {
 }
 
 /* ---------- vista ---------- */
-const polBadge = p => POLS[p] ? `<span class="pol pol-${p}" title="${POLS[p][0]}">${POLS[p][1]}</span>` : '<span class="pol none" title="Sin polaridad">·</span>';
+const polBadge = p => polIcon(p);
+/** La imagen del mod en su marco; el marco toma el color de su rareza (data-rar en el contenedor). */
+const modPic = m => `<span class="p-pic">${m.img ? `<img src="${IMG}${encodeURIComponent(m.img)}" alt="" loading="lazy">` : icon('builds')}</span>`;
+const rarAt = m => { const r = rarityKey(m?.ra); return r ? ` data-rar="${r}"` : ''; };
 const KIND = { aura: 'Aura', stance: 'Postura', exilus: 'Exilus', mod: '' };
 
 function slotHtml(s, i, item) {
   const m = s.mod && ctx.byU.get(s.mod);
   const c = slotCost(s);
   const formaed = (s.pol || null) !== innatePol(item, i);
-  return `<div class="slot ${s.kind} ${bui.slot === i ? 'active' : ''} ${m ? 'filled' : ''}" data-slot="${i}" role="button" tabindex="0"
+  return `<div class="slot ${s.kind} ${bui.slot === i ? 'active' : ''} ${m ? 'filled' : ''}" data-slot="${i}"${rarAt(m)} role="button" tabindex="0"
       aria-label="${KIND[s.kind] || 'Ranura ' + (i + 1)}${m ? ': ' + esc(m.n) : ', vacía'}">
     <div class="slot-top">${polBadge(s.pol)}<span class="slot-kind">${KIND[s.kind]}${formaed ? ' <b title="Con Forma">F</b>' : ''}</span>
       ${m ? `<span class="slot-cost ${c < 0 ? 'plus' : ''}">${c < 0 ? '+' + -c : c}</span>` : ''}</div>
-    ${m ? `<div class="slot-mod"><b>${esc(m.n)}</b><small>${esc(m.st)}</small>
+    ${m ? `<div class="slot-mod">${modPic(m)}<span><b>${esc(m.n)}</b>${rarity(m.ra)}</span><small>${esc(m.st)}</small>
         <label class="slot-rank">Rango <select data-rank="${i}">${Array.from({ length: m.r + 1 }, (_, r) => `<option ${r === (s.rank ?? m.r) ? 'selected' : ''}>${r}</option>`).join('')}</select> de ${m.r}
         ${polBadge(m.pol)}</label></div>`
-      : '<div class="slot-empty">+ Elegir mod</div>'}
+      : `<div class="slot-empty">${icon('plus')}<span>Elegir mod</span></div>`}
   </div>`;
 }
 
@@ -127,8 +133,8 @@ function pickerHtml(b, item) {
       <label>Polaridad <select id="slot-pol">${['', ...Object.keys(POLS)].map(p => `<option value="${p}" ${(s.pol || '') === p ? 'selected' : ''}>${p ? POLS[p][0] : 'Ninguna'}</option>`).join('')}</select></label>
       ${s.mod ? '<button class="btn ghost small" id="slot-clear">Quitar mod</button>' : ''}</header>
     <input id="mod-q" type="search" placeholder="Buscar mod o efecto (ej. Serration, Damage)…" value="${esc(bui.q)}" autocomplete="off">
-    <div class="mod-list">${list.map(m => `<button class="mod-opt" data-mod="${esc(m.u)}">
-        ${polBadge(m.pol)}<span><b>${esc(m.n)}</b><small>${esc(m.st)}</small></span><em>${m.d < 0 ? '+' + (Math.abs(m.d) + m.r) : m.d + m.r}</em></button>`).join('')
+    <div class="mod-list">${list.map(m => `<button class="mod-opt" data-mod="${esc(m.u)}"${rarAt(m)}>
+        ${modPic(m)}<span><b>${esc(m.n)}</b><small>${esc(m.st)}</small>${rarity(m.ra)}</span><span class="mod-cost"><em>${m.d < 0 ? '+' + (Math.abs(m.d) + m.r) : m.d + m.r}</em>${polBadge(m.pol)}</span></button>`).join('')
       || '<p class="hint">No hay mods que coincidan.</p>'}</div>
   </aside>`;
 }
@@ -148,23 +154,23 @@ export function renderBuilds(el) {
       ${all().length ? `<div class="list">${all().map(x => {
         const it = catalog.items.find(i => i.u === x.u); if (!it) return '';
         const cap = capacity(x, it);
-        return `<div class="row" role="button" tabindex="0" data-build="${x.id}"><img src="${IMG}${encodeURIComponent(it.img || '')}" alt="" loading="lazy">
-          <div><div class="row-name">${esc(x.name)}</div><div class="row-sub">${esc(it.n)} · ${x.slots.filter(s => s.mod).length} mods · ${formaCount(x, it)} Forma</div></div>
+        return `<div class="row big" role="button" tabindex="0" data-build="${x.id}" data-c="${esc(it.c)}"${it.prime ? ' data-prime' : ''}><span class="g-pic"><img src="${IMG}${encodeURIComponent(it.img || '')}" alt="" loading="lazy"></span>
+          <div class="g-mid"><div class="row-name">${esc(x.name)}</div><div class="row-sub">${catIcon(it.c)}${esc(it.n)} · ${x.slots.filter(s => s.mod).length} mods · ${formaCount(x, it)} Forma</div></div>
           <div class="row-right"><span class="${cap.left < 0 ? 'over' : ''}">${cap.used} / ${cap.total}</span></div></div>`;
-      }).join('')}</div>` : '<div class="empty">Aún no tienes builds. Busca arriba un warframe o arma para empezar.</div>'}`;
+      }).join('')}</div>` : emptyState({ text: 'Aún no tienes builds. Busca arriba un warframe o arma para empezar.' })}`;
     return;
   }
   const cap = capacity(b, item);
   el.innerHTML = `
     <div class="build-head">
-      <button class="btn ghost small" id="build-back">← Tus builds</button>
+      <button class="btn ghost small" id="build-back">${icon('back')}Tus builds</button>
       <input id="build-name" value="${esc(b.name)}" aria-label="Nombre de la build">
-      <button class="btn ghost small" id="build-dup">Duplicar</button>
+      <button class="btn ghost small" id="build-dup">${icon('copy')}Duplicar</button>
       <button class="btn ghost small danger" id="build-del">Borrar</button>
     </div>
     <div class="build-sub">
       <img src="${IMG}${encodeURIComponent(item.img || '')}" alt="">
-      <div><b>${esc(item.n)}</b><small>${esc(catalog.categories[item.c])}${item.t && item.c !== 'warframes' ? ' · ' + esc(item.t) : ''} · rango ${maxRank(item)}</small></div>
+      <div><b>${esc(item.n)}</b><small>${esc(catalog.categories[item.c])}${item.t && item.t !== 'Warframe' ? ' · ' + esc(item.t) : ''} · rango ${maxRank(item)}</small></div>
       <label class="field check"><input type="checkbox" id="build-boost" ${b.boost ? 'checked' : ''}> ${item.c === 'warframes' ? 'Reactor Orokin' : 'Catalizador Orokin'} (capacidad ×2)</label>
       <div class="cap ${cap.left < 0 ? 'over' : ''}"><b>${cap.left}</b><small>libre de ${cap.total}${cap.bonus ? ` (${cap.base} + ${cap.bonus} de ${item.c === 'melee' ? 'postura' : 'aura'})` : ''}</small>
         <div class="bar"><div class="bar-fill" style="width:${Math.min(100, Math.max(0, cap.used / Math.max(1, cap.total) * 100))}%"></div></div></div>

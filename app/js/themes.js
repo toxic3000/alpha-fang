@@ -23,19 +23,42 @@ export const THEMES = [
     text: '#e7e7ff', muted: '#8a8ab8', accent: '#7c7cff', accent2: '#c08bff' },
   { id: 'orokin', name: 'Orokin claro', desc: 'Marfil y oro (modo claro)', light: true,
     bg: '#f2eee5', bg2: '#e6e0d2', surface: '#fbf9f4', surface2: '#ffffff', border: '#d9d0bd',
-    text: '#1f1b14', muted: '#6c6454', accent: '#8f6a1f', accent2: '#3a5fa8' },
+    text: '#1f1b14', muted: '#635b4c', accent: '#7c5a16', accent2: '#355896' },
 ];
 
-export const DEFAULT_LOOK = { theme: 'vacio', accent: null, accent2: null, glow: 55, radius: 12, card: 170, stars: true, motion: true, zoom: 100, contrast: false };
+// motion es la opción de siempre (sin animaciones); fx, el nivel elegido: 'full', 'soft', 'off' o null si nunca se ha elegido.
+export const DEFAULT_LOOK = { theme: 'vacio', accent: null, accent2: null, glow: 55, radius: 12, card: 170, stars: true, motion: true, fx: null, zoom: 100, contrast: false };
 
-// Texto oscuro o claro sobre el color principal: el que mejor se lea.
-export function onColor(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
-    v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return (l + 0.05) / 0.0546 > 1.05 / (l + 0.05) ? '#120d02' : '#ffffff';
+export const FX = {
+  full: ['Completo', 'Las listas entran una tras otra, lo raro brilla con su color y las estrellas se mueven los primeros minutos.'],
+  soft: ['Suave', 'Solo fundidos cortos al cambiar de sección.'],
+  off: ['Apagado', 'Nada se mueve.'],
+};
+/** ¿Windows pide menos movimiento? */
+export const lessMotion = () => !!globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Nivel de efectos que toca. Lo que ya tenías sin animaciones sigue sin ellas; si no has elegido, manda Windows. */
+export function fxLevel(look, less = lessMotion()) {
+  if (look.motion === false) return 'off';
+  if (Object.hasOwn(FX, look.fx ?? '')) return look.fx;
+  return less ? 'off' : 'full';
+}
+/** El cambio que se guarda al elegir un nivel. */
+export const fxChange = level => ({ fx: Object.hasOwn(FX, level) ? level : 'full', motion: level !== 'off' });
+
+const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const lum = hex => { const [r, g, b] = rgbOf(hex).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** Contraste entre dos colores (WCAG), de 1 a 21. */
+const contrast = (a, b) => { const x = lum(a) + 0.05, y = lum(b) + 0.05; return x > y ? x / y : y / x; };
+/** Texto oscuro o claro sobre un color: el que mejor se lea. Con estos dos, el mejor siempre llega a 4.5:1. */
+export const onColor = hex => (contrast(hex, '#060401') > contrast(hex, '#ffffff') ? '#060401' : '#ffffff');
+/** El mismo color para texto: si elegiste uno que no se lee en este tema, se acerca al del texto hasta llegar a 4.5:1. */
+export function textColor(hex, t) {
+  const from = rgbOf(hex), to = rgbOf(t.text);
+  for (let p = 0; p < 1; p += 0.05) {
+    const c = '#' + from.map((v, i) => Math.round(v + (to[i] - v) * p).toString(16).padStart(2, '0')).join('');
+    if (['bg', 'bg2', 'surface', 'surface2'].every(k => contrast(c, t[k]) >= 4.5)) return c;
+  }
+  return t.text;
 }
 
 export function applyLook(look) {
@@ -52,13 +75,19 @@ export function applyLook(look) {
   s.setProperty('--accent', accent);
   s.setProperty('--accent2', accent2);
   s.setProperty('--on-accent', onColor(accent));
+  s.setProperty('--on-accent2', onColor(accent2));
+  s.setProperty('--accent-text', textColor(accent, t));
+  s.setProperty('--accent2-text', textColor(accent2, t));
   s.setProperty('--glow', String(look.glow / 100));
   s.setProperty('--radius', look.radius + 'px');
   s.setProperty('--card', look.card + 'px');
   const c = document.documentElement.classList;
   c.toggle('no-stars', !look.stars);
-  c.toggle('no-motion', !look.motion);
+  const fx = fxLevel(look);
+  c.toggle('no-motion', fx === 'off');
+  for (const k in FX) c.toggle('fx-' + k, k === fx);
+  c.toggle('fx-set', !!look.fx || look.motion === false);   // lo elegiste tú: gana a lo que pida Windows
   c.toggle('light', !!t.light);
   document.documentElement.style.colorScheme = t.light ? 'light' : 'dark';
-  return { accent, accent2 };
+  return { accent, accent2, fx };
 }

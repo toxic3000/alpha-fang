@@ -1,23 +1,28 @@
 // Reliquias del Vacío: recompensas, bóveda, las que tienes y cuál abrir para tus metas.
 import { store } from './store.js';
 import { hay } from './catalog.js';
+import { icon, rarity, rarityKey } from './icons.js';
+import { eraIcon, ring } from './art.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const REFINE_LABEL = ['Intacta', 'Excepcional', 'Impecable', 'Radiante'];
 const RARITY = { C: 'Común', U: 'Poco común', R: 'Rara' };
 const ERAS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
+const TOP = 26;   // tope de las barras: lo más probable es 25,33 % (una común en reliquia intacta). Misma escala en todas.
 
 export const rui = { q: '', era: 'all', avail: false, mine: false, useful: false, refine: 0 };
 
-let ctx = null; // { catalog, partOwner: Map(partU -> item), relicByName }
+let ctx = null; // { catalog, partOwner: Map(partU -> item), relicByName, rar: Map(recompensa -> C, U, R) }
 
 /** Prepara índices cuando cambia el catálogo. */
 export function indexRelics(catalog) {
   const partOwner = new Map();
   for (const i of catalog.items) for (const p of i.parts) partOwner.set(p.u, i);
   const relicByName = new Map((catalog.relics || []).map(r => [r.n, r]));
-  ctx = { catalog, partOwner, relicByName };
+  // La rareza de una recompensa cambia de una reliquia a otra en algunas piezas: ahí no se dice ninguna.
+  const rar = new Map(); ctx = { catalog, partOwner, relicByName, rar };
+  for (const r of catalog.relics || []) for (const w of r.r) for (const k of new Set([rewardTarget(w.u)?.part || w.u, w.n])) rar.set(k, rar.has(k) && rar.get(k) !== w.ra ? '' : w.ra);
   return ctx;
 }
 
@@ -56,16 +61,35 @@ export function usefulChance(rel, need, refine) {
   return c;
 }
 
+/** 'C', 'U' o 'R' de una pieza o de un nombre; '' si no se sabe o depende de la reliquia. */
+export const rewardRarity = k => ctx?.rar.get(k) || '';
+
 export function relicByName(name) { return ctx?.relicByName.get(name); }
+
+/** Suma de cada rareza en una reliquia: {C, U, R} en %. Sale de los datos, no de una tabla aparte. */
+export function rarityOdds(rel, refine) {
+  const o = { C: 0, U: 0, R: 0 };
+  for (const w of rel?.r || []) if (w.ra in o) o[w.ra] += w.c[refine] || 0;
+  return o;
+}
+function oddsHtml(refine) {
+  const rel = (ctx.catalog.relics || []).find(r => r.r.length === 6), o = rarityOdds(rel, refine);
+  if (!rel) return '';
+  return `<section class="af-panel odds" aria-label="Probabilidad por rareza">
+    <div class="odds-h"><b>Probabilidad por rareza</b><span>${REFINE_LABEL[refine]}</span></div>
+    <div class="odds-bar" aria-hidden="true">${['C', 'U', 'R'].map(k => `<i data-rar="${rarityKey(k)}" style="flex-grow:${+o[k].toFixed(2)}"></i>`).join('')}</div>
+    <div class="odds-k">${['C', 'U', 'R'].map(k => `<span>${rarity(k)} <b>${Math.round(o[k])} %</b> <small>${rel.r.filter(w => w.ra === k).length > 1 ? `entre ${rel.r.filter(w => w.ra === k).length} piezas` : 'en 1 pieza'}</small></span>`).join('')}</div>
+  </section>`;
+}
 
 function relicCard(rel, need) {
   const n = store.relicCount(rel.n);
   const chance = usefulChance(rel, need, rui.refine);
-  return `<article class="relic ${chance ? 'useful' : ''}" data-relic="${esc(rel.n)}">
+  return `<article class="relic ${chance ? 'useful' : ''}" data-relic="${esc(rel.n)}" data-tier="${esc(rel.e)}">
     <header>
-      <img src="${IMG}${encodeURIComponent(rel.img || '')}" alt="" loading="lazy">
+      <span class="r-pic"><img src="${IMG}${encodeURIComponent(rel.img || '')}" alt="" loading="lazy">${eraIcon(rel.e)}</span>
       <div><div class="relic-name">${esc(rel.n)}</div>
-        <div class="relic-sub">${rel.v ? '<span class="tag vault">En la bóveda</span>' : '<span class="tag avail">Se consigue</span>'}
+        <div class="relic-sub">${rel.v ? `<span class="tag vault">${icon('lock')}En la bóveda</span>` : '<span class="tag avail">Se consigue</span>'}
         ${chance ? `<span class="tag meta">${Math.round(chance)} % para tus metas</span>` : ''}</div></div>
       <div class="counter" title="Cuántas tienes">
         <button data-rc="-1" aria-label="Quitar una">−</button><span>${n}</span><button data-rc="1" aria-label="Agregar una">+</button>
@@ -73,10 +97,10 @@ function relicCard(rel, need) {
     </header>
     <ul class="rewards">${rel.r.map(w => {
       const st = rewardState(w, need); const t = rewardTarget(w.u);
-      return `<li class="rw ${w.ra} ${st}" ${t ? `data-open="${esc(t.item.u)}"` : ''} title="${RARITY[w.ra]}">
-        <i></i><span>${esc(w.n)}</span>${st === 'need' ? '<b>meta</b>' : st === 'have' ? '<b class="ok">✓</b>' : ''}<em>${w.c[rui.refine]} %</em></li>`;
+      return `<li class="rw ${st}" data-rar="${rarityKey(w.ra)}" style="--v:${+Math.min(1, w.c[rui.refine] / TOP).toFixed(3)}" ${t ? `data-open="${esc(t.item.u)}"` : ''} title="${RARITY[w.ra]}">
+        <i></i><span>${esc(w.n)}</span>${st === 'need' ? '<b>meta</b>' : st === 'have' ? `<b class="ok" title="Ya la tienes">${icon('check')}</b>` : ''}<em>${w.c[rui.refine]} %</em></li>`;
     }).join('')}</ul>
-    ${!rel.v && rel.loc?.length ? `<div class="relic-loc">Se consigue en: ${rel.loc.slice(0, 2).map(l => esc(l.l)).join(' · ')}</div>` : ''}
+    ${!rel.v && rel.loc?.length ? `<div class="relic-loc">${icon('world')}Se consigue en: ${rel.loc.slice(0, 2).map(l => esc(l.l)).join(' · ')}</div>` : ''}
   </article>`;
 }
 
@@ -102,17 +126,19 @@ export function renderRelics(el) {
 
   el.innerHTML = `
     <section class="pick">
-      <h2>Qué abrir para tus metas</h2>
+      <div class="pick-h"><h2>Qué abrir para tus metas</h2><span class="af-badge">${REFINE_LABEL[rui.refine]}</span></div>
       ${need.size === 0 ? '<p class="hint">Marca algo como «Me falta» en el Arsenal y aquí verás qué reliquias te sirven.</p>'
         : pick.length ? `<div class="pick-row">${pick.map(x => `
-          <button class="pick-card" data-jump="${esc(x.r.n)}">
-            <b>${esc(x.r.n)}</b><span>${Math.round(x.c)} % ${REFINE_LABEL[rui.refine].toLowerCase()}</span>
-            <small>${x.mine ? `Tienes ${x.mine}` : 'Se consigue'}</small></button>`).join('')}</div>`
+          <button class="pick-card" data-jump="${esc(x.r.n)}" data-tier="${esc(x.r.e)}">
+            <span class="r-pic"><img src="${IMG}${encodeURIComponent(x.r.img || '')}" alt="" loading="lazy">${eraIcon(x.r.e)}</span>
+            <span class="pk-t"><b>${esc(x.r.n)}</b><small>${x.mine ? `Tienes ${x.mine}` : 'Se consigue'}</small></span>
+            ${ring(x.c / 100, { html: `<b>${Math.round(x.c)} %</b>`, label: 'Probabilidad para tus metas' })}</button>`).join('')}</div>`
         : '<p class="hint">Ninguna reliquia disponible o tuya da las piezas que te faltan. Puede que estén en la bóveda: búscalas en el market.</p>'}
     </section>
+    ${oddsHtml(rui.refine)}
     <div class="toolbar">
       <div class="chips">${[['all', 'Todas'], ...ERAS.map(e => [e, e])].map(([k, l]) =>
-        `<button class="chip ${rui.era === k ? 'active' : ''}" data-era="${k}">${l}</button>`).join('')}</div>
+        `<button class="chip ${rui.era === k ? 'active' : ''}" data-era="${k}">${eraIcon(k)}${l}</button>`).join('')}</div>
       <div class="filters">
         <select id="r-refine" aria-label="Refinamiento">${REFINE_LABEL.map((l, i) => `<option value="${i}" ${rui.refine === i ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="r-avail" ${rui.avail ? 'checked' : ''}> Fuera de bóveda</label>

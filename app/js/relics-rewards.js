@@ -6,10 +6,12 @@ import { hay } from './catalog.js';
 import { eelogPoll, notify, rewardOcr } from './net.js';
 import { matchRewards, matchMissionParts } from './ocr-match.js';
 import { slugSync, priceOf, ensureIndex } from './market.js';
-import { rewardTarget, neededParts } from './relics.js';
+import { rewardTarget, neededParts, rewardRarity } from './relics.js';
 import { createRounds, certain } from './rounds.js';
 import { diary, textOf } from './diary.js';
 import { locale } from './i18n.js';
+import { icon, rarity, rarityKey } from './icons.js';
+import { badge } from './look.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -81,12 +83,17 @@ function rewardIndex(catalog) {
 }
 export function resetRewardIndex() { allRewards = null; }
 
+const face = i => `<span class="p-pic"><img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy"></span>`;
+const noFace = `<span class="p-pic noimg">${icon('relics')}</span>`;
+const recommended = badge('recomendada', { ico: 'star-on', tone: 'gold' });
+/** Rareza de un premio: para el botón y su insignia. Nada si depende de la reliquia. */
+const rarAt = k => { const r = rarityKey(rewardRarity(k)); return r ? ` data-rar="${r}"` : ''; }, rarOf = k => { const r = rarity(rewardRarity(k)); return r && ' ' + r; };
 const choiceBtn = ({ i, p, name }) => i ? `
-  <button class="pick-reward" data-ru="${esc(i.u)}" data-rp="${esc(p.u)}">
-    <img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy">
-    <span><b>${esc(p.fn)}</b>${store.get(i.u).parts?.[p.u] ? ' <em>ya la tenías</em>' : ''}</span>
+  <button class="pick-reward" data-ru="${esc(i.u)}" data-rp="${esc(p.u)}"${rarAt(p.u)}>
+    ${face(i)}
+    <span><b>${esc(p.fn)}</b>${rarOf(p.u)}${store.get(i.u).parts?.[p.u] ? ' <em>ya la tenías</em>' : ''}</span>
   </button>` : `
-  <button class="pick-reward" data-rn="${esc(name)}"><span class="noimg">⬡</span><span><b>${esc(name)}</b> <em>solo historial</em></span></button>`;
+  <button class="pick-reward" data-rn="${esc(name)}"${rarAt(name)}>${noFace}<span><b>${esc(name)}</b>${rarOf(name)} <em>solo historial</em></span></button>`;
 
 // ---------- Lo que se ve en la pantalla (OCR) ----------
 export const seen = { list: [], at: 0, status: '', round: null, read: 0, done: false };
@@ -169,11 +176,11 @@ function seenHtml() {
   const st = seen.status ? `<p class="hint small">${esc(seen.status)}</p>` : '';
   if (!seen.list.length) return st;
   return st + `<p class="hint small">En tu pantalla:</p>` + seen.list.map(s => s.p ? `
-  <button class="pick-reward${s.best ? ' best' : ''}" data-ru="${esc(s.i.u)}" data-rp="${esc(s.p.u)}">
-    <img src="${IMG}${encodeURIComponent(s.i.img || '')}" alt="" loading="lazy">
-    <span><b>${esc(s.p.fn)}</b>${s.own ? ' <em>tu reliquia</em>' : ''}${s.need ? ' <em class="need">te falta</em>' : store.get(s.i.u).parts?.[s.p.u] ? ' <em>ya la tenías</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span>
+  <button class="pick-reward${s.best ? ' best' : ''}" data-ru="${esc(s.i.u)}" data-rp="${esc(s.p.u)}"${rarAt(s.p.u)}>
+    ${face(s.i)}
+    <span><b>${esc(s.p.fn)}</b>${rarOf(s.p.u)}${s.own ? ' <em>tu reliquia</em>' : ''}${s.need ? ' <em class="need">te falta</em>' : store.get(s.i.u).parts?.[s.p.u] ? ' <em>ya la tenías</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' ' + recommended : ''}</span>
   </button>` : `
-  <button class="pick-reward${s.best ? ' best' : ''}" data-rn="${esc(s.n)}"><span class="noimg">⬡</span><span><b>${esc(s.n)}</b>${s.own ? ' <em>tu reliquia</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' <em class="rec">★ recomendada</em>' : ''}</span></button>`).join('');
+  <button class="pick-reward${s.best ? ' best' : ''}" data-rn="${esc(s.n)}"${rarAt(s.n)}>${noFace}<span><b>${esc(s.n)}</b>${rarOf(s.n)}${s.own ? ' <em>tu reliquia</em>' : ''}${s.pl != null ? ` <em>${s.pl} pl</em>` : ''}${s.best ? ' ' + recommended : ''}</span></button>`).join('');
 }
 export function renderSeen() {
   const el = document.getElementById('reward-seen');
@@ -229,9 +236,9 @@ export function renderHistory(el) {
   el.innerHTML = `
     <div class="shop-head"><h2>Recompensas registradas</h2>
       <span class="shop-stats"><span><b>${todays.length}</b> hoy</span><span><b>${list.length}</b> en total</span></span>
-      <button class="btn ghost" id="reward-open">Registrar una recompensa</button></div>
+      <button class="btn ghost" id="reward-open">${icon('plus')}Registrar una recompensa</button></div>
     ${list.length ? `<div class="history">${list.slice(0, 25).map(h => `
-      <div class="hist-row"><time>${new Date(h.t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
+      <div class="hist-row"><i>${icon(h.u ? 'reward' : 'relics')}</i><time>${new Date(h.t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
         <span>${esc(h.n)}</span><button class="link" data-undo="${h.t}">Deshacer</button></div>`).join('')}</div>`
       : '<p class="hint">Cuando abras reliquias con el lector de EE.log encendido (en Apariencia), aquí quedará lo que te salió.</p>'}`;
 }

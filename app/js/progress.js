@@ -9,6 +9,9 @@ import { span } from './plan-core.js';
 import { copyText } from './net.js';
 import { t } from './i18n.js';
 import { locale } from './i18n.js';
+import { icon } from './icons.js';
+import { bar as gauge } from './look.js';
+import { pic, ring, crest } from './look-a.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => n.toLocaleString(locale());
@@ -44,9 +47,10 @@ function chartHtml(width) {
   if (days.length < 2) return `${bar}<div class="empty">Hoy empieza tu historial. La gráfica aparece en cuanto haya dos días.</div>`;
   const c = geo = chart(days, ui.ix, w, H), last = c.pts.at(-1);
   return `${bar}<div class="pg-chart" data-no-tr><svg width="${w + PAD.l + PAD.r}" height="${H + PAD.t + PAD.b}" role="img" aria-label="${esc(`${short(days[0][0])} – ${short(days.at(-1)[0])}: ${num(c.pts[0].v)} → ${num(last.v)}`)}">
+      <defs><linearGradient id="pg-fill" x1="0" y1="0" x2="0" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs>
       <g transform="translate(${PAD.l} ${PAD.t})">
         ${c.ticks.map(k => `<line class="pg-grid" x1="0" x2="${w}" y1="${k.y.toFixed(1)}" y2="${k.y.toFixed(1)}"/><text x="-10" y="${(k.y + 4).toFixed(1)}" text-anchor="end">${num(k.n)}</text>`).join('')}
-        <path class="pg-line" d="${c.line}"/>
+        <path fill="url(#pg-fill)" d="${c.line}V${H}H0Z"/><path class="pg-line" d="${c.line}"/>
         <text x="0" y="${H + 20}">${esc(short(days[0][0]))}</text><text x="${w}" y="${H + 20}" text-anchor="end">${esc(short(days.at(-1)[0]))}</text>
         <circle class="pg-dot" cx="${last.x}" cy="${last.y}" r="4"/>
         <g class="pg-hover" visibility="hidden"><line y1="0" y2="${H}"/><circle class="pg-dot" r="5"/></g>
@@ -63,8 +67,10 @@ function weekOf(end, ids = byId()) {
 }
 function weekHtml() {
   const now = Date.now() + 1, a = weekOf(now), b = weekOf(now - 7 * DAY);
-  const tile = (n, v, old) => `<div class="h-tile ss-tile"><small>${n}</small><b>${v}</b><span>${`${old} la semana anterior`}</span></div>`;
-  return `<h2>Últimos 7 días</h2><div class="h-tiles">${tile('Objetos', num(a.items), num(b.items))}${tile('Piezas', num(a.parts), num(b.parts))}${tile('Puntos de maestría', num(a.pts), num(b.pts))}${tile('Tiempo en sesiones', span(a.min), span(b.min))}</div>
+  // Dos barras: esta semana y la anterior, a la misma escala. El dato va escrito; las barras solo lo dibujan.
+  const tile = (ico, n, k, f) => { const top = Math.max(a[k], b[k]) || 1, line = (cls, v) => `<i class="${cls}" style="--v:${(v / top).toFixed(3)}"></i>`;
+    return `<div class="h-tile ss-tile">${icon(ico)}<small>${n}</small><b>${f(a[k])}</b><span>${`${f(b[k])} la semana anterior`}</span><span class="pg-cmp" aria-hidden="true">${line('now', a[k])}${line('old', b[k])}</span></div>`; };
+  return `<h2>Últimos 7 días</h2><div class="h-tiles">${tile('arsenal', 'Objetos', 'items', num)}${tile('collection', 'Piezas', 'parts', num)}${tile('up', 'Puntos de maestría', 'pts', num)}${tile('session', 'Tiempo en sesiones', 'min', span)}</div>
     <p class="hint">Cuenta lo que marcas de uno en uno. Lo de la Carga rápida y «Marcar varios» no cuenta como logro.</p>`;
 }
 // ---------- Tu ritmo ----------
@@ -73,8 +79,17 @@ function paceHtml() {
   const xp = points(), r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1), w = Math.ceil((hi - xp) / perWeek);
   const text = !perWeek ? `<span>${`Te faltan ${num(hi - xp)} puntos para ${rankName(r + 1)}.`}</span> <span>Marca lo que vayas consiguiendo unos días y te digo a qué ritmo vas.</span>`
     : `<span>${`Vas a unos ${num(perWeek)} puntos por semana.`}</span> <span>${w <= 1 ? `A ese ritmo llegas a ${rankName(r + 1)} en una semana o menos.` : `A ese ritmo llegas a ${rankName(r + 1)} en unas ${num(w)} semanas.`}</span>`;
-  return `<h2>Tu ritmo</h2><div class="pg-pace"><p>${text}</p><div class="bar"><div class="bar-fill" style="width:${(xp - lo) / (hi - lo) * 100}%"></div></div>
+  return `<h2>Tu ritmo</h2><div class="pg-pace">${crest(r, 'sm')}<div><p>${text}</p>${gauge((xp - lo) / (hi - lo), 'Maestría')}</div>${crest(r + 1, 'sm goal')}
     <small>Según el equipo que tienes marcado, como si todo estuviera a su rango máximo. No incluye misiones ni intrínsecos.</small></div>`;
+}
+// ---------- Por categoría ----------
+function catsHtml() {
+  const cards = Object.entries(catalog.categories).map(([c, label]) => {
+    const all = catalog.items.filter(i => i.c === c), n = all.filter(i => store.status(i.u) === 'owned').length;
+    if (!all.length) return '';
+    return `<div class="pg-cat">${ring(n / all.length, `${Math.floor(n / all.length * 100)}<small>%</small>`, `${n} de ${all.length}`)}<b>${esc(label)}</b><small>${`${num(n)} de ${num(all.length)}`}</small></div>`;
+  }).join('');
+  return `<h2>Tu colección por categoría</h2><div class="pg-cats af-stag">${cards}</div>`;
 }
 // ---------- Lo último que conseguiste ----------
 function latestHtml() {
@@ -82,12 +97,12 @@ function latestHtml() {
   for (const [at, u, p] of [...(store.data.gains || [])].reverse()) {
     const i = ids.get(u), x = p && i?.parts.find(y => y.u === p);
     if (!i || (p && (!x || x.res))) continue;
-    rows.push({ at, n: x ? x.fn || x.n : i.n, p });
+    rows.push({ at, n: x ? x.fn || x.n : i.n, p, img: i.img });
     if (rows.length === 12) break;
   }
   if (!rows.length) return '';
-  return `<div class="rt-head"><h2>Lo último que conseguiste</h2><button class="btn small ghost" data-pg-copy>Copiar mi semana</button></div>
-    <table class="pg-table"><tbody>${rows.map(r => `<tr><td data-no-tr>${esc(r.n)}</td><td>${r.p ? 'Pieza' : 'Objeto'}</td><td data-no-tr>${esc(new Date(r.at).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }))}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="rt-head"><h2>Lo último que conseguiste</h2><button class="btn small ghost" data-pg-copy>${icon('copy')}Copiar mi semana</button></div>
+    <div class="pg-got af-stag">${rows.map(r => `<div class="af-card">${pic(r.img, r.p ? 'collection' : 'arsenal', 'big')}<span class="af-card-b"><b data-no-tr>${esc(r.n)}</b><small><span>${r.p ? 'Pieza' : 'Objeto'}</span> · <span data-no-tr>${esc(new Date(r.at).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }))}</span></small></span></div>`).join('')}</div>`;
 }
 export function weekText() {
   const a = weekOf(Date.now() + 1);
@@ -104,6 +119,7 @@ export function renderProgress(el) {
     ${weekHtml()}
     ${paceHtml()}
     <h2>Tu colección en el tiempo</h2>${chartHtml(el.clientWidth || 700)}
+    ${catsHtml()}
     ${latestHtml()}
   `;
   if (open && el.querySelector('details')) el.querySelector('details').open = true;

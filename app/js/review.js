@@ -6,6 +6,7 @@ import { wfm, worldGet, cache } from './net.js';
 import { errors, clearErrors } from './errors.js';
 import { copyText } from './net.js';
 import { locale } from './i18n.js';
+import { icon } from './icons.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = ms => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
@@ -16,6 +17,7 @@ const soon = (p, ms = 15000) => Promise.race([p, new Promise((_, no) => setTimeo
 const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = src; });
 
 // Cada una devuelve [¿bien?, qué se vio]. Si falla, dice qué hacer.
+const ICO = { 'Tus datos': 'folder', Respaldo: 'lock', 'Mundo en vivo': 'world', 'warframe.market': 'market', Imágenes: 'eye', Catálogo: 'arsenal', 'Tu cuenta': 'account', Errores: 'warn' };
 const CHECKS = [
   ['Tus datos', async () => {
     if (store.failed) return [false, 'No se pudieron guardar los últimos cambios. Exporta un respaldo y libera espacio en el disco.'];
@@ -66,7 +68,7 @@ export function renderReview(box = el) {
     <div class="field-row"><button class="btn" data-rv="run" ${busy ? 'disabled' : ''}>${busy ? 'Revisando…' : 'Revisar ahora'}</button>
       ${rows.length && !busy ? '<button class="btn ghost" data-rv="copy">Copiar el informe</button>' : ''}
       ${rows.length && !busy ? `<b class="rv-sum">${!bad ? 'Todo está bien' : bad === 1 ? 'Hay 1 cosa que ver' : `Hay ${bad} cosas que ver`}</b>` : ''}</div>
-    ${rows.length ? `<ul class="tl-checks rv">${rows.map(r => `<li class="${r.ok == null ? '' : r.ok ? 'ok' : 'no'}"><span aria-hidden="true">${r.ok == null ? '…' : r.ok ? '✔' : '✕'}</span><b>${r.n}</b><span>${esc(r.s)}</span></li>`).join('')}</ul>` : ''}`;
+    ${rows.length ? `<ul class="tl-checks rv">${rows.map(r => `<li class="${r.ok == null ? '' : r.ok ? 'ok' : 'no'}"><span${r.ok == null ? ' aria-hidden="true">…' : `>${icon(r.ok ? 'check' : 'warn', { label: r.ok ? 'Bien' : 'Hay que verlo' })}`}</span><b>${icon(ICO[r.n])}${r.n}</b><span>${esc(r.s)}</span></li>`).join('')}</ul>` : ''}`;
 }
 
 /** h: {toast} */

@@ -8,6 +8,7 @@ import { shoppingList } from './shopping.js';
 import { copyText, openMarket } from './net.js';
 import { span } from './plan-core.js';
 import { lang, locale, t } from './i18n.js';
+import { icon } from './icons.js';
 
 const IMG = 'https://cdn.warframestat.us/img/', ASSETS = 'https://warframe.market/static/assets/';
 const $ = s => document.querySelector(s);
@@ -60,7 +61,7 @@ function picOf(it) {
 }
 function pic(it, saved) {
   const n = picOf(it) || saved, src = n ? IMG + encodeURIComponent(n) : it?.th ? ASSETS + it.th.split('/').map(encodeURIComponent).join('/') : '';
-  return src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '<span class="mk-noimg" aria-hidden="true">◇</span>';
+  return src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="mk-noimg" aria-hidden="true">${icon('market')}</span>`;
 }
 export function resetTradeIndex() { pics = entries = bySlug = null; }
 
@@ -265,7 +266,7 @@ const watchHtml = () => {
   return `<div class="mk-list" id="mk-watch">${watch.length ? watch.map(w => `
       <div class="mk-row watch" data-wrow="${esc(w.slug)}">${pic(itemOf(w.slug), w.img)}
         <div class="mk-name">${nameHtml(w)}</div>${spark(priceHistory(w.slug))}${priceCell(w.slug)}<div class="mk-range"></div>
-        <button class="btn small ghost" data-watch="${esc(w.slug)}" data-k="w:${esc(w.slug)}" aria-label="Dejar de seguir" title="Dejar de seguir">★</button>
+        <button class="btn small ghost" data-watch="${esc(w.slug)}" data-k="w:${esc(w.slug)}" aria-label="Dejar de seguir" title="Dejar de seguir">${icon('star-on')}</button>
       </div>`).join('') : '<p class="muted">No sigues ningún precio. Abre algo y toca «☆ Seguir precio» para ver cómo cambia con el tiempo.</p>'}</div>`;
 };
 let lastHot = null;   // para no parpadear al redibujar
@@ -293,11 +294,11 @@ export async function renderMarket(el, cat, fresh = false) {
   const ready = itemById().size > 0;
   redraw(el, `
     <div id="mk-warn"></div>
-    <section aria-labelledby="mk-h1"><div class="mk-h"><h2 id="mk-h1">Lo que se mueve ahora</h2><small id="mk-hmin"></small><button class="btn small ghost" id="mk-refresh" data-k="refresh">Actualizar precios</button></div>
+    <section aria-labelledby="mk-h1"><div class="mk-h"><h2 id="mk-h1">${icon('progress')}Lo que se mueve ahora</h2><small id="mk-hmin"></small><button class="btn small ghost" id="mk-refresh" data-k="refresh">Actualizar precios</button></div>
       <div id="mk-hot">${lastHot ? hotHtml(lastHot) : '<p class="muted">Buscando lo que se acaba de publicar…</p>'}</div></section>
-    <section aria-labelledby="mk-h2"><h2 id="mk-h2">Lo que te falta en tus metas</h2><div id="mk-goals">${ready ? goalsHtml() : '<p class="muted">Cargando la lista de warframe.market…</p>'}</div></section>
-    <section aria-labelledby="mk-h3"><h2 id="mk-h3">Precios que sigues</h2>${watchHtml()}</section>
-    <section aria-labelledby="mk-h4"><h2 id="mk-h4">Lo que tienes para vender</h2><div id="mk-sell">${spareHtml()}</div></section>
+    <section aria-labelledby="mk-h2"><h2 id="mk-h2">${icon('goals')}Lo que te falta en tus metas</h2><div id="mk-goals">${ready ? goalsHtml() : '<p class="muted">Cargando la lista de warframe.market…</p>'}</div></section>
+    <section aria-labelledby="mk-h3"><h2 id="mk-h3">${icon('star')}Precios que sigues</h2>${watchHtml()}</section>
+    <section aria-labelledby="mk-h4"><h2 id="mk-h4">${icon('plat')}Lo que tienes para vender</h2><div id="mk-sell">${spareHtml()}</div></section>
     <p class="mk-note">Precio = venta más baja de jugadores en línea; «compran a» = mejor oferta de compra. Mods y arcanos van en rango 0 si no dice otro. El historial se guarda en esta PC cada vez que consultas un precio.</p>`);
   try { await Promise.all([ensureIndex(), loadExtra()]); }
   catch {
@@ -392,12 +393,12 @@ function drawItem(el, it) {
   const chip = (on, attr, label) => `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" ${attr}>${label}</button>`;
   redraw(el, `
     <div class="mk-bar">${backBtn()}<button class="btn small ghost" id="mk-again" data-k="again">Actualizar</button></div>
-    <section class="mk-hero"><div class="mk-pic">${pic(it)}</div>
+    <section class="mk-hero"${it.g.includes('prime') ? ' data-prime' : ''}><div class="mk-pic">${pic(it)}</div>
       <div class="mk-hd"><h2 id="mk-title" tabindex="-1" data-no-tr>${esc(n)}</h2>
         ${n !== it.n ? `<p class="mk-en" data-no-tr>${esc(it.n)}</p>` : ''}
-        <p class="mk-tags"><span class="mk-tag">${kindOf(it)}</span>${it.g.includes('prime') ? '<span class="mk-tag">Prime</span>' : ''}${it.v ? '<span class="mk-tag">En la bóveda</span>' : ''}</p>
+        <p class="mk-tags"><span class="mk-tag">${kindOf(it)}</span>${it.g.includes('prime') ? '<span class="mk-tag prime">Prime</span>' : ''}${it.v ? '<span class="mk-tag">En la bóveda</span>' : ''}</p>
         <div class="mk-acts">${web(it.s, 'Abrir en Warframe Market ↗', 'btn small')}
-          <button class="btn small ghost" data-watch="${esc(ref)}" data-k="watch" aria-pressed="${isWatched(ref)}">${isWatched(ref) ? '★ Siguiendo precio' : '☆ Seguir precio'}</button>
+          <button class="btn small ghost" data-watch="${esc(ref)}" data-k="watch" aria-pressed="${isWatched(ref)}">${icon(isWatched(ref) ? 'star-on' : 'star')}<span>${isWatched(ref) ? 'Siguiendo precio' : 'Seguir precio'}</span></button>
           <button class="btn small ghost" data-spare="${esc(ref)}" data-k="spare">+ Tengo de sobra${q ? ` (${q})` : ''}</button>
           ${own ? `<button class="btn small ghost" data-arsenal="${esc(own.u)}">Ver en el Arsenal</button>` : ''}</div></div></section>
     ${it.m || it.st?.length > 1 ? `<div class="mk-vars">
@@ -405,14 +406,15 @@ function drawItem(el, it) {
       ${it.st?.length > 1 ? `<div role="group" aria-label="Tipo"><span>Tipo</span><div class="chips">${it.st.map(s => chip(tui.sub === s, `data-sub="${esc(s)}" data-k="s:${esc(s)}"`, esc(subLabel(s)))).join('')}${chip(!tui.sub, 'data-sub="" data-k="s:"', 'Todos')}</div></div>` : ''}</div>` : ''}
     <div id="mk-facts" class="mk-facts"></div>
     <div id="mk-offers"></div>
-    <section aria-labelledby="mk-hc"><div class="mk-h"><h2 id="mk-hc">Precio y ventas</h2><div class="chips" role="group" aria-label="Periodo">${chip(tui.range === '48hours', 'data-range="48hours" data-k="g48"', '48 horas')}${chip(tui.range === '90days', 'data-range="90days" data-k="g90"', '90 días')}</div></div><div id="mk-chart"></div></section>
+    <section aria-labelledby="mk-hc"><div class="mk-h"><h2 id="mk-hc">${icon('progress')}Precio y ventas</h2><div class="chips" role="group" aria-label="Periodo">${chip(tui.range === '48hours', 'data-range="48hours" data-k="g48"', '48 horas')}${chip(tui.range === '90days', 'data-range="90days" data-k="g90"', '90 días')}</div></div><div id="mk-chart"></div></section>
     <div id="mk-set"></div>`);
   drawFacts(it); drawOffers(it); drawChart(it); drawSet(it);
   if (toTitle && [toTitle, document.body, null].includes(document.activeElement)) $('#mk-title').focus({ preventScroll: true });
   toTitle = null;
 }
 
-const fact = (label, value, sub) => `<div class="mk-fact"><small>${label}</small><b>${value}</b><span>${sub}</span></div>`;
+const FACT_ICON = { 'Venta más baja': 'plat', 'Mejor compra': 'trade', 'Promedio de 7 días': 'progress', Ducados: 'ducat' };
+const fact = (label, value, sub) => `<div class="mk-fact">${icon(FACT_ICON[label])}<small>${label}</small><b>${value}</b><span>${sub}</span></div>`;
 function drawFacts(it) {
   const box = $('#mk-facts'); if (!box) return;
   const w = wanted(it), b = baseOf(it), v = { rank: w.rank ?? b.rank, sub: w.sub ?? b.sub }, all = page.orders;
@@ -437,7 +439,7 @@ function drawOffers(it) {
   const many = (it.m && w.rank == null) || (it.st?.length > 1 && w.sub == null);
   const col = (type, title, none) => {
     const l = sorted(some, type), see = l.slice(0, tui.long[type] ? 60 : 8);
-    return `<section aria-labelledby="mk-t-${type}"><h2 id="mk-t-${type}">${title} <span class="mk-n">${l.length}</span></h2>${see.length ? `<ul class="mk-of">${see.map(o => `
+    return `<section aria-labelledby="mk-t-${type}"><h2 id="mk-t-${type}">${icon(type === 'sell' ? 'download' : 'upload')}${title} <span class="mk-n">${l.length}</span></h2>${see.length ? `<ul class="mk-of">${see.map(o => `
       <li><div class="mk-who"><b data-no-tr>${esc(o.name)}</b><small><i class="mk-dot ${o.st === 'ingame' ? 'in' : o.st === 'online' ? 'on' : ''}" aria-hidden="true"></i><span>${STATUS[o.st] || STATUS.offline}</span> · <span>reputación ${num(o.rep)}</span></small></div>
         <div class="mk-det">${many ? `<span>${esc(variantLabel(it, o.r ?? baseOf(it).rank, subOf(it, o.s, o.a)))}</span>` : ''}<span>${type === 'sell' ? `tiene ${num(o.q)}` : `quiere ${num(o.q)}`}</span>${o.k > 1 ? `<span>lote de ${o.k}: ${pl(o.p)} c/u</span>` : ''}</div>
         <b class="mk-pl">${pl(o.tot)}</b><button class="btn small ghost" data-copy="${page.orders.indexOf(o)}" data-k="c:${page.orders.indexOf(o)}" aria-label="Copiar mensaje para ${esc(o.name)}">Copiar mensaje</button></li>`).join('')}</ul>
@@ -482,7 +484,7 @@ async function drawSet(it, alive, fresh = false) {
   const g = page.set;
   if (!g) { box.innerHTML = page.err?.set ? '<p class="muted">No se pudo consultar de qué set es.</p>' : ''; return; }
   const row = (slug, q, d) => { const x = itemOf(slug); return x ? `<div class="mk-row part ${slug === it.s ? 'here' : ''}" ${slug === it.s ? 'aria-current="true"' : ''}>${pic(x)}<div class="mk-name">${openBtn(slug, nameOf(x), d ? `${num(d)} ducados` : '')}</div><span class="mk-need">${q > 1 ? `×${q}` : ''}</span>${priceCell(slug)}</div>` : ''; };
-  redraw(box, `<section aria-labelledby="mk-hs"><h2 id="mk-hs">Set completo o por piezas</h2><p class="mk-verdict" id="mk-verdict" role="status">Sumando las piezas…</p>
+  redraw(box, `<section aria-labelledby="mk-hs"><h2 id="mk-hs">${icon('collection')}Set completo o por piezas</h2><p class="mk-verdict" id="mk-verdict" role="status">Sumando las piezas…</p>
     <div class="mk-list">${row(g.root, 1, itemOf(g.root)?.d)}${g.parts.map(p => row(p.slug, p.q, p.d)).join('')}</div>
     <p class="mk-note">La suma toma a los vendedores en línea más baratos de cada pieza; comprar suelto casi siempre es con varias personas.</p></section>`);
   const my = ++setRun, slug = page.slug, ok = () => my === setRun && page?.slug === slug && tui.open && (alive ? alive() : showing());

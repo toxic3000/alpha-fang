@@ -3,7 +3,10 @@ import { locale } from './i18n.js';
 import { worldGet } from './net.js';
 import { kvGet, kvSet } from './catalog.js';
 import { span } from './plan-core.js';
-
+import { store } from './store.js';
+import { icon } from './icons.js';
+import { badge, skeleton } from './look.js';
+import { eraIcon, scene, poster, timeBar, runClocks } from './art.js';
 
 const MISSION = {
   Survival: 'Supervivencia', Defense: 'Defensa', 'Mobile Defense': 'Defensa móvil', Exterminate: 'Exterminio', Extermination: 'Exterminio',
@@ -85,30 +88,52 @@ function left(ms) {
 }
 export const ends = iso => `<span class="timer" data-world data-end="${Date.parse(iso)}">${left(Date.parse(iso) - Date.now())}</span>`;
 
+/** Imagen y estado de lo que trae Baro: por su ruta en el juego o por su nombre en inglés. */
+let goods = new Map();
+export function indexWorld(catalog) {
+  goods = new Map();
+  for (const x of [...(catalog.mods || []), ...catalog.items]) for (const k of [x.u, x.en || x.n]) goods.set(k, x);
+}
+const IMG = 'https://cdn.warframestat.us/img/';
+function goodHtml(i) {
+  const x = goods.get(i.uniqueName?.replace('/StoreItems/', '/')) || goods.get(i.item), st = x ? store.status(x.u) : '';
+  return `<li${st === 'want' ? ' class="want"' : ''}><span class="g-pic">${x?.img ? `<img src="${IMG}${encodeURIComponent(x.img)}" alt="" loading="lazy" decoding="async">` : icon('reward')}</span>
+    <span><b>${esc(x ? x.n : i.item)}</b><em>${+i.ducats || 0} ducados · ${(+i.credits || 0).toLocaleString(locale())} cr</em>${st === 'want' ? badge('Me falta', { ico: 'goals', tone: 'energy' }) : st === 'owned' ? badge('Lo tengo', { ico: 'check' }) : ''}</span></li>`;
+}
+/** Cuánto dura el estado de ahora y cuál sigue, según las reglas de arriba: [estado que sigue, duración] o null. */
+function turn(k, state) {
+  const rule = CYCLE_RULES[k], prev = rule && Object.values(rule).find(([s]) => s === state);
+  return prev && rule[state] ? [rule[state][0], prev[1]] : null;
+}
+function cycleHtml(c, k, name, label) {
+  const to = Date.parse(c.expiry), next = turn(k, c.state);
+  return `<article class="wcard w-cyc">${scene(k, c.state)}<div class="w-b"><div class="wcard-k">${name}</div><div class="wcard-v">${esc(label(c.state))}</div>
+    <div class="wcard-s"><span>${next ? `cambia a ${esc(label(next[0]))} en` : 'cambia en'}</span> ${ends(c.expiry)}</div>${next ? timeBar(to - next[1], to, 'Avance del ciclo') : ''}</div></article>`;
+}
+
 export function renderWorld(el) {
   freshCycles();
   if (!world.data) {
-    el.innerHTML = `<div class="empty">${world.error || 'Cargando el mundo en vivo…'}</div>`;
+    el.innerHTML = world.error ? `<div class="empty">${world.error}</div>` : `<p class="hint">Cargando el mundo en vivo…</p>${skeleton(3, 'card')}`;
     return;
   }
   const d = world.data;
-  const cycles = CYCLES.filter(([k]) => d[k]).map(([k, name, label]) => `
-    <div class="wcard"><div class="wcard-k">${name}</div><div class="wcard-v">${esc(label(d[k].state))}</div>
-    <div class="wcard-s">cambia en ${ends(d[k].expiry)}</div></div>`).join('');
+  const cycles = CYCLES.filter(([k]) => d[k]).map(([k, name, label]) => cycleHtml(d[k], k, name, label)).join('');
 
   const now = Date.now(), baro = Date.parse(d.voidTrader?.expiry) > now ? d.voidTrader : null;
   const baroActive = baro && Date.parse(baro.activation) <= now;
   const baroHtml = baro ? `
-    <div class="wcard wide ${baroActive ? 'hot' : ''}">
+    <article class="wcard w-baro ${baroActive ? 'hot' : ''}">${poster('baro')}<div class="w-b">
       <div class="wcard-k">${esc(baro.character)}</div>
       <div class="wcard-v">${baroActive ? 'Está aquí' : 'Llega en ' + ends(baro.activation)}</div>
       <div class="wcard-s">${esc(baro.location)}${baroActive ? ' · se va en ' + ends(baro.expiry) : ''}</div>
-      ${baroActive && baro.inventory?.length ? `<ul class="baro">${baro.inventory.map(i =>
-        `<li>${esc(i.item)} <em>${i.ducats} ducados · ${(i.credits || 0).toLocaleString(locale())} cr</em></li>`).join('')}</ul>` : ''}
-    </div>` : '';
+      ${baroActive && baro.inventory?.length ? `<ul class="baro">${baro.inventory.map(goodHtml).join('')}</ul>` : ''}
+    </div></article>` : '';
 
-  const boss = (o, label) => o?.boss && Date.parse(o.expiry) > now ? `<div class="wcard"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
-    <div class="wcard-s">${esc(o.faction)} · termina en ${ends(o.expiry)}</div></div>` : '';
+  const steps = o => [...(o.missions || []), ...(o.variants || [])].filter(m => m.missionType || m.type).slice(0, 3);
+  const boss = (o, label, art) => o?.boss && Date.parse(o.expiry) > now ? `<article class="wcard w-boss">${poster(art)}<div class="w-b"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
+    <div class="wcard-s">${esc(o.faction)} · termina en ${ends(o.expiry)}</div>
+    ${steps(o).length ? `<ol class="w-steps3">${steps(o).map(m => `<li><b>${esc(t(m.missionType || m.type))}</b><span data-no-tr>${esc(m.node)}</span></li>`).join('')}</ol>` : ''}</div></article>` : '';
 
   const f = world.filter;
   const fis = (d.fissures || [])
@@ -119,16 +144,17 @@ export function renderWorld(el) {
 
   el.innerHTML = `
     ${world.error ? `<p class="net-note">${`${offline()}: ves lo último que se guardó, de hace ${span(Math.max(1, (now - world.at) / 6e4))}. Puede haber fisuras nuevas que no salen aquí.`}</p>` : ''}
-    <h2>Ciclos</h2><div class="wgrid">${cycles}</div>
-    <h2>Comerciante y jefes</h2><div class="wgrid">${baroHtml}${boss(d.sortie, 'Incursión (sortie)')}${boss(d.archonHunt, 'Caza de Arconte')}</div>
+    <h2>Ciclos</h2><div class="wgrid w-cycles">${cycles}</div>
+    <h2>Comerciante y jefes</h2><div class="wgrid w-visits">${baroHtml}${boss(d.sortie, 'Incursión (sortie)', 'sortie')}${boss(d.archonHunt, 'Caza de Arconte', 'archon')}</div>
     <h2>Fisuras del Vacío</h2>
     <div class="chips" id="fis-filter">
       ${[['normal', 'Normales'], ['hard', 'Camino de Acero'], ['storm', 'Tormentas del Vacío']].map(([k, l]) =>
         `<button class="chip ${f === k ? 'active' : ''}" data-fis="${k}">${l}</button>`).join('')}
     </div>
     <div class="fis">${byTier.length ? byTier.map(([tier, l]) => `
-      <div class="fis-col"><div class="fis-tier">${tier} <small>${l.length}</small></div>
+      <div class="fis-col" data-tier="${tier}"><div class="fis-tier">${eraIcon(tier)}<b>${tier}</b> <small>${l.length}</small></div>
       ${l.map(x => `<div class="fis-row"><div><b>${esc(t(x.missionType))}</b><div class="wcard-s">${esc(x.node)} · ${esc(x.enemy)}</div></div>${ends(x.expiry)}</div>`).join('')}
       </div>`).join('') : '<div class="empty">No hay fisuras de este tipo ahora.</div>'}</div>
     <p class="hint small">Actualizado ${new Date(world.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} · datos de la comunidad (warframestat.us)</p>`;
+  runClocks(el);
 }

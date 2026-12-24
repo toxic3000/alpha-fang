@@ -7,32 +7,37 @@ import { lastAlarm } from './alarms.js';
 import { pending } from './routine.js';
 import { current, isOk, endsAt } from './session.js';
 import { setMini, winPrefs, setWinPref } from './net.js';
+import { taskIcon } from './routine.js';
+import { icon } from './icons.js';
+import { bar } from './look.js';
+import { pic, skyIcon, skyTone } from './look-a.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let names = new Map(), picking = false, top = true;
-export const indexMini = c => { names = new Map(c.items.map(i => [i.u, i.n])); };
+export const indexMini = c => { names = new Map(c.items.map(i => [i.u, i])); };
 export const isMini = () => document.documentElement.classList.contains('mini');
 
 // ---------- Bloques ----------
 const timer = end => `<span class="timer" data-end="${end}"></span>`;
-const box = (title, body) => `<section class="mn-box"><h2>${title}</h2>${body}</section>`;
+const box = (title, body, ico) => `<section class="mn-box"><h2>${icon(ico)}<span>${title}</span></h2>${body}</section>`;
+const ICO = { plan: 'session', alarm: 'alarms', cycles: 'world', fissures: 'relics', foundry: 'foundry', routine: 'routine' };
 const BLOCKS = {
   plan: ['Tu plan', () => {
     const s = current(), over = s?.start && Date.now() >= endsAt(s);
-    return s && (s.start ? `<div class="mn-row"><span>${over ? 'Se acabó tu tiempo' : 'Te quedan'}</span>${over ? '' : timer(endsAt(s))}</div>` : '')
+    return s && (s.items.length ? bar(s.items.filter(isOk).length / s.items.length, 'Tu plan') : '') + (s.start ? `<div class="mn-row"><span>${over ? 'Se acabó tu tiempo' : 'Te quedan'}</span>${over ? '' : timer(endsAt(s))}</div>` : '')
       + s.items.map(x => `<label class="mn-row mn-do ${isOk(x) ? 'done' : ''}"><input type="checkbox" data-mn-plan="${esc(x.id)}" ${isOk(x) ? 'checked' : ''}> <span ${x.own ? 'data-no-tr' : ''}>${esc(x.t)}</span></label>`).join('');
   }],
   alarm: ['Último aviso', () => { const a = lastAlarm(); return a && `<p><b>${esc(a.title)}</b><br><small>${esc(a.body)}</small></p>`; }],
   cycles: ['Ciclos', () => {
     freshCycles();
     return Object.entries(CYCLE_NAMES).filter(([k]) => k !== 'earthCycle' && CYCLE_RULES[k] && world.data?.[k] && CYCLE_NAMES[k][1][world.data[k].state])
-      .map(([k, [n, st]]) => `<div class="mn-row"><span>${n}</span><b>${st[world.data[k].state]}</b>${ends(world.data[k].expiry)}</div>`).join('');
+      .map(([k, [n, st]]) => `<div class="mn-row mn-cyc" data-sky="${skyTone(world.data[k].state)}">${skyIcon(world.data[k].state)}<span>${n}</span><b>${st[world.data[k].state]}</b>${ends(world.data[k].expiry)}</div>`).join('');
   }],
   fissures: ['Fisuras para ti', () => fissuresNow().slice(0, 3).map(x => `<p><b>${esc(x.title)}</b><br><small>${esc(x.body)}</small></p>`).join('')],
   foundry: ['Fundición', () => Object.entries(store.data.items).filter(([, s]) => s.st === 'building' && s.end).sort((a, b) => a[1].end - b[1].end).slice(0, 5)
-    .map(([u, s]) => `<div class="mn-row"><span data-no-tr>${esc(names.get(u) || '')}</span>${timer(s.end)}</div>`).join('')],
-  routine: ['Rutina de hoy', () => { const l = pending().day; return l.length ? l.slice(0, 6).map(x => `<label class="mn-row mn-do"><input type="checkbox" data-mn-do="${esc(x.id)}"> <span ${x.own ? 'data-no-tr' : ''}>${esc(x.n)}</span></label>`).join('') : '<p class="muted">Todo listo por hoy.</p>'; }],
+    .map(([u, s]) => `<div class="mn-row mn-item">${pic(names.get(u)?.img, 'foundry')}<span data-no-tr>${esc(names.get(u)?.n || '')}</span>${timer(s.end)}</div>`).join('')],
+  routine: ['Rutina de hoy', () => { const l = pending().day; return l.length ? l.slice(0, 6).map(x => `<label class="mn-row mn-do"><input type="checkbox" data-mn-do="${esc(x.id)}"> ${icon(taskIcon(x.id))}<span ${x.own ? 'data-no-tr' : ''}>${esc(x.n)}</span></label>`).join('') : '<p class="muted">Todo listo por hoy.</p>'; }],
 };
 const EMPTY = { plan: 'Arma uno en Inicio, en Tu sesión.', cycles: 'Cargando…', fissures: 'Ninguna por ahora.', foundry: 'Nada construyendo', alarm: 'Todavía ninguno.' };
 const chosen = () => Object.keys(BLOCKS).filter(k => !(store.setting('miniOff') || []).includes(k));
@@ -40,13 +45,13 @@ const chosen = () => Object.keys(BLOCKS).filter(k => !(store.setting('miniOff') 
 export function renderMini() {
   if (!isMini()) return;
   $('#mini').innerHTML = `
-    <header class="mn-head"><b>Alfa Fang</b>
-      <button class="btn small ghost" data-mn="top" aria-pressed="${top}" title="Siempre visible">${top ? '★' : '☆'} Siempre visible</button>
-      <button class="btn small ghost" data-mn="pick" aria-pressed="${picking}" title="Elegir qué se ve" aria-label="Elegir qué se ve">⚙</button>
-      <button class="btn small" data-mn="full" title="Volver a la ventana completa">Completa</button>
+    <header class="mn-head"><img src="img/fang.svg" alt=""><b>Alfa Fang</b>
+      <button class="btn small ghost" data-mn="top" aria-pressed="${top}" title="Siempre visible">${icon(top ? 'star-on' : 'star')} <span>Siempre visible</span></button>
+      <button class="btn small ghost" data-mn="pick" aria-pressed="${picking}" title="Elegir qué se ve" aria-label="Elegir qué se ve">${icon('eye')}</button>
+      <button class="btn small" data-mn="full" title="Volver a la ventana completa">${icon('external')} <span>Completa</span></button>
     </header>
-    ${picking ? box('Qué se ve', Object.entries(BLOCKS).map(([k, [n]]) => `<label class="mn-row mn-do"><input type="checkbox" data-mn-show="${k}" ${chosen().includes(k) ? 'checked' : ''}> <span>${n}</span></label>`).join('')) : ''}
-    ${chosen().map(k => box(BLOCKS[k][0], BLOCKS[k][1]() || `<p class="muted">${EMPTY[k] || ''}</p>`)).join('')}`;
+    ${picking ? box('Qué se ve', Object.entries(BLOCKS).map(([k, [n]]) => `<label class="mn-row mn-do"><input type="checkbox" data-mn-show="${k}" ${chosen().includes(k) ? 'checked' : ''}> ${icon(ICO[k])}<span>${n}</span></label>`).join(''), 'eye') : ''}
+    ${chosen().map(k => box(BLOCKS[k][0], BLOCKS[k][1]() || `<p class="muted">${EMPTY[k] || ''}</p>`, ICO[k])).join('')}`;
   hooks.tick();
 }
 let hooks = { tick() {}, done() {}, refresh() {} };

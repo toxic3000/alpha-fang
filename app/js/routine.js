@@ -3,6 +3,9 @@ import { store } from './store.js';
 import { world, ends, missionName } from './world.js';
 import { resetAt, nightwaveActs } from './routine-core.js';
 import { lang, locale } from './i18n.js';
+import { icon } from './icons.js';
+import { badge } from './look.js';
+import { tileIco, headRing } from './look-a.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const alive = o => !!o && Date.parse(o.expiry) > Date.now();
@@ -37,6 +40,11 @@ const TASKS = [
   { id: 'nightcap', p: 'week', off: true, n: 'Kuva de Nightcap', s: 'Hasta 3 compras por semana, en Fortuna.' },
 ];
 
+// El icono de cada tarea; las tuyas llevan una nota y los actos de Onda Nocturna, una estrella.
+const ICO = { sortie: 'goals', standing: 'trade', focus: 'pol-unairu', simaris: 'scan', incursions: 'dmg-slash', archon: 'reward', pulses: 'search', circuit: 'refresh', 'circuit-sp': 'forma', kahl: 'home', maroo: 'endo',
+  teshin: 'credits', helminth: 'dmg-viral', bird3: 'arcanes', calendar: 'note', descendia: 'down', clan: 'account', yonta: 'dmg-void', palladino: 'rivens', acrithis: 'market', nightcap: 'dmg-toxin' };
+export const taskIcon = id => (id.startsWith('nw:') ? 'star' : Object.hasOwn(ICO, id) ? ICO[id] : 'edit');
+
 const now = () => Date.now();
 const until = t => t.until || resetAt(t.p, now(), Date.parse(world.data?.sortie?.expiry) || 0);
 const count = t => { const d = store.routine().done[t.id]; return d && d.until > now() ? d.n : 0; };
@@ -63,9 +71,9 @@ export const pending = () => ({ day: list(false).filter(t => !isDone(t)), week: 
 function row(t, sub, rawName) {
   const done = isDone(t);
   return `<div class="rt-row ${done ? 'done' : ''}"><label><input type="checkbox" data-rt="${esc(t.id)}" ${done ? 'checked' : ''}>
-    <span><b ${rawName ? 'data-no-tr' : ''}>${esc(t.n)}</b><small>${sub}</small></span></label>
-    ${t.max ? `<span class="rt-step"><button class="btn small ghost" data-rt-less="${esc(t.id)}" aria-label="Quitar uno" ${count(t) ? '' : 'disabled'}>−</button><span>${count(t)} de ${t.max}</span><button class="btn small ghost" data-rt-more="${esc(t.id)}" aria-label="Sumar uno" ${done ? 'disabled' : ''}>+</button></span>` : ''}
-    ${t.until ? '' : `<button class="rt-x" data-rt-off="${esc(t.id)}" title="${t.own ? 'Borrar' : 'No la hago'}" aria-label="${t.own ? 'Borrar' : 'No la hago'}">✕</button>`}
+    ${tileIco(done ? 'check' : taskIcon(t.id))}<span><b ${rawName ? 'data-no-tr' : ''}>${esc(t.n)}</b><small>${sub}</small></span></label>
+    ${t.max ? `<span class="rt-step"><button class="btn small ghost" data-rt-less="${esc(t.id)}" aria-label="Quitar uno" ${count(t) ? '' : 'disabled'}>${icon('minus')}</button><span>${count(t)} de ${t.max}</span><button class="btn small ghost" data-rt-more="${esc(t.id)}" aria-label="Sumar uno" ${done ? 'disabled' : ''}>${icon('plus')}</button></span>` : ''}
+    ${t.until ? '' : `<button class="rt-x" data-rt-off="${esc(t.id)}" title="${t.own ? 'Borrar' : 'No la hago'}" aria-label="${t.own ? 'Borrar' : 'No la hago'}">${icon(t.own ? 'trash' : 'close')}</button>`}
     </div>`;
 }
 function taskRow(t) {
@@ -78,18 +86,17 @@ function taskRow(t) {
 function group(title, tasks, p) {
   const end = new Date(resetAt(p, now())).toISOString();
   const n = tasks.filter(isDone).length;
-  return `<div class="rt-head"><h2>${title}</h2><b class="${n === tasks.length ? 'all' : ''}">${n} de ${tasks.length}</b><span>Se reinicia en ${ends(end)}</span></div>
-    <div class="bar rt-bar"><div class="bar-fill" style="width:${tasks.length ? n / tasks.length * 100 : 0}%"></div></div>
+  return `${headRing({ n, of: tasks.length, title, sub: `<span>Se reinicia en</span> ${ends(end)}`, side: allDone(n, tasks.length) })}
     <div class="rt-list">${tasks.map(taskRow).join('') || '<p class="hint">No tienes tareas aquí.</p>'}</div>`;
 }
 
+const allDone = (n, of) => (of && n === of ? badge('Todo hecho', { ico: 'check', tone: 'gold' }) : '');
 const KIND = ['Diario', 'Semanal', 'Semanal de élite'];
 function nightwaveHtml() {
   const l = acts();
   if (!l.length) return '';
   const got = l.filter(isDone).length;
-  return `<div class="rt-head"><h2>Onda Nocturna</h2><b class="${got === l.length ? 'all' : ''}">${got} de ${l.length}</b><span>Actos de ahora</span></div>
-    <div class="bar rt-bar"><div class="bar-fill" style="width:${got / l.length * 100}%"></div></div>
+  return `${headRing({ n: got, of: l.length, title: 'Onda Nocturna', sub: '<span>Actos de ahora</span>', side: allDone(got, l.length) })}
     <div class="rt-list">${l.map(a => row(a, `${a.desc ? `<span data-no-tr>${esc(a.desc)}</span> · ` : ''}<span>${KIND[a.kind]}</span> · ${a.rep.toLocaleString(locale())} <span>de reputación</span> · <span>termina en</span> ${ends(new Date(a.until).toISOString())}`, true)).join('')}</div>`;
 }
 
@@ -99,8 +106,8 @@ export function renderRoutine(el) {
   const gone = TASKS.filter(off);
   el.innerHTML = group('Hoy', list(false), 'day') + group('Esta semana', list(true), 'week') + nightwaveHtml()
     + `<h2>Agrega una tarea tuya</h2><form class="rt-add" id="rt-add"><input id="rt-new" maxlength="80" placeholder="Ej. Subir la Soma a rango 30" aria-label="Nombre de la tarea" value="${esc(draft)}">
-      <select id="rt-per" aria-label="Cada cuánto"><option value="day">Cada día</option><option value="week" ${per === 'week' ? 'selected' : ''}>Cada semana</option></select><button class="btn">Agregar</button></form>`
-    + (gone.length ? `<h2>Más tareas · ${gone.length}</h2><p class="hint">Las que quitaste y otras opcionales. Toca una para agregarla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}" title="${esc(t.s)}">+ <span>${esc(t.n)}</span></button>`).join('')}</div>` : '')
+      <select id="rt-per" aria-label="Cada cuánto"><option value="day">Cada día</option><option value="week" ${per === 'week' ? 'selected' : ''}>Cada semana</option></select><button class="btn">${icon('plus')}Agregar</button></form>`
+    + (gone.length ? `<h2>Más tareas · ${gone.length}</h2><p class="hint">Las que quitaste y otras opcionales. Toca una para agregarla.</p><div class="chips">${gone.map(t => `<button class="chip" data-rt-on="${esc(t.id)}" title="${esc(t.s)}">${icon(taskIcon(t.id))} <span>${esc(t.n)}</span></button>`).join('')}</div>` : '')
     + '<p class="hint small">El juego se reinicia a la medianoche UTC y los lunes; aquí ves cuánto falta en tu hora. Alfa Fang no ve lo que haces en el juego: lo palomeas tú.</p>';
   if (keep) { const a = { rt: 'data-rt', rtMore: 'data-rt-more', rtLess: 'data-rt-less' }[keep[0]]; (el.querySelector(`[${a}="${CSS.escape(keep[1])}"]:not(:disabled)`) || el.querySelector(`[data-rt="${CSS.escape(keep[1])}"]`))?.focus({ preventScroll: true }); }
   if (typing) { const i = el.querySelector('#rt-new'); i.focus({ preventScroll: true }); i.setSelectionRange(draft.length, draft.length); }

@@ -28,6 +28,14 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.4.0 — Nueva imagen
+
+- Inicio con portada, tarjetas con imagen e ilustración propia en cada sección.
+- Iconos propios en menú, botones, polaridades, tipos de daño y rarezas.
+- Brillos por rareza en mods, reliquias y premios.
+- Efectos y movimiento: Completo, Suave o Apagado, en Apariencia.
+- Ciclos, fundición, metas y sesión se entienden de un vistazo.
+
 ## Versión 1.3.0 — Market que sirve
 
 - Busca cualquier cosa que se comercie, en español o en inglés, y mira al instante su precio, quién la vende y quién la compra.

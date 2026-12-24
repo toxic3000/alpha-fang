@@ -7,11 +7,13 @@ import { account } from './account.js';
 import { lang, locale } from './i18n.js';
 import { analyze, recommend, canRecommend, pathToNext, almost, keepers, trips } from './next-core.js';
 import { STORY, SIDE } from './next-data.js';
+import { icon } from './icons.js';
+import { bar, badge } from './look.js';
+import { pic as picture, crest, headRing, tileIco } from './look-a.js';
 
-const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => n.toLocaleString(locale());
-const pic = i => `<img src="${IMG}${encodeURIComponent(i.img || '')}" alt="" loading="lazy">`;
+const pic = (i, cls = '') => picture(i.img, 'arsenal', cls);
 const raw = s => `<span data-no-tr>${esc(s)}</span>`;
 
 const PLANET = { Mercury: 'Mercurio', Earth: 'Tierra', Mars: 'Marte', Phobos: 'Fobos', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Void: 'Vacío', 'Kuva Fortress': 'Fortaleza Kuva' };
@@ -69,18 +71,20 @@ const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr'
 const gearXp = () => catalog.items.reduce((s, i) => s + (store.status(i.u) === 'owned' ? masteryPoints(i) : 0), 0);
 const opts = () => ({ status: u => store.status(u), rank: myRank(), hidden: store.next().hidden });
 
-/** La mejor recomendación, para Inicio: {n, html} o null. */
-export function topNext() {
-  const a = ctx && recommend(all, opts())[0];
-  return a ? { u: a.i.u, n: a.i.n, html: how(a) } : null;
+/** La mejor recomendación, para Inicio (o la mejor de una categoría): {u, n, img, html} o null. */
+export function topNext(cat) {
+  const a = ctx && recommend(all, opts()).find(x => !cat || x.i.c === cat);
+  return a ? { u: a.i.u, n: a.i.n, img: a.i.img, html: how(a) } : null;
 }
 
-const row = (i, body, side = '') => `<article class="nx-row" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
+const row = (i, body, side = '', cls = '') => `<article class="nx-row${cls}" data-open="${esc(i.u)}">${pic(i)}<div><button class="nx-name" data-open="${esc(i.u)}">${esc(i.n)}</button>${body}</div>${side ? `<div class="nx-act">${side}</div>` : ''}</article>`;
 
-function recRow(a) {
-  const u = esc(a.i.u);
-  return row(a.i, `<small>${how(a)}</small><small class="nx-meta"><span>${`${num(a.pts)} puntos de maestría`}</span>${a.i.mr ? ` · <span>${`pide rango ${a.i.mr}`}</span>` : ''}</small>`,
-    `<button class="btn small" data-want="${u}">Me falta</button><button class="btn small ghost" data-own="${u}">Lo tengo</button><button class="rt-x" data-nohide="${u}" title="No me interesa o ya lo subí" aria-label="No me interesa o ya lo subí">✕</button>`);
+/** De dónde sale, con su icono. */
+const WAY_ICO = { market: 'credits', dojo: 'account', mission: 'world', quest: 'note', relic: 'relics', vendor: 'trade' };
+function recRow(a, k) {
+  const u = esc(a.i.u), first = k === 0;   // la primera va en grande
+  return row(a.i, `${first ? '<em class="nx-best">Lo que más te conviene</em>' : ''}<small>${how(a)}</small><div class="nx-meta">${badge(WAYS[a.way], { ico: WAY_ICO[a.way] })}${badge(`${num(a.pts)} puntos de maestría`, { ico: 'up', tone: 'energy' })}${a.i.mr ? badge(`pide rango ${a.i.mr}`, { ico: 'lock' }) : ''}</div>`,
+    `<button class="btn small" data-want="${u}">Me falta</button><button class="btn small ghost" data-own="${u}">Lo tengo</button><button class="rt-x" data-nohide="${u}" title="No me interesa o ya lo subí" aria-label="No me interesa o ya lo subí">${icon('close')}</button>`, first ? ' nx-top' : '');
 }
 
 function rankHtml() {
@@ -92,9 +96,9 @@ function rankHtml() {
 function pathHtml(recs) {
   const said = myRank(), xp = said == null ? gearXp() : null, r = said ?? rankFromXp(xp), p = pathToNext(recs, r, xp);
   if (!p.take.length) return '';
-  return `<section class="nx-path"><h2>${`Para llegar a ${rankName(r + 1)}`}</h2>
+  return `<section class="nx-path">${crest(r, 'sm')}<div class="nx-path-t"><h2>${`Para llegar a ${rankName(r + 1)}`}</h2>
     <p><span>${said == null ? `Por lo que marcaste, te faltan ${num(p.need)} puntos.` : `De ${rankName(r)} a ${rankName(r + 1)} son ${num(p.need)} puntos.`}</span> <span>${!p.enough ? 'Esto es lo que puedes conseguir ahora:' : p.take.length === 1 ? 'Llegas si subes esto a su rango máximo:' : `Llegas si subes estas ${p.take.length} cosas a su rango máximo:`}</span></p>
-    <div class="chips">${p.take.slice(0, 10).map(a => `<button class="chip" data-open="${esc(a.i.u)}">${esc(a.i.n)} <small>${num(a.pts)}</small></button>`).join('')}${p.take.length > 10 ? `<span class="nx-more">${`y ${p.take.length - 10} más`}</span>` : ''}</div></section>`;
+    <div class="nx-steps">${p.take.slice(0, 10).map(a => `<button class="nx-step" data-open="${esc(a.i.u)}">${pic(a.i)}<b data-no-tr>${esc(a.i.n)}</b> <small data-no-tr>+${num(a.pts)}</small></button>`).join('')}${p.take.length > 10 ? `<span class="nx-more">${`y ${p.take.length - 10} más`}</span>` : ''}</div></div>${crest(r + 1, 'sm goal')}</section>`;
 }
 
 const WAYS = { all: 'De cualquier forma', market: 'Mercado del juego', dojo: 'Clan', mission: 'Misiones', quest: 'Aventuras', relic: 'Reliquias', vendor: 'Vendedores' };
@@ -111,7 +115,7 @@ function almostHtml() {
   if (!l.length) return '';
   return `<section><h2>Ya casi lo tienes</h2><div class="nx-list">${l.slice(0, 6).map(x => row(x.i, `<small>${x.miss.length
     ? `<span>Te falta</span> ${x.miss.slice(0, 3).map(p => { const b = bestPlace(p); return raw(p.fn + (b ? ` (${place(b)})` : '')); }).join(' · ')}`
-    : '<span>Ya tienes todas las piezas: constrúyelo en la fundición.</span>'}</small>`, `<b>${x.got} de ${x.total}</b>`)).join('')}</div></section>`;
+    : '<span>Ya tienes todas las piezas: constrúyelo en la fundición.</span>'}</small>${bar(x.got / x.total, 'Piezas')}`, `<b>${x.got} de ${x.total}</b>`)).join('')}</div></section>`;
 }
 
 function hiddenHtml() {
@@ -130,20 +134,22 @@ function tripsHtml() {
   const l = trips(catalog.items, u => store.get(u), { rank: myRank(), hidden: store.next().hidden }).slice(0, 10);
   if (!l.length) return '<div class="empty">No hay una misión que dé dos piezas o más de lo que te falta.</div>';
   return `<p class="hint">Misiones donde caen varias piezas de lo que te falta. Primero las que ayudan a tus metas.</p>
-    <div class="nx-list">${l.map(x => `<article class="nx-row nx-trip"><div><b data-no-tr>${esc(place(x.l))}</b>
-      <ul>${x.parts.slice(0, 6).map(p => `<li><button class="link" data-open="${esc(p.i.u)}">${raw(p.p.fn)}</button> <em>${num(p.c)} %</em>${p.goal ? ' <span class="tag meta">meta</span>' : ''}</li>`).join('')}</ul>
+    <div class="nx-list">${l.map(x => `<article class="nx-row nx-trip">${tileIco('world')}<div><b data-no-tr>${esc(place(x.l))}</b>
+      <ul>${x.parts.slice(0, 6).map(p => `<li>${pic(p.i)}<button class="link" data-open="${esc(p.i.u)}">${raw(p.p.fn)}</button> <em>${num(p.c)} %</em>${p.goal ? ' <span class="tag meta">meta</span>' : ''}</li>`).join('')}</ul>
       ${x.parts.length > 6 ? `<small>${`y ${x.parts.length - 6} más`}</small>` : ''}</div><div class="nx-act"><b>${`${x.parts.length} piezas`}</b></div></article>`).join('')}</div>`;
 }
 
+/** El warframe al que da acceso una aventura, si está en el catálogo. */
+const frameOf = gives => { const n = gives?.split(', ')[0]; return n && catalog.items.find(i => i.c === 'warframes' && (i.en || i.n) === n); };
 const questRow = ([es, en, gives], k, done, here) => `<div class="rt-row ${done ? 'done' : ''} ${here ? 'here' : ''}"><label><input type="checkbox" data-quest="${esc(en)}" ${done ? 'checked' : ''}>
-  <span><b data-no-tr>${k ? k + '. ' : ''}${esc(lang === 'es' ? es : en)}</b>${gives ? `<small><span>Da acceso a</span> ${raw(gives)}</small>` : ''}</span></label>
+  ${frameOf(gives) ? pic(frameOf(gives)) : tileIco(done ? 'check' : 'note')}<span><b data-no-tr>${k ? k + '. ' : ''}${esc(lang === 'es' ? es : en)}</b>${gives ? `<small><span>Da acceso a</span> ${raw(gives)}</small>` : ''}</span></label>
   ${here ? '<span class="tag meta">Sigue esta</span>' : k && !done ? `<button class="link nx-here" data-here="${k}">Voy aquí</button>` : ''}</div>`;
 function storyHtml() {
   const done = new Set(store.next().quests), at = STORY.findIndex(q => !done.has(q[1])), n = STORY.filter(q => done.has(q[1])).length;
-  return `<div class="rt-head"><h2>Historia principal</h2><b class="${n === STORY.length ? 'all' : ''}">${n} de ${STORY.length}</b></div><div class="bar rt-bar"><div class="bar-fill" style="width:${n / STORY.length * 100}%"></div></div>
+  return `${headRing({ n, of: STORY.length, title: 'Historia principal' })}
     <p class="hint">¿Ya llevas camino? Toca «Voy aquí» en la aventura que te toca y las anteriores quedan hechas.</p>
-    <div class="rt-list">${STORY.map((q, k) => questRow(q, k + 1, done.has(q[1]), k === at)).join('')}</div>
-    <div class="rt-head"><h2>Aventuras aparte que dan un warframe</h2></div><div class="rt-list">${SIDE.map(q => questRow(q, 0, done.has(q[1]))).join('')}</div>`;
+    <div class="rt-list nx-story">${STORY.map((q, k) => questRow(q, k + 1, done.has(q[1]), k === at)).join('')}</div>
+    ${headRing({ n: SIDE.filter(q => done.has(q[1])).length, of: SIDE.length, title: 'Aventuras aparte que dan un warframe' })}<div class="rt-list">${SIDE.map(q => questRow(q, 0, done.has(q[1]))).join('')}</div>`;
 }
 
 /** Lo que ya tienes y todavía da maestría, según tu perfil. */
@@ -156,7 +162,7 @@ function levelHtml() {
   if (!l.length) return '<div class="empty">Todo lo que tienes ya está en su rango máximo.</div>';
   const sum = l.reduce((s, x) => s + x.left, 0);
   return `<p class="hint"><span>Lo que ya tienes y todavía da maestría. Primero lo que más te da.</span> <span>${`En total, ${num(sum)} puntos.`}</span></p>
-    <div class="nx-list">${l.slice(0, nui.n).map(x => row(x.i, `<small><span>${x.r ? `Rango ${x.r} de ${x.m}` : 'Sin subir'}</span> · <span>${`${num(x.left)} puntos de maestría`}</span></small>`)).join('')}</div>
+    <div class="nx-list">${l.slice(0, nui.n).map(x => row(x.i, `<small><span>${x.r ? `Rango ${x.r} de ${x.m}` : 'Sin subir'}</span> · <span>${`${num(x.left)} puntos de maestría`}</span></small>${bar(x.r / x.m, 'Rango')}`)).join('')}</div>
     ${l.length > nui.n ? `<button class="btn ghost nx-next" data-more>${`Ver más · quedan ${num(l.length - nui.n)}`}</button>` : ''}
     <p class="hint small"><span>${`Según tu perfil del ${new Date(a.at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}.`}</span> <span>Lo que subas después se ve al actualizar en Mi cuenta.</span></p>`;
 }
@@ -166,7 +172,7 @@ function getHtml() {
   const list = recs.filter(a => (nui.cat === 'all' || a.i.c === nui.cat) && (nui.way === 'all' || a.way === nui.way));
   const rest = all.filter(a => !canRecommend(a) && store.status(a.i.u) === 'none').length;
   const few = catalog.items.filter(i => store.status(i.u) === 'owned').length < 5;
-  return `${few ? '<div class="nx-first"><span><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
+  return `${few ? '<div class="nx-first"><span class="nx-first-t"><b>Marca primero lo que ya tienes</b><small>Así no te recomiendo algo que ya está en tu arsenal.</small></span><button class="btn small" data-collect>Carga rápida</button></div>' : ''}
     ${rankHtml()}
     ${almostHtml()}
     ${pathHtml(recs)}
@@ -182,8 +188,8 @@ function getHtml() {
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   const open = el.querySelector('.nx-hidden')?.open;
-  const TABS = { get: ['Conseguir', getHtml], level: ['Súbelos', levelHtml], trips: ['Un viaje, varias piezas', tripsHtml], keep: ['No lo vendas', keepHtml], story: ['Historia', storyHtml] };
-  el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${l}</button>`).join('')}</div>${TABS[nui.tab][1]()}`;
+  const TABS = { get: ['Conseguir', getHtml, 'goals'], level: ['Súbelos', levelHtml, 'up'], trips: ['Un viaje, varias piezas', tripsHtml, 'world'], keep: ['No lo vendas', keepHtml, 'lock'], story: ['Historia', storyHtml, 'note'] };
+  el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l, , ico]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${icon(ico)} <span>${l}</span></button>`).join('')}</div>${TABS[nui.tab][1]()}`;
   if (open && el.querySelector('.nx-hidden')) el.querySelector('.nx-hidden').open = true;
 }
 

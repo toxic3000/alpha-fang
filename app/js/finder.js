@@ -2,6 +2,7 @@
 import { store } from './store.js';
 import { find } from './finder-core.js';
 import { t } from './i18n.js';
+import { icon } from './icons.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -14,11 +15,11 @@ export function indexFinder(catalog) {
   entries = [
     ...[...document.querySelectorAll('.nav-btn')].map(b => {
       const n = [...b.childNodes].find(x => x.nodeType === 3).nodeValue.trim();
-      return { id: 'v:' + b.dataset.view, t: n, hay: t(n), w: 30, ico: b.querySelector('.ico').textContent, sub: 'Sección', run: () => b.click() };
+      return { id: 'v:' + b.dataset.view, t: n, hay: t(n), w: 30, ico: b.dataset.view, sub: 'Sección', run: () => b.click() };
     }),
-    { id: 'v:alarms', t: 'Avisos', hay: t('Avisos') + ' alerts notificaciones', w: 30, ico: '◐', sub: 'Sección', run: () => hooks.alarms() },
-    { id: 'v:session', t: 'Tu sesión', hay: t('Tu sesión') + ' plan tiempo time', w: 30, ico: '▶', sub: 'Sección', run: () => hooks.home('session') },
-    { id: 'v:progress', t: 'Tu avance', hay: t('Tu avance') + ' historial history grafica chart semana week', w: 30, ico: '↗', sub: 'Sección', run: () => hooks.home('progress') },
+    { id: 'v:alarms', t: 'Avisos', hay: t('Avisos') + ' alerts notificaciones', w: 30, ico: 'alarms', sub: 'Sección', run: () => hooks.alarms() },
+    { id: 'v:session', t: 'Tu sesión', hay: t('Tu sesión') + ' plan tiempo time', w: 30, ico: 'session', sub: 'Sección', run: () => hooks.home('session') },
+    { id: 'v:progress', t: 'Tu avance', hay: t('Tu avance') + ' historial history grafica chart semana week', w: 30, ico: 'progress', sub: 'Sección', run: () => hooks.home('progress') },
     ...catalog.items.map(i => ({ id: i.u, t: i.n, hay: i.en, w: i.prime ? 0 : 1, img: i.img, own: true, sub: () => ST[store.status(i.u)] || i.t || '', run: () => hooks.open(i.u) })),
     ...(catalog.relics || []).map(r => ({ id: 'r:' + r.n, t: r.n, hay: 'reliquia relic', w: r.v ? -4 : -2, img: r.img, own: true, sub: () => (store.relicCount(r.n) ? `Reliquia · Tienes ${store.relicCount(r.n)}` : r.v ? 'Reliquia · En la bóveda' : 'Reliquia'), run: () => hooks.relic(r.n) })),
   ];
@@ -35,7 +36,7 @@ function paint() {
   $('#fd-list').innerHTML = shown.map((e, k) => {
     const sub = typeof e.sub === 'function' ? e.sub() : e.sub;
     return `<button class="fd-row ${k === at ? 'on' : ''}" role="option" id="fd-${k}" aria-selected="${k === at}" data-k="${k}" tabindex="-1">
-      ${e.img ? `<img src="${IMG}${encodeURIComponent(e.img)}" alt="">` : `<i>${e.ico || ''}</i>`}
+      ${e.img ? `<img src="${IMG}${encodeURIComponent(e.img)}" alt="">` : `<i>${icon(e.ico) || icon('go')}</i>`}
       <b ${e.own ? 'data-no-tr' : ''}>${esc(e.t)}</b><small>${esc(sub)}</small></button>`;
   }).join('') || (q.trim() ? '<p class="muted">No encontré nada con ese nombre.</p>' : '<p class="muted">Escribe un warframe, un arma, una reliquia o una sección.</p>');
   $('#fd-q').setAttribute('aria-activedescendant', shown.length ? 'fd-' + at : '');

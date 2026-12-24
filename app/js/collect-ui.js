@@ -126,7 +126,7 @@ export function bindCollect(h) {
   dlg.addEventListener('click', async e => {
     const tab = e.target.closest('[data-cutab]');
     if (tab) return showTab(tab.dataset.cutab);
-    const id = e.target.id;
+    const id = e.target.closest('button')?.id;   // el botón, aunque toques su dibujo
     if (id === 'cu-close') dlg.close();
     else if (id === 'cu-read') { if (cu.reading) stopReading(); else startReading(); }
     else if (id === 'cu-clear') { reset(); render(); }

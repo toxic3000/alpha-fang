@@ -3,13 +3,15 @@
 import { EN as BASE } from '../i18n/en.js';
 import market from '../i18n/en/market.js';
 import look from '../i18n/en/look.js';
+import lookB from '../i18n/en/look-b.js';
+import lookA from '../i18n/en/look-a.js';
 import builds from '../i18n/en/builds.js';
 import rivens from '../i18n/en/rivens.js';
 import collection from '../i18n/en/collection.js';
 import trade2 from '../i18n/en/trade2.js';
 
 // Si un texto está en dos archivos, gana el del tema.
-const EN = { ...BASE, ...market, ...look, ...builds, ...rivens, ...collection, ...trade2 };
+const EN = { ...BASE, ...market, ...look, ...lookB, ...lookA, ...builds, ...rivens, ...collection, ...trade2 };
 
 const KEY = 'alphafang.lang';
 export const LANGS = { es: 'Español', en: 'English' };

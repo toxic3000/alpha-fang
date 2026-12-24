@@ -10,6 +10,8 @@ import { pending } from './routine.js';
 import { resetAt } from './routine-core.js';
 import { t, locale } from './i18n.js';
 import * as core from './alarms-core.js';
+import { icon } from './icons.js';
+import { scene } from './art.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let el = null, hooks = {}, catalog = { items: [], relics: [] };
@@ -95,14 +97,14 @@ export function startAlarms() {
 
 // ---------- Pantalla ----------
 const chip = (on, attr, label) => `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" ${attr}>${label}</button>`;
-const block = (title, hint, body) => `<section class="al-block"><h2>${title}</h2><p class="hint">${hint}</p>${body}</section>`;
+const block = (ico, title, hint, body) => `<section class="al-block"><h2>${icon(ico)}${title}</h2><p class="hint">${hint}</p>${body}</section>`;
 const sw = (key, label) => `<label class="field check"><input type="checkbox" data-al-sw="${key}" ${cfg()[key] ? 'checked' : ''}> ${label}</label>`;
 
 function cyclesHtml() {
   const c = cfg();
-  return block('Ciclos', 'Toca los que te interesan y te aviso cuando empiecen.', `
+  return block('world', 'Ciclos', 'Toca los que te interesan y te aviso cuando empiecen.', `
     <div class="al-cycles">${Object.entries(core.CYCLE_NAMES).map(([key, [name, states]]) => `
-      <div><span>${name}</span><div class="chips">${Object.entries(states).map(([s, l]) => chip(c.cycles.includes(`${key}:${s}`), `data-al-cycle="${key}:${s}"`, l)).join('')}</div></div>`).join('')}</div>
+      <div><span>${name}</span><div class="chips">${Object.entries(states).map(([s, l]) => chip(c.cycles.includes(`${key}:${s}`), `data-al-cycle="${key}:${s}"`, scene(key, s) + l)).join('')}</div></div>`).join('')}</div>
     <label class="al-line"><span>¿Cuándo te aviso?</span> <select id="al-before">${[0, 5, 10, 15].map(n => `<option value="${n}" ${c.before === n ? 'selected' : ''}>${n ? `${n} min antes` : 'Al empezar'}</option>`).join('')}</select></label>
   `);
 }
@@ -113,28 +115,28 @@ const tierName = t => (t === 'any' ? 'Cualquier era' : t), misName = m => (m ===
 const sel = (key, list, label) => `<select data-al-pick="${key}" aria-label="${label}">${list.map(([v, l]) => `<option value="${v}" ${pick[key] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 function fissuresHtml() {
   const c = cfg();
-  return block('Fisuras', 'Te aviso cuando se abra una como las que pidas.', `
+  return block('relics', 'Fisuras', 'Te aviso cuando se abra una como las que pidas.', `
     <div class="al-line">${sel('tier', ['any', ...core.TIERS].map(t => [t, tierName(t)]), 'Era')}${sel('mission', MISSIONS.map(m => [m, misName(m)]), 'Misión')}${sel('kind', Object.entries(KINDS), 'Tipo')}
       <button class="btn small" data-al-addfis>Agregar</button></div>
-    ${c.fis.length ? `<div class="al-rules">${c.fis.map((r, k) => `<span class="al-rule"><span>${tierName(r.tier)}</span> · <span>${misName(r.mission)}</span> · <span>${KINDS[r.kind]}</span> <button class="rt-x" data-al-delfis="${k}" aria-label="Quitar" title="Quitar">✕</button></span>`).join('')}</div>` : ''}
+    ${c.fis.length ? `<div class="al-rules">${c.fis.map((r, k) => `<span class="al-rule"><span>${tierName(r.tier)}</span> · <span>${misName(r.mission)}</span> · <span>${KINDS[r.kind]}</span> <button class="rt-x" data-al-delfis="${k}" aria-label="Quitar" title="Quitar">${icon('close')}</button></span>`).join('')}</div>` : ''}
     ${sw('mine', 'Avisarme de misiones rápidas para abrir mis reliquias que sirven a mis metas')}
   `);
 }
 function extrasHtml() {
-  return block('Premios y visitas', 'Cosas que duran poco y conviene no perderse.', `
+  return block('reward', 'Premios y visitas', 'Cosas que duran poco y conviene no perderse.', `
     ${sw('baro', "Cuando llegue Baro Ki'Teer y cuando esté por irse")}
     ${sw('rewards', 'Invasiones y alertas con catalizador, reactor, Forma o una pieza que me falte')}
   `);
 }
 function pricesHtml() {
   const c = cfg(), watch = store.data.watch || [];
-  return block('Precios', 'Pon un tope a lo que sigues en Market. Reviso cada 10 minutos y te aviso si alguien en línea lo vende a ese precio o menos.', watch.length ? `
+  return block('plat', 'Precios', 'Pon un tope a lo que sigues en Market. Reviso cada 10 minutos y te aviso si alguien en línea lo vende a ese precio o menos.', watch.length ? `
     <div class="al-prices">${watch.map(w => ({ ...w, l: labelOf(w, true) })).map(w => `<label><span><span data-no-tr>${esc(w.l.n)}</span>${w.l.v ? ` · <span>${esc(w.l.v)}</span>` : ''}</span><span class="al-pl"><input type="number" min="1" max="100000" inputmode="numeric" data-al-price="${esc(w.slug)}" value="${c.prices[w.slug] || ''}" placeholder="—" aria-label="Tope en platino"> pl</span></label>`).join('')}</div>`
     : '<p class="muted">Todavía no sigues ningún precio. En Market, toca ☆ en lo que quieras comprar.</p>');
 }
 function routineHtml() {
   const c = cfg();
-  return block('Rutina', 'Te recuerdo lo que no has palomeado antes de que se reinicie. Lo de la semana, un día antes.', `
+  return block('routine', 'Rutina', 'Te recuerdo lo que no has palomeado antes de que se reinicie. Lo de la semana, un día antes.', `
     ${sw('routine', 'Recordarme lo que me falta')}
     <label class="al-line"><span>Lo del día</span> <select id="al-hours">${[1, 2, 3, 4].map(n => `<option value="${n}" ${c.hours === n ? 'selected' : ''}>${n === 1 ? '1 hora antes' : `${n} horas antes`}</option>`).join('')}</select></label>`);
 }
@@ -142,7 +144,7 @@ const hhmm = t => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', mi
 const hourOpt = v => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${v === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
 function quietHtml() {
   const c = cfg(), q = c.quiet, paused = c.pause > Date.now();
-  return block('Silencio', 'Solo calla los avisos de esta página. Al terminar te digo lo que siga abierto: fisuras, Baro y premios.', `
+  return block('pause', 'Silencio', 'Solo calla los avisos de esta página. Al terminar te digo lo que siga abierto: fisuras, Baro y premios.', `
     <div class="al-line">${paused ? `<span>En pausa hasta las ${hhmm(c.pause)}</span> <button class="btn small" data-al-pause="0">Reanudar</button>`
       : '<button class="btn ghost small" data-al-pause="1">Pausar 1 hora</button><button class="btn ghost small" data-al-pause="4">Pausar 4 horas</button>'}</div>
     <div class="al-line"><label class="field check"><input type="checkbox" id="al-quiet" ${q.on ? 'checked' : ''}> No avisarme desde</label>
@@ -158,7 +160,7 @@ export const lastAlarm = () => cfg().log.find(x => Date.now() - x.t < 20 * 60000
 const startHtml = () => (anyAlarm() ? '' : `<div class="nx-first"><div><b>¿No sabes cuáles?</b><small>Activo las fisuras para tus reliquias, Baro, los buenos premios y tu Rutina.</small></div><button class="btn" data-al-best>Activar lo recomendado</button></div>`);
 function logHtml() {
   const log = cfg().log;
-  return block('Últimos avisos', 'Por si no viste alguno.', log.length ? `<ul class="tl-diary">${log.slice(0, 15).map(x => `
+  return block('alarms', 'Últimos avisos', 'Por si no viste alguno.', log.length ? `<ul class="tl-diary">${log.slice(0, 15).map(x => `
     <li><time>${new Date(x.t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time><div><b>${esc(x.title)}</b><br><span>${esc(x.body)}</span></div></li>`).join('')}</ul>
     <button class="link" data-al-clear>Vaciar</button>` : '<p class="muted">Todavía ninguno.</p>');
 }

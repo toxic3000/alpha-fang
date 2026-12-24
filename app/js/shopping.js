@@ -2,6 +2,9 @@
 import { store } from './store.js';
 import { relicByName } from './relics.js';
 import { locale, t } from './i18n.js';
+import { icon } from './icons.js';
+import { stat, emptyState } from './look.js';
+import { eraIcon } from './art.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +30,9 @@ function sourceOf(p) {
   if (d.length) return { g: 'mission', where: [...d].sort((a, b) => b.c - a.c).slice(0, 2) };
   return { g: 'market' };
 }
+
+const G_ICON = { relic: 'relics', mission: 'world', market: 'market', resource: 'endo' };
+const thumb = n => `<span class="p-pic">${n ? `<img src="${IMG}${encodeURIComponent(n)}" alt="" loading="lazy">` : icon('reward')}</span>`;
 
 /** Calcula la lista a partir del catálogo y de lo que marcaste. */
 export function shoppingList(catalog) {
@@ -66,31 +72,28 @@ export function renderShopping(el, catalog) {
   const part = ({ i, p, src }) => `
     <label class="shop-row">
       <input type="checkbox" data-shop="${esc(i.u)}" data-part="${esc(p.u)}">
-      <img src="${IMG}${encodeURIComponent(p.img || '')}" alt="" loading="lazy">
+      ${thumb(p.img)}
       <span class="shop-name"><b>${esc(p.fn)}</b>${p.q > 1 ? ` ×${p.q}` : ''}
-        <small>${esc(whereText(src))}${src.vaulted ? ' · <em>todas en la bóveda: búscala en el market</em>' : ''}</small></span>
+        <small>${src.g === 'relic' ? eraIcon(src.where[0].rel?.e) : ''}${esc(whereText(src))}${src.vaulted ? ' · <em>todas en la bóveda: búscala en el market</em>' : ''}</small></span>
     </label>`;
   const res = r => `
     <label class="shop-row">
       <input type="checkbox" data-res="${esc(r.p.u)}">
-      <img src="${IMG}${encodeURIComponent(r.p.img || '')}" alt="" loading="lazy">
+      ${thumb(r.p.img)}
       <span class="shop-name"><b>${esc(r.p.n)}</b> ×${num(r.q)}<small>Para ${esc([...new Set(r.for.map(f => f.i.n))].join(', '))}</small></span>
     </label>`;
   el.innerHTML = `
     <div class="shop-head">
       <h2>Lista de compras</h2>
-      <div class="shop-stats">
-        <span><b>${missing}</b> cosas por conseguir</span>
-        <span><b>${num(credits)}</b> créditos para construir</span>
-      </div>
       <button class="btn ghost" id="shop-copy">Copiar la lista</button>
     </div>
-    ${missing === 0 ? '<div class="empty">Ya tienes todo lo de tus metas. ¡A la fundición!</div>' : ''}
+    <div class="g-sum">${stat({ ico: 'reward', value: num(missing), label: 'cosas por conseguir' })}${stat({ ico: 'credits', value: num(credits), label: 'créditos para construir' })}</div>
+    ${missing === 0 ? emptyState({ text: 'Ya tienes todo lo de tus metas. ¡A la fundición!' }) : ''}
     ${GROUPS.map(([k, title, hint]) => {
       const list = rows[k];
       if (!list.length) return '';
-      return `<section class="shop-group"><h3>${title} <span class="pill">${list.length}</span></h3><p class="hint small">${hint}</p>
-        ${k === 'resource' ? list.map(res).join('') : list.map(part).join('')}</section>`;
+      return `<section class="shop-group af-panel"><h3>${icon(G_ICON[k])}${title} <span class="pill">${list.length}</span></h3><p class="hint small">${hint}</p>
+        <div class="shop-list">${k === 'resource' ? list.map(res).join('') : list.map(part).join('')}</div></section>`;
     }).join('')}`;
 }
 

@@ -11,6 +11,9 @@ import { neededParts } from './relics.js';
 import { diary, textOf } from './diary.js';
 import { recognize } from './collect-ui.js';
 import { locale, t as tr } from './i18n.js';
+import { icon } from './icons.js';
+import { badge } from './look.js';
+import { tileIco, headRing } from './look-a.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = t => new Date(t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -47,11 +50,12 @@ function checks() {
   ];
 }
 const checksHtml = () => `
-  <div class="tl-head"><h2>Antes de jugar</h2><span class="tl-btns"><button class="btn ghost small" data-tnotify>Probar el aviso</button><button class="btn small" data-tcheck ${check.busy ? 'disabled' : ''}>${check.busy ? 'Revisando…' : 'Revisar'}</button></span></div>
+  <div class="tl-head"><h2>Antes de jugar</h2><span class="tl-btns"><button class="btn ghost small" data-tnotify>${icon('alarms')}Probar el aviso</button><button class="btn small" data-tcheck ${check.busy ? 'disabled' : ''}>${check.busy ? 'Revisando…' : 'Revisar'}</button></span></div>
   <p class="hint">Abre Warframe y toca «Revisar». Conviene tener el juego en ventana sin bordes y Alfa Fang en otro monitor.</p>
-  <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${c.ok ? '✔' : '✕'}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
+  <ul class="tl-checks">${checks().map(c => `<li class="${c.ok ? 'ok' : 'no'}"><span aria-hidden="true">${icon(c.ok ? 'check' : 'close')}</span><b>${c.n}</b><span>${esc(c.s)}</span>${c.act ? `<button class="btn small" data-treader>Encender el lector</button>` : ''}</li>`).join('')}</ul>`;
 
 // ---------- Guía ----------
+const ICO = { open: 'play', reader: 'eye', check: 'scan', report: 'copy', done: 'reward', alarm: 'alarms', collect: 'download', mini: 'mini', mission: 'world', relic: 'relics' };
 const STEPS = {
   open: ['Abre Warframe', 'Ponlo en ventana sin bordes. Si tienes dos monitores, deja Alfa Fang en el otro.', ''],
   reader: ['Enciende el lector', 'Lee el registro que escribe el juego, para saber cuándo terminas una misión o sale una recompensa.', '<button class="btn" data-treader>Encender el lector</button>'],
@@ -62,12 +66,13 @@ const STEPS = {
 const step = () => guide({ open: !!check.game && check.game.win !== 'Warframe no está abierto', reader: reader.on, seen: check.seen, results: results() });
 function guideHtml() {
   const g = step(), [title, text, act] = STEPS[g.id] || [g.test.n, '', ''];
-  return `<section class="tl-guide" aria-live="polite">
+  return `<section class="tl-guide" aria-live="polite">${tileIco(ICO[g.test?.id || g.id], 'big')}<div>
+    ${g.id === 'done' ? '' : `<span class="tl-steps" aria-hidden="true">${Array.from({ length: g.of }, (_, k) => `<i class="${k + 1 < g.n ? 'ok' : k + 1 === g.n ? 'on' : ''}"></i>`).join('')}</span>`}
     ${g.id === 'done' ? '' : `<small>Paso ${g.n} de ${g.of}</small>`}
     <h2>${title}</h2>
     ${g.test ? `<ol>${g.test.steps.map(s => `<li>${s}</li>`).join('')}</ol><p><b>Debe pasar:</b> <span>${g.test.good}</span></p>` : `<p>${text}</p>`}
     <div class="tl-btns">${g.test ? `${tryBtn(g.test.id)}<button class="btn small" data-tok="${g.test.id}">Funcionó</button><button class="btn ghost small" data-tbad="${g.test.id}">Falló</button>` : act}</div>
-  </section>`;
+  </div></section>`;
 }
 /** El botón que ayuda a hacer cada prueba. */
 const tryBtn = id => ({
@@ -81,7 +86,7 @@ function testHtml(x, k) {
   const r = results()[x.id];
   const auto = autoResults(diary.list, store.trial().since)[x.id];
   return `<article class="tl-test ${r?.r || ''}">
-    <header><h3>${k + 1}. ${x.n}</h3><span class="tag ${r?.r === 'ok' ? 'avail' : r ? 'bad' : 'vault'}">${r?.r === 'ok' ? 'Funcionó' : r ? 'Falló' : 'Sin probar'}</span></header>
+    <header>${tileIco(ICO[x.id])}<h3>${k + 1}. ${x.n}</h3>${r?.r === 'ok' ? badge('Funcionó', { ico: 'check', tone: 'energy' }) : r ? badge('Falló', { tone: 'warn' }) : badge('Sin probar')}</header>
     <ol>${x.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <p class="hint"><b>Debe pasar:</b> <span>${x.good}</span></p>
     ${auto && !r ? `<p class="tl-last"><b>Lo último que vi:</b> <span>${esc(lineFor(auto.e))}</span></p>` : ''}
@@ -111,10 +116,11 @@ function readNow() {
 }
 
 // ---------- Diario ----------
+const LOG = { on: 'play', off: 'pause', log: 'folder', screen: 'relics', end: 'session', mission: 'world', solo: 'relics', mark: 'check', undo: 'undo', relic: 'relics', fin: 'reward', collect: 'download', now: 'scan' };
 const open = new Set();   /* lecturas desplegadas, para que no se cierren al redibujar */
 function rowHtml(e) {
   const text = e.d?.text?.length ? `<details data-tt="${e.t}" ${open.has(String(e.t)) ? 'open' : ''}><summary>Ver el texto leído</summary><pre data-no-tr>${e.d.text.map(esc).join('\n')}</pre></details>` : '';
-  return `<li><time>${when(e.t)}</time><div><span>${esc(lineFor(e))}</span>${text}</div></li>`;
+  return `<li>${icon(e.d?.err || e.k === 'failed' || e.k === 'nolog' ? 'warn' : LOG[e.k] || 'note')}<time>${when(e.t)}</time><div><span>${esc(lineFor(e))}</span>${text}</div></li>`;
 }
 const diaryHtml = () => `
   <div class="tl-head"><h2>Diario del lector</h2><span class="tl-btns">
@@ -130,7 +136,7 @@ const reportText = () => report({ version: version(), checks: checks(), services
 export const fullReport = reportText;
 let showReport = false;
 const reportHtml = () => `
-  <div class="tl-head"><h2>Si algo falló</h2><span class="tl-btns"><button class="btn small" data-tcopy>Copiar el informe</button></span></div>
+  <div class="tl-head"><h2>Si algo falló</h2><span class="tl-btns"><button class="btn small" data-tcopy>${icon('copy')}Copiar el informe</button></span></div>
   <p class="hint">Copia el informe y pégalo donde lo quieras compartir. Trae tus resultados, el diario, los errores de la app y el texto que se leyó de la pantalla, donde pueden salir nombres de tu escuadrón. Revísalo antes; no se envía solo.</p>
   <details data-treport ${showReport ? 'open' : ''}><summary>Ver el informe</summary><pre data-no-tr>${showReport ? esc(reportText()) : ''}</pre></details>`;
 
@@ -147,8 +153,7 @@ export function renderTrial(into) {
   el.innerHTML = `
     ${guideHtml()}
     ${checksHtml()}
-    <div class="rt-head"><h2>Qué probar</h2><b class="${done === TESTS.length ? 'all' : ''}">${done} de ${TESTS.length}</b></div>
-    <div class="bar rt-bar"><div class="bar-fill" style="width:${done / TESTS.length * 100}%"></div></div>
+    ${headRing({ n: done, of: TESTS.length, title: 'Qué probar' })}
     <div class="tl-tests">${TESTS.map(testHtml).join('')}</div>
     ${helpHtml()}
     ${reportHtml()}

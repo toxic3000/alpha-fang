@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/market.css">
   <link rel="stylesheet" href="css/look.css">
+  <link rel="stylesheet" href="css/look-a.css">
+  <link rel="stylesheet" href="css/look-b.css">
   <link rel="stylesheet" href="css/builds.css">
   <link rel="stylesheet" href="css/rivens.css">
   <link rel="stylesheet" href="css/collection.css">
@@ -21,11 +23,11 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alfa Fang</div>
-          <div class="brand-ver">v1.3.0</div>
+          <div class="brand-ver">v1.4.0</div>
         </div>
       </div>
       <div class="quick">
-        <button class="btn small ghost" id="finder-open" aria-keyshortcuts="Control+K"><span>Buscar</span><kbd data-no-tr>Ctrl K</kbd></button>
+        <button class="btn small ghost" id="finder-open" aria-keyshortcuts="Control+K" title="Buscar (Ctrl+K)"><i data-ico="search"></i><span>Buscar</span></button>
         <button class="btn small ghost" id="mini-open" aria-keyshortcuts="Control+M" title="Versión mini (Ctrl+M)">Versión mini</button>
       </div>
       <nav class="nav">
@@ -63,9 +65,9 @@
       <!-- Arsenal -->
       <!-- Inicio -->
       <section class="view active" id="view-home">
-        <header class="view-head"><h1>Inicio</h1></header>
-        <div class="chips al-tabs" id="home-tabs" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-htab="home">Hoy</button><button class="chip" role="tab" aria-selected="false" data-htab="session">Tu sesión</button>
-          <button class="chip" role="tab" aria-selected="false" data-htab="progress">Tu avance</button>
+        <header class="view-head"><div class="sec-t"><h1>Inicio</h1><p class="hint">Lo de hoy, de un vistazo.</p></div></header>
+        <div class="chips al-tabs" id="home-tabs" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-htab="home"><i data-ico="home"></i>Hoy</button><button class="chip" role="tab" aria-selected="false" data-htab="session"><i data-ico="session"></i>Tu sesión</button>
+          <button class="chip" role="tab" aria-selected="false" data-htab="progress"><i data-ico="progress"></i>Tu avance</button>
         </div>
         <div id="home"></div>
         <div id="session" hidden></div>
@@ -73,24 +75,22 @@
       </section>
 
       <section class="view" id="view-routine">
-        <header class="view-head"><h1>Rutina</h1></header>
-        <p class="hint">Palomea lo que vas haciendo. La lista se limpia sola cuando el juego se reinicia.</p>
+        <header class="view-head"><div class="sec-t"><h1>Rutina</h1><p class="hint">Palomea lo que vas haciendo. La lista se limpia sola cuando el juego se reinicia.</p></div></header>
         <div id="routine"></div>
       </section>
 
       <section class="view" id="view-next">
-        <header class="view-head"><h1>Qué sigue</h1></header>
-        <p class="hint">Qué te conviene conseguir después, según lo que ya marcaste.</p>
+        <header class="view-head"><div class="sec-t"><h1>Qué sigue</h1><p class="hint">Qué te conviene conseguir después, según lo que ya marcaste.</p></div></header>
         <div id="next"></div>
       </section>
 
       <section class="view" id="view-arsenal">
         <header class="view-head">
-          <h1>Arsenal</h1>
+          <div class="sec-t"><h1>Arsenal</h1><p class="hint">Todos los warframes, armas y compañeros: qué tienes y qué te falta.</p></div>
           <div class="search">
             <input id="q" type="search" placeholder="Buscar Warframe, arma, compañero…" autocomplete="off">
           </div>
-          <span class="head-btns"><button class="btn ghost" id="multi-on" aria-pressed="false">Marcar varios</button><button class="btn" id="collect-open">Carga rápida</button></span>
+          <span class="head-btns"><button class="btn ghost" id="multi-on" aria-pressed="false"><i data-ico="check"></i>Marcar varios</button><button class="btn" id="collect-open"><i data-ico="download"></i>Carga rápida</button></span>
         </header>
         <div class="toolbar">
           <div class="chips" id="cats"></div>
@@ -129,7 +129,7 @@
 
       <!-- Reliquias -->
       <section class="view" id="view-relics">
-        <header class="view-head"><h1>Reliquias</h1>
+        <header class="view-head"><div class="sec-t"><h1>Reliquias</h1><p class="hint">Qué suelta cada una, dónde se consigue y cuál te conviene abrir.</p></div>
           <div class="search"><input id="rq" type="search" placeholder="Buscar reliquia o pieza (ej. Axi R1, Rhino Prime)…" autocomplete="off"></div>
         </header>
         <div id="relics"></div>
@@ -137,7 +137,7 @@
 
       <!-- Mundo -->
       <section class="view" id="view-world">
-        <header class="view-head"><h1>Mundo en vivo</h1><button class="btn ghost" id="world-refresh" style="margin-left:auto">Actualizar</button></header>
+        <header class="view-head"><div class="sec-t"><h1>Mundo en vivo</h1><p class="hint">Ciclos, fisuras y visitas de este momento, y los avisos que elijas.</p></div><button class="btn ghost" id="world-refresh"><i data-ico="refresh"></i>Actualizar</button></header>
         <div class="chips al-tabs" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-wtab="now">Ahora</button><button class="chip" role="tab" aria-selected="false" data-wtab="alarms">Avisos</button></div>
         <div id="world"></div>
         <div id="alarms" hidden></div>
@@ -145,8 +145,7 @@
 
       <!-- Metas -->
       <section class="view" id="view-goals">
-        <header class="view-head"><h1>Mis metas</h1></header>
-        <p class="hint">Lo que marcaste como «Me falta» o «Haciendo», con las piezas que ya juntaste.</p>
+        <header class="view-head"><div class="sec-t"><h1>Mis metas</h1><p class="hint">Lo que marcaste como «Me falta» o «Haciendo», con las piezas que ya juntaste.</p></div></header>
         <div class="list" id="goals"></div>
         <div id="shopping"></div>
         <div id="history"></div>
@@ -154,7 +153,7 @@
 
       <!-- Market -->
       <section class="view" id="view-market">
-        <header class="view-head"><h1>Market</h1><a class="btn ghost mk-home" href="https://warframe.market/" data-wfm="" target="_blank" rel="noopener">Abrir Warframe Market ↗</a></header>
+        <header class="view-head"><div class="sec-t"><h1>Market</h1><p class="hint">Cuánto vale, quién lo vende y qué puedes vender tú.</p></div><a class="btn ghost mk-home" href="https://warframe.market/" data-wfm="" target="_blank" rel="noopener">Abrir Warframe Market ↗</a></header>
         <div class="mk-find">
           <input id="mk-q" type="search" role="combobox" aria-label="Buscar en Market" aria-autocomplete="list" aria-expanded="false" aria-controls="mk-results" placeholder="Busca lo que quieras comprar o vender: warframe, pieza, mod, arcano, reliquia…" autocomplete="off" spellcheck="false">
           <div id="mk-results" role="listbox" aria-label="Resultados" hidden></div>
@@ -164,32 +163,35 @@
 
       <!-- Builds -->
       <section class="view" id="view-builds">
-        <header class="view-head"><h1>Builds</h1></header>
+        <header class="view-head"><div class="sec-t"><h1>Builds</h1><p class="hint">Tus mods con su capacidad, sus polaridades y su Forma.</p></div></header>
         <div id="builds"></div>
       </section>
 
       <!-- Fundición -->
       <section class="view" id="view-foundry">
-        <header class="view-head"><h1>Fundición</h1></header>
-        <p class="hint">Cuando empieces algo en el juego, pulsa «Empezar en fundición» en su ficha. Aquí ves cuánto falta.</p>
+        <header class="view-head"><div class="sec-t"><h1>Fundición</h1><p class="hint">Cuando empieces algo en el juego, pulsa «Empezar en fundición» en su ficha. Aquí ves cuánto falta.</p></div></header>
         <div class="list" id="foundry"></div>
       </section>
 
       <section class="view" id="view-trial">
-        <header class="view-head"><h1>Prueba en el juego</h1></header>
-        <p class="hint">Sigue la guía y anota cómo te fue. Puedes cerrar y continuar otro día: se queda donde vas.</p>
+        <header class="view-head"><div class="sec-t"><h1>Prueba en el juego</h1><p class="hint">Sigue la guía y anota cómo te fue. Puedes cerrar y continuar otro día: se queda donde vas.</p></div></header>
         <div id="trial"></div>
       </section>
 
       <!-- Apariencia -->
       <section class="view" id="view-account">
-        <header class="view-head"><h1>Mi cuenta</h1></header>
+        <header class="view-head"><div class="sec-t"><h1>Mi cuenta</h1><p class="hint">Tu perfil de Warframe: rango, arsenal y lo que más usas.</p></div></header>
         <div id="account"></div>
       </section>
       <section class="view" id="view-settings">
-        <header class="view-head"><h1>Apariencia</h1></header>
-        <h2>Idioma</h2>
-        <label class="field lang-field" data-no-tr><span>Idioma · Language</span><select id="lang"></select></label>
+        <header class="view-head"><div class="sec-t"><h1>Apariencia</h1><p class="hint">Colores, movimiento, lectura, avisos y tus datos.</p></div></header>
+        <div class="set-grid">
+          <section class="af-panel set"><h2><i data-ico="world"></i>Idioma</h2>
+            <label class="field lang-field" data-no-tr><span>Idioma · Language</span><select id="lang"></select></label></section>
+          <section class="af-panel set"><h2><i data-ico="eye"></i>Lectura</h2>
+            <label class="field"><span>Tamaño de la letra</span><select id="c-zoom"><option value="100">Normal</option><option value="110">Grande</option><option value="125">Más grande</option><option value="140">Enorme</option></select></label>
+            <label class="field check"><input type="checkbox" id="c-contrast"> Más contraste</label></section>
+        </div>
 
         <h2>Temas</h2>
         <div class="themes" id="themes"></div>
@@ -202,29 +204,26 @@
           <label class="field"><span>Esquinas</span><input type="range" id="c-radius" min="0" max="20"></label>
           <label class="field"><span>Tamaño de tarjetas</span><input type="range" id="c-card" min="130" max="240" step="10"></label>
           <label class="field check"><input type="checkbox" id="c-stars"> Estrellas de fondo</label>
-          <label class="field check"><input type="checkbox" id="c-motion"> Animaciones</label>
+          <div class="field fx"><label for="c-fx">Efectos y movimiento</label><select id="c-fx" aria-describedby="c-fx-note"><option value="full">Completo</option><option value="soft">Suave</option><option value="off">Apagado</option></select><p class="hint small" id="c-fx-note" role="status"></p></div>
+          <p class="hint small fx-play">Mientras juegas, con esta ventana escondida o sin foco, no se mueve nada en ningún nivel.</p>
           <div class="field-row">
-            <button class="btn ghost" id="c-reset">Volver al tema original</button>
-            <button class="btn ghost" id="show-welcome">Ver la bienvenida</button>
+            <button class="btn ghost" id="c-reset"><i data-ico="undo"></i>Volver al tema original</button>
+            <button class="btn ghost" id="show-welcome"><i data-ico="info"></i>Ver la bienvenida</button>
             <button class="btn ghost" id="show-keys">Ver los atajos</button>
           </div>
         </div>
 
-        <h2>Lectura</h2>
-        <div class="custom">
-          <label class="field"><span>Tamaño de la letra</span><select id="c-zoom"><option value="100">Normal</option><option value="110">Grande</option><option value="125">Más grande</option><option value="140">Enorme</option></select></label>
-          <label class="field check"><input type="checkbox" id="c-contrast"> Más contraste</label>
-        </div>
-        <h2>Ventana</h2>
+        <div class="set-grid">
+        <section class="af-panel set"><h2><i data-ico="mini"></i>Ventana</h2>
         <label class="field check"><input type="checkbox" id="w-tray"> Seguir junto al reloj al cerrarla, para no perder tus avisos</label>
         <label class="field check"><input type="checkbox" id="w-auto"> Abrirla al encender la PC</label>
-        <p class="hint small">Si sigue junto al reloj, se abre ahí sin estorbar; si no, se abre minimizada.</p>
+        <p class="hint small">Si sigue junto al reloj, se abre ahí sin estorbar; si no, se abre minimizada.</p></section>
 
-        <h2>Avisos</h2>
+        <section class="af-panel set"><h2><i data-ico="alarms"></i>Avisos</h2>
         <p class="hint">Alfa Fang te avisa cuando algo termina en la fundición, mientras el programa esté abierto.</p>
-        <div class="field-row"><button class="btn ghost" id="test-notify">Enviar aviso de prueba</button></div>
+        <div class="field-row"><button class="btn ghost" id="test-notify"><i data-ico="alarms"></i>Enviar aviso de prueba</button></div></section>
 
-        <h2>Lector de EE.log</h2>
+        <section class="af-panel set wide"><h2><i data-ico="scan"></i>Lector de EE.log</h2>
         <p class="hint">Mientras juegas, Alfa Fang lee el registro que el propio Warframe escribe en tu PC (EE.log), <b>solo en modo lectura</b>.
           Cuando aparece la pantalla de recompensas de una fisura te avisa y abre un cuadro para que marques en un clic lo que te salió.
           No toca el juego, su memoria ni tu cuenta.</p>
@@ -233,33 +232,34 @@
         <p class="hint">El registro dice qué soltó tu reliquia. Si juegas solo, con eso basta para registrarla. En escuadrón puedes elegir cualquiera de las 4 y el registro no dice cuál; para ayudarte, Alfa Fang puede leer los nombres de la pantalla de recompensas con el OCR que trae Windows
           (como una captura de la ventana de Warframe en ese momento; la imagen no se guarda ni sale de tu PC). Te recomienda una y, si solo una es de tus metas, la marca sola cuando termina el tiempo para elegir.</p>
         <p class="hint">Al terminar una misión también lee la pantalla de fin de misión y marca solas las piezas que te faltaban.</p>
-        <label class="field check"><input type="checkbox" id="ocr-on"> Leer la pantalla de recompensas</label>
+        <label class="field check"><input type="checkbox" id="ocr-on"> Leer la pantalla de recompensas</label></section>
 
-        <h2 id="review-h">Revisión</h2>
-        <div id="review"></div>
+        <section class="af-panel set wide"><h2 id="review-h"><i data-ico="trial"></i>Revisión</h2>
+        <div id="review"></div></section>
 
-        <h2>Tus datos</h2>
+        <section class="af-panel set"><h2><i data-ico="folder"></i>Tus datos</h2>
         <p class="hint">Todo se guarda solo en esta PC. Haz un respaldo para llevarlo a otra.</p>
         <div class="field-row">
-          <button class="btn" id="export">Exportar respaldo</button>
-          <label class="btn ghost">Importar respaldo<input type="file" id="import" accept="application/json" hidden></label>
-        </div>
+          <button class="btn" id="export"><i data-ico="upload"></i>Exportar respaldo</button>
+          <label class="btn ghost"><i data-ico="download"></i>Importar respaldo<input type="file" id="import" accept="application/json" hidden></label>
+        </div></section>
 
-        <h2>Respaldo automático</h2>
-        <div id="backups"></div>
+        <section class="af-panel set"><h2><i data-ico="lock"></i>Respaldo automático</h2>
+        <div id="backups"></div></section>
+        </div>
       </section>
     </main>
 
     <dialog class="reward welcome" id="welcome" aria-labelledby="welcome-title">
-      <img class="w-logo" src="img/fang.svg" alt="">
-      <h2 id="welcome-title">Bienvenido a Alfa Fang</h2>
-      <p class="w-lead">Tu compañero para Warframe: qué te falta, cómo conseguirlo y cuánto vale.</p>
+      <div class="w-top"><img class="w-logo" src="img/fang.svg" alt="">
+      <div><h2 id="welcome-title">Bienvenido a Alfa Fang</h2>
+      <p class="w-lead">Tu compañero para Warframe: qué te falta, cómo conseguirlo y cuánto vale.</p></div></div>
       <ol class="w-steps">
-        <li><b>Marca lo que quieres.</b> En el Arsenal abre cualquier warframe o arma y toca «Me falta». Si ya lo tienes, «Lo tengo».</li>
-        <li><b>Mira Inicio cada día.</b> Te dice qué reliquia abrir con la fisura de ahora, qué reclamar en la fundición y qué farmear. En Rutina palomeas lo del día y la semana.</li>
-        <li><b>¿No sabes por dónde seguir?</b> Qué sigue te dice qué es lo más fácil de conseguir y cómo.</li>
-        <li><b>Anota tus reliquias.</b> Y si quieres, enciende el lector de EE.log en Apariencia: te avisa cuando sale la pantalla de recompensas para marcar lo que te tocó en un clic.</li>
-        <li><b>Market y Builds.</b> Cuánto vale lo que te sobra y tus builds con su capacidad y Forma.</li>
+        <li><i data-ico="arsenal"></i><span><b>Marca lo que quieres.</b> En el Arsenal abre cualquier warframe o arma y toca «Me falta». Si ya lo tienes, «Lo tengo».</span></li>
+        <li><i data-ico="home"></i><span><b>Mira Inicio cada día.</b> Te dice qué reliquia abrir con la fisura de ahora, qué reclamar en la fundición y qué farmear. En Rutina palomeas lo del día y la semana.</span></li>
+        <li><i data-ico="next"></i><span><b>¿No sabes por dónde seguir?</b> Qué sigue te dice qué es lo más fácil de conseguir y cómo.</span></li>
+        <li><i data-ico="relics"></i><span><b>Anota tus reliquias.</b> Y si quieres, enciende el lector de EE.log en Apariencia: te avisa cuando sale la pantalla de recompensas para marcar lo que te tocó en un clic.</span></li>
+        <li><i data-ico="market"></i><span><b>Market y Builds.</b> Cuánto vale lo que te sobra y tus builds con su capacidad y Forma.</span></li>
       </ol>
       <p class="w-safe">Alfa Fang no toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC y se respaldan solos.</p>
       <div class="w-foot">
@@ -281,7 +281,7 @@
     </dialog>
 
     <dialog class="reward" id="keys" aria-labelledby="keys-title">
-      <header><h2 id="keys-title">Atajos de teclado</h2><button class="drawer-close" id="keys-close" aria-label="Cerrar">✕</button></header>
+      <header><h2 id="keys-title">Atajos de teclado</h2><button class="drawer-close" id="keys-close" aria-label="Cerrar"><i data-ico="close"></i></button></header>
       <dl class="keys">
         <dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Buscar cualquier cosa</dd>
         <dt><kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>9</kbd></dt><dd>Ir a una sección, en el orden del menú</dd>
@@ -295,7 +295,7 @@
     </dialog>
 
     <dialog class="reward collect" id="collect" aria-labelledby="cu-title">
-      <header><h2 id="cu-title">Carga rápida</h2><button class="drawer-close" id="cu-close" aria-label="Cerrar">✕</button></header>
+      <header><h2 id="cu-title">Carga rápida</h2><button class="drawer-close" id="cu-close" aria-label="Cerrar"><i data-ico="close"></i></button></header>
       <p class="hint">Llena tu colección de una vez. Nada se guarda hasta que tú lo confirmes.</p>
       <div class="chips" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-cutab="read">Leer del juego</button><button class="chip" role="tab" aria-selected="false" data-cutab="paste">Pegar una lista</button></div>
       <div data-cupane="read">
@@ -317,7 +317,7 @@
     </dialog>
 
     <dialog class="reward" id="reward" aria-labelledby="reward-title">
-      <header><h2 id="reward-title">¿Qué te salió?</h2><button class="drawer-close" id="reward-close" aria-label="Cerrar">✕</button></header>
+      <header><h2 id="reward-title">¿Qué te salió?</h2><button class="drawer-close" id="reward-close" aria-label="Cerrar"><i data-ico="close"></i></button></header>
       <div class="reward-list" id="reward-seen"></div>
       <p class="hint">Piezas de tus metas que salen de reliquias. Toca la tuya y queda marcada.</p>
       <div class="reward-list" id="reward-goals"></div>
@@ -327,7 +327,7 @@
     </dialog>
 
     <aside class="drawer" id="drawer" aria-hidden="true">
-      <button class="drawer-close" id="drawer-close" aria-label="Cerrar">✕</button>
+      <button class="drawer-close" id="drawer-close" aria-label="Cerrar"><i data-ico="close"></i></button>
       <div id="drawer-body"></div>
     </aside>
   </div>

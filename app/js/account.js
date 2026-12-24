@@ -5,6 +5,8 @@ import { findId, readProfile, waitLeft, changes, outside, pathName } from './acc
 import { rankName, itemRank, maxRank } from './mastery.js';
 import { locale, t } from './i18n.js';
 import { ask } from './ask.js';
+import { icon } from './icons.js';
+import { crest, pic as pedestal } from './look-a.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => Number(n).toLocaleString(locale());
@@ -64,8 +66,8 @@ async function fetchNow() {
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const pic = (i, cls = '') => i?.img ? `<img class="${cls}" src="${IMG}${encodeURIComponent(i.img)}" alt="" loading="lazy" decoding="async">` : '';
-/** Una cosa con su imagen y, si hace falta, una etiqueta (✔ Dominado, Rango N). */
-const tile = (i, badge = '') => `<div class="ac-tile">${pic(i)}<span>${esc(i.n)}</span>${badge}</div>`;
+/** Una cosa con su imagen y, si hace falta, una etiqueta (Dominado, Rango N). */
+const tile = (i, badge = '') => `<div class="ac-tile">${pedestal(i.img, i.c === 'warframes' ? 'account' : 'arsenal')}<span>${esc(i.n)}</span>${badge}</div>`;
 const tiles = (list, max, badge) => `<div class="ac-tiles">${list.slice(0, max).map(i => tile(i, badge?.(i))).join('')}${list.length > max ? `<div class="ac-tile more"><b>+${num(list.length - max)}</b><span>más</span></div>` : ''}</div>`;
 /** Tres warframes para adornar la invitación (siempre los mismos). */
 const SHOW = ['/Lotus/Powersuits/Excalibur/ExcaliburPrime', '/Lotus/Powersuits/Mag/MagPrime', '/Lotus/Powersuits/Volt/VoltPrime'];
@@ -80,7 +82,7 @@ function connectHtml() {
         <h2>Conecta tu cuenta de Warframe</h2>
         <p>Entra con tu cuenta en la página oficial de Warframe y Alfa Fang trae tu rango de maestría y todo lo que has subido de nivel.</p>
         <button class="btn big" data-aclogin>${waiting ? 'Ir a la ventana de Warframe' : 'Iniciar sesión con Warframe'}</button>
-        <small class="ac-lock"><span aria-hidden="true">🔒</span> <span>Tu contraseña la escribes en warframe.com, no en Alfa Fang. La app solo toma tu ID de cuenta.</span></small>
+        <small class="ac-lock">${icon('lock')} <span>Tu contraseña la escribes en warframe.com, no en Alfa Fang. La app solo toma tu ID de cuenta.</span></small>
       </div>
     </div>
     ${waiting ? '<p class="ac-wait" role="status"><span>Inicia sesión en la ventana de Warframe.</span> <span>Cuando entres, se cierra sola y aquí verás tu cuenta.</span></p>' : ''}
@@ -114,23 +116,26 @@ function tally(a) {
   return { leveled, mastered };
 }
 
-/** El emblema de tu rango: el número grande dentro de un hexágono. */
-function crest(mr) {
-  const big = mr == null ? '?' : mr > 30 ? `L${mr - 30}` : String(mr);
-  return `<div class="ac-crest" role="img" aria-label="${esc(mr == null ? 'Rango sin dato' : rankName(mr))}">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" /><polygon class="in" points="50,13 84,32 84,68 50,87 16,68 16,32" /></svg>
-    <b>${big}</b><small>Maestría</small></div>`;
+/** El warframe de tu perfil: el que más horas llevas o, si no viene ese dato, el que más has subido. {i, secs} o null. */
+export function topFrame(a) {
+  if (!a?.at || !catalog) return null;
+  const frames = new Map(catalog.items.filter(i => i.c === 'warframes' && i.img).map(i => [i.u, i]));
+  const s = (a.more?.stats?.suits || []).find(e => frames.has(e.u));
+  if (s) return { i: frames.get(s.u), secs: s.n };
+  const u = Object.keys(a.xp || {}).filter(k => frames.has(k)).sort((x, y) => a.xp[y] - a.xp[x])[0];
+  return u ? { i: frames.get(u), secs: 0 } : null;
 }
 
 function cardHtml(a) {
-  const left = waitLeft(a, Date.now()), { leveled, mastered } = tally(a), n = leveled.length, m = mastered.length;
-  const stat = (v, label) => `<div class="ac-stat"><b>${num(v)}</b><span>${label}</span></div>`;
+  const left = waitLeft(a, Date.now()), { leveled, mastered } = tally(a), n = leveled.length, m = mastered.length, fav = topFrame(a);
+  const stat = (ico, v, label) => `<div class="ac-stat">${icon(ico)}<b>${num(v)}</b><span>${label}</span></div>`;
   return `<div class="ac-hero ac-card">
     ${crest(a.at ? a.mr : null)}
     <div class="ac-who"><small>Cuenta conectada</small><h2>${esc(a.name || 'Tu cuenta')}</h2>
       ${a.at ? `<p><span>${a.mr != null ? rankName(a.mr) : 'Rango sin dato'}</span> · <span>${`al día el ${when(a.at)}`}</span></p>
-        <div class="ac-stats">${stat(n, n === 1 ? 'cosa con experiencia' : 'cosas con experiencia')}${stat(m, m === 1 ? 'dominada' : 'dominadas')}${stat(n - m, 'por dominar')}</div>`
+        <div class="ac-stats">${stat('up', n, n === 1 ? 'cosa con experiencia' : 'cosas con experiencia')}${stat('check', m, m === 1 ? 'dominada' : 'dominadas')}${stat('goals', n - m, 'por dominar')}</div>`
         : '<p>Todavía no se trae tu perfil.</p>'}</div>
+    ${fav ? `<div class="ac-fav">${pic(fav.i)}<small>${fav.secs ? 'Tu warframe más usado' : 'El warframe que más has subido'}</small><b data-no-tr>${esc(fav.i.n)}</b></div>` : ''}
     <div class="ac-act">
       <button class="btn" data-acget ${left || busy ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
       ${left && !busy ? `<small>${`Se puede pedir otra vez ${hours(left)}`}</small>` : ''}
@@ -149,7 +154,7 @@ function catsHtml(a) {
     const top = mine.slice().sort((x, y) => (a.xp[y.u] || 0) - (a.xp[x.u] || 0))[0];
     const pm = (m / total) * 100, pu = (up / total) * 100;
     return `<div class="ac-cat">
-      <div class="ac-cat-pic">${top ? pic(top) : pic(catalog.items.find(i => i.c === c && i.img), 'ghost')}</div>
+      ${top ? pedestal(top.img, 'arsenal', 'ac-cat-pic') : `<div class="ac-cat-pic">${pic(catalog.items.find(i => i.c === c && i.img), 'ghost')}</div>`}
       <div class="ac-cat-txt"><b>${esc(label)}</b>
         <div class="ac-bar" role="img" aria-label="${esc(`${m} dominadas y ${up} subiendo, de ${total}`)}"><i class="m" style="width:${pm.toFixed(1)}%"></i><i class="u" style="width:${pu.toFixed(1)}%"></i></div>
         <small><span>${`${m} dominadas`}</span> · <span>${`${up} subiendo`}</span> · <span>${`de ${total}`}</span></small>
@@ -180,21 +185,21 @@ const DR = { riding: 'Montar', combat: 'Combate', opportunity: 'Oportunidad', en
 function moreHtml(a) {
   const m = a?.more; if (!a?.at || !m) return '';
   const byU = new Map(catalog.items.map(i => [i.u, i])), st = m.stats, parts = [];
-  const big = (v, label, sub = '') => `<div class="ac-num"><b>${v}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const big = (ico, v, label, sub = '') => `<div class="ac-num">${icon(ico)}<b>${v}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
   if (st) {
     const h = Math.round(st.secs / 3600);
     parts.push(`<section class="ac-more"><h2>Tu Warframe en números</h2>
       ${m.clan || m.since ? `<p class="ac-sub">${m.clan ? `<span>Clan:</span> <b>${esc(m.clan.name)}</b>` : ''}${m.clan && m.since ? ' · ' : ''}${m.since ? `<span>${`Tenno desde ${new Date(m.since).toLocaleDateString(locale(), { month: 'long', year: 'numeric' })}`}</span>` : ''}</p>` : ''}
       <div class="ac-nums">
-        ${big(num(h), h === 1 ? 'hora jugada' : 'horas jugadas')}
-        ${big(num(st.done), 'misiones completadas')}
-        ${big(num(st.kills), 'enemigos eliminados', st.headshots ? `<span>${`${num(st.headshots)} tiros a la cabeza`}</span>` : '')}
-        ${big(num(st.credits), 'créditos ganados')}
-        ${big(num(st.revives), 'aliados revividos')}
-        ${big(num(st.scans), 'escaneos del Códice')}
+        ${big('session', num(h), h === 1 ? 'hora jugada' : 'horas jugadas')}
+        ${big('world', num(st.done), 'misiones completadas')}
+        ${big('dmg-slash', num(st.kills), 'enemigos eliminados', st.headshots ? `<span>${`${num(st.headshots)} tiros a la cabeza`}</span>` : '')}
+        ${big('credits', num(st.credits), 'créditos ganados')}
+        ${big('plus', num(st.revives), 'aliados revividos')}
+        ${big('scan', num(st.scans), 'escaneos del Códice')}
       </div></section>`);
     const use = (list, unit) => list.map(e => { const i = byU.get(e.u);
-      return `<div class="ac-tile">${pic(i)}<span>${esc(i?.n || pathName(e.u))}</span><em>${unit(e.n)}</em></div>`; }).join('');
+      return `<div class="ac-tile" style="--v:${(e.n / Math.max(1, list[0].n)).toFixed(3)}">${pedestal(i?.img, 'arsenal')}<span>${esc(i?.n || pathName(e.u))}</span><em>${unit(e.n)}</em><i class="ac-much" aria-hidden="true"></i></div>`; }).join('');
     const cols = [];
     if (st.suits.length) cols.push(`<div><h3>Tus warframes</h3><div class="ac-tiles">${use(st.suits, s => `${num(Math.max(1, Math.round(s / 3600)))} h`)}</div></div>`);
     if (st.weapons.length) cols.push(`<div><h3>Tus armas</h3><div class="ac-tiles">${use(st.weapons, k => `${num(k)} bajas`)}</div></div>`);
@@ -202,7 +207,7 @@ function moreHtml(a) {
       ${st.abilities.length ? `<p class="ac-sub"><span>Tus habilidades favoritas:</span> ${st.abilities.map(e => `<b>${esc(pathName(e.u))}</b> <span>${`(${num(e.n)} veces)`}</span>`).join(' · ')}</p>` : ''}</section>`);
   }
   const syn = (m.syn || []).filter(s => s.title || s.standing).sort((x, y) => y.title - x.title || y.standing - x.standing);
-  if (syn.length) parts.push(`<section class="ac-more"><h2>Tus sindicatos</h2><div class="ac-syn">${syn.map(s => `<div class="ac-syn-c">
+  if (syn.length) parts.push(`<section class="ac-more"><h2>Tus sindicatos</h2><div class="ac-syn">${syn.map(s => `<div class="ac-syn-c"><span class="a-hex" aria-hidden="true" data-no-tr>${s.title}</span>
       <b>${esc(synName(s.tag))}</b><span class="ac-rank">${`Rango ${s.title}`}</span><small>${`${num(s.standing)} de reputación`}</small></div>`).join('')}</div></section>`);
   const intr = m.intr, lv = o => Object.values(o).reduce((s, v) => s + v, 0);
   if (intr && (lv(intr.railjack) || lv(intr.drifter))) {
@@ -212,8 +217,8 @@ function moreHtml(a) {
   }
   const out = m.out || {}, kinds = Object.entries(out).filter(([, l]) => l.length);
   if (m.nodes || kinds.length) parts.push(`<section class="ac-more"><h2>Más allá del Arsenal</h2><div class="ac-nums">
-      ${m.nodes ? big(num(m.nodes.done), 'misiones del mapa terminadas', m.nodes.steel ? `<span>${`${num(m.nodes.steel)} en Camino de Acero`}</span>` : '') : ''}
-      ${kinds.map(([k, l]) => big(num(l.length), KIND[k]?.[l.length === 1 ? 0 : 1] || k, `<span>${'con experiencia'}</span>`)).join('')}</div>
+      ${m.nodes ? big('world', num(m.nodes.done), 'misiones del mapa terminadas', m.nodes.steel ? `<span>${`${num(m.nodes.steel)} en Camino de Acero`}</span>` : '') : ''}
+      ${kinds.map(([k, l]) => big('collection', num(l.length), KIND[k]?.[l.length === 1 ? 0 : 1] || k, `<span>${'con experiencia'}</span>`)).join('')}</div>
       ${kinds.length ? '<p class="hint">Estas cosas cuentan para tu maestría, pero Alfa Fang todavía no las tiene en el Arsenal.</p>' : ''}</section>`);
   return parts.join('');
 }
@@ -229,7 +234,7 @@ function newsHtml(a) {
   const doneList = n.done.map(u => byU.get(u)).filter(Boolean), rest = n.up.filter(u => !done.has(u)).map(u => byU.get(u)).filter(Boolean);
   const rank = i => `<em>${rankName(itemRank(i, a.xp[i.u] || 0))}</em>`;
   return `<section class="ac-news"><h2>Desde la última vez</h2>
-    ${doneList.length ? `<p><b>${doneList.length === 1 ? 'Dominaste 1:' : `Dominaste ${doneList.length}:`}</b></p>${tiles(doneList, 12, () => '<em class="ok">✔ Dominado</em>')}` : ''}
+    ${doneList.length ? `<p><b>${doneList.length === 1 ? 'Dominaste 1:' : `Dominaste ${doneList.length}:`}</b></p>${tiles(doneList, 12, () => `<em class="ok">${icon('check')}<span>Dominado</span></em>`)}` : ''}
     ${rest.length ? `<p><b>${rest.length === 1 ? 'Subiste de rango 1:' : `Subiste de rango ${rest.length}:`}</b></p>${tiles(rest, 12, rank)}` : ''}
     <small>${`Al actualizar el ${when(n.t)}`}</small></section>`;
 }
@@ -237,7 +242,7 @@ function newsHtml(a) {
 function fillHtml(a) {
   if (!a?.at) return '';
   const list = notMarked(), n = list.length;
-  if (!n) return '<p class="ac-ok">✔ Todo lo que has subido de nivel ya está en tu colección.</p>';
+  if (!n) return `<p class="ac-ok">${icon('check')}<span>Todo lo que has subido de nivel ya está en tu colección.</span></p>`;
   return `<section class="ac-fill"><h2>Llena tu colección</h2>
     <p><span>${n === 1 ? 'Encontré 1 cosa que ya subiste de nivel y no tienes marcada.' : `Encontré ${num(n)} cosas que ya subiste de nivel y no tienes marcadas.`}</span> <span>Cuentan aunque las hayas vendido: su maestría ya es tuya.</span></p>
     ${tiles(list, 11)}
@@ -267,14 +272,10 @@ export function startLogin() {
 /** Lo primero en Inicio: tu cuenta en grande, o la invitación a conectarla. */
 export function homeHero() {
   const a = account();
-  if (!a) {
-    const [x, y, z] = showcase();
-    return `<div class="ac-hero h-hero">
-      <div class="ac-art sm" aria-hidden="true">${pic(y, 'ac-art-2')}${pic(x, 'ac-art-1')}${pic(z, 'ac-art-3')}</div>
+  if (!a) return `<div class="ac-hero h-hero h-invite">${crest(null)}
       <div class="ac-who"><h2>Conecta tu cuenta de Warframe</h2>
-        <p>Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alfa Fang.</p>
-        <button class="btn big" data-jump="account" data-login>Iniciar sesión con Warframe</button></div></div>`;
-  }
+        <p>Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alfa Fang.</p></div>
+      <button class="btn big" data-jump="account" data-login>Iniciar sesión con Warframe</button></div>`;
   if (!a.at) return '';
   const { leveled, mastered } = tally(a), done = new Set(mastered.map(i => i.u));
   // las que están más cerca de dominarse
