@@ -82,7 +82,7 @@ function doUndo() {
   const g = store.undoLast();
   if (!g) return toast('No hay nada que deshacer');
   const has = box => g.ops.filter(o => o.box === box).map(o => o.key), names = [...new Set(has('items').map(u => byId.get(u)?.n).filter(Boolean))];
-  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : 'lo último');
+  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : has('rivens').length ? 'tu Riven' : 'lo último');
   refresh(); renderRoutineBadge(); renderMulti(); renderMini();
   toast(`Deshecho: ${what}`, true);
   if (what === 'tu build' && build) { const n = document.createElement('span'); n.dataset.noTr = ''; n.textContent = ` «${build}»`; $('#toast').append(n); }   // el nombre lo pusiste tú: no se traduce

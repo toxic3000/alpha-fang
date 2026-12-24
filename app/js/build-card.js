@@ -58,13 +58,13 @@ export function slotFace(m, { cost, fit, rank, pol, effect }) {
   return `${art(m)}<span class="bm-top">${pol}${costHtml(cost, fit, m.pol)}</span><span class="bm-b"><b class="bm-n" data-no-tr>${esc(m.n)}</b>${fxHtml(effect)}</span><span class="bm-foot">${rarity(m.ra)}${pips(rank, m.r)}</span>`;
 }
 /** Carta grande, al pasar el ratón o enfocar. */
-export function bigCard(m, { cost, fit, rank, effect, why = '', set = null }) {
+export function bigCard(m, { cost, fit, rank, effect, why = '', set = null, more = '' }) {
   const gain = m.d < 0, tell = fit === 'match' ? (gain ? 'Coincide: da el doble.' : 'Coincide: cuesta la mitad.') : fit === 'clash' ? (gain ? 'Choca: da menos capacidad.' : 'Choca: cuesta más.') : '';
   return `<div class="bm big"${rarAttr(m)}>${art(m)}<span class="bm-top">${costHtml(cost, fit, m.pol)}</span>
     <span class="bm-b"><b class="bm-n" data-no-tr>${esc(m.n)}</b>${m.en && m.en !== m.n ? `<small data-no-tr>${esc(m.en)}</small>` : ''}${fxHtml(effect)}
       ${set ? `<span class="bm-set"><span>Conjunto de ${set.size}</span> <span data-no-tr>${esc(set.n)}</span></span>` : ''}</span>
     <span class="bm-foot">${rarity(m.ra)}<span class="bm-rk">Rango ${rank} de ${m.r}</span></span>${pips(rank, m.r)}
-    ${tell ? `<span class="bm-tell" data-fit="${fit}">${icon(FIT[fit][0])}<span>${tell}</span></span>` : ''}${why ? `<span class="bm-tell" data-fit="clash">${icon('warn')}<span>${esc(why)}</span></span>` : ''}</div>`;
+    ${tell ? `<span class="bm-tell" data-fit="${fit}">${icon(FIT[fit][0])}<span>${tell}</span></span>` : ''}${why ? `<span class="bm-tell" data-fit="clash">${icon('warn')}<span>${esc(why)}</span></span>` : ''}${more}</div>`;
 }
 /** El tablero en chico para «Tus builds»: arriba lo especial y abajo las ranuras normales. slots: [{ kind, m }] */
 export function miniBoard(slots) {

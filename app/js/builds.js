@@ -1,5 +1,6 @@
 // Tablero de builds, como el del arsenal del juego: ranuras, capacidad, Forma y tu colección de mods.
 // Las reglas viven en builds-core.js y las cartas en build-card.js; aquí está lo que se ve y lo que se toca.
+// Números, arcanos, fragmentos, Helminth, Rivens, comparar y compartir: build-more.js.
 // El arrastre usa Pointer Events propios: el de HTML5 no llega a la página en la ventana de Tauri (dragDropEnabled).
 import { store } from './store.js';
 import { hay } from './catalog.js';
@@ -9,6 +10,8 @@ import { icon, polIcon, POL_NAMES, RAR_NAMES, rarityKey } from './icons.js';
 import { emptyState } from './look.js';
 import { catIcon } from './art.js';
 import { plain } from './finder-core.js';
+import { createMore } from './build-more.js';
+import { icoCompare, icoShare } from './build-compare.js';
 import { IMG, esc, vh, effectAt, modCard, cardTop, cardNote, slotFace, bigCard, miniBoard, costHtml, fitOf, fxHtml, rarAttr } from './build-card.js';
 
 export { fits, freshSlots, formaCount } from './builds-core.js';
@@ -20,7 +23,7 @@ export function indexBuilds(catalog) {
   ctx = { catalog, mods: catalog.mods || [], byU: core.indexMods(catalog.mods), items: new Map(catalog.items.map(i => [i.u, i])), names: new Set(catalog.items.map(i => (i.en || i.n).toLowerCase())) };
   pool.of = null; stale = true; sound = new WeakSet();
 }
-export const slotCost = slot => core.slotCost(slot, ctx.byU);
+export const slotCost = slot => core.slotCost(slot, view());
 export const capacity = (b, item) => core.capacity(b, item, ctx.byU);
 
 // open: build abierta · slot: ranura elegida · at: ranura con el foco · carry: ranura cuyo mod llevas con el teclado
@@ -48,7 +51,9 @@ export function duplicateBuild(id) {
 /* ---------- lo abierto ---------- */
 let root = null, hooks = { toast() {}, undo() {} };
 const $ = s => root?.querySelector(s), $$ = s => [...(root?.querySelectorAll(s) || [])];
-const find = u => core.findMod(ctx.byU, u);
+/** Los mods que conoce la build abierta: los del catálogo y tus Rivens. */
+const view = () => more.view(bui.open && getBuild(bui.open));
+const find = u => core.findMod(view(), u), findIn = (b, u) => core.findMod(core.modsOf(b, ctx.byU), u);
 function cur() {
   const b = bui.open && getBuild(bui.open), item = b && ctx.items.get(b.u);
   return b && item ? { b: upToDate(b, item), item } : null;
@@ -82,22 +87,17 @@ function slotName(b, i) {
 export function openBuild(id) {
   if (!ctx.items.get(getBuild(id)?.u)) return;
   Object.assign(bui, { open: id, slot: null, at: 0, carry: null, q: '', rar: '', pol: '', show: '', room: false });
-  loadStats();
+  more.opened(cur().b); more.load();
   renderBuilds(root);
   root.closest('.main')?.scrollTo?.(0, 0);
   focusSlot(0, true);   // lo que tocaste para abrirla ya no está
   const left = leftNow(); say(cur().b.name, left < 0 ? `Te pasas por ${-left} de capacidad.` : `Quedan ${left} de capacidad.`);
 }
-let stats = null, asked = false;
-/** Los efectos por rango pesan: se piden al abrir la primera build. Si no llegan, se usa el del catálogo. */
-async function loadStats() {
-  if (stats || asked) return;
-  asked = true;
-  try { stats = await (await fetch('data/modstats.json')).json(); } catch { asked = false; return; }
-  if (root && cur()) { listKey = ''; paint(); }
-}
-const effect = (m, rank = m.r) => effectAt(m, stats?.mods?.[m.u], rank, lang);
-const setOf = m => { const s = stats?.sets?.[stats.mods?.[m.u]?.set]; return s ? { n: s.n, size: s.size } : null; };
+// Los efectos por rango y los demás datos pesan: se piden al abrir la primera build. Mientras llegan se usa el efecto del catálogo.
+const effect = (m, rank = core.rankAt({}, m)) => (m.riven ? more.rivenFx(m.riven, rank) : effectAt(m, more.modstats?.mods?.[m.u], rank, lang));
+const setOf = m => { const x = more.modstats, s = x?.sets?.[x.mods?.[m.u]?.set]; return s ? { n: s.n, size: s.size } : null; };
+const more = createMore({ $, $$, set: (el, html) => set(el, html), cur, commit: (...a) => commit(...a), say: (...a) => say(...a), toast: (...a) => hooks.toast(...a), bui, ctx: () => ctx, all, save, newId, bare, find,
+  paint: () => paint(), put: u => putMod(u), open: id => openBuild(id), planOf: m => planOf(m), ready: () => { if (root && cur()) { listKey = ''; paint(); } }, closed: () => { if (stale && root) renderBuilds(root); } });
 
 /** Hace una operación del núcleo: guarda, dibuja y lo dice. */
 function commit(r, ...msg) {
@@ -106,7 +106,7 @@ function commit(r, ...msg) {
   if (r.b !== b && bare(r.b) !== bare(b)) save(all().map(x => (x.id === b.id ? { ...r.b, at: Date.now() } : x)));
   paint();
   const left = leftNow();
-  say(...msg, left < 0 ? `Te pasas por ${-left} de capacidad.` : `Quedan ${left} de capacidad.`);
+  say(...msg, more.lastSay(), left < 0 ? `Te pasas por ${-left} de capacidad.` : `Quedan ${left} de capacidad.`);
   return true;
 }
 /** Al intercambiar, el motivo empieza con el nombre del mod: se traduce lo demás. */
@@ -137,6 +137,7 @@ function pool(item) {
 function plan(x, c) {
   const { b, item, left, mods } = c, { m } = x, at = mods.findIndex(o => o?.u === m.u);
   let i = bui.slot;
+  if (i === null && m.riven) { const k = mods.findIndex(o => o?.riven); if (k >= 0) i = k; }   // solo cabe uno: el nuevo toma su lugar
   if (i === null) {   // sin ranura elegida: la libre donde salga más barato; a igual costo, una normal
     i = -1; let low = Infinity;
     b.slots.forEach((s, k) => { if (s.mod || !x.kinds.includes(s.kind)) return; const n = slotCost({ ...s, mod: m.u, rank: null }) + (s.kind === 'mod' ? 0 : 0.5); if (n < low) { low = n; i = k; } });
@@ -144,10 +145,15 @@ function plan(x, c) {
   const s = b.slots[i], cost = slotCost({ mod: m.u, rank: null, pol: s?.pol || null }), fit = fitOf(s?.pol, m), out = { i, cost, fit, state: '', note: '' };
   if (at >= 0) return { ...out, state: 'used', note: 'Puesto', at };
   if (!s) return { ...out, state: 'no', note: 'Sin ranura libre', why: FULL };
-  const can = core.canPlace(b, item, i, m.u, ctx.byU);
+  const can = core.canPlace(more.with(b, m.u), item, i, m.u, ctx.byU);
   if (!can.ok) return { ...out, state: 'no', note: can.why, why: can.why };
   const after = left + slotCost(s) - cost;
   return after < 0 && cost > 0 ? { ...out, state: 'over', note: `Faltan ${-after}`, after } : { ...out, after };
+}
+/** Dónde iría un mod del catálogo o un Riven tuyo si lo tocas ahora. */
+function planOf(m) {
+  const { b, item } = cur();
+  return plan({ m, kinds: m.riven ? ['mod'] : KINDS.filter(k => core.fits(m, item, k)) }, { b, item, left: 0, mods: b.slots.map(x => find(x.mod)) });
 }
 const FULL = 'No hay una ranura libre para este mod. Elige una ranura para cambiar el que tiene.';
 const RAR = Object.keys(RAR_NAMES);
@@ -189,9 +195,20 @@ function paintList(c, top) {
     if (el._s === now) continue;
     el._s = now; el.dataset.state = s.state; el.querySelector('.bm-top').innerHTML = cardTop(m, s); el.querySelector('.bm-note').innerHTML = cardNote(s);
   }
+  paintRivens(c);
   const none = $('#bd-none'); none.hidden = !!list.length;
   if (!list.length) set(none, pool(c.item).length ? '<p>No hay mods que coincidan.</p><button class="btn ghost small" id="bd-clear">Quitar filtros</button>' : '<p>El catálogo todavía no trae mods para este equipo.</p>');
   set($('#bd-count'), `<b>${list.length}</b> <span>${list.length === 1 ? 'mod' : 'mods'}</span>`);
+}
+
+/** Tus Rivens de esta arma, arriba de la colección, con la carta para hacer uno. Se esconden con los filtros que no les tocan. */
+function paintRivens(c) {
+  const box = $('#bd-rivs'), rv = more.rivensOf(c), kind = bui.slot === null ? 'mod' : c.b.slots[bui.slot]?.kind, words = plain(bui.q).split(/\s+/).filter(Boolean);
+  const on = rv && kind === 'mod' && !bui.rar && !bui.show, hit = s => words.every(w => plain(s).includes(w));
+  const mine = on ? rv.ids.map(id => find(core.RIVEN + id)).filter(m => m && (!bui.pol || m.pol === bui.pol) && hit(`riven ${m.n} ${effect(m).text}`)).map(m => ({ m, s: plan({ m, kinds: ['mod'] }, c) })).filter(x => !bui.room || !x.s.state) : [];
+  const make = on && rv.can && !bui.pol && hit('riven propio') ? `<button class="bm riv-new" type="button" data-riv-new data-rar="riven" data-fk="riv-new"><span class="bm-art">${icon('plus')}</span><span class="bm-b"><b class="bm-n">Riven propio</b><span class="bm-fx">Escribe las estadísticas del tuyo y úsalo en tus builds.</span></span></button>` : '';
+  box.hidden = !mine.length && !make;
+  set(box, make + mine.map(x => modCard(x.m, x.s, effect(x.m))).join('')); for (const el of box.children) el.tabIndex = 0;
 }
 
 /* ---------- dibujo ---------- */
@@ -203,9 +220,11 @@ const pic = (it, cls = '') => `<span class="${cls}">${catIcon(it.c)}${it.img ? `
 export function renderBuilds(el) {
   root = el;
   const c = cur(), had = el.contains(document.activeElement), key = c ? c.b.id + ' ' + c.b.slots.map(s => s.kind) : '';
-  if (!c) { bui.open = null; el.dataset.bd = ''; drawList(); }
+  // Con una ventana abierta (Riven, código) no se redibuja lo mismo por un catálogo nuevo: se perdería lo que escribes. Queda pendiente hasta cerrarla.
+  const busy = more.dialog;
+  if (!c) { if (busy && !el.dataset.bd) { stale = true; return; } stale = false; bui.open = null; el.dataset.bd = ''; drawList(); }
   else {
-    if (el.dataset.bd !== key || stale || !$('.bd')) { stale = false; el.dataset.bd = key; drawBoard(c); }
+    if (el.dataset.bd !== key || (stale && !busy) || !$('.bd')) { stale = false; el.dataset.bd = key; drawBoard(c); }
     paint();
   }
   if (had && !el.contains(document.activeElement)) { if (c) focusSlot(bui.at, true); else $('#build-q').focus({ preventScroll: true }); }   // el foco no se pierde
@@ -213,6 +232,7 @@ export function renderBuilds(el) {
 
 /* «Tus builds» */
 function foundHtml() {
+  if (/AFB\d+-/.test(bui.pickQ)) return `<button class="btn" type="button" data-paste="q">${icon('copy')}<span>Ver la build de ese código</span></button>`;
   const q = plain(bui.pickQ), items = q.length >= 2 ? ctx.catalog.items.filter(i => BUILD_CATS.includes(i.c) && plain(hay(i)).includes(q)).slice(0, 12) : [];
   return q.length >= 2 && !items.length ? '<p class="hint">No encontré ese equipo. Prueba con otra parte de su nombre.</p>' : items.map(i => `<button class="bd-new" type="button" data-new="${esc(i.u)}"${i.prime ? ' data-prime' : ''}>${pic(i, 'bd-new-pic')}<span><b data-no-tr>${esc(i.n)}</b><small>${esc(ctx.catalog.categories[i.c])}</small></span></button>`).join('');
 }
@@ -222,13 +242,14 @@ function drawList() {
     if (!it) return `<div class="bd-card gone"><span class="bd-card-b"><b data-no-tr>${esc(x.name)}</b><small>Su equipo no está en el catálogo de ahora. La build sigue guardada.</small></span></div>`;
     const b = core.normalizeBuild(x, it, ctx.byU), cap = capacity(b, it), n = b.slots.filter(s => s.mod).length;
     return `<button class="bd-card" type="button" data-build="${esc(x.id)}" data-c="${esc(it.c)}"${it.prime ? ' data-prime' : ''}>${pic(it, 'bd-card-pic')}
-      <span class="bd-card-b"><b data-no-tr>${esc(x.name)}</b><small><span data-no-tr>${esc(it.n)}</span></small>${miniBoard(b.slots.map(s => ({ kind: s.kind, m: find(s.mod) })))}
+      <span class="bd-card-b"><b data-no-tr>${esc(x.name)}</b><small><span data-no-tr>${esc(it.n)}</span></small>${miniBoard(b.slots.map(s => ({ kind: s.kind, m: findIn(b, s.mod) })))}
       <span class="bd-card-f"><span>${n === 1 ? '1 mod' : `${n} mods`}</span><span>${core.formaCount(b, it)} Forma</span><span class="bd-card-c${cap.left < 0 ? ' over' : ''}">${cap.left < 0 ? icon('warn') : ''}${vh('Capacidad')}${cap.used} / ${cap.total}</span></span></span></button>`;
   };
   root.innerHTML = `<div class="bd-find"><label for="build-q">Nueva build</label><div class="bd-in">${icon('search')}<input id="build-q" type="search" placeholder="Busca un warframe o arma (ej. Rhino Prime, Soma)…" value="${esc(bui.pickQ)}" autocomplete="off"></div>
+      <button class="btn ghost small" type="button" id="bd-paste" data-paste>${icon('copy')}<span>Abrir un código</span></button>
       <div class="bd-found" id="bd-found">${foundHtml()}</div></div>
     <h2>Tus builds</h2>
-    ${all().length ? `<div class="bd-list af-stag">${all().map(card).join('')}</div>` : emptyState({ text: 'Aún no tienes builds. Busca arriba un warframe o arma para empezar.' })}`;
+    ${all().length ? `<div class="bd-list af-stag">${all().map(card).join('')}</div>` : emptyState({ text: 'Aún no tienes builds. Busca arriba un warframe o arma para empezar.' })}${more.DLG}`;
 }
 
 /* El tablero: lo fijo. Lo que cambia lo pone paint(). */
@@ -236,12 +257,14 @@ function drawBoard({ b, item }) {
   closeMenu(); hidePeek(); eye?.disconnect(); eye = null; listKey = ''; drawn = 0;
   const pols = [...new Set(pool(item).map(x => core.normPol(x.m.pol)))].filter(p => POL_NAMES[p]), wrap = i => `<div class="bd-slot" data-slot="${i}" data-kind="${b.slots[i].kind}"></div>`;
   const top = b.slots.flatMap((s, i) => (s.kind === 'mod' ? [] : [i])), rest = b.slots.flatMap((s, i) => (s.kind === 'mod' ? [i] : []));
-  root.innerHTML = `<div class="bd" data-c="${esc(item.c)}">
+  root.innerHTML = `<div class="bd" data-c="${esc(item.c)}" data-pane="mods">
     <div class="bd-bar">
-      <div class="bd-id"><button class="btn ghost small" type="button" id="build-back">${icon('back')}<span>Tus builds</span></button>
+      <div class="bd-id"><button class="btn ghost small" type="button" id="build-back" title="Tus builds">${icon('back')}<span>Tus builds</span></button>
         <input id="build-name" value="${esc(b.name)}" maxlength="80" aria-label="Nombre de la build" autocomplete="off">
-        <button class="btn ghost small" type="button" id="build-dup">${icon('copy')}<span>Duplicar</span></button>
-        <button class="btn ghost small danger" type="button" id="build-del">${icon('trash')}<span>Borrar</span></button></div>
+        <button class="btn ghost small" type="button" id="build-dup" title="Duplicar">${icon('copy')}<span>Duplicar</span></button>
+        <button class="btn ghost small" type="button" id="build-compare" aria-haspopup="dialog" title="Comparar">${icoCompare}<span>Comparar</span></button>
+        <button class="btn ghost small" type="button" id="build-share" aria-haspopup="dialog" title="Compartir">${icoShare}<span>Compartir</span></button>
+        <button class="btn ghost small danger" type="button" id="build-del" title="Borrar">${icon('trash')}<span>Borrar</span></button></div>
       <div class="bd-cap" id="bd-cap"></div>
       <div class="bd-tools"><label class="bd-boost" title="Duplica la capacidad"><input type="checkbox" id="build-boost"><span>${item.c === 'warframes' ? 'Reactor' : 'Catalizador'}</span></label>
         <span class="bd-forma" id="bd-forma"></span>
@@ -252,27 +275,32 @@ function drawBoard({ b, item }) {
       <section class="bd-obj" aria-label="Equipo"${item.prime ? ' data-prime' : ''}>${pic(item, 'bd-obj-pic')}
         <div class="bd-obj-b"><b data-no-tr>${esc(item.n)}</b><small>${esc(ctx.catalog.categories[item.c])}${item.t && item.t !== 'Warframe' ? ' · ' + esc(item.t) : ''}</small>
           <label class="bd-lv">Rango <input type="number" id="build-level" min="0" max="${core.maxLevel(item)}" step="1" inputmode="numeric"> <span>de ${core.maxLevel(item)}</span></label></div>
-        <div class="bd-room" data-room="stats" hidden></div></section>
+        <div class="bd-room" id="bd-p-stats" data-room="stats" hidden><header class="st-h"><h2 id="st-h">Números</h2><span class="st-tag"></span></header><div id="st-new"></div><div id="bd-stats"></div></div></section>
       <div class="bd-top" role="group" aria-label="Ranuras especiales" data-n="${top.length}"><div class="bd-room" data-room="arcanes" hidden></div>${top.map(wrap).join('')}<div class="bd-room" data-room="shards" hidden></div></div>
       <div class="bd-slots" role="group" aria-label="Ranuras de mods">${rest.map(wrap).join('')}</div>
     </div>
-    <div class="bd-out" id="bd-out" hidden></div>
-    <section class="bd-col" aria-label="Colección de mods">
+    <div class="bd-strip" id="bd-strip" role="group" aria-label="Números clave" hidden></div>
+    <section class="bd-col" aria-label="Colección">
+      <div class="bd-out" id="bd-out" hidden></div><div class="bd-out" id="bd-arc-out" hidden></div>
+      <div class="bd-tabrow"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Qué poner"></div>
+        <p class="bd-tip" id="bd-tip"></p>
+        <p class="bd-tip bd-hint" aria-hidden="true"><kbd>Espacio</kbd><span>llevar el mod</span><kbd>Supr</kbd><span>quitarlo</span><kbd>0-9</kbd><span>rango</span><kbd>Menú</kbd><span>Forma</span></p></div>
+      <div class="bd-pane" id="bd-p-mods" role="tabpanel" aria-labelledby="bd-t-mods">
       <div class="bd-filters"><div class="bd-in">${icon('search')}<input id="mod-q" type="search" placeholder="Buscar mod o efecto…" aria-label="Buscar mod o efecto" autocomplete="off"></div>
         <select data-f="rar" aria-label="Rareza">${opts([['', 'Rareza'], ...['common', 'uncommon', 'rare', 'legendary'].map(r => [r, RAR_NAMES[r]])], '')}</select>
         <select data-f="pol" aria-label="Polaridad">${opts([['', 'Polaridad'], ...pols.map(p => [p, POL_NAMES[p]])], '')}</select>
         <select data-f="show" aria-label="Tipo">${opts([['', 'Todos'], ['one', 'Aumentos y exclusivos'], ['exilus', 'Exilus']], '')}</select>
         <label class="bd-sort" title="Ordenar">${icon('sort')}<select data-f="sort" aria-label="Ordenar">${opts([['fit', 'Coinciden'], ['name', 'Nombre'], ['cost', 'Costo'], ['rar', 'Rareza']], bui.sort)}</select></label>
         <button class="chip" type="button" id="bd-only" aria-pressed="false">Caben</button><span class="bd-count" id="bd-count"></span></div>
-      <p class="bd-tip" id="bd-tip"></p>
-      <p class="bd-tip bd-hint" aria-hidden="true"><kbd>Espacio</kbd><span>llevar el mod</span><kbd>Supr</kbd><span>quitarlo</span><kbd>0-9</kbd><span>rango</span><kbd>Menú</kbd><span>Forma</span></p>
-      <div class="bd-scroll" id="bd-scroll"><div class="bd-cards" id="bd-cards" role="group" aria-label="Mods"></div><div id="bd-end" class="bd-end" hidden></div><div id="bd-none" class="bd-none" hidden></div></div>
+      <div class="bd-scroll" id="bd-scroll"><div class="bd-cards bd-rivs" id="bd-rivs" role="group" aria-label="Tus Rivens" hidden></div><div class="bd-cards" id="bd-cards" role="group" aria-label="Mods"></div><div id="bd-end" class="bd-end" hidden></div><div id="bd-none" class="bd-none" hidden></div></div></div>
+      <div class="bd-pane" id="bd-px" role="tabpanel" hidden><div class="px-h" id="px-h"></div><div class="bd-in" id="px-s">${icon('search')}<input id="px-q" type="search" autocomplete="off"></div><div class="bd-scroll" id="px-b"></div></div>
       <div class="bd-trash" aria-hidden="true">${icon('trash')}<b>Suelta aquí para quitarlo</b></div>
     </section>
     <p class="bd-vh" id="bd-keys">Flechas para moverte, Enter para elegir, Espacio para llevar el mod a otra ranura, Supr para quitarlo, números para el rango y la tecla de menú para la Forma.</p>
+    <div class="bd-vh" id="bd-pvt"></div>
     <p class="bd-vh" id="bd-live" role="status" aria-live="polite" data-no-tr></p>
     <div class="bd-peek" id="bd-peek" aria-hidden="true" hidden></div>
-    <div class="bd-menu" id="bd-menu" role="dialog" hidden></div>
+    <div class="bd-menu" id="bd-menu" role="dialog" hidden></div>${more.DLG}
   </div>`;
   $('#bd-scroll').addEventListener('scroll', hidePeek, { passive: true });
 }
@@ -285,17 +313,18 @@ function capHtml(cap, item) {
 const polChip = (b, item, i) => { const s = b.slots[i], forma = core.normPol(s.pol) !== core.factoryPol(item, i); return `<span class="bd-pol"${forma ? ' data-forma title="Con Forma"' : ''}>${s.pol ? polIcon(s.pol) : ''}${forma ? icon('forma') + vh('Con Forma') : ''}</span>`; };
 function slotHtml({ b, item, bad }, i) {
   const s = b.slots[i], m = find(s.mod), name = slotName(b, i), on = bui.slot === i;
-  const inside = m ? slotFace(m, { cost: slotCost(s), fit: fitOf(s.pol, m), rank: Math.min(m.r, s.rank ?? m.r), pol: polChip(b, item, i), effect: effect(m, s.rank ?? m.r) })
+  const inside = m ? slotFace(m, { cost: slotCost(s), fit: fitOf(s.pol, m), rank: core.rankAt(s, m), pol: polChip(b, item, i), effect: effect(m, core.rankAt(s, m)) })
     : s.mod ? `<span class="bd-void">${icon('warn')}<span>Mod fuera del catálogo</span></span>`
       : `<span class="bd-void">${s.pol ? polIcon(s.pol) : icon('plus')}<span aria-hidden="true">${s.kind === 'mod' ? '' : KIND[s.kind]}</span>${core.normPol(s.pol) !== core.factoryPol(item, i) ? `<i title="Con Forma">${icon('forma')}</i>${vh('Con Forma')}` : ''}${vh('vacía')}</span>`;
   return `<button class="bd-face" type="button" data-face="${i}" aria-pressed="${on}" aria-describedby="bd-keys">${vh(name)}${inside}${bad[i] ? `<span class="bd-bad" title="${esc(bad[i])}">${icon('warn')}${vh(bad[i])}</span>` : ''}</button>
     <button class="bd-dots" type="button" data-menu="${i}" aria-haspopup="dialog" aria-label="${m ? 'Rango y Forma' : 'Poner Forma'}" title="${m ? 'Rango y Forma' : 'Poner Forma'}">${icon('forma')}</button><span class="bd-drop" aria-hidden="true"></span>`;
 }
-const focusKey = el => (!root?.contains(el) ? '' : el.dataset.face ? `[data-face="${el.dataset.face}"]` : el.dataset.menu ? `[data-menu="${el.dataset.menu}"]` : el.closest('#bd-menu') && el.dataset.k ? `#bd-menu [data-k="${el.dataset.k}"]` : '');
+const focusKey = el => (!root?.contains(el) ? '' : el.dataset.fk ? `[data-fk="${CSS.escape(el.dataset.fk)}"]` : el.dataset.face ? `[data-face="${el.dataset.face}"]` : el.dataset.menu ? `[data-menu="${el.dataset.menu}"]` : el.closest('#bd-menu') && el.dataset.k ? `#bd-menu [data-k="${el.dataset.k}"]` : '');
 
 /** Pone al día todo lo que depende de la build. top: la colección vuelve al principio. */
 function paint({ top = false } = {}) {
   const c = cur(); if (!c) return;
+  more.ready();   // antes de la lista: sin esto el primer dibujo no sabe qué arma lleva Riven
   const { b, item } = c, cap = capacity(b, item), key = focusKey(document.activeElement);
   if (bui.slot !== null && !b.slots[bui.slot]) bui.slot = null;
   if (bui.at >= b.slots.length) bui.at = 0;
@@ -329,14 +358,16 @@ function paint({ top = false } = {}) {
   for (const f of $$('[data-f]')) f.value = bui[f.dataset.f];
   if ($('#mod-q').value !== bui.q) $('#mod-q').value = bui.q;
   paintList(c, top);
+  more.paint(c);
   if (menu) drawMenu();
   if (bui.carry !== null) markDrops({ from: bui.carry });
-  if (key && document.activeElement?.closest?.(key) == null) $(key)?.focus({ preventScroll: true });
+  if (key && document.activeElement?.closest?.(key) == null) ($(key) || more.heir(key))?.focus({ preventScroll: true });
 }
 
 /* ---------- poner, quitar y elegir ---------- */
 function choose(i, { search = false } = {}) {
   const c = cur(), was = bui.slot === null ? null : c.b.slots[bui.slot]?.kind;
+  more.ui.tab = 'mods';
   bui.slot = bui.slot === i ? null : i;
   if (i !== null) bui.at = i;
   const now = bui.slot === null ? null : c.b.slots[bui.slot].kind;
@@ -347,10 +378,10 @@ function choose(i, { search = false } = {}) {
 /** Pone un mod en la ranura elegida o, si no hay, en la mejor libre. to: una ranura exacta (al soltar). */
 function putMod(u, to = null) {
   const c = cur(), m = find(u); if (!m) return;
-  const { b, item } = c;
+  const { item } = c, b = more.with(c.b, u);
   let i = to;
   if (i === null) {
-    const s = plan({ m, kinds: KINDS.filter(k => core.fits(m, item, k)) }, { b, item, left: 0, mods: b.slots.map(x => find(x.mod)) });
+    const s = planOf(m);
     if (s.state === 'used') { hooks.toast(`Ya está puesto: ${slotName(b, s.at)}`); say(`Ya está puesto: ${slotName(b, s.at)}`); return; }
     if (s.state === 'no') { hooks.toast(s.why); say(s.why); return; }
     i = s.i;
@@ -409,14 +440,14 @@ function drawMenu() {
       ${act('factory', 'undo', 'Volver a las polaridades de fábrica', '')}
       ${act('empty', 'trash', 'Quitar todos los mods', '')}`);
   }
-  const { i } = menu, s = b.slots[i], m = find(s.mod), own = core.factoryPol(item, i), now = core.normPol(s.pol), rank = m && Math.min(m.r, s.rank ?? m.r);
+  const { i } = menu, s = b.slots[i], m = find(s.mod), own = core.factoryPol(item, i), now = core.normPol(s.pol), rank = m && core.rankAt(s, m);
   const pols = [...new Set([null, own, now, ...core.polsFor(item, s.kind)])];
   el.setAttribute('aria-label', slotName(b, i));
   set(el, `<header><b>${esc(slotName(b, i))}</b><button class="bd-x" type="button" data-k="x" aria-label="Cerrar">${icon('close')}</button></header>
     ${m ? `<div class="bd-m-mod"${rarAttr(m)}><b data-no-tr>${esc(m.n)}</b>${costHtml(slotCost(s), fitOf(s.pol, m), m.pol)}${fxHtml(effect(m, rank))}</div>
       ${m.r ? `<h3 id="bd-h-r">Rango</h3><div class="bd-ranks" role="group" aria-labelledby="bd-h-r">${Array.from({ length: m.r + 1 }, (_, r) => `<button type="button" data-k="r${r}" data-r="${r}" aria-pressed="${r === rank}">${r}${r === rank ? icon('check') : ''}</button>`).join('')}</div>` : ''}` : ''}
     <h3 id="bd-h-p">Polaridad de la ranura</h3><div class="bd-pols" role="group" aria-labelledby="bd-h-p">${pols.map(p => `<button type="button" data-k="p${esc(p || '')}" data-p="${esc(p || '')}" aria-pressed="${p === now}">${polIcon(p)}<span>${p ? POL_NAMES[p] || esc(p) : 'Ninguna'}</span>${p === now ? icon('check') : ''}${p === own ? '<small>de fábrica</small>' : ''}</button>`).join('')}</div>
-    ${s.mod ? `<div class="bd-acts">${act('change', 'search', 'Cambiar mod', '')}${act('off', 'trash', 'Quitar mod', '')}</div>` : ''}`);
+    ${s.mod ? `<div class="bd-acts">${act('change', 'search', 'Cambiar mod', '')}${act('off', 'trash', 'Quitar mod', '')}${m?.riven ? act('riven', 'edit', 'Editar Riven', '') : ''}</div>` : ''}`);
 }
 function menuDo(k, btn) {
   if (k === 'x') return closeMenu(true);
@@ -425,9 +456,10 @@ function menuDo(k, btn) {
   if (btn.dataset.p !== undefined) return commit(core.setPol(b, item, i, btn.dataset.p || null), `${slotName(b, i)}: ${btn.dataset.p ? POL_NAMES[btn.dataset.p] : 'Sin polaridad'}.`);
   if (k === 'change') { closeMenu(); if (bui.slot === i) bui.slot = null; return choose(i, { search: true }); }
   if (k === 'off') { closeMenu(true); return takeOff(i); }
+  if (k === 'riven') { closeMenu(true); return more.openRiven(b.slots[i].mod.slice(core.RIVEN.length)); }
   const ops = {
     boost: () => ({ ok: true, b: { ...b, boost: true } }), forma: () => core.suggestPols(b, item, ctx.byU), formamove: () => core.suggestPols(b, item, ctx.byU, { move: true }), ranks: () => core.autoRanks(b, item, ctx.byU),
-    maxranks: () => ({ ok: true, b: { ...b, slots: b.slots.map(s => ({ ...s, rank: null })) } }), factory: () => core.resetPols(b, item), empty: () => ({ ok: true, b: { ...b, slots: b.slots.map(s => ({ ...s, mod: null, rank: null })) } }),
+    maxranks: () => ({ ok: true, b: { ...b, slots: b.slots.map(s => ({ ...s, rank: core.topRank(s, find(s.mod)) })) } }), factory: () => core.resetPols(b, item), empty: () => ({ ok: true, b: { ...b, slots: b.slots.map(s => ({ ...s, mod: null, rank: null })) } }),
   };
   if (!ops[k]) return;
   const r = ops[k]();
@@ -448,9 +480,10 @@ let peekTimer, peekOf = null;
 function showPeek(el) {
   const c = cur(); if (!c || menu || drag?.on) return;
   const i = el.dataset.face, s = i !== undefined ? c.b.slots[i] : null, m = find(s ? s.mod : el.dataset.mod), box = $('#bd-peek');
-  if (!m || !box) return;
-  const x = s ? null : list.find(o => o.m.u === m.u), rank = s ? Math.min(m.r, s.rank ?? m.r) : m.r, bad = s && core.problems(c.b, c.item, ctx.byU).find(p => p.i === +i);
-  set(box, bigCard(m, { cost: s ? slotCost(s) : x?.s.cost ?? 0, fit: s ? fitOf(s.pol, m) : x?.s.fit || 'flat', rank, effect: effect(m, rank), why: bad?.why || x?.s.why || (x?.s.state === 'over' ? `Te pasarías por ${-x.s.after} de capacidad.` : ''), set: setOf(m) }));
+  if (!box) return;
+  if (!m) { const html = more.peek(el); if (!html) return; set(box, html); box.hidden = false; peekOf = el; return beside(box, el); }
+  const x = s ? null : list.find(o => o.m.u === m.u) || (m.riven && { s: plan({ m, kinds: ['mod'] }, { ...c, left: leftNow(), mods: c.b.slots.map(o => find(o.mod)) }) }), rank = core.rankAt(s || {}, m), bad = s && core.problems(c.b, c.item, ctx.byU).find(p => p.i === +i);
+  set(box, bigCard(m, { cost: s ? slotCost(s) : x?.s.cost ?? 0, fit: s ? fitOf(s.pol, m) : x?.s.fit || 'flat', rank, effect: effect(m, rank), why: bad?.why || x?.s.why || (x?.s.state === 'over' ? `Te pasarías por ${-x.s.after} de capacidad.` : ''), set: setOf(m), more: s ? '' : more.diffsHtml(el) }));
   box.hidden = false; peekOf = el; beside(box, el);
 }
 function hidePeek() { clearTimeout(peekTimer); peekOf = null; const b = $('#bd-peek'); if (b) b.hidden = true; }
@@ -460,7 +493,7 @@ let drag = null;   // { from | u, x, y, id, on, ghost, over }
 let quiet = 0, held = null;   // el clic que llega al soltar no cuenta. held: el puntero de un arrastre cancelado que sigue presionado
 /** Qué pasaría al soltar en la ranura i. */
 function tryDrop(src, i) {
-  const { b, item } = cur(), r = src.from !== undefined ? core.move(b, item, src.from, i, ctx.byU) : core.place(b, item, i, src.u, ctx.byU);
+  const { b, item } = cur(), r = src.from !== undefined ? core.move(b, item, src.from, i, ctx.byU) : core.place(more.with(b, src.u), item, i, src.u, ctx.byU);
   return r.ok ? { ok: true, left: capacity(r.b, item).left, cost: slotCost(r.b.slots[i]) } : { ok: false, why: whyOf(r.why) };
 }
 function markDrops(src) {
@@ -554,7 +587,7 @@ function slotKey(e, i) {
   if (bui.carry !== null && (k === ' ' || k === 'Enter')) { const from = bui.carry; cancelCarry(); if (from !== i) moveMod(from, i); else say('Se queda donde estaba.'); return true; }
   if (k === ' ' && s.mod) { bui.carry = i; hidePeek(); $(`[data-slot="${i}"]`).classList.add('carry'); markDrops({ from: i }); say(`Llevas ${m?.n || 'Mod'}.`, 'Flechas para elegir la ranura, Espacio para soltar, Esc para cancelar.'); return true; }
   if ((k === 'Delete' || k === 'Backspace') && s.mod) { cancelCarry(); takeOff(i); return true; }
-  if (m && (k === '+' || k === '-')) { rankTo(i, (s.rank ?? m.r) + (k === '+' ? 1 : -1)); return true; }
+  if (m && (k === '+' || k === '-')) { rankTo(i, core.rankAt(s, m) + (k === '+' ? 1 : -1)); return true; }
   if (m && /^\d$/.test(k)) {   // «1» y «0» seguidos son 10
     const two = typed.i === i && Date.now() - typed.t < 900 ? typed.n + k : '', n = two && +two <= m.r ? two : k;
     typed = { i, n, t: Date.now() }; rankTo(i, +n); return true;
@@ -572,12 +605,15 @@ function cardKey(e, el) {
   el2.focus(); return true;
 }
 
+// LOOK: lo que tiene carta grande · TRY: lo que se puede probar antes de ponerlo
+const LOOK = '.bd-face, .bm[data-mod], [data-pv], .gx[data-arc]', TRY = '.bm[data-mod], [data-pv]';
 /* ---------- una sola vez, al abrir la app ---------- */
 export function bindBuilds(el, h) {
   root = el; hooks = { ...hooks, ...h };
   let named = false, qTimer;
   el.addEventListener('input', e => {
     const x = e.target;
+    if (more.input(x)) return;
     if (x.id === 'build-q') { bui.pickQ = x.value; $('#bd-found').innerHTML = foundHtml(); }
     if (x.id === 'mod-q') { bui.q = x.value; clearTimeout(qTimer); qTimer = setTimeout(() => { if (cur()) { hidePeek(); paint({ top: true }); } }, 90); }
     if (x.id === 'build-name') {   // escribir el nombre es un solo cambio para deshacer
@@ -589,6 +625,7 @@ export function bindBuilds(el, h) {
   });
   el.addEventListener('change', e => {
     const x = e.target, c = cur();
+    if (more.change(x)) return;
     if (x.id === 'build-name') { named = false; x.value = getBuild(bui.open)?.name || ''; return; }
     if (x.dataset.f) { bui[x.dataset.f] = x.value; return paint({ top: true }); }
     if (!c) return;
@@ -598,6 +635,7 @@ export function bindBuilds(el, h) {
   el.addEventListener('click', e => {
     if (held !== null || Date.now() - quiet < 60) { e.preventDefault(); return; }
     const x = e.target, b = x.closest('button'), id = b?.id;
+    if (x.closest('#bd-dlg') || b?.dataset.paste !== undefined) return void more.click(x, b, e.detail === 0);
     const nw = x.closest('[data-new]');
     if (nw) { const made = newBuild(ctx.items.get(nw.dataset.new)); bui.pickQ = ''; openBuild(made.id); return hooks.toast('Build creada'); }
     const row = x.closest('[data-build]');
@@ -607,6 +645,7 @@ export function bindBuilds(el, h) {
     if (id === 'build-fix') return menu?.fix ? closeMenu(true) : (closeMenu(), openMenu({ fix: true }, b));
     if (b?.dataset.menu) { const i = +b.dataset.menu; return menu?.i === i ? closeMenu(true) : (closeMenu(), openMenu({ i }, b.closest('.bd-slot'))); }
     closeMenu();
+    if (more.click(x, b, e.detail === 0)) return hidePeek();
     if (id === 'build-back') { bui.open = null; hidePeek(); renderBuilds(el); return $('#build-q')?.focus({ preventScroll: true }); }
     if (id === 'build-dup') { const c = duplicateBuild(bui.open); openBuild(c.id); return hooks.toast('Build duplicada'); }
     if (id === 'build-undo') return hooks.undo();
@@ -630,20 +669,23 @@ export function bindBuilds(el, h) {
     endDrag(false); closeMenu(); openMenu({ i: +s.dataset.slot }, s);
   });
   el.addEventListener('keydown', e => {
-    if (!cur()) return;
+    if (!cur() || e.target.closest('#bd-dlg')) return;
     const x = e.target, done = () => { e.preventDefault(); e.stopPropagation(); };
     if (e.key === 'Escape') {
       if (drag?.on) { endDrag(false); return done(); }
       if (cancelCarry()) { say('Se queda donde estaba.'); return done(); }
       if (menu) { closeMenu(true); return done(); }
       if (peekOf) { hidePeek(); return done(); }
-      if (x.id === 'mod-q' && x.value) return;   // el buscador se borra solo
+      if (/^(mod|px)-q$/.test(x.id) && x.value) return;   // el buscador se borra solo
+      if (more.key(e, x)) return done();
       if (bui.slot !== null) { choose(bui.slot); return done(); }
       return;
     }
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (x.dataset.face && slotKey(e, +x.dataset.face)) return done();
+    if (x.closest('#bd-rivs') && more.roam(e, [...$('#bd-rivs').children, ...cards()], x, () => $('#mod-q').focus())) return done();
     if (x.dataset.mod && cardKey(e, x)) return done();
+    if (more.key(e, x)) return done();
     if (x.id === 'mod-q' && e.key === 'ArrowDown') { cards()[0]?.focus(); return done(); }
     if (x.id === 'mod-q' && e.key === 'Enter' && x.value.trim()) { clearTimeout(qTimer); bui.q = x.value; paint({ top: true }); const first = list.find(o => o.s.state !== 'used'); if (first) putMod(first.m.u); return done(); }
     if (x.closest('.bd-ranks, .bd-pols') && /^Arrow/.test(e.key)) {
@@ -653,12 +695,12 @@ export function bindBuilds(el, h) {
   // la carta grande: con el ratón espera un momento; con el teclado sale enseguida
   el.addEventListener('pointerover', e => {
     if (e.pointerType === 'touch' || drag) return;
-    const on = e.target.closest?.('.bd-face, .bm[data-mod]');
+    const on = e.target.closest?.(LOOK);
     if (on === peekOf && on) return;
-    hidePeek(); if (on) peekTimer = setTimeout(() => showPeek(on), 320);
+    hidePeek(); more.hover(on?.matches(TRY) ? on : null); if (on) peekTimer = setTimeout(() => showPeek(on), 320);
   });
-  el.addEventListener('pointerleave', hidePeek);
-  el.addEventListener('focusin', e => { const on = e.target.closest?.('.bd-face, .bm[data-mod]'); if (on?.matches(':focus-visible')) showPeek(on); else if (!e.target.closest?.('#bd-peek')) hidePeek(); });
+  el.addEventListener('pointerleave', () => { hidePeek(); more.hover(null); });
+  el.addEventListener('focusin', e => { const on = e.target.closest?.(LOOK), keys = on?.matches(':focus-visible'); if (keys && on.matches(TRY)) { more.preview(on); on.setAttribute('aria-describedby', 'bd-pvt'); } else if (!on?.matches(TRY)) more.hover(null); if (keys) showPeek(on); else if (!e.target.closest?.('#bd-peek')) hidePeek(); });
   document.addEventListener('pointerdown', e => { if (menu && !e.target.closest?.('#bd-menu, [data-menu], #build-fix')) closeMenu(); }, true);
 
   el.addEventListener('pointerdown', e => {

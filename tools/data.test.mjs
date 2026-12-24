@@ -35,4 +35,5 @@ test('sin nada tuyo no hay qué respaldar', () => {
   assert.ok(isBlank({ version: 1, items: {}, relics: {}, routine: {}, days: [['2026-12-16', 0, 0]] }));
   assert.ok(!isBlank(good));
   assert.ok(!isBlank({ items: {}, routine: { mine: [{ id: 'my:1' }] } }));
+  assert.ok(!isBlank({ items: {}, rivens: [{ id: 'r1' }] }), 'tus Rivens también son tuyos');
 });

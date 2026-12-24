@@ -81,7 +81,8 @@ test('contraste en los 8 temas', () => {
 test('la hoja: llaves completas, sin literales sueltos y solo transform y opacity en las animaciones', () => {
   const css = read('css/builds.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.equal(css.split('{').length, css.split('}').length);
-  assert.deepEqual((css.match(/#[0-9a-f]{6}\b/gi) || []).length, 2, 'los colores salen de los temas');
+  // los únicos colores propios (faltas, fragmentos y el fondo de las habilidades) son variables de :root; lo demás sale de los temas
+  assert.ok(!/#[0-9a-f]{6}\b/i.test(css.replace(/^:root(?:\.light)? \{[^}]*\}/gm, '')), 'hay un color suelto fuera de :root');
   for (const [, body] of css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]|\{[^{}]*\})*)\}/g)) for (const [, p] of body.matchAll(/([\w-]+):/g)) assert.ok(['opacity', 'transform'].includes(p), p);
   assert.ok(!/infinite/.test(css));
 });

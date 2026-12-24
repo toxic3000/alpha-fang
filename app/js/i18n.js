@@ -73,7 +73,7 @@ export const t = s => keepSpace(String(s), 0);
 const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-valuetext', 'alt'];
 function translateTree(root) {
   if (root.nodeType === 3) { fixText(root); return; }
-  if (root.nodeType !== 1 || root.closest?.('script, style, textarea, [data-no-tr]')) return;
+  if (root.nodeType !== 1 || root.closest?.('script, style, [data-no-tr]') || root.parentElement?.closest('textarea')) return;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   for (let n = root; n; n = walk.nextNode()) {
     if (n.nodeType === 3) fixText(n);

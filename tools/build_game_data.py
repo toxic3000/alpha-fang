@@ -347,6 +347,16 @@ def mod_effects(ranks):
 AMBIGUOUS = {"Lie In Wait"}  # no se sabe si su retroceso también es solo agachado
 
 
+# Excepción: de estos dos la fuente solo trae la copia de principiante (rango 3). Efecto por rango según la wiki
+# (wiki.warframe.com/w/Maglev y /w/Quick_Thinking, leídas el 24-dic-2026). El rango y el costo se corrigen en build_catalog.py.
+WIKI_FIX = {
+    "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarSlideBoostModBeginner":
+        [f"+{n}% Slide\n-{n}% Friction" for n in range(5, 31, 5)],
+    "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPowerToHealthOnDeathModBeginner":
+        [f"Drains Energy to stop Lethal Damage with +{n}% Efficiency." for n in range(40, 241, 40)],
+}
+
+
 def build_mods(raw):
     sets, mods = {}, {}
     for m in raw:
@@ -357,6 +367,9 @@ def build_mods(raw):
     for m in raw:
         if m["type"] in ("Mod Set Mod", "Focus Way") or "Riven Mod" in m["type"]:
             continue
+        fixed = WIKI_FIX.get(m["uniqueName"])
+        if fixed:
+            m = {**m, "fusionLimit": len(fixed) - 1, "levelStats": [{"stats": [t]} for t in fixed]}
         ranks = rank_texts(m.get("levelStats"))
         entry = {}
         if any(ranks):

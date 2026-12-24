@@ -50,4 +50,4 @@ export function summary(raw) {
 }
 
 /** ¿No hay nada tuyo todavía? Un respaldo así no sirve y podría tapar uno bueno. */
-export const isBlank = d => !Object.keys(d.items || {}).length && !Object.keys(d.relics || {}).length && !d.builds?.length && !d.history?.length && !d.routine?.mine?.length;
+export const isBlank = d => !Object.keys(d.items || {}).length && !Object.keys(d.relics || {}).length && !d.builds?.length && !d.rivens?.length && !d.history?.length && !d.routine?.mine?.length;

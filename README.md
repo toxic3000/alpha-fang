@@ -28,6 +28,15 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.6.0 — Builds completas
+
+- Arcanos, fragmentos de Archon y Helminth en el tablero.
+- Tus Rivens propios, guardados para usarlos en todas las builds de esa arma.
+- Estadísticas y daño en vivo, con vista previa antes de poner un mod y de dónde sale cada número.
+- Lo que no se puede calcular con certeza se dice.
+- Compara dos builds, o la misma antes y después de tus cambios.
+- Comparte una build con un código o con un texto para Discord.
+
 ## Versión 1.5.0 — Tablero de builds como en Warframe
 
 - Tablero con aura o postura, Exilus y 8 ranuras, con la imagen de tu equipo y la capacidad siempre a la vista.

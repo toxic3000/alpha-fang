@@ -3,11 +3,18 @@
 //
 // b     = { id, name, u, boost, level?, slots: [{ kind: 'aura'|'stance'|'exilus'|'mod', pol, mod, rank }], fuera? }
 //         rank null = rango máximo; level sin poner = rango máximo del objeto; fuera = lo que ya no tuvo ranura.
+//         Builds completas (1.6), todos opcionales: arcanes [{ u, rank } | null], shards [{ id, tau, opt } | null], helminth { ability, slot },
+//         rivens { id: { weapon, pos: [{ k, v }], neg, rank, pol, name } } con la ranura mod: 'riven:id', cond { condición: valor },
+//         frame = id de la build de Warframe con la que usas esta arma.
 // item  = objeto del catálogo · m = mod del catálogo · byU = lo que da indexMods(catalog.mods)
 // Resultado de las operaciones: { ok: true, b, … } o { ok: false, b (la misma), code, why (texto para mostrar) }
 //
 // Datos y consultas
 //   indexMods(mods) → byU                       findMod(byU, u) → mod | null (también con el nombre interno de una copia vieja)
+//   modsOf(b, byU) → byU que además encuentra los Rivens de esa build. Las operaciones que reciben b ya lo hacen solas; slotCost no.
+//   rankAt(slot, m) → rango que se usa          rivenMod(id, riven, byU) → el Riven con forma de mod         withRiven(b, id, riven) → b con ese Riven
+//   linkRivens(byU, families) → qué arma lleva cada Riven: Map(u del objeto → arma) con todos los nombres del arma en families.alias
+//   arcaneSlots(item) → tipos de arcano que acepta cada hueco             arcaneFits(a, item, k) → true | false
 //   maxLevel(item) → 30 | 40                    levelOf(b, item) → rango que se usa para la capacidad
 //   freshSlots(item) → ranuras vacías con sus polaridades de fábrica      factoryPol(item, i) → polaridad | null
 //   normPol(p) → polaridad con el nombre de la app                        polsFor(item, kind) → polaridades que se pueden poner
@@ -23,6 +30,7 @@
 //   setPol(b, item, i, pol) (con Forma)      swapPols(b, i, j) (sin Forma, «Swap Polarity» del juego)
 //   resetPols(b, item)
 //   suggestPols(b, item, byU, { move = false }) → { ok, b, forma, moved, left, steps: [{ i, from, to }] }  move: también acomoda los mods
+//   topRank(slot, m) → el rango que se guarda para «rango máximo»: null, salvo un Riven que tú ya subiste de su rango
 //   autoRanks(b, item, byU, { keep = [] }) → { ok, b, left, steps: [{ i, from, to }] }  keep: ranuras que se quedan como están
 //   normalizeBuild(b, item, byU) → build al día (la misma si no había nada que cambiar)
 // Textos: WHY (español) y WHY_EN (para el diccionario de inglés).
@@ -53,6 +61,9 @@ export const WHY = {
   tag: 'Este mod no es compatible con este equipo.',
   repeated: 'Ese mod ya está puesto en esta build.',
   exclusive: 'No se puede usar junto con {1}.',
+  rivenSlot: 'Un Riven solo va en una ranura normal.',
+  rivenWeapon: 'Este Riven es de otra arma: {1}.',
+  rivenOne: 'Solo cabe un Riven por arma.',
   pol: 'Esa polaridad no se puede poner en esta ranura.',
   over: 'Te pasas por {1} de capacidad.',
   noPols: 'Ni con todas las polaridades a favor cabe: faltan {1} de capacidad.',
@@ -75,6 +86,9 @@ export const WHY_EN = {
   [WHY.tag]: 'This mod is not compatible with this gear.',
   [WHY.repeated]: 'That mod is already in this build.',
   [WHY.exclusive]: 'It cannot be used together with {1}.',
+  [WHY.rivenSlot]: 'A Riven only goes in a normal slot.',
+  [WHY.rivenWeapon]: 'This Riven is for another weapon: {1}.',
+  [WHY.rivenOne]: 'Only one Riven fits per weapon.',
   [WHY.pol]: 'That polarity cannot go in this slot.',
   [WHY.over]: 'You are over capacity by {1}.',
   [WHY.noPols]: 'It does not fit even with every polarity matched: {1} capacity short.',
@@ -106,6 +120,42 @@ export function findMod(byU, u) {
   return byU.get(u) || byU.get(SAME[u]) || byU[COPIES]?.get(plain(u)) || null;
 }
 const modAt = (s, byU) => findMod(byU, s?.mod);
+
+/* ---------- Rivens: van en la build y aquí toman forma de mod ---------- */
+export const RIVEN = 'riven:';
+export const isRiven = u => typeof u === 'string' && u.startsWith(RIVEN);
+const FAMILY = Symbol('arma de cada Riven'), BASE = Symbol('índice sin Rivens');
+export function linkRivens(byU, families) { byU[FAMILY] = families; return byU; }
+/** Cuesta 10 a rango 0 y 18 a rango 8 (datos del juego: baseDrain 10, fusionLimit 8). own es el rango que le pusiste. */
+export const rivenMod = (id, riven, byU) => ({ u: RIVEN + id, n: riven.name || 'Riven', en: 'Riven', ty: 'Riven Mod', cn: '', pol: riven.pol, d: 10, r: 8, own: riven.rank ?? 8, ra: 'riven', img: null, ex: false, st: '', riven, fam: byU?.[FAMILY] });
+const views = new WeakMap();
+export function modsOf(b, byU) {
+  const base = byU[BASE] || byU, list = b?.rivens; if (!list) return base;
+  let v = views.get(list); if (v?.[BASE] === base && v[FAMILY] === base[FAMILY]) return v;
+  const own = new Map(Object.entries(list).map(([id, r]) => [RIVEN + id, rivenMod(id, r, base)]));
+  v = { get: u => own.get(u) || base.get(u), [BASE]: base, [COPIES]: base[COPIES], [FAMILY]: base[FAMILY] };
+  views.set(list, v); return v;
+}
+export const withRiven = (b, id, riven) => ({ ...b, rivens: { ...b.rivens, [id]: riven } });
+function rivenOk(m, item, kind) {
+  if (kind !== 'mod') return no('rivenSlot');
+  if (!['primary', 'secondary', 'melee'].includes(item.c) && item.t !== 'Arch-Gun') return no('type');
+  const f = m.fam, w = m.riven.weapon, own = f?.alias?.get(w) ?? w;   // sin la lista de armas no se bloquea
+  if (!f || !own) return null;
+  return f.get(item.u) === own ? null : no('rivenWeapon', f.names?.get(own) || own);
+}
+
+/* ---------- arcanos ---------- */
+// wiki Arcane Enhancement (24-dic-2026): dos por Warframe, sin repetir; uno por arma; el Exodia de los Zaw va en un hueco aparte.
+// Archwing, sus armas cuerpo a cuerpo y Necramechs no llevan; las armas de compañero tampoco.
+export function arcaneSlots(item) {
+  if (item.c === 'warframes') return item.t === 'Necramech' ? [] : [['Warframe Arcane', 'Arcane'], ['Warframe Arcane', 'Arcane']];
+  if (item.c === 'primary') return item.t === 'Pistol' ? [] : [['Primary Arcane', ...({ Bow: ['Bow Arcane'], Shotgun: ['Shotgun Arcane'] }[gunClass(item)] || [])]];
+  if (item.c === 'secondary') return [['Secondary Arcane']];
+  if (item.c === 'melee') return item.t === 'Zaw Component' ? [['Melee Arcane'], ['Zaw Arcane']] : [['Melee Arcane']];
+  return item.t === 'Arch-Gun' ? [['Primary Arcane'], ['Secondary Arcane']] : [];
+}
+export const arcaneFits = (a, item, k) => !!a && !!arcaneSlots(item)[k]?.includes(a.type);
 
 /* ---------- objeto: rango, ranuras y polaridades ---------- */
 /** Rango 40: Necramechs, Paracesis y las armas Kuva, Tenet y Coda (también «Dual Coda Torxica»). */
@@ -213,6 +263,7 @@ function inClass(cls, item) {
 const SPACE = { Archwing: ['Archwing Mod', 'Archwing'], 'Arch-Gun': ['Arch-Gun Mod', 'Archgun'], 'Arch-Melee': ['Arch-Melee Mod', 'Archmelee'], Necramech: ['Necramech Mod', 'Necramech'] };
 /** ¿Este mod entra en esta ranura de este objeto? null = sí; si no, el motivo. */
 export function compat(m, item, kind = 'mod') {
+  if (m.riven) return rivenOk(m, item, kind);
   const aura = m.cn === 'AURA', stance = m.ty === 'Stance Mod';
   if (kind === 'aura') return !aura ? no('aura') : item.c === 'warframes' && item.t !== 'Necramech' ? null : no('type');
   if (kind === 'stance') return !stance ? no('stance') : item.c !== 'melee' ? no('type') : inClass(m.cn, item) ? null : no('stanceClass', m.cn);
@@ -248,7 +299,8 @@ export function polMatch(slotPol, modPol) {
   if (m === 'universal') return s === 'umbra' ? 'flat' : 'match';
   return 'clash';
 }
-const rankOf = (s, m) => Math.min(m.r, Math.max(0, s.rank ?? m.r));
+const rankOf = (s, m) => Math.min(m.r, Math.max(0, s.rank ?? m.own ?? m.r));
+export const rankAt = rankOf;
 /** Igual: mitad hacia arriba. Distinta: +25 % con redondeo normal. Auras y posturas: ×2, o −25 % con redondeo normal. */
 function costOf(m, rank, pol) {
   const fit = polMatch(pol, m.pol), n = Math.abs(m.d) + rank;
@@ -260,6 +312,7 @@ export function slotCost(slot, byU) {
   return m ? costOf(m, rankOf(slot, m), slot.pol) : 0;
 }
 export function capacity(b, item, byU) {
+  byU = modsOf(b, byU);
   const level = levelOf(b, item), base = level * (b.boost ? 2 : 1);
   let used = 0, bonus = 0;
   for (const s of b.slots) { const c = slotCost(s, byU); if (c < 0) bonus -= c; else used += c; }
@@ -294,7 +347,10 @@ export function formaNeed(b, item) {
 const withSlots = (b, changes) => ({ ...b, slots: b.slots.map((s, i) => (changes[i] ? { ...s, ...changes[i] } : s)) });
 const EMPTY = { mod: null, rank: null };
 
+/** Por qué dos mods distintos no van juntos, o null. */
+const clash = (o, m) => (o.riven && m.riven ? no('rivenOne') : exclusive(o, m) ? no('exclusive', o.n) : null);
 export function canPlace(b, item, i, u, byU) {
+  byU = modsOf(b, byU);
   const s = b.slots[i], m = findMod(byU, u);
   if (!s) return { ok: false, ...no('slot') };
   if (!m) return { ok: false, ...no('unknown') };
@@ -302,14 +358,14 @@ export function canPlace(b, item, i, u, byU) {
   if (bad) return { ok: false, ...bad };
   for (let j = 0; j < b.slots.length; j++) {
     const o = j !== i && modAt(b.slots[j], byU);
-    if (o && (o.u === m.u || exclusive(o, m))) return { ok: false, ...(o.u === m.u ? no('repeated') : no('exclusive', o.n)) };
+    if (o && (o.u === m.u || clash(o, m))) return { ok: false, ...(o.u === m.u ? no('repeated') : clash(o, m)) };
   }
   return { ok: true };
 }
 export function place(b, item, i, u, byU, rank = null) {
   const can = canPlace(b, item, i, u, byU);
   if (!can.ok) return { ...can, b };
-  const m = findMod(byU, u), out = b.slots[i].mod;
+  const m = findMod(modsOf(b, byU), u), out = b.slots[i].mod;
   return { ok: true, b: withSlots(b, { [i]: { mod: m.u, rank: saveRank(rank, m) } }), out: out && out !== m.u ? out : null };
 }
 export function remove(b, i) {
@@ -318,6 +374,7 @@ export function remove(b, i) {
 }
 /** Cambia los mods de lugar; las polaridades se quedan en su ranura. */
 export function swap(b, item, i, j, byU) {
+  byU = modsOf(b, byU);
   const x = b.slots[i], y = b.slots[j];
   if (!x || !y) return fail(b, 'slot');
   if (!x.mod && !y.mod) return fail(b, 'empty');
@@ -333,11 +390,11 @@ export function swap(b, item, i, j, byU) {
 export function move(b, item, from, to, byU) {
   return b.slots[from] && !b.slots[from].mod ? fail(b, 'empty') : swap(b, item, from, to, byU);
 }
-const saveRank = (rank, m) => { const r = rank == null || !Number.isFinite(+rank) ? m.r : Math.min(m.r, Math.max(0, Math.round(+rank))); return r === m.r ? null : r; };
+const saveRank = (rank, m) => { const top = m.own ?? m.r, r = rank == null || !Number.isFinite(+rank) ? top : Math.min(m.r, Math.max(0, Math.round(+rank))); return r === top ? null : r; };
 export function setRank(b, i, rank, byU) {
   if (!b.slots[i]) return fail(b, 'slot');
   if (!b.slots[i].mod) return fail(b, 'empty');
-  const m = modAt(b.slots[i], byU);
+  const m = modAt(b.slots[i], modsOf(b, byU));
   return m ? { ok: true, b: withSlots(b, { [i]: { rank: saveRank(rank, m) } }) } : fail(b, 'unknown');
 }
 export function setLevel(b, item, level) {
@@ -396,6 +453,7 @@ function planPols(b, item, byU, gen, mods, moveMods, umbra) {
 }
 /** Las menos Forma posibles para que quepa la build tal como está. Usa Umbra Forma solo si sin ella no se puede. */
 export function suggestPols(b, item, byU, { move: moveMods = false } = {}) {
+  byU = modsOf(b, byU);
   const now = capacity(b, item, byU);
   if (now.left >= 0) return { ok: true, b, forma: 0, moved: false, left: now.left, steps: [] };
   const gen = b.slots.flatMap((s, i) => (s.kind === 'mod' ? [i] : []));
@@ -439,8 +497,13 @@ export function suggestPols(b, item, byU, { move: moveMods = false } = {}) {
   return { ...fail(b, 'noPols', short), forma: 0, moved: false, left: now.left, steps: [] };
 }
 
+/** Lo más alto que tiene ese mod puesto. El de un Riven es el que le escribiste: subirlo más es cosa tuya, no de un botón. */
+const topOf = (s, m) => (m.own === undefined ? m.r : Math.max(m.own, rankOf(s, m)));
+export const topRank = (s, m) => (m ? saveRank(topOf(s, m), m) : null);
+
 /** Sube todo al máximo y baja lo mínimo para que quepa: reparte la pérdida según cuántos rangos tiene cada mod. */
 export function autoRanks(b, item, byU, { keep = [] } = {}) {
+  byU = modsOf(b, byU);
   const fixed = new Set(keep), changes = {};
   for (const [i, s] of b.slots.entries()) if (!fixed.has(i) && modAt(s, byU)?.d < 0) changes[i] = { rank: null }; // auras y posturas dan más al máximo
   const start = withSlots(b, changes), cap = capacity(start, item, byU);
@@ -450,9 +513,9 @@ export function autoRanks(b, item, byU, { keep = [] } = {}) {
   if (least > room) return { ...fail(b, 'noRanks', least - room), left: capacity(b, item, byU).left, steps: [] };
   let row = new Array(room + 1).fill(Infinity); row[0] = 0;
   const back = mods.map(({ m, s }) => {
-    const next = new Array(room + 1).fill(Infinity), pick = [];
-    for (let r = m.r; r >= 0; r--) {
-      const c = costOf(m, r, s.pol), loss = (m.r - r) / (m.r + 1);
+    const next = new Array(room + 1).fill(Infinity), pick = [], top = topOf(s, m);
+    for (let r = top; r >= 0; r--) {
+      const c = costOf(m, r, s.pol), loss = (top - r) / (top + 1);
       for (let u = 0; u + c <= room; u++) if (row[u] + loss < next[u + c] - 1e-9) { next[u + c] = row[u] + loss; pick[u + c] = { r, u }; }
     }
     row = next; return pick;
@@ -466,14 +529,15 @@ export function autoRanks(b, item, byU, { keep = [] } = {}) {
 
 /** Todo lo que está mal en una build guardada. No cambia nada: para avisar en pantalla. */
 export function problems(b, item, byU) {
+  byU = modsOf(b, byU);
   const out = [], seen = [];
   b.slots.forEach((s, i) => {
     if (!s.mod) return;
     const m = modAt(s, byU);
     if (!m) return out.push({ i, ...no('unknown') });
-    const bad = compat(m, item, s.kind), twin = seen.find(o => o.u === m.u || exclusive(o, m));
+    const bad = compat(m, item, s.kind), twin = seen.find(o => o.u === m.u || clash(o, m));
     if (bad) out.push({ i, ...bad });
-    if (twin) out.push({ i, ...(twin.u === m.u ? no('repeated') : no('exclusive', twin.n)) });
+    if (twin) out.push({ i, ...(twin.u === m.u ? no('repeated') : clash(twin, m)) });
     seen.push(m);
   });
   const { left } = capacity(b, item, byU);
@@ -489,6 +553,8 @@ export function problems(b, item, byU) {
  */
 export function normalizeBuild(b, item, byU) {
   if (!b || !item) return b;
+  const extra = cleanExtras(b);
+  byU = modsOf({ rivens: extra.rivens }, byU);
   const old = (Array.isArray(b.slots) ? b.slots : []).filter(s => s && typeof s === 'object');
   const kindOf = s => (['aura', 'stance', 'exilus'].includes(s.kind) ? s.kind : 'mod'), rest = { aura: [], stance: [], exilus: [], mod: [] };
   for (const s of old) rest[kindOf(s)].push(s);
@@ -509,9 +575,34 @@ export function normalizeBuild(b, item, byU) {
     const hole = slots.find(x => x.kind === 'mod' && !x.mod);
     if (hole) Object.assign(hole, clean(s)); else fuera.push({ ...s, kind: kindOf(s), ...clean(s) });
   }
-  const next = { ...b, name: typeof b.name === 'string' && b.name ? b.name : item.n, boost: b.boost !== false, slots };
+  const next = { ...b, ...extra, name: typeof b.name === 'string' && b.name ? b.name : item.n, boost: b.boost !== false, slots };
   if (fuera.length) next.fuera = fuera;
+  for (const k of EXTRAS) if (next[k] === undefined) delete next[k];
   return JSON.stringify(next) === JSON.stringify(b) ? b : next;
+}
+
+/* ---------- campos de las builds completas: solo pasa lo que tiene la forma correcta ---------- */
+const EXTRAS = ['arcanes', 'shards', 'helminth', 'rivens', 'cond', 'frame'];
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x), short = (x, n = 200) => typeof x === 'string' && x.length > 0 && x.length <= n;
+const whole = (n, top) => Number.isInteger(n) && n >= 0 && n <= top;
+const stat = x => (isObj(x) && short(x.k, 120) && Number.isFinite(x.v) && Math.abs(x.v) <= 1e6 ? (Object.keys(x).length === 2 ? x : { k: x.k, v: x.v }) : null);
+/** Un Riven guardado o ajeno, revisado. null si no sirve. */
+export function cleanRiven(r) {
+  if (!isObj(r)) return null;
+  const pos = (Array.isArray(r.pos) ? r.pos : []).map(stat).filter(Boolean).slice(0, 3), pol = normPol(r.pol);
+  return { weapon: short(r.weapon) ? r.weapon : null, pos, neg: stat(r.neg), rank: whole(r.rank, 8) ? r.rank : 8, pol: POLS.has(pol) ? pol : null, name: typeof r.name === 'string' ? r.name.slice(0, 40) : '' };
+}
+/** Un id sirve de llave: letras, números, _ y -, y nada que ya signifique algo en un objeto. */
+export const okId = k => /^[\w-]{1,48}$/.test(k) && !(k in Object.prototype);
+function cleanExtras(b) {
+  const out = {}, list = (x, max, fix) => (Array.isArray(x) ? x.slice(0, max).map(v => (isObj(v) ? fix(v) : null)) : undefined);
+  if ('arcanes' in b) out.arcanes = list(b.arcanes, 4, a => (short(a.u) ? { u: a.u, rank: whole(a.rank, 10) ? a.rank : null } : null));
+  if ('shards' in b) out.shards = list(b.shards, 5, s => (short(s.id, 120) || whole(s.id, 99) ? { id: s.id, tau: !!s.tau, opt: short(s.opt, 120) || whole(s.opt, 99) ? s.opt : null } : null));
+  if ('helminth' in b) out.helminth = isObj(b.helminth) && (short(b.helminth.ability, 120) || whole(b.helminth.ability, 1e9)) ? { ability: b.helminth.ability, slot: whole(b.helminth.slot, 4) ? b.helminth.slot : null } : undefined;
+  if ('rivens' in b) { const r = isObj(b.rivens) ? Object.entries(b.rivens).flatMap(([k, v]) => { const x = okId(k) && cleanRiven(v); return x ? [[k, x]] : []; }) : []; out.rivens = r.length ? Object.fromEntries(r) : undefined; }
+  if ('cond' in b) { const c = isObj(b.cond) ? Object.entries(b.cond).filter(([k, v]) => k.length <= 200 && !(k in Object.prototype) && (v === null || typeof v === 'boolean' || Number.isFinite(v) || short(v, 120))).slice(0, 64) : []; out.cond = c.length ? Object.fromEntries(c) : undefined; }
+  if ('frame' in b) out.frame = short(b.frame, 48) ? b.frame : undefined;
+  return out;
 }
 
 /* ---------- tablas (nombres en inglés y en minúsculas) ---------- */

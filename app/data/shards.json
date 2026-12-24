@@ -1,0 +1,38 @@
+{"_":{"que":"Fragmentos de Archon: qué da cada uno. Cinco huecos por Warframe; cada fragmento da un solo efecto de su color y el mismo se puede repetir.","opts":"los id de fx, en orden: es lo que se guarda en la build","fx":"id para guardar en la build, v valor normal, tau valor Tauforged, u unidad (% como fracción, n número), k estadística y gear a qué se aplica (frame, primary, secondary, melee): sin k no se suma en la hoja y se lista aparte. flat = se suma después de los porcentajes; cond = hay que ganarlo en la misión, hasta max (maxTau); per = extra por cada fragmento de esos colores; energyOver = se duplica con más energía máxima que esa; not = Warframes que no pueden usarlo","fuente":"https://wiki.warframe.com/w/Archon_Shard, leída el 24-dic-2026","dudas":"El extra de primaryElectric se cuenta por cada fragmento puesto de esos colores, incluido él mismo: la wiki dice «per Crimson, Azure, or Violet Archon Shard equipped»; no trae un ejemplo con números."},
+"slots":5,
+"fusion":{"violet":["crimson","azure"],"topaz":["crimson","amber"],"emerald":["amber","azure"]},
+"colors":{
+"crimson":{"n":"Fragmento de Archon carmesí","en":"Crimson Archon Shard","opts":["meleeCritDamage","primaryStatus","secondaryCrit","strength","duration"],"fx":[
+ {"id":"meleeCritDamage","v":0.25,"tau":0.375,"u":"%","es":"Daño crítico cuerpo a cuerpo","en":"Melee Critical Damage","k":"critDamage","gear":"melee"},
+ {"id":"primaryStatus","v":0.25,"tau":0.375,"u":"%","es":"Probabilidad de estado de la primaria","en":"Primary Status Chance","k":"statusChance","gear":"primary"},
+ {"id":"secondaryCrit","v":0.25,"tau":0.375,"u":"%","es":"Probabilidad crítica de la secundaria","en":"Secondary Critical Chance","k":"critChance","gear":"secondary"},
+ {"id":"strength","v":0.1,"tau":0.15,"u":"%","es":"Fuerza de habilidad","en":"Ability Strength","k":"strength","gear":"frame"},
+ {"id":"duration","v":0.1,"tau":0.15,"u":"%","es":"Duración de habilidad","en":"Ability Duration","k":"duration","gear":"frame"}]},
+"amber":{"n":"Fragmento de Archon ámbar","en":"Amber Archon Shard","opts":["energySpawn","healthOrb","energyOrb","casting","parkour"],"fx":[
+ {"id":"energySpawn","v":0.3,"tau":0.45,"u":"%","es":"Energía máxima al empezar","en":"Maximum Energy filled on spawn"},
+ {"id":"healthOrb","v":1,"tau":1.5,"u":"%","es":"Efecto de los orbes de salud","en":"Health Orb effectiveness"},
+ {"id":"energyOrb","v":0.5,"tau":0.75,"u":"%","es":"Efecto de los orbes de energía","en":"Energy Orb effectiveness"},
+ {"id":"casting","v":0.25,"tau":0.375,"u":"%","es":"Velocidad de lanzamiento","en":"Casting Speed","k":"castingSpeed","gear":"frame"},
+ {"id":"parkour","v":0.15,"tau":0.225,"u":"%","es":"Velocidad de maniobras","en":"Parkour Velocity","k":"parkour","gear":"frame"}]},
+"azure":{"n":"Fragmento de Archon azur","en":"Azure Archon Shard","opts":["health","shield","energy","armor","regen"],"fx":[
+ {"id":"health","v":150,"tau":225,"u":"n","es":"Salud máxima","en":"Max Health","k":"health","gear":"frame","flat":true},
+ {"id":"shield","v":150,"tau":225,"u":"n","es":"Escudo máximo","en":"Shield Capacity","k":"shield","gear":"frame","flat":true,"not":["Inaros","Kullervo","Nidus"]},
+ {"id":"energy","v":50,"tau":75,"u":"n","es":"Energía máxima","en":"Energy Max","k":"energy","gear":"frame","flat":true,"not":["Hildryn","Lavos"]},
+ {"id":"armor","v":150,"tau":225,"u":"n","es":"Armadura","en":"Armor","k":"armor","gear":"frame","flat":true},
+ {"id":"regen","v":5,"tau":7.5,"u":"n","es":"Salud por segundo","en":"Health per second","k":"healthRegen","gear":"frame","flat":true}]},
+"emerald":{"n":"Fragmento de Archon esmeralda","en":"Emerald Archon Shard","opts":["toxinStatus","toxinHeal","corrosiveAbility","corrosiveStacks"],"fx":[
+ {"id":"toxinStatus","v":0.3,"tau":0.45,"u":"%","es":"Daño de los estados de toxina","en":"Toxin Status Effect damage"},
+ {"id":"toxinHeal","v":2,"tau":3,"u":"n","es":"Salud cada vez que un estado de toxina hace daño","en":"Health each time a Toxin Status Effect deals damage"},
+ {"id":"corrosiveAbility","v":0.1,"tau":0.15,"u":"%","es":"Daño de habilidad a enemigos con estado corrosivo","en":"Ability Damage on enemies affected by Corrosion"},
+ {"id":"corrosiveStacks","v":2,"tau":3,"u":"n","es":"Acumulaciones máximas del estado corrosivo","en":"Max Corrosion stacks"}]},
+"topaz":{"n":"Fragmento de Archon topacio","en":"Topaz Archon Shard","opts":["blastHealth","blastShield","heatCrit","radiationAbility"],"fx":[
+ {"id":"blastHealth","v":1,"tau":2,"u":"n","es":"Salud máxima por enemigo eliminado con daño de explosión","en":"Max Health per enemy killed with Blast damage","k":"health","gear":"frame","flat":true,"cond":true,"max":300,"maxTau":450},
+ {"id":"blastShield","v":5,"tau":7.5,"u":"n","es":"Escudo al eliminar con daño de explosión","en":"Shield when you kill with Blast damage"},
+ {"id":"heatCrit","v":0.01,"tau":0.015,"u":"%","es":"Probabilidad crítica de la secundaria por enemigo eliminado con estado de calor","en":"Secondary Critical Chance per kill on enemies affected by Heat","k":"critChance","gear":"secondary","cond":true,"max":0.5,"maxTau":0.75},
+ {"id":"radiationAbility","v":0.1,"tau":0.15,"u":"%","es":"Daño de habilidad a enemigos con estado de radiación","en":"Ability Damage on enemies affected by Radiation"}]},
+"violet":{"n":"Fragmento de Archon violeta","en":"Violet Archon Shard","opts":["electricAbility","primaryElectric","meleeCritEnergy","equilibrium"],"fx":[
+ {"id":"electricAbility","v":0.1,"tau":0.15,"u":"%","es":"Daño de habilidad a enemigos con estado eléctrico","en":"Ability Damage on enemies affected by Electricity"},
+ {"id":"primaryElectric","v":0.3,"tau":0.45,"u":"%","es":"Daño eléctrico de la primaria","en":"Primary Electricity Damage","k":"electricity","gear":"primary","per":{"colors":["crimson","azure","violet"],"v":0.1,"tau":0.15}},
+ {"id":"meleeCritEnergy","v":0.25,"tau":0.375,"u":"%","es":"Daño crítico cuerpo a cuerpo (el doble con más de 500 de energía máxima)","en":"Melee Critical Damage (doubled with over 500 Max Energy)","k":"critDamage","gear":"melee","energyOver":500},
+ {"id":"equilibrium","v":0.2,"tau":0.3,"u":"%","es":"Los orbes de salud dan energía y los de energía dan salud","en":"Health pickups give Energy and Energy pickups give Health"}]}
+}}

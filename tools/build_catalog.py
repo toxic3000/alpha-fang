@@ -85,13 +85,22 @@ def build_relics(raw):
     return out
 
 
-FORMAT = 2  # igual que en app/js/catalog-core.js: sube cuando cambia cómo se arma el catálogo
+FORMAT = 3  # igual que en app/js/catalog-core.js: sube cuando cambia cómo se arma el catálogo
 MOD_TYPES = {"Warframe Mod", "Primary Mod", "Shotgun Mod", "Secondary Mod", "Melee Mod", "Stance Mod", "Necramech Mod"}
 # Copias internas del juego: el mismo nombre con otro rango y otro costo, y nadie puede tenerlas. Se reconocen por su carpeta
 # o están en esta lista. Se usan solo si no hay otra con ese nombre: varios Primed viven en la carpeta «Expert».
 COPY = re.compile(r"/(Expert|Beginner|Intermediate)/")
 COPIES = {"/Lotus/Upgrades/Mods/Melee/WeaponMeleeDamageOnHeavyKillMod", "/Lotus/Upgrades/Mods/Nemesis/AvatarSentientArmourMod",
           "/Lotus/Upgrades/Tau/HealthPickupGivesArmourMax"}
+# Excepción: de estos dos la fuente solo trae la copia de principiante, con menos rango y efecto que el mod de verdad. Se corrigen
+# a mano con la wiki (wiki.warframe.com/w/Maglev y /w/Quick_Thinking, leídas el 24-dic-2026) y se deja su nombre interno, que es
+# el que usan las builds guardadas. Igual en app/js/catalog-core.js; el efecto por rango está en tools/build_game_data.py.
+WIKI_FIX = {
+    "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarSlideBoostModBeginner":
+        {"d": 6, "r": 5, "st": "+30% Slide · -30% Friction"},
+    "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarPowerToHealthOnDeathModBeginner":
+        {"d": 10, "r": 5, "st": "Drains Energy to stop Lethal Damage with +240% Efficiency."},
+}
 
 
 def is_copy(u):
@@ -110,6 +119,7 @@ def build_mods(raw):
             "pol": m.get("polarity") or "universal", "d": m["baseDrain"], "r": m.get("fusionLimit") or 0,
             "ra": m.get("rarity"), "img": m.get("imageName"), "ex": bool(m.get("isUtility")),
             "aug": bool(m.get("isAugment")), "st": re.sub(r"<[^>]+>", "", " · ".join(stats)),
+            **WIKI_FIX.get(m["uniqueName"], {}),
         })
     seen, out = set(), []
     # Un nombre, una entrada: la de verdad antes que sus copias.
