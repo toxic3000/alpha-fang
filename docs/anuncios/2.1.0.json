@@ -1,0 +1,44 @@
+{
+ "tarjetas": [
+  {
+   "etiqueta": "Builds",
+   "titulo": "Arma tu build como en el juego",
+   "subtitulo": "Arrastra mods, arcanos y fragmentos, y mira cómo cambian los números.",
+   "captura": "manual/es/build",
+   "recorte": [0.2, 0.06, 0.99, 0.99],
+   "alt": "El tablero de builds con Rhino Prime: mods en sus ranuras, capacidad y estadísticas. Texto: arma tu build como en el juego."
+  },
+  {
+   "etiqueta": "Rivens",
+   "titulo": "¿Qué tan bueno es tu Riven?",
+   "subtitulo": "Una calificación por cada estadística, y anuncios parecidos en warframe.market.",
+   "captura": "manual/es/rivens",
+   "recorte": [0.2, 0.06, 0.99, 0.99],
+   "alt": "Mis Rivens: tres cartas con su calificación por estadística."
+  },
+  {
+   "etiqueta": "Rivens",
+   "titulo": "¿Lo ciclas o lo dejas?",
+   "subtitulo": "La probabilidad estimada de que salga mejor, antes de gastar tu Kuva.",
+   "captura": "manual/es/odds",
+   "recorte": [0.2, 0.06, 0.99, 0.99],
+   "alt": "Probabilidades antes de ciclar un Riven: mejor, parecido o peor."
+  },
+  {
+   "etiqueta": "Market",
+   "titulo": "Precios que sí sirven",
+   "subtitulo": "Quién vende, quién compra y el mensaje listo para pegar en el juego.",
+   "captura": "manual/es/market",
+   "recorte": [0.2, 0.06, 0.99, 0.99],
+   "alt": "Market: lo que se mueve ahora, lo que falta en tus metas y su precio."
+  },
+  {
+   "etiqueta": "Colección",
+   "titulo": "Lo que tienes y cuánto vale",
+   "subtitulo": "Inventario, camino de maestría y qué reliquia te conviene abrir.",
+   "captura": "manual/es/inventory",
+   "recorte": [0.2, 0.06, 0.99, 0.99],
+   "alt": "Inventario: valor en platino y ducados, y qué conviene hacer con lo que sobra."
+  }
+ ]
+}
