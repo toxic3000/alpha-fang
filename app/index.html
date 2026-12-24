@@ -6,6 +6,12 @@
   <title>Alfa Fang</title>
   <link rel="icon" href="img/fang.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/market.css">
+  <link rel="stylesheet" href="css/look.css">
+  <link rel="stylesheet" href="css/builds.css">
+  <link rel="stylesheet" href="css/rivens.css">
+  <link rel="stylesheet" href="css/collection.css">
+  <link rel="stylesheet" href="css/trade2.css">
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -15,12 +21,12 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alfa Fang</div>
-          <div class="brand-ver">v1.2.2</div>
+          <div class="brand-ver">v1.3.0</div>
         </div>
       </div>
       <div class="quick">
         <button class="btn small ghost" id="finder-open" aria-keyshortcuts="Control+K"><span>Buscar</span><kbd data-no-tr>Ctrl K</kbd></button>
-        <button class="btn small ghost" id="mini-open" aria-keyshortcuts="Control+M" title="Ventanita (Ctrl+M)">Ventanita</button>
+        <button class="btn small ghost" id="mini-open" aria-keyshortcuts="Control+M" title="Versión mini (Ctrl+M)">Versión mini</button>
       </div>
       <nav class="nav">
         <button class="nav-btn active" data-view="home"><span class="ico">⌂</span>Inicio</button>
@@ -52,7 +58,7 @@
       </div>
     </aside>
 
-    <section id="mini" aria-label="Ventanita" hidden></section>
+    <section id="mini" aria-label="Versión mini" hidden></section>
     <main class="main">
       <!-- Arsenal -->
       <!-- Inicio -->
@@ -148,7 +154,11 @@
 
       <!-- Market -->
       <section class="view" id="view-market">
-        <header class="view-head"><h1>Market</h1></header>
+        <header class="view-head"><h1>Market</h1><a class="btn ghost mk-home" href="https://warframe.market/" data-wfm="" target="_blank" rel="noopener">Abrir Warframe Market ↗</a></header>
+        <div class="mk-find">
+          <input id="mk-q" type="search" role="combobox" aria-label="Buscar en Market" aria-autocomplete="list" aria-expanded="false" aria-controls="mk-results" placeholder="Busca lo que quieras comprar o vender: warframe, pieza, mod, arcano, reliquia…" autocomplete="off" spellcheck="false">
+          <div id="mk-results" role="listbox" aria-label="Resultados" hidden></div>
+        </div>
         <div id="market"></div>
       </section>
 
@@ -216,7 +226,7 @@
 
         <h2>Lector de EE.log</h2>
         <p class="hint">Mientras juegas, Alfa Fang lee el registro que el propio Warframe escribe en tu PC (EE.log), <b>solo en modo lectura</b>.
-          Cuando aparece la pantalla de recompensas de una fisura te avisa y abre una ventanita para que marques en un clic lo que te salió.
+          Cuando aparece la pantalla de recompensas de una fisura te avisa y abre un cuadro para que marques en un clic lo que te salió.
           No toca el juego, su memoria ni tu cuenta.</p>
         <label class="field check"><input type="checkbox" id="eelog-on"> Activar el lector de EE.log</label>
         <p class="hint small" id="eelog-status"></p>
@@ -275,7 +285,7 @@
       <dl class="keys">
         <dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Buscar cualquier cosa</dd>
         <dt><kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>9</kbd></dt><dd>Ir a una sección, en el orden del menú</dd>
-        <dt><kbd>Ctrl</kbd> <kbd>M</kbd></dt><dd>Entrar y salir de la ventanita</dd>
+        <dt><kbd>Ctrl</kbd> <kbd>M</kbd></dt><dd>Entrar y salir de la versión mini</dd>
         <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Deshacer lo último que marcaste</dd>
         <dt><kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>Agrandar, achicar o volver al tamaño normal</dd>
         <dt><kbd>/</kbd></dt><dd>Buscar en la sección donde estás</dd>

@@ -4,7 +4,7 @@ import { t } from './i18n.js';
 const tauri = window.__TAURI__;
 export const isDesktop = !!tauri?.core;
 
-/** GET de solo lectura a warframe.market (ruta "v2/..."). Devuelve el JSON. */
+/** GET de solo lectura a warframe.market. Solo pasan las rutas de la lista cerrada de src-tauri/src/main.rs (wfm_path_ok). Devuelve el JSON. */
 export async function wfm(path) {
   if (isDesktop) return JSON.parse(await tauri.core.invoke('wfm_get', { path }));
   const res = await fetch('/wfm/' + path);
@@ -76,7 +76,6 @@ export async function copyText(text) {
   return navigator.clipboard.writeText(text);
 }
 
-/** Abre un objeto en warframe.market: en el programa, con tu navegador; en el navegador, en otra pestaña. */
 /** Tu perfil público de Warframe (texto JSON). Solo lo pide el programa: tu ID va únicamente a los servidores de Warframe. */
 export async function profileGet(id) {
   if (window.__fakeProfile) { if (window.__fakeProfile instanceof Error) throw window.__fakeProfile.message; return window.__fakeProfile; }   // pruebas en el navegador
@@ -103,9 +102,11 @@ export function onWfId(fn, closed) {
   if (isDesktop) { tauri.event.listen('wf-id', e => fn(e.payload)); tauri.event.listen('wf-login-closed', () => closed?.()); }
 }
 
-export function openMarket(slug) {
+/** Abre un objeto en warframe.market, o la portada si no hay objeto: en el programa, con tu navegador; en el navegador, en otra pestaña. */
+export function openMarket(ref) {
+  const slug = String(ref || '').split('@')[0];   // «serration@10» también es la página de serration
   if (isDesktop) return tauri.core.invoke('open_market', { slug });
-  window.open('https://warframe.market/items/' + encodeURIComponent(slug), '_blank', 'noopener');
+  window.open('https://warframe.market/' + (slug ? 'items/' + encodeURIComponent(slug) : ''), '_blank', 'noopener');
 }
 
 export async function askNotifyPermission() {

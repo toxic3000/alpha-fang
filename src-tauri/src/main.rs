@@ -19,23 +19,63 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlfaFang/1.2.2")
+        .set("User-Agent", "AlfaFang/1.3.0")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
         .map_err(|e| e.to_string())
 }
 
-/// Consulta de solo lectura a la API pública de warframe.market.
+fn wfm_slug(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 120 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}
+/// Cada parámetro permitido trae su propia regla; ninguno se repite ni va vacío. `need` son los obligatorios.
+fn wfm_query(q: &str, need: &[&str], rule: fn(&str, &str) -> bool) -> bool {
+    let mut seen: Vec<&str> = vec![];
+    for pair in q.split('&') {
+        let Some((k, v)) = pair.split_once('=') else { return false };
+        if seen.contains(&k) || !rule(k, v) { return false; }
+        seen.push(k);
+    }
+    need.iter().all(|k| seen.contains(k))
+}
+/// Lista cerrada de lo que se puede pedir a warframe.market. Nunca otra dirección ni otro parámetro:
+/// `v2/...`, `v2/orders/item/<slug>/top?rank=&subtype=&amberStars=&cyanStars=`, `v1/items/<slug>/statistics` y `v1/auctions/search` (solo Rivens).
+/// tools/dev_server.py sigue las mismas reglas; los ejemplos están en tools/fixtures/wfm-paths.json.
+fn wfm_path_ok(path: &str) -> bool {
+    fn num(v: &str, max: usize) -> bool { !v.is_empty() && v.len() <= max && v.chars().all(|c| c.is_ascii_digit()) }
+    fn word(v: &str, extra: &str) -> bool {
+        !v.is_empty() && v.len() <= 120 && v.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || extra.contains(c))
+    }
+    // Hay atributos con una diagonal en su nombre: solo así, entre guiones bajos («base_damage_/_melee_damage»).
+    fn stats(v: &str) -> bool { v.split(',').count() <= 3 && v.split(',').all(|s| s.len() <= 120 && s.split("_/_").all(|w| word(w, ""))) }
+    let (route, query) = match path.split_once('?') { Some((r, q)) => (r, Some(q)), None => (path, None) };
+    let seg: Vec<&str> = route.split('/').collect();
+    match (seg.as_slice(), query) {
+        (["v2", rest @ ..], None) => !rest.is_empty() && rest.iter().all(|s| wfm_slug(s)),
+        (["v2", "orders", "item", slug, "top"], Some(q)) => wfm_slug(slug)
+            && wfm_query(q, &[], |k, v| match k { "rank" | "amberStars" | "cyanStars" => num(v, 2), "subtype" => word(v, ""), _ => false }),
+        (["v1", "items", slug, "statistics"], None) => wfm_slug(slug),
+        (["v1", "auctions", "search"], Some(q)) => wfm_query(q, &["type", "weapon_url_name"], |k, v| match k {
+            "type" => v == "riven",
+            "weapon_url_name" => word(v, "()-"),
+            "positive_stats" | "negative_stats" => stats(v),
+            "sort_by" => ["price_asc", "price_desc", "positive_attr_asc", "positive_attr_desc"].contains(&v),
+            "buyout_policy" => ["direct", "with"].contains(&v),
+            "polarity" => ["any", "madurai", "vazarin", "naramon", "zenurik"].contains(&v),
+            "re_rolls_min" | "re_rolls_max" => num(v, 4),
+            "mastery_rank_max" => num(v, 2),
+            _ => false,
+        }),
+        _ => false,
+    }
+}
+
+/// Consulta de solo lectura a la API pública de warframe.market, con la lista cerrada de `wfm_path_ok`.
 /// Se hace desde aquí porque su servidor no permite peticiones desde páginas web.
-/// Solo acepta rutas `v2/...` con letras, números, `_`, `-` y `/`: nunca otra dirección.
 #[tauri::command]
 async fn wfm_get(path: String) -> Result<String, String> {
-    let valid = path.starts_with("v2/")
-        && path.chars().all(|c| c.is_ascii_alphanumeric() || "_-/".contains(c));
-    if !valid {
-        return Err("ruta no permitida".into());
-    }
+    if !wfm_path_ok(&path) { return Err("ruta no permitida".into()); }
     tauri::async_runtime::spawn_blocking(move || {
         get(&format!("https://api.warframe.market/{path}"), 12)
     })
@@ -57,7 +97,7 @@ async fn profile_get(id: String) -> Result<String, String> {
     if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
-        match agent(25)?.get(&url).set("User-Agent", "AlfaFang/1.2.2").call() {
+        match agent(25)?.get(&url).set("User-Agent", "AlfaFang/1.3.0").call() {
             Ok(r) => {
                 use std::io::Read;
                 let mut s = String::new();
@@ -157,14 +197,17 @@ async fn world_get() -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
-/// Abre un objeto de warframe.market en el navegador de la persona. Solo acepta slugs (letras, números, _ y -).
+/// La página de un objeto (letras, números, _ y -) o, sin objeto, la portada. Nunca otra dirección.
+fn market_url(slug: &str) -> Option<String> {
+    if slug.is_empty() { return Some("https://warframe.market/".into()); }
+    let ok = wfm_slug(slug) && !slug.chars().any(|c| c.is_ascii_uppercase());
+    ok.then(|| format!("https://warframe.market/items/{slug}"))
+}
+/// Abre warframe.market en el navegador de la persona.
 /// ALPHAFANG_OPEN_LOG permite probar sin abrir el navegador: escribe la dirección en ese archivo.
 #[tauri::command]
 fn open_market(slug: String) -> Result<(), String> {
-    let ok = !slug.is_empty() && slug.len() <= 120
-        && slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-');
-    if !ok { return Err("enlace no permitido".into()); }
-    let url = format!("https://warframe.market/items/{slug}");
+    let url = market_url(&slug).ok_or("enlace no permitido")?;
     if let Ok(log) = std::env::var("ALPHAFANG_OPEN_LOG") {
         return std::fs::write(log, &url).map_err(|e| e.to_string());
     }
@@ -272,4 +315,25 @@ fn main() {
         .invoke_handler(tauri::generate_handler![wfm_get, world_get, profile_get, open_wf, login::wf_login, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alfa Fang");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn cases() -> serde_json::Value { serde_json::from_str(include_str!("../../tools/fixtures/wfm-paths.json")).unwrap() }
+    fn list(v: &serde_json::Value) -> Vec<String> { v.as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect() }
+
+    #[test]
+    fn rutas_de_warframe_market() {
+        let c = cases();
+        for p in list(&c["ok"]) { assert!(wfm_path_ok(&p), "debía pasar: {p}"); }
+        for p in list(&c["bad"]) { assert!(!wfm_path_ok(&p), "no debía pasar: {p}"); }
+        assert!(!wfm_path_ok(&format!("v2/{}", "a".repeat(121))));
+    }
+    #[test]
+    fn enlaces_de_warframe_market() {
+        let c = cases();
+        for (slug, url) in c["open"].as_object().unwrap() { assert_eq!(market_url(slug).as_deref(), url.as_str()); }
+        for s in list(&c["openBad"]) { assert_eq!(market_url(&s), None, "no debía pasar: {s}"); }
+    }
 }

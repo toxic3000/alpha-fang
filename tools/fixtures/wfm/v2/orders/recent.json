@@ -1,0 +1,180 @@
+{
+ "data": [
+  {
+   "type": "sell",
+   "platinum": 110,
+   "quantity": 1,
+   "rank": 5,
+   "visible": true,
+   "createdAt": "@-1",
+   "itemId": "566751295dcbc186f0536bd1",
+   "user": {
+    "ingameName": "Jugador38",
+    "slug": "jugador38",
+    "reputation": 0,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "sell",
+   "platinum": 115,
+   "quantity": 1,
+   "rank": 5,
+   "visible": true,
+   "createdAt": "@-2",
+   "itemId": "566751295dcbc186f0536bd1",
+   "user": {
+    "ingameName": "Jugador39",
+    "slug": "jugador39",
+    "reputation": 2,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "buy",
+   "platinum": 60,
+   "quantity": 1,
+   "rank": 10,
+   "visible": true,
+   "createdAt": "@-3",
+   "itemId": "54c6855ee779891362942572",
+   "user": {
+    "ingameName": "Jugador31",
+    "slug": "jugador31",
+    "reputation": 0,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "buy",
+   "platinum": 31,
+   "quantity": 1,
+   "rank": 10,
+   "visible": true,
+   "createdAt": "@-4",
+   "itemId": "54c68672e7798913ba044082",
+   "user": {
+    "ingameName": "Jugador31",
+    "slug": "jugador31",
+    "reputation": 0,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "sell",
+   "platinum": 116,
+   "quantity": 1,
+   "rank": 5,
+   "visible": true,
+   "createdAt": "@-5",
+   "itemId": "566751295dcbc186f0536bd1",
+   "user": {
+    "ingameName": "Jugador31",
+    "slug": "jugador31",
+    "reputation": 0,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "buy",
+   "platinum": 88,
+   "quantity": 1,
+   "rank": 5,
+   "visible": true,
+   "createdAt": "@-6",
+   "itemId": "566751295dcbc186f0536bd1",
+   "user": {
+    "ingameName": "Jugador31",
+    "slug": "jugador31",
+    "reputation": 0,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "buy",
+   "platinum": 88,
+   "quantity": 1,
+   "rank": 5,
+   "visible": true,
+   "createdAt": "@-7",
+   "itemId": "566751295dcbc186f0536bd1",
+   "user": {
+    "ingameName": "Jugador40",
+    "slug": "jugador40",
+    "reputation": 1,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "sell",
+   "platinum": 5,
+   "quantity": 1,
+   "visible": true,
+   "createdAt": "@-8",
+   "itemId": "58b57068eb26db5c31192116",
+   "user": {
+    "ingameName": "Jugador41",
+    "slug": "jugador41",
+    "reputation": 12,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "sell",
+   "platinum": 5,
+   "quantity": 1,
+   "visible": true,
+   "createdAt": "@-1",
+   "itemId": "5adf8729931bcf00574adc0f",
+   "user": {
+    "ingameName": "Jugador42",
+    "slug": "jugador42",
+    "reputation": 1,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "buy",
+   "platinum": 52,
+   "quantity": 1,
+   "visible": true,
+   "createdAt": "@-2",
+   "itemId": "5ab1570db2b6a8044d5137c5",
+   "user": {
+    "ingameName": "Jugador40",
+    "slug": "jugador40",
+    "reputation": 1,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "sell",
+   "platinum": 5,
+   "quantity": 4,
+   "rank": 0,
+   "visible": true,
+   "createdAt": "@-3",
+   "itemId": "5be4b0a53ffcc703294e76b8",
+   "user": {
+    "ingameName": "Jugador43",
+    "slug": "jugador43",
+    "reputation": 3,
+    "status": "ingame"
+   }
+  },
+  {
+   "type": "sell",
+   "platinum": 80,
+   "quantity": 1,
+   "visible": true,
+   "createdAt": "@-4",
+   "itemId": "588a789c3cf52c408a2f88dc",
+   "user": {
+    "ingameName": "Jugador44",
+    "slug": "jugador44",
+    "reputation": 0,
+    "status": "ingame"
+   }
+  }
+ ]
+}

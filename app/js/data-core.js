@@ -2,6 +2,7 @@
 const OBJ = ['items', 'relics', 'settings', 'prices', 'routine', 'next', 'trial', 'alarms', 'look', 'notes'];
 const LIST = ['history', 'builds', 'spare', 'watch', 'sessions', 'gains', 'days', 'favs'];
 const STATES = ['none', 'want', 'building', 'owned'];
+const count = v => { const n = Math.floor(Number(v)); return n > 0 && n < 1e6 ? n : 1; };
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 
 /** Deja solo lo que se puede usar. lost: cuántas cosas venían dañadas. */
@@ -24,6 +25,12 @@ export function tidy(raw) {
   const relics = {};
   for (const [n, q] of Object.entries(data.relics)) if (Number.isFinite(q) && q > 0) relics[n] = q; else lost++;
   data.relics = relics;
+  // Listas de Market: cada una es de un objeto, con nombre e imagen de texto y cantidad entera.
+  for (const k of ['watch', 'spare']) {
+    const ok = data[k].filter(x => typeof x.slug === 'string' && x.slug);
+    lost += data[k].length - ok.length;
+    data[k] = ok.map(x => ({ ...x, n: typeof x.n === 'string' && x.n ? x.n : x.slug, img: typeof x.img === 'string' ? x.img : null, ...(k === 'spare' && { q: count(x.q) }) }));
+  }
   if (!isObj(data.session) || !Array.isArray(data.session.items) || !Array.isArray(data.session.ok)) data.session = null;
   return { data, lost };
 }

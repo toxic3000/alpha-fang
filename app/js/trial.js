@@ -73,7 +73,7 @@ function guideHtml() {
 const tryBtn = id => ({
   collect: '<button class="btn ghost small" data-tcollect>Abrir Carga rápida</button>',
   alarm: '<button class="btn ghost small" data-tdelay>Avisarme en 8 segundos</button>',
-  mini: '<button class="btn ghost small" data-tmini>Abrir la ventanita</button>',
+  mini: '<button class="btn ghost small" data-tmini>Abrir la versión mini</button>',
 }[id] || `<button class="btn ghost small" data-tfake="${id}">Ensayar sin el juego</button>`);
 
 // ---------- Pruebas ----------

@@ -1,0 +1,496 @@
+{
+ "payload": {
+  "statistics_closed": {
+   "48hours": [
+    {
+     "datetime": "@-2705",
+     "volume": 1,
+     "min_price": 3,
+     "max_price": 3,
+     "wa_price": 3,
+     "median": 3,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-2405",
+     "volume": 1,
+     "min_price": 25,
+     "max_price": 25,
+     "wa_price": 25,
+     "median": 25,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-1985",
+     "volume": 1,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-1925",
+     "volume": 1,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-1865",
+     "volume": 2,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-1445",
+     "volume": 1,
+     "min_price": 3,
+     "max_price": 3,
+     "wa_price": 3,
+     "median": 3,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-1205",
+     "volume": 1,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-965",
+     "volume": 1,
+     "min_price": 33,
+     "max_price": 33,
+     "wa_price": 33,
+     "median": 33,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-725",
+     "volume": 1,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-605",
+     "volume": 1,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-545",
+     "volume": 1,
+     "min_price": 34,
+     "max_price": 34,
+     "wa_price": 34,
+     "median": 34,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-365",
+     "volume": 1,
+     "min_price": 34,
+     "max_price": 34,
+     "wa_price": 34,
+     "median": 34,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-305",
+     "volume": 1,
+     "min_price": 35,
+     "max_price": 35,
+     "wa_price": 35,
+     "median": 35,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-245",
+     "volume": 2,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    }
+   ],
+   "90days": [
+    {
+     "datetime": "@-40625",
+     "volume": 10,
+     "min_price": 20,
+     "max_price": 30,
+     "wa_price": 24.3,
+     "median": 25,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-39185",
+     "volume": 5,
+     "min_price": 25,
+     "max_price": 30,
+     "wa_price": 26.8,
+     "median": 25,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-37745",
+     "volume": 9,
+     "min_price": 24,
+     "max_price": 35,
+     "wa_price": 29.667,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-36305",
+     "volume": 5,
+     "min_price": 19,
+     "max_price": 36,
+     "wa_price": 25.6,
+     "median": 25,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-36305",
+     "volume": 1,
+     "min_price": 5,
+     "max_price": 5,
+     "wa_price": 5,
+     "median": 5,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-34865",
+     "volume": 10,
+     "min_price": 24,
+     "max_price": 35,
+     "wa_price": 29.6,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-33425",
+     "volume": 9,
+     "min_price": 20,
+     "max_price": 35,
+     "wa_price": 30.444,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-33425",
+     "volume": 1,
+     "min_price": 5,
+     "max_price": 5,
+     "wa_price": 5,
+     "median": 5,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-31985",
+     "volume": 11,
+     "min_price": 20,
+     "max_price": 35,
+     "wa_price": 27.455,
+     "median": 28,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-31985",
+     "volume": 1,
+     "min_price": 4,
+     "max_price": 4,
+     "wa_price": 4,
+     "median": 4,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-30545",
+     "volume": 8,
+     "min_price": 20,
+     "max_price": 30,
+     "wa_price": 26.625,
+     "median": 29,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-30545",
+     "volume": 1,
+     "min_price": 4,
+     "max_price": 4,
+     "wa_price": 4,
+     "median": 4,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-29105",
+     "volume": 4,
+     "min_price": 19,
+     "max_price": 23,
+     "wa_price": 20.5,
+     "median": 20,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-27665",
+     "volume": 3,
+     "min_price": 24,
+     "max_price": 35,
+     "wa_price": 31,
+     "median": 34,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-27665",
+     "volume": 1,
+     "min_price": 2,
+     "max_price": 2,
+     "wa_price": 2,
+     "median": 2,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-26225",
+     "volume": 8,
+     "min_price": 20,
+     "max_price": 30,
+     "wa_price": 23.125,
+     "median": 22,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-24785",
+     "volume": 13,
+     "min_price": 23,
+     "max_price": 25,
+     "wa_price": 24.538,
+     "median": 24,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-24785",
+     "volume": 1,
+     "min_price": 5,
+     "max_price": 5,
+     "wa_price": 5,
+     "median": 5,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-23345",
+     "volume": 6,
+     "min_price": 29,
+     "max_price": 30,
+     "wa_price": 29.5,
+     "median": 29.5,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-23345",
+     "volume": 1,
+     "min_price": 2,
+     "max_price": 2,
+     "wa_price": 2,
+     "median": 2,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-21905",
+     "volume": 8,
+     "min_price": 20,
+     "max_price": 35,
+     "wa_price": 28.5,
+     "median": 27.5,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-20465",
+     "volume": 16,
+     "min_price": 25,
+     "max_price": 33,
+     "wa_price": 29.562,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-19025",
+     "volume": 9,
+     "min_price": 20,
+     "max_price": 35,
+     "wa_price": 27.222,
+     "median": 25,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-17585",
+     "volume": 9,
+     "min_price": 24,
+     "max_price": 40,
+     "wa_price": 32,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-16145",
+     "volume": 16,
+     "min_price": 20,
+     "max_price": 40,
+     "wa_price": 28.125,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-14705",
+     "volume": 10,
+     "min_price": 18,
+     "max_price": 40,
+     "wa_price": 29.6,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-13265",
+     "volume": 5,
+     "min_price": 15,
+     "max_price": 35,
+     "wa_price": 27.8,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-11825",
+     "volume": 17,
+     "min_price": 20,
+     "max_price": 33,
+     "wa_price": 29.412,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-10385",
+     "volume": 3,
+     "min_price": 28,
+     "max_price": 43,
+     "wa_price": 35,
+     "median": 34,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-8945",
+     "volume": 2,
+     "min_price": 29,
+     "max_price": 35,
+     "wa_price": 32,
+     "median": 32,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-8945",
+     "volume": 1,
+     "min_price": 3,
+     "max_price": 3,
+     "wa_price": 3,
+     "median": 3,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-7505",
+     "volume": 3,
+     "min_price": 20,
+     "max_price": 30,
+     "wa_price": 26.667,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-7505",
+     "volume": 1,
+     "min_price": 2,
+     "max_price": 2,
+     "wa_price": 2,
+     "median": 2,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-6065",
+     "volume": 1,
+     "min_price": 30,
+     "max_price": 30,
+     "wa_price": 30,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-6065",
+     "volume": 1,
+     "min_price": 3,
+     "max_price": 3,
+     "wa_price": 3,
+     "median": 3,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-4625",
+     "volume": 3,
+     "min_price": 30,
+     "max_price": 40,
+     "wa_price": 33.333,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-3185",
+     "volume": 5,
+     "min_price": 25,
+     "max_price": 30,
+     "wa_price": 29,
+     "median": 30,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-3185",
+     "volume": 1,
+     "min_price": 3,
+     "max_price": 3,
+     "wa_price": 3,
+     "median": 3,
+     "mod_rank": 0
+    },
+    {
+     "datetime": "@-1745",
+     "volume": 6,
+     "min_price": 30,
+     "max_price": 34,
+     "wa_price": 31.833,
+     "median": 31.5,
+     "mod_rank": 10
+    },
+    {
+     "datetime": "@-1745",
+     "volume": 1,
+     "min_price": 3,
+     "max_price": 3,
+     "wa_price": 3,
+     "median": 3,
+     "mod_rank": 0
+    }
+   ]
+  }
+ }
+}

@@ -5,6 +5,7 @@ import { world, freshCycles, CYCLE_RULES, missionName } from './world.js';
 import { notify } from './net.js';
 import { neededParts, usefulChance } from './relics.js';
 import { priceOf } from './market.js';
+import { labelOf } from './trade.js';
 import { pending } from './routine.js';
 import { resetAt } from './routine-core.js';
 import { t, locale } from './i18n.js';
@@ -75,7 +76,8 @@ export async function checkPrices() {
       const p = await priceOf(w.slug, true), target = cfg().prices[w.slug];
       const { fire, hit } = core.priceDue(p.sell, target, cfg().hits[w.slug]);
       if (hit !== cfg().hits[w.slug]) set({ hits: { ...cfg().hits, [w.slug]: hit } });
-      if (fire) list.push({ title: `${w.n} bajó a ${p.sell} pl`, body: `Tu tope es ${target} pl` });
+      const l = labelOf(w, true);
+      if (fire) list.push({ title: `${[l.n, l.v].filter(Boolean).join(' · ')} bajó a ${p.sell} pl`, body: `Tu tope es ${target} pl` });
     } catch { /* sin conexión: se intenta en la siguiente vuelta */ }
   }
   asking = false;
@@ -127,7 +129,7 @@ function extrasHtml() {
 function pricesHtml() {
   const c = cfg(), watch = store.data.watch || [];
   return block('Precios', 'Pon un tope a lo que sigues en Market. Reviso cada 10 minutos y te aviso si alguien en línea lo vende a ese precio o menos.', watch.length ? `
-    <div class="al-prices">${watch.map(w => `<label><span data-no-tr>${esc(w.n)}</span><span class="al-pl"><input type="number" min="1" max="100000" inputmode="numeric" data-al-price="${esc(w.slug)}" value="${c.prices[w.slug] || ''}" placeholder="—" aria-label="Tope en platino"> pl</span></label>`).join('')}</div>`
+    <div class="al-prices">${watch.map(w => ({ ...w, l: labelOf(w, true) })).map(w => `<label><span><span data-no-tr>${esc(w.l.n)}</span>${w.l.v ? ` · <span>${esc(w.l.v)}</span>` : ''}</span><span class="al-pl"><input type="number" min="1" max="100000" inputmode="numeric" data-al-price="${esc(w.slug)}" value="${c.prices[w.slug] || ''}" placeholder="—" aria-label="Tope en platino"> pl</span></label>`).join('')}</div>`
     : '<p class="muted">Todavía no sigues ningún precio. En Market, toca ☆ en lo que quieras comprar.</p>');
 }
 function routineHtml() {

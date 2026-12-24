@@ -13,7 +13,7 @@ import { indexReview, bindReview } from './review.js';
 import { runReview } from './review.js';
 import { fullReport } from './trial.js';
 import { slugFor, priceOf, marketUrl } from './market.js';
-import { tui, renderMarket, renderResults, fillPrices, addSpare, setSpareQty, toggleWatch, isWatched, findCand, resetTradeIndex } from './trade.js';
+import { renderMarket, bindMarket, openItem, toggleWatch, isWatched, resetTradeIndex } from './trade.js';
 import { masteryPoints, rankFromXp, xpForRank, rankName, itemRank, maxRank } from './mastery.js';
 import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js';
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
@@ -281,29 +281,33 @@ function openDrawer(u) {
 
 const watchBtn = slug => `<button class="btn small ghost" data-dwatch="${esc(slug)}">${isWatched(slug) ? '★ Siguiendo precio' : '☆ Seguir precio'}</button>`;
 
-// Precios: el del objeto (o su set) y el de cada pieza que se pueda comerciar.
+// Precios: el del objeto (o su set) y el de cada pieza que se pueda comerciar. Si cierras la ficha, lo que falte ya no se pide.
 async function loadPrices(i) {
   const box = $('#price');
   const stillOpen = () => ui.open === i.u && document.body.contains(box);
+  let slug = null;
+  const foot = () => `<a href="${esc(marketUrl(slug))}" data-wfm="${esc(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a><button class="btn small ghost" data-dmarket="${esc(slug)}">Ver vendedores</button>${watchBtn(slug)}`;
   try {
-    const slug = await slugFor(i.u, i.en || i.n);
+    slug = await slugFor(i.u, i.en || i.n);
     if (!stillOpen()) return;
     if (!slug) { box.innerHTML = '<span class="wcard-s">No se comercia en warframe.market.</span>'; }
     else {
-      const p = await priceOf(slug);
+      const p = await priceOf(slug, false, stillOpen);
       if (!stillOpen()) return;
       box.innerHTML = p.sell != null
-        ? `<span><span class="plat"></span><b>${p.sell}</b> pl</span><span class="wcard-s">venta más baja en línea${p.buy != null ? ` · compran a ${p.buy}` : ''}</span><a href="${marketUrl(slug)}" data-wfm="${esc(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>${watchBtn(slug)}`
-        : `<span class="wcard-s">Nadie lo vende en línea ahora.</span><a href="${marketUrl(slug)}" data-wfm="${esc(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a>${watchBtn(slug)}`;
+        ? `<span><span class="plat"></span><b>${p.sell}</b> pl</span><span class="wcard-s">venta más baja en línea${p.buy != null ? ` · compran a ${p.buy}` : ''}</span>${foot()}`
+        : `<span class="wcard-s">Nadie lo vende en línea ahora.</span>${foot()}`;
     }
-    for (const el of document.querySelectorAll('.part-price[data-pu]')) {
+    for (const el of box.parentElement.querySelectorAll('.part-price[data-pu]')) {
       const ps = await slugFor(el.dataset.pu, el.dataset.pn);
-      if (!ps || !stillOpen()) continue;
-      const pp = await priceOf(ps);
+      if (!stillOpen()) return;
+      if (!ps) continue;
+      const pp = await priceOf(ps, false, stillOpen);
       if (stillOpen() && pp.sell != null) el.textContent = pp.sell + ' pl';
     }
   } catch (e) {
-    if (stillOpen()) box.innerHTML = '<span class="wcard-s">No se pudo consultar warframe.market ahora.</span>';
+    if (!stillOpen()) return;
+    if (!slug || !box.querySelector('b')) box.innerHTML = `<span class="wcard-s">No se pudo consultar warframe.market ahora.</span>${slug ? foot() : ''}`;
   }
 }
 
@@ -630,6 +634,8 @@ function bind() {
     Promise.resolve(openMarket(a.dataset.wfm)).catch(() => toast('No se pudo abrir el navegador'));
   });
   $('#drawer').addEventListener('click', e => {
+    const see = e.target.closest('[data-dmarket]');
+    if (see) { closeDrawer(); return openItem(see.dataset.dmarket); }
     const b = e.target.closest('[data-dwatch]');
     if (!b) return;
     const i = byId.get(ui.open);
@@ -637,26 +643,7 @@ function bind() {
     b.textContent = isWatched(b.dataset.dwatch) ? '★ Siguiendo precio' : '☆ Seguir precio';
     toast(isWatched(b.dataset.dwatch) ? 'Precio en seguimiento (sección Market)' : 'Dejaste de seguir el precio');
   });
-  const mEl = $('#market');
-  mEl.addEventListener('input', e => {
-    if (e.target.id === 'mk-q') { tui.q = e.target.value; renderResults($('#mk-results')); }
-  });
-  mEl.addEventListener('click', e => {
-    const t = e.target.closest('button');
-    if (!t) return;
-    if (t.id === 'mk-refresh') { t.disabled = true; t.textContent = 'Actualizando…'; return fillPrices(mEl).finally(() => { t.disabled = false; t.textContent = 'Actualizar precios'; toast('Precios actualizados'); renderMarket(mEl, catalog); }); }
-    if (t.dataset.add) { const c = findCand(t.dataset.add); addSpare(c); tui.q = ''; toast(`${c.n}: agregado`); return renderMarket(mEl, catalog); }
-    if (t.dataset.sugg) { addSpare(findCand(t.dataset.sugg) || { slug: t.dataset.sugg, n: t.dataset.n }); toast(`${t.dataset.n}: agregado`); return renderMarket(mEl, catalog); }
-    if (t.dataset.watch) { toggleWatch(findCand(t.dataset.watch)); return renderMarket(mEl, catalog); }
-    if (t.dataset.qty) {
-      const row = t.closest('[data-row]'), s = store.data.spare.find(x => x.slug === row.dataset.row);
-      setSpareQty(s.slug, s.q + +t.dataset.qty);
-      return renderMarket(mEl, catalog);
-    }
-  });
-  mEl.addEventListener('keydown', e => {
-    if (e.target.id === 'mk-q' && e.key === 'Enter') $('#mk-results [data-add]')?.click();
-  });
+  bindMarket({ toast, open: openDrawer, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
   $('#relics').addEventListener('click', e => {
@@ -687,7 +674,7 @@ function bind() {
     $('#world').hidden = tab !== 'now'; $('#alarms').hidden = tab === 'now'; $('#world-refresh').hidden = tab !== 'now';
     renderAlarms($('#alarms'));
   };
-  document.querySelector('.al-tabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b) worldTab(b.dataset.wtab); });
+  $('#view-world .al-tabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b) worldTab(b.dataset.wtab); });
   bindAlarms($('#alarms'), { toast });
   $('#home-tabs').addEventListener('click', e => { const b = e.target.closest('[data-htab]'); if (b) showHome(b.dataset.htab); });
   bindSession($('#session'), $('#home'), {
@@ -707,7 +694,7 @@ function bind() {
     actions: () => [
       alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
       { t: 'Actualizar el mundo en vivo', run: async () => { await loadWorld(); worldViews(); toast(world.error ? 'No se pudo actualizar. Revisa tu conexión.' : 'Mundo actualizado'); } },
-      isMini() ? { t: 'Volver a la ventana completa', run: () => toggleMini(false) } : { t: 'Cambiar a la ventanita', run: () => toggleMini(true) },
+      isMini() ? { t: 'Volver a la ventana completa', run: () => toggleMini(false) } : { t: 'Cambiar a la versión mini', run: () => toggleMini(true) },
       { t: 'Armar un plan de 30 minutos', hay: 'sesion session', run: async () => { await toggleMini(false); newPlan(30); showHome('session'); } },
       { t: 'Deshacer lo último', hay: 'undo', run: doUndo },
       { t: 'Revisar que todo esté bien', hay: 'revision checkup', run: async () => { await toggleMini(false); goTo('settings'); $('#review-h').scrollIntoView(); runReview(); } },

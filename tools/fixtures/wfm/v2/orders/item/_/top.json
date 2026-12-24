@@ -1,0 +1,230 @@
+{
+ "apiVersion": "0.25.0",
+ "data": {
+  "sell": [
+   {
+    "id": "orden1",
+    "type": "sell",
+    "platinum": 33,
+    "quantity": 3,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador1",
+     "ingameName": "Jugador1",
+     "slug": "jugador1",
+     "reputation": 98,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden2",
+    "type": "sell",
+    "platinum": 34,
+    "quantity": 96,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador2",
+     "ingameName": "Jugador2",
+     "slug": "jugador2",
+     "reputation": 542,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden3",
+    "type": "sell",
+    "platinum": 35,
+    "quantity": 2,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador3",
+     "ingameName": "Jugador3",
+     "slug": "jugador3",
+     "reputation": 36,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden4",
+    "type": "sell",
+    "platinum": 35,
+    "quantity": 10,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador4",
+     "ingameName": "Jugador4",
+     "slug": "jugador4",
+     "reputation": 35,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden5",
+    "type": "sell",
+    "platinum": 35,
+    "quantity": 2,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador5",
+     "ingameName": "Jugador5",
+     "slug": "jugador5",
+     "reputation": 83,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   }
+  ],
+  "buy": [
+   {
+    "id": "orden6",
+    "type": "buy",
+    "platinum": 35,
+    "quantity": 1,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador6",
+     "ingameName": "Jugador6",
+     "slug": "jugador6",
+     "reputation": 1,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden7",
+    "type": "buy",
+    "platinum": 30,
+    "quantity": 1,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador7",
+     "ingameName": "Jugador7",
+     "slug": "jugador7",
+     "reputation": 0,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "online",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden8",
+    "type": "buy",
+    "platinum": 25,
+    "quantity": 1,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador8",
+     "ingameName": "Jugador8",
+     "slug": "jugador8",
+     "reputation": 5,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden9",
+    "type": "buy",
+    "platinum": 25,
+    "quantity": 1,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador9",
+     "ingameName": "Jugador9",
+     "slug": "jugador9",
+     "reputation": 1,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   },
+   {
+    "id": "orden10",
+    "type": "buy",
+    "platinum": 25,
+    "quantity": 3,
+    "perTrade": 1,
+    "visible": true,
+    "createdAt": "@-9000",
+    "updatedAt": "@-5",
+    "itemId": "56783f24cbfa8f0432dd89ab",
+    "user": {
+     "id": "jugador10",
+     "ingameName": "Jugador10",
+     "slug": "jugador10",
+     "reputation": 13,
+     "platform": "pc",
+     "crossplay": true,
+     "locale": "en",
+     "status": "ingame",
+     "lastSeen": "@-5"
+    }
+   }
+  ]
+ },
+ "error": null
+}

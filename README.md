@@ -28,6 +28,16 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.3.0 — Market que sirve
+
+- Busca cualquier cosa que se comercie, en español o en inglés, y mira al instante su precio, quién la vende y quién la compra.
+- Los precios ya no mezclan rangos: eliges rango 0, máximo o todos. También separa reliquias por refinamiento y esculturas Ayatan llenas o vacías.
+- Gráfica de precio y ventas de 48 horas y 90 días, y si conviene comprar el set o las piezas.
+- Copia el mensaje para el vendedor o abre el objeto en Warframe Market con un clic.
+- Al abrir Market ya hay algo que ver: lo que se mueve ahora, lo que falta en tus metas y lo que te sobra.
+- La ventanita ahora se llama Versión mini.
+- Arreglo: las pestañas de Mundo en vivo ya responden.
+
 ## Versión 1.2.2 — Conectar tu cuenta, de verdad
 
 - «Iniciar sesión con Warframe» vuelve a funcionar: entras en warframe.com, Alfa Fang toma tu ID y la ventana se cierra sola. Antes se quedaba abierta sin hacer nada, porque warframe.com quitó la página que daba el ID.

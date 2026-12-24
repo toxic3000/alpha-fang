@@ -1,0 +1,24 @@
+{
+ "ok": [
+  "v2/items", "v2/versions", "v2/orders/recent", "v2/orders/item/serration", "v2/orders/item/serration/top",
+  "v2/orders/item/serration/top?rank=10&subtype=regular", "v2/orders/item/axi_l4_relic/top?subtype=radiant", "v2/orders/item/ayatan_orta_sculpture/top?amberStars=1&cyanStars=3", "v2/item/mag_prime_set/set",
+  "v1/items/arcane_energize/statistics",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&sort_by=price_asc&buyout_policy=direct",
+  "v1/auctions/search?type=riven&weapon_url_name=dark_split_sword_(dual_swords)",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=base_damage_/_melee_damage,multishot&negative_stats=has&sort_by=positive_attr_desc&buyout_policy=with&polarity=madurai&re_rolls_min=0&re_rolls_max=50&mastery_rank_max=16",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a_/_b_/_c", "v1/auctions/search?type=riven&weapon_url_name=torid&negative_stats=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,b"
+ ],
+ "bad": [
+  "", "v2", "v2/", "v2//items", "v2/items/", "/v2/items", "v3/items", "v2/../v1/me", "v2/items#x", "v2/items?x=1", "v2/orders/item/serration?rank=0",
+  "v2/orders/item/serration/top?", "v2/orders/item/serration/top?rank=100", "v2/orders/item/serration/top?rank=a", "v2/orders/item/serration/top?rank=1&rank=2", "v2/orders/item/serration/top?subtype=A%20B",
+  "v2/orders/item/serration/top?rank=1&otro=2", "v2/orders/item/ayatan_orta_sculpture/top?amberStars=x", "v2/orders/item/ayatan_orta_sculpture/top?cyanStars=100", "https://otro.com/v2/items", "v2/items\nHost: otro.com", "v2/items@otro.com", "v2/ítems",
+  "v1/items", "v1/items/serration", "v1/items/serration/orders", "v1/items//statistics", "v1/items/a/b/statistics", "v1/items/serration/statistics?include=item", "v1/profile", "v1/auth/signin",
+  "v1/auctions", "v1/auctions/search", "v1/auctions/search?", "v1/auctions/create?type=riven", "v1/auctions/search?weapon_url_name=torid", "v1/auctions/search?type=lich&weapon_url_name=torid", "v1/auctions/search?type=riven",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&weapon_url_name=boar", "v1/auctions/search?type=riven&weapon_url_name=../me", "v1/auctions/search?type=riven&weapon_url_name=", "v1/auctions/search?type=riven&weapon_url_name=torid&sort_by=otro",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&buyout_policy=gratis", "v1/auctions/search?type=riven&weapon_url_name=torid&polarity=x", "v1/auctions/search?type=riven&weapon_url_name=torid&re_rolls_min=-1", "v1/auctions/search?type=riven&weapon_url_name=torid&re_rolls_max=100000",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&mastery_rank_max=100", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a,b,c,d", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a,,b", "v1/auctions/search?type=riven&weapon_url_name=torid&page=2",
+  "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=http://otro.com", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=mult_/_", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=_/_mult", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=_/_", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a_/__/_b", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a/b", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a,b_/_", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "v1/auctions/search?type=riven&weapon_url_name=torid&positive_stats=a_/_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "v1/auctions/search?type=riven&weapon_url_name=torid&negative_stats=mult_/_", "v1/auctions/search?type=riven&weapon_url_name=torid&", "v1/auctions/search?type=riven&weapon_url_name=torid#x"
+ ],
+ "open": { "": "https://warframe.market/", "mag_prime_set": "https://warframe.market/items/mag_prime_set" },
+ "openBad": ["../x", "Mag", "a/b", "a?b", "https://otro.com", "a b"]
+}

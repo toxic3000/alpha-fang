@@ -128,7 +128,7 @@ fn label(i: usize, fallback: &str) -> String { LABELS.lock().ok().and_then(|l| l
 fn tray_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{Menu, MenuItem};
     let open = MenuItem::with_id(app, "open", label(0, "Abrir Alfa Fang"), true, None::<&str>)?;
-    let mini = MenuItem::with_id(app, "mini", label(2, "Ventanita"), true, None::<&str>)?;
+    let mini = MenuItem::with_id(app, "mini", label(2, "Versión mini"), true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", label(1, "Salir"), true, None::<&str>)?;
     Menu::with_items(app, &[&open, &mini, &quit])
 }

@@ -11,7 +11,7 @@ export async function renderWindow() {
 }
 /** h: {toast} */
 export function bindWindow({ toast }) {
-  trayLabels(['Abrir Alfa Fang', 'Salir', 'Ventanita']);
+  trayLabels(['Abrir Alfa Fang', 'Salir', 'Versión mini']);
   renderWindow();
   const change = (id, key, on, off) => $(id).addEventListener('change', async e => {
     const want = e.target.checked;

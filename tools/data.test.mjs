@@ -20,6 +20,12 @@ test('lo dañado se quita sin perder lo demás', () => {
   assert.deepEqual([data.history, data.gains, data.session], [[], [[1, 'a']], null]);
   assert.equal(lost, 7);
 });
+test('listas de Market dañadas: se limpian y no rompen la pantalla', () => {
+  const { data, lost } = tidy({ ...good, watch: [{ slug: 'mag_prime_set' }, { n: 'sin objeto' }, { slug: 'a', n: 'A', img: 'a.png' }], spare: [{ slug: 'b', n: 'B', img: {}, q: '<img src=x>' }, { slug: 'c', n: 'C', q: 3 }, { slug: 'd', n: 'D', q: '2.7' }] });
+  assert.deepEqual(data.watch, [{ slug: 'mag_prime_set', n: 'mag_prime_set', img: null }, { slug: 'a', n: 'A', img: 'a.png' }]);
+  assert.deepEqual(data.spare.map(s => [s.slug, s.q, s.img]), [['b', 1, null], ['c', 3, null], ['d', 2, null]]);
+  assert.equal(lost, 1);
+});
 test('lo que no es un respaldo se dice con claridad', () => {
   assert.throws(() => parseBackup('{"version":1,'), /dañado/);
   for (const t of ['null', '[]', '{}', '{"version":1}', '{"version":1,"items":null}', '{"version":1,"items":[]}', '{"version":2,"items":{}}']) assert.throws(() => parseBackup(t), /no es un respaldo de Alfa Fang/, t);

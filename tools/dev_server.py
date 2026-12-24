@@ -1,5 +1,5 @@
-"""Servidor de desarrollo: sirve app/ y reenvía /wfm/v2/... a la API pública de warframe.market
-(que no acepta peticiones desde el navegador). Solo GET y solo rutas v2/.
+"""Servidor de desarrollo: sirve app/ y reenvía /wfm/... a la API pública de warframe.market
+(que no acepta peticiones desde el navegador). Solo GET y solo la lista cerrada de wfm_ok().
 
 Uso:  py -3.11 tools/dev_server.py [puerto]
 """
@@ -8,12 +8,41 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app"
-SAFE = re.compile(r"^v2/[A-Za-z0-9_/\-]+$")
+SLUG = r"[A-Za-z0-9_\-]{1,120}"
+STATS = r"(?=[a-z0-9_/]{1,120}(?:,|\Z))[a-z0-9_]+(?:_/_[a-z0-9_]+)*"   # cada atributo, 120 letras como mucho
+TOP = {"rank": r"\d{1,2}", "subtype": r"[a-z0-9_]{1,120}", "amberStars": r"\d{1,2}", "cyanStars": r"\d{1,2}"}
+RIVEN = {
+    "type": "riven", "weapon_url_name": r"[a-z0-9_()\-]{1,120}",
+    "positive_stats": rf"{STATS}(?:,{STATS}){{0,2}}", "negative_stats": rf"{STATS}(?:,{STATS}){{0,2}}",
+    "sort_by": "price_asc|price_desc|positive_attr_asc|positive_attr_desc", "buyout_policy": "direct|with",
+    "polarity": "any|madurai|vazarin|naramon|zenurik", "re_rolls_min": r"\d{1,4}", "re_rolls_max": r"\d{1,4}", "mastery_rank_max": r"\d{1,2}",
+}
 EELOG = Path(os.environ.get("ALPHAFANG_EELOG") or Path(os.environ.get("LOCALAPPDATA", "")) / "Warframe" / "EE.log")
+
+
+def wfm_ok(path):
+    """Las mismas reglas que wfm_path_ok en src-tauri/src/main.rs; ejemplos en tools/fixtures/wfm-paths.json."""
+    route, has_query, query = path.partition("?")
+    if not has_query:
+        return bool(re.fullmatch(rf"v2(?:/{SLUG})+|v1/items/{SLUG}/statistics", route, re.ASCII))
+    if re.fullmatch(rf"v2/orders/item/{SLUG}/top", route, re.ASCII):
+        rules, need = TOP, set()
+    elif route == "v1/auctions/search":
+        rules, need = RIVEN, {"type", "weapon_url_name"}
+    else:
+        return False
+    seen = set()
+    for pair in query.split("&"):
+        k, eq, v = pair.partition("=")
+        if not eq or k in seen or k not in rules or not re.fullmatch(rules[k], v, re.ASCII):
+            return False
+        seen.add(k)
+    return need <= seen
 
 
 def classify(line):
@@ -90,8 +119,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.send_error(502, str(e)[:100])
             return
         if self.path.startswith("/wfm/"):
-            path = self.path[5:].split("?")[0]
-            if not SAFE.match(path):
+            path = self.path[5:]
+            if not wfm_ok(path):
                 self.send_error(400, "ruta no permitida")
                 return
             req = urllib.request.Request(
@@ -106,6 +135,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            except urllib.error.HTTPError as e:   # el 429 («espera») llega tal cual a la página
+                self.send_error(e.code)
             except Exception as e:  # noqa: BLE001
                 self.send_error(502, str(e)[:100])
             return

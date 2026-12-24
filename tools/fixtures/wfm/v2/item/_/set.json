@@ -1,0 +1,41 @@
+{
+ "data": {
+  "id": "56783f24cbfa8f0432dd89a4",
+  "items": [
+   {
+    "id": "56783f24cbfa8f0432dd89a4",
+    "slug": "mag_prime_set",
+    "setRoot": true,
+    "ducats": 175
+   },
+   {
+    "id": "54a73e65e779893a797fff82",
+    "slug": "mag_prime_blueprint",
+    "setRoot": false,
+    "quantityInSet": 1,
+    "ducats": 100
+   },
+   {
+    "id": "54a73e65e779893a797fff83",
+    "slug": "mag_prime_chassis_blueprint",
+    "setRoot": false,
+    "quantityInSet": 1,
+    "ducats": 45
+   },
+   {
+    "id": "54a73e65e779893a797fff6e",
+    "slug": "mag_prime_neuroptics_blueprint",
+    "setRoot": false,
+    "quantityInSet": 1,
+    "ducats": 15
+   },
+   {
+    "id": "54a73e65e779893a797fff7b",
+    "slug": "mag_prime_systems_blueprint",
+    "setRoot": false,
+    "quantityInSet": 1,
+    "ducats": 15
+   }
+  ]
+ }
+}

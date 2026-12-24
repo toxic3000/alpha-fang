@@ -144,7 +144,7 @@ export async function scanScreen(catalog, round, useOcr, onUpdate) {
   const list = seen.list;
   try { await ensureIndex(); } catch { /* sin conexión: sin precios */ }
   await Promise.all(list.map(async s => {
-    try { const slug = slugSync(s.u, s.p ? s.p.efn : (s.en || s.n)); if (slug) s.pl = (await priceOf(slug))?.sell ?? null; } catch { s.pl = null; }
+    try { const slug = slugSync(s.u, s.p ? s.p.efn : (s.en || s.n)); if (slug) s.pl = (await priceOf(slug, false, undefined, true))?.sell ?? null; } catch { s.pl = null; }
   }));
   if (seen.round !== round) return;
   pickBest(); onUpdate();
