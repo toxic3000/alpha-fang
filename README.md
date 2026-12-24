@@ -28,6 +28,13 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.8.0 — Probabilidades antes de ciclar
+
+- Antes de gastar Kuva en un Riven, mira qué tan probable es que salga mejor, parecido o peor.
+- Di qué estadísticas buscas y cuánta Kuva tienes: te dice la probabilidad y la Kuva que costaría en promedio.
+- Compara ciclar sin traba o trabando una estadística, y ve cuál gasta menos Kuva.
+- Todo son estimaciones: el juego no publica esas probabilidades, y la pantalla explica qué se supone.
+
 ## Versión 1.7.0 — Rivens
 
 - Sección nueva: tus Rivens con letra por estadística, dónde cayó la tirada y calificación total (estimación).

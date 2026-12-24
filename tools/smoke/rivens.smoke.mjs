@@ -40,11 +40,11 @@ export default async ({ window, document, lang, state, go, click, type, key, wai
   const id = store.data.rivens[0].id; await click('[data-ri="save"]'); assert.equal(store.data.rivens.length, 1, 'guardar otra vez no lo repite');
 
   /* comparar: qué cambia, veredicto con razón, y quedarse con uno */
-  await click('[data-ri="tocmp"]'); assert.equal($('#ri-out .ri-verdict').dataset.pick, ''); assert.ok($('[data-room="riven-odds"]').hidden, 'el sitio de la 1.8 está previsto');
+  await click('[data-ri="tocmp"]'); assert.equal($('#ri-out .ri-verdict').dataset.pick, ''); assert.ok($('[data-room="riven-odds"]'), 'está el lugar del resumen de probabilidades');
   await row('b', 0, 'multishot', '101.3'); await row('b', 1, 'base_damage_/_melee_damage', '196'); await row('b', 2, 'electric_damage', '101'); await row('b', 3, 'zoom', '-54');
   await until(() => $('#ri-out .ri-t')); assert.equal($('.ri-verdict').dataset.pick, 'b'); assert.match($('#ri-vt').textContent, en ? /new one/ : /el nuevo/); assert.ok($$('.ri-verdict li').length >= 2); assert.ok($$('.ri-t tbody tr').length === 7 && $$('.ri-t tfoot tr').length === 3);
   await click('[data-ri="swap"]'); assert.equal($('.ri-verdict').dataset.pick, 'a'); await click('[data-ri="swap"]'); await type(f('b:pol'), 'naramon'); await click('[data-ri="take"][data-side="b"]');
-  assert.equal(store.data.rivens.length, 1); assert.deepEqual([store.data.rivens[0].id, store.data.rivens[0].pol, store.data.rivens[0].pos[0].k], [id, 'naramon', 'multishot'], 'el elegido ocupa su lugar'); assert.equal($(f('b:v0')).value, '');
+  assert.equal(store.data.rivens.length, 1); assert.deepEqual([store.data.rivens[0].id, store.data.rivens[0].pol, store.data.rivens[0].pos[0].k], [id, 'naramon', 'multishot'], 'el elegido ocupa su lugar'); assert.equal(store.data.rivens[0].rerolls, 8, 'conserva sus ciclos y suma este'); assert.equal($(f('b:v0')).value, '');
   document.activeElement.blur(); await key('z', { ctrlKey: true }, document.body); assert.equal(store.data.rivens[0].pol, 'madurai', 'se puede deshacer');
 
   /* por arma */

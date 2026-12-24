@@ -19,6 +19,7 @@
 //   score(r, objeto, R, opts) → { ok, total, word, utility, roll, gain, best, stats, why, est: true } | { ok: false, why, roll, stats }
 //        opts = { mode: número de modo, faction: 'grineer', build: tu build en vez de la de referencia, stats: opciones extra de weaponStats }
 //   compare(a, b, { item, build, …opts }, R) → { rows, low: alguno sin subir, inBuild: { a, b, diff, better, text } | { ok: false, why } }
+//   meter(objeto, R, opts) → { why } | { ref, run, gain }: mide cualquier Riven sobre la build de base; midStat(atributo, forma, buena, arma, R) → { k, v } con tirada media. Las usa riven-odds.js
 //   searchSteps(r, R, slugs por utilidad?) → [{ path, stats, text }]     de lo más parecido a lo más general; se consulta el siguiente mientras enough() diga que no
 //   cleanAds(respuesta de Market, R) → anuncios        similarity(anuncio, r, R) → { sim: 0..100, parts, same, missing, extra }
 //   isCut(respuesta) → true si llegó al tope de Market          rankAds(anuncios, r, R) → de más a menos parecido, sin repetir, con sim        priceSummary(anuncios, { min, cut }) → { n, direct, auctions, range, trust, text, … }
@@ -124,7 +125,7 @@ export function makeRivens({ rivens, stats, catalog } = {}, D) {
   const weapon = x => (!x ? null : typeof x === 'object' ? (x.slug && weapons.get(x.slug)) || weapon(x.u) || null : weapons.get(x) || weapons.get(low(x)) || weapons.get(byU[x]?.rivenSlug) || null);
   return { D, types, weapon, itemsOf: s => items.get(s) || [], mults: rivens?.mults || {}, roll: rivens?.roll || [.9, 1.1], list: rivens?.weapons || [], mods: new Map((catalog?.mods || []).map(m => [m.en || m.n, m])), memo: new Map() };
 }
-const attrOf = (w, k, R) => (w && R.types[w.type]?.by.get(k)) || null;
+export const attrOf = (w, k, R) => (w && R.types[w.type]?.by.get(k)) || null;
 /** Qué parte del daño de esa arma es de ese tipo: la mayor entre sus variantes y sus ataques. */
 function share(w, t, R) {
   const all = R.itemsOf(w.slug).flatMap(i => { const s = R.D.stats.weapons?.[i.u]; return s ? [s.damage, ...(s.attacks || []).map(a => a.d)].filter(Boolean) : []; });
@@ -286,7 +287,7 @@ export const MIX = { utility: .7, roll: .3 };
 const ID = 'riven:calc';
 
 /** Prepara el cálculo de un arma: la build de base, su daño y una función que mide cualquier Riven encima. */
-function context(item, R, opts = {}) {
+export function meter(item, R, opts = {}) {
   const S = R.D.stats.weapons?.[item?.u], w = R.weapon(item); if (!w) return { why: TXT.weapon }; if (!S) return { why: TXT.noStats, blind: true };   // los Kitgun: sí llevan Riven, pero no hay datos de su daño
   // De un Zaw los datos solo traen los ataques de la punta: con eso alcanza para comparar estadísticas entre sí.
   const zaw = !S.damage && S.attacks?.[0]?.d, a0 = S.attacks?.[0], D = zaw ? { ...R.D, stats: { ...R.D.stats, weapons: { [item.u]: { ...S, damage: a0.d, total: sum(Object.values(a0.d)), critChance: a0.cc, critMult: a0.cm, status: a0.sc, fireRate: a0.fr, comboDuration: 5 } } } } : R.D;
@@ -333,13 +334,13 @@ const UNSEEN = { range: ['nRange', 2], punchThrough: ['nPunch', 2], recoil: ['nH
 const FACTION = { vsGrineer: 'grineer', vsCorpus: 'corpus', vsInfested: 'infested', vsOrokin: 'orokin', vsScaldra: 'scaldra', vsTechrot: 'techrot' };
 const none = g => Math.abs(g.damage) < .005 && Math.abs(g.procs) < .005;
 const noteOf = a => (FACTION[a.stat] ? ['nVs', 1] : UNSEEN[a.stat] || ['nNone', 0]);
-const midStat = (a, shape, good, w, R) => ({ k: a.slug, v: showOf(a, midOf(a, shape, 8, good, w, R), good) });
+export const midStat = (a, shape, good, w, R) => ({ k: a.slug, v: showOf(a, midOf(a, shape, 8, good, w, R), good) });
 const pickMode = o => (o.mode ?? '') + '|' + (o.faction ?? '');
 
 /** item: el objeto del catálogo, o el slug si no hay. blind: el arma existe, pero no hay datos de su daño. */
 export function suggest(item, R, opts = {}) {
   const key = !opts.build && !opts.stats && opts.at == null ? `suggest:${item?.u}|${pickMode(opts)}` : null; if (key && R.memo.has(key)) return R.memo.get(key);
-  const C = context(item, R, opts); if (C.why) return { ok: false, why: C.why, ...(C.blind ? { blind: true } : {}) };
+  const C = meter(item, R, opts); if (C.why) return { ok: false, why: C.why, ...(C.blind ? { blind: true } : {}) };
   const { w } = C, attrs = attrsFor(w, R), shape = '3+1', one = (a, good) => midStat(a, shape, good, w, R);
   const stats = attrs.filter(a => a.canBeBuff && !a.old && !a.rare).map(a => {
     const x = one(a, true), g = C.gain({ pos: [x], neg: null }), f = FACTION[a.stat], o = { k: a.slug, label: a.label, v: x.v, text: textOf(a, rawOf(a, x.v), true), spliced: a.isAdvancedTrait, ...g };
@@ -369,7 +370,7 @@ export function score(r, item, R, opts = {}) {
   // Con números imposibles no hay calificación: daría una nota inventada.
   const S = P.errs.length ? { ok: false, why: P.hint?.why || (P.errs.find(e => e.code !== 'range') || P.errs[0]).why } : suggest(item || w.slug, R, opts), flat = P.stats.map(s => row(s));
   if (!S.ok) return { ok: false, why: S.why, errs: P.errs, warns: P.warns, hint: P.hint, stats: flat, roll: P.errs.length ? null : Math.round(sum(flat, s => s.roll.pct) / flat.length) };
-  const C = context(item, R, opts), full = C.gain(r), rate = l => ({ pos: l.filter(s => s.good).map(s => ({ k: s.k, v: s.v })), neg: l.filter(s => !s.good).map(s => ({ k: s.k, v: s.v }))[0] || null });
+  const C = meter(item, R, opts), full = C.gain(r), rate = l => ({ pos: l.filter(s => s.good).map(s => ({ k: s.k, v: s.v })), neg: l.filter(s => !s.good).map(s => ({ k: s.k, v: s.v }))[0] || null });
   // Lo que aporta cada una: el Riven entero menos el Riven sin ella.
   const stats = flat.map(s => {
     const g = C.gain(rate(flat.filter(o => o !== s))), add = { damage: tidy(((100 + full.damage) / (100 + g.damage) - 1) * 100, 2), index: tidy(full.index - g.index, 2) }, a = attrOf(w, s.k, R), hid = Math.abs(add.index) < .005, out = s.good || !(add.index > .005) ? s : row(s, true);
@@ -389,7 +390,7 @@ export function compare(a, b, { item, build = null, ...opts } = {}, R) {
   const A = side(a), B = side(b), cell = x => (x ? { v: x.v, text: x.text, roll: x.roll } : null);
   const rows = [...new Set([...A.keys(), ...B.keys()])].map(k => { const x = A.get(k), y = B.get(k), { a: t, good } = x || y, d = (x?.raw || 0) - (y?.raw || 0); return { k: t.slug, label: t.label, good, a: cell(x), b: cell(y), better: Math.abs(d) < 1e-6 ? null : d > 0 === good ? 'a' : 'b' }; }).sort((x, y) => y.good - x.good);
   const low = [a, b].some(r => (r?.rank ?? 8) < 8); if (!item) return { rows, low, inBuild: null };
-  const C = context(item, R, { ...opts, build }); if (C.why) return { rows, low, inBuild: { ok: false, why: C.why } };
+  const C = meter(item, R, { ...opts, build }); if (C.why) return { rows, low, inBuild: { ok: false, why: C.why } };
   const ga = C.gain({ ...a, rank: 8 }), gb = C.gain({ ...b, rank: 8 }), x = 100 + ga.damage, y = 100 + gb.damage, diff = (Math.max(x, y) / Math.min(x, y) - 1) * 100, better = diff < 1 ? null : x > y ? 'a' : 'b', dmg = g => tidy(C.ref.m.damage * (1 + g.damage / 100), 1);
   return { rows, low, inBuild: { ok: true, est: true, ref: C.info(), a: { ...ga, total: dmg(ga) }, b: { ...gb, total: dmg(gb) }, without: tidy(C.ref.m.damage, 1), diff: tidy(diff, 1), better, text: better ? say('better', TXT[better === 'a' ? 'first' : 'second'], pctText(diff).slice(1)) : TXT.equal } };
 }
