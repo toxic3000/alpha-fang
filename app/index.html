@@ -12,11 +12,14 @@
   <link rel="stylesheet" href="css/look-b.css">
   <link rel="stylesheet" href="css/builds.css">
   <link rel="stylesheet" href="css/rivens.css">
+  <link rel="stylesheet" href="css/riven-watch.css">
   <link rel="stylesheet" href="css/collection.css">
   <link rel="stylesheet" href="css/trade2.css">
   <link rel="stylesheet" href="css/sheet.css">
   <link rel="stylesheet" href="css/inventory.css">
   <link rel="stylesheet" href="css/relic-plan.css">
+  <link rel="stylesheet" href="css/ledger.css">
+  <link rel="stylesheet" href="css/skybar.css">
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -26,7 +29,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alfa Fang</div>
-          <div class="brand-ver">v1.9.0</div>
+          <div class="brand-ver">v2.0.0</div>
         </div>
       </div>
       <div class="quick">
@@ -47,9 +50,9 @@
           <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
           <button class="nav-btn" data-view="relics"><span class="ico">⬡</span>Reliquias</button></div>
         <div class="nav-g" role="group" aria-labelledby="ng-3"><span class="nav-h" id="ng-3">Comercio y equipo</span>
-          <button class="nav-btn" data-view="market"><span class="ico">◇</span>Market</button>
+          <button class="nav-btn" data-view="market"><span class="ico">◇</span>Market<span class="pill" id="badge-market"></span></button>
           <button class="nav-btn" data-view="builds"><span class="ico">⚙</span>Builds</button>
-          <button class="nav-btn" data-view="rivens"><span class="ico"></span>Rivens</button></div>
+          <button class="nav-btn" data-view="rivens"><span class="ico"></span>Rivens<span class="pill" id="badge-rivens"></span></button></div>
         <div class="nav-g" role="group" aria-labelledby="ng-4"><span class="nav-h" id="ng-4">Ajustes</span>
           <button class="nav-btn" data-view="account"><span class="ico">◉</span>Mi cuenta</button>
           <button class="nav-btn" data-view="trial"><span class="ico">✓</span>Prueba</button>
@@ -71,6 +74,7 @@
     </aside>
 
     <section id="mini" aria-label="Versión mini" hidden></section>
+    <div id="skybar" role="region" aria-label="El mundo ahora"></div>
     <main class="main">
       <!-- Arsenal -->
       <!-- Inicio -->
@@ -175,11 +179,15 @@
       <!-- Market -->
       <section class="view" id="view-market">
         <header class="view-head"><div class="sec-t"><h1>Market</h1><p class="hint">Cuánto vale, quién lo vende y qué puedes vender tú.</p></div><a class="btn ghost mk-home" href="https://warframe.market/" data-wfm="" target="_blank" rel="noopener">Abrir Warframe Market ↗</a></header>
+        <div class="chips al-tabs" id="mk-tabs" role="tablist" aria-label="Market"><button class="chip active" role="tab" id="mk-t-prices" aria-controls="mk-prices" aria-selected="true" data-mktab="prices"><i data-ico="market"></i>Precios</button><button class="chip" role="tab" id="mk-t-sales" aria-controls="ledger" aria-selected="false" tabindex="-1" data-mktab="sales"><i data-ico="plat"></i>Mis ventas</button></div>
+        <div id="mk-prices" role="tabpanel" aria-labelledby="mk-t-prices">
         <div class="mk-find">
           <input id="mk-q" type="search" role="combobox" aria-label="Buscar en Market" aria-autocomplete="list" aria-expanded="false" aria-controls="mk-results" placeholder="Busca lo que quieras comprar o vender: warframe, pieza, mod, arcano, reliquia…" autocomplete="off" spellcheck="false">
           <div id="mk-results" role="listbox" aria-label="Resultados" hidden></div>
         </div>
         <div id="market"></div>
+        </div>
+        <div id="ledger" role="tabpanel" aria-labelledby="mk-t-sales" hidden></div>
       </section>
 
       <!-- Builds -->
@@ -242,6 +250,7 @@
 
         <div class="set-grid">
         <section class="af-panel set"><h2><i data-ico="mini"></i>Ventana</h2>
+        <label class="field check"><input type="checkbox" id="sky-on"> Ver ciclos, fisuras y Baro arriba, en todas las secciones</label>
         <label class="field check"><input type="checkbox" id="w-tray"> Seguir junto al reloj al cerrarla, para no perder tus avisos</label>
         <label class="field check"><input type="checkbox" id="w-auto"> Abrirla al encender la PC</label>
         <p class="hint small">Si sigue junto al reloj, se abre ahí sin estorbar; si no, se abre minimizada.</p></section>
@@ -259,6 +268,7 @@
         <p class="hint">El registro dice qué soltó tu reliquia. Si juegas solo, con eso basta para registrarla. En escuadrón puedes elegir cualquiera de las 4 y el registro no dice cuál; para ayudarte, Alfa Fang puede leer los nombres de la pantalla de recompensas con el OCR que trae Windows
           (como una captura de la ventana de Warframe en ese momento; la imagen no se guarda ni sale de tu PC). Te recomienda una y, si solo una es de tus metas, la marca sola cuando termina el tiempo para elegir.</p>
         <p class="hint">Al terminar una misión también lee la pantalla de fin de misión y marca solas las piezas que te faltaban.</p>
+        <p class="hint">Si tienes el juego en inglés, también ve cuándo terminas un intercambio y te lo propone en Market, en «Mis ventas», para que lo confirmes.</p>
         <label class="field check"><input type="checkbox" id="ocr-on"> Leer la pantalla de recompensas</label></section>
 
         <section class="af-panel set wide"><h2><i data-ico="rivens"></i>Lector de Rivens</h2>

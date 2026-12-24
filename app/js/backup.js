@@ -43,14 +43,15 @@ export async function autoBackup(force = false) {
 export const lastBackupAt = () => JSON.parse(localStorage.getItem(HASH) || '{}').t || null;
 
 const day = t => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
-/** Lo que trae un respaldo, en dos frases cortas. */
-const whatHas = s => [`objetos: ${s.owned}, metas: ${s.goals}, reliquias: ${s.relics}.`, `Inventario: piezas sueltas: ${s.pieces}, recursos distintos: ${s.res}, mods y arcanos: ${s.mods}, a la venta: ${s.spare}.`];
+/** Lo que trae un respaldo, en dos frases cortas (y una más por el historial de comercio y otra por las búsquedas de Rivens, si trae). */
+const whatHas = s => [`objetos: ${s.owned}, metas: ${s.goals}, reliquias: ${s.relics}.`, `Inventario: piezas sueltas: ${s.pieces}, recursos distintos: ${s.res}, mods y arcanos: ${s.mods}, a la venta: ${s.spare}.`,
+  ...(s.moves ? [s.moves === 1 ? 'Historial de comercio: 1 movimiento.' : `Historial de comercio: ${s.moves.toLocaleString(locale())} movimientos.`] : []), ...(s.hunts ? [`Búsquedas de Rivens guardadas: ${s.hunts}.`] : [])];
 /** Pregunta, enseñando qué trae y qué tienes ahora; guarda una copia de lo tuyo y lo reemplaza. false si dijiste que no. */
 export async function useBackup(text) {
-  const raw = parseBackup(text), a = summary(raw), b = summary(store.data), [a1, a2] = whatHas(a), [b1, b2] = whatHas(b);
+  const raw = parseBackup(text), a = summary(raw), b = summary(store.data), [a1, ...a2] = whatHas(a), [b1, ...b2] = whatHas(b);
   const yes = await ask({
     title: '¿Usar este respaldo?', yes: 'Usar el respaldo', no: 'Cancelar',
-    lines: [a.t ? `Es del ${day(a.t)}. Trae ${a1}` : `Trae ${a1}`, a2, `Ahora tienes ${b1}`, b2, 'Lo que tienes ahora se reemplaza, pero antes guardo una copia.'],
+    lines: [a.t ? `Es del ${day(a.t)}. Trae ${a1}` : `Trae ${a1}`, ...a2, `Ahora tienes ${b1}`, ...b2, 'Lo que tienes ahora se reemplaza, pero antes guardo una copia.'],
   });
   if (!yes) return false;
   // Con la hora en el nombre: si restauras dos veces el mismo día, la copia de lo primero que tenías no se pisa.
@@ -74,14 +75,14 @@ export async function offerRecovery() {
   let found = null;
   try {
     for (const b of await listBackups()) {
-      try { const text = await read(b.n), s = summary(parseBackup(text)); if (s.owned || s.goals || s.relics || s.pieces || s.res || s.mods || s.spare || s.leveled) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
+      try { const text = await read(b.n), s = summary(parseBackup(text)); if (s.owned || s.goals || s.relics || s.pieces || s.res || s.mods || s.spare || s.leveled || s.moves || s.hunts) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
     }
   } catch { /* sin carpeta de respaldos */ }
   const broken = p.kind === 'broken', title = broken ? 'Tus datos se dañaron' : 'No encuentro tus datos', aside = broken ? ['Guardé aparte una copia de lo dañado.'] : [];
   let yes = false;
   if (found) {
     yes = await ask({ title, yes: 'Sí, recuperarlos', no: p.lost ? 'Seguir con lo que hay' : 'Empezar de cero', lines: [
-      `Hay un respaldo del ${new Date(found.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}. Trae ${whatHas(found.s)[0]}`, whatHas(found.s)[1], '¿Quieres volver a él?', ...aside] });
+      `Hay un respaldo del ${new Date(found.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}. Trae ${whatHas(found.s)[0]}`, ...whatHas(found.s).slice(1), '¿Quieres volver a él?', ...aside] });
   } else if (broken) await ask({ title, yes: 'Entendido', lines: [p.lost ? 'Quité lo que no servía y dejé lo demás.' : 'No encontré un respaldo que sirva, así que se empieza de cero.', ...aside] });
   store.problem = null;
   if (yes) { store.import(found.text); localStorage.removeItem(HASH); }

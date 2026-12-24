@@ -153,6 +153,15 @@ test('fila: si el servidor sigue diciendo «espera», lo demás falla al instant
   await assert.rejects(q.add('fisura', full, undefined, true)); assert.equal(n, 1, 'lo urgente no insiste');
   c.tick(30001); assert.equal(await q.add('y', async () => 2), 2, 'pasado el rato se vuelve a pedir');
 });
+test('fila: si atrasan el reloj de la PC, nadie espera a la hora de antes', async () => {
+  for (const back of [3 * 36e5, 365 * 864e5]) {
+    let t = 2 * back, waited = 0; const at = [], q = m.createQueue({ now: () => t, sleep: async ms => { t += ms; waited += ms; assert.ok(waited < 60000, 'la fila se quedó congelada'); } }), one = k => q.add(k, async () => { at.push(t); });
+    await one('a'); t -= back; await one('b'); await one('c');
+    assert.ok(waited <= 1000, `esperó ${waited} ms`); assert.ok(at[2] - at[1] >= 350, 'sigue el ritmo de siempre');
+    // Lo mismo con la pausa que pidió el servidor: dura lo que dura, no hasta una hora que ya no es.
+    const full = async () => { throw new Error('warframe.market respondió 429'); }; waited = 0; await assert.rejects(q.add('x', full)); t -= back; await assert.rejects(q.add('y', async () => 1), /429/); t += 30001; assert.equal(await q.add('z', async () => 1), 1);
+  }
+});
 test('fila: la recompensa de una fisura va antes que lo que está formado', async () => {
   const c = clock(), done = [], q = m.createQueue({ sleep: c.sleep, now: c.now }), put = (k, first) => q.add(k, async () => { done.push(k); }, undefined, first);
   await Promise.all([put('a'), put('b'), put('c'), put('f1', true), put('f2', true), put('c', true)]);

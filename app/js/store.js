@@ -2,6 +2,7 @@
 import { DEFAULT_LOOK } from './themes.js';
 import { tidy, parseBackup, whole, fitRefined } from './data-core.js';
 import { createUndo } from './undo-core.js';
+import { makeMove, sorted, planInv, cleanInv, reverse, scale, fail, fromCsv, oldSales, MAX_MOVES } from './ledger-core.js';
 
 import { noteGains } from './progress-core.js';
 
@@ -12,7 +13,11 @@ const KEY = 'alphafang.v1';
 // leveled[objeto] = cuándo dijiste que ya lo subiste al máximo (leveled() de account.js dice si sigue valiendo)
 // mods[ruta] = mods y arcanos sin subir; mods['ruta@rango'] = los de ese rango (sin contar los de spare)
 // res[recurso] = cuánto tienes · relics[nombre] = total · relicRef[nombre] = [excepcionales, impecables, radiantes] de ese total
-const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], stock: {}, res: {}, mods: {}, leveled: {}, relicRef: {}, watch: [], prices: {}, routine: {}, next: {}, trial: {}, alarms: {} });
+// ledger = historial de comercio, del más nuevo al más viejo (ver ledger-core.js) · settings.ledgerSince = cuándo empezó a haber historial en esta copia
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], ledger: [], stock: {}, res: {}, mods: {}, leveled: {}, relicRef: {}, watch: [], prices: {}, routine: {}, next: {}, trial: {}, alarms: {}, rivenWatch: {} });
+
+/** Unos datos de antes de la 2.0 no traen historial: se anota desde cuándo lo hay, para ofrecer una vez lo que quizá ya habías vendido. */
+const since = (raw, data) => { if (raw.ledger === undefined && data.settings.ledgerSince === undefined) data.settings = { ...data.settings, ledgerSince: Date.now() }; return data; };
 
 // Si algo viene mal, lo dañado se guarda aparte y la app ofrece volver a un respaldo (backup.js).
 let problem = null;
@@ -20,7 +25,8 @@ function read() {
   const text = localStorage.getItem(KEY);
   if (text === null) { problem = { kind: 'missing' }; return empty(); }
   try {
-    const { data, lost } = tidy(parseBackup(text));
+    const raw = parseBackup(text), { data, lost } = tidy(raw);
+    since(raw, data);
     if (lost) { aside(text); problem = { kind: 'broken', lost }; }
     return { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
   } catch { aside(text); problem = { kind: 'broken' }; }
@@ -34,6 +40,7 @@ export const store = {
   undo: createUndo(() => store.data),
   /** Guarda. Si no se puede (disco lleno), avisa una vez y lo sigue intentando con cada cambio. */
   save() {
+    if (this.held) return;   // varios cambios juntos: se guarda una vez, al final
     try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.failed = false; }
     catch { if (!this.failed) { this.failed = true; this.onFail?.(); } }
   },
@@ -155,6 +162,68 @@ export const store = {
     }
     return n;
   },
+  // Historial de comercio. La interfaz completa está en la cabecera de ledger-core.js.
+  together(fn) { if (this.held) return fn(); this.held = true; try { return fn(); } finally { this.held = false; this.save(); } },
+  putLedger(list) { this.undo.note('ledger'); this.data.ledger = sorted(list); this.save(); },
+  /** Aplica [[caja, clave, cambio]] al inventario. m: el movimiento, por si hay que volver a poner su renglón en la lista de venta. */
+  moveInv(inv, m) {
+    for (const [box, key, d] of inv) {
+      if (box === 'relics') { const at = key.lastIndexOf('@'), name = key.slice(0, at), ref = Math.min(3, whole(key.slice(at + 1))); this.setRelicRef(name, ref, this.relicSplit(name)[ref] + d); continue; }
+      if (box !== 'spare') { this.addQty(box, key, d); continue; }
+      const list = this.data.spare || [], s = list.find(x => x.slug === key), q = whole((s?.q || 0) + d);
+      this.undo.note('spare');
+      this.data.spare = s ? list.map(x => (x === s ? { ...x, q } : x)).filter(x => x.q > 0) : q ? [...list, { slug: key, n: m.n, img: m.img || null, q }] : list;
+      this.save();
+    }
+  },
+  /** Anota un movimiento y descuenta del inventario una sola vez. */
+  addMove(raw, { inv = true } = {}) {
+    const list = this.data.ledger || [], twin = list.find(m => (raw.id && m.id === raw.id) || (raw.src && m.src === raw.src));
+    if (twin) return { move: twin, miss: 0, dup: true };
+    if (list.length >= MAX_MOVES) fail('full');
+    const m = makeMove({ ...raw, inv: null }), p = Array.isArray(inv) ? { inv: cleanInv(inv), miss: 0 } : inv ? planInv(this.data, m) : { inv: [], miss: 0 };
+    if (p.inv.length) m.inv = p.inv;
+    this.together(() => { this.moveInv(p.inv, m); this.putLedger([m, ...list]); });
+    return { move: m, miss: p.miss, dup: false };
+  },
+  /** Corrige un movimiento. Si cambia qué o cuánto, primero regresa lo que había descontado y luego descuenta lo nuevo. En una compra solo se mueve la diferencia: lo que ya usaste no vuelve. */
+  editMove(id, change, { inv } = {}) {
+    const list = this.data.ledger || [], old = list.find(m => m.id === id);
+    if (!old) return null;
+    // Si pasa a ser otro objeto, lo que era del anterior (ruta, imagen, rango, piezas) no se arrastra.
+    const other = change.slug !== undefined && (change.slug || '') !== (old.slug || '') ? { u: null, img: null, rank: null, parts: null } : {};
+    const m = makeMove({ ...old, ...other, ...change, id, src: old.src, inv: null }), out = m.k === 'sell' || m.k === 'ducats';
+    const same = ['k', 'q', 'slug', 'u', 'rank'].every(k => old[k] === m[k]) && JSON.stringify(old.parts) === JSON.stringify(m.parts);
+    let miss = 0;
+    this.together(() => {
+      if (inv === undefined && (same || !old.inv)) { if (old.inv) m.inv = old.inv; } else if (inv === undefined && !out && old.k === m.k) {
+        m.inv = scale(old.inv, old.q, m.q);
+        this.moveInv(m.inv.map(([b, k, n], i) => [b, k, n - old.inv[i][2]]).filter(x => x[2]), m);
+      } else {
+        this.moveInv(reverse(old.inv), old);
+        const p = Array.isArray(inv) ? { inv: cleanInv(inv), miss: 0 } : inv === false ? { inv: [], miss: 0 } : out ? planInv(this.data, m) : { inv: [], miss: 0 };
+        if (p.inv.length) m.inv = p.inv;
+        this.moveInv(p.inv, m); miss = p.miss;
+      }
+      this.putLedger(list.map(x => (x === old ? m : x)));
+    });
+    return { move: m, miss };
+  },
+  /** Borra un movimiento y regresa al inventario justo lo que había movido. */
+  removeMove(id, { inv = true } = {}) {
+    const list = this.data.ledger || [], old = list.find(m => m.id === id);
+    if (!old) return false;
+    this.together(() => { if (inv) this.moveInv(reverse(old.inv), old); this.putLedger(list.filter(m => m !== old)); });
+    return true;
+  },
+  /** Suma lo de un archivo exportado; lo que ya está no se repite. No toca el inventario. */
+  importMoves(text) {
+    const list = this.data.ledger || [], { moves, same, bad } = fromCsv(text, list);
+    if (moves.length) this.putLedger([...moves, ...list]);
+    return { added: moves.length, same, bad };
+  },
+  oldSales() { return oldSales(this.data); },
+  skipOldSales() { this.undo.note('settings', 'ledgerSince'); this.setSetting('ledgerSince', 0); },
   setting(k) { return this.data.settings?.[k]; },
   setSetting(k, v) { this.data.settings = { ...(this.data.settings || {}), [k]: v }; this.save(); },
   addHistory(entry) { this.undo.note('history'); this.data.history = [entry, ...(this.data.history || [])].slice(0, 300); this.save(); },
@@ -178,7 +247,8 @@ export const store = {
     return JSON.stringify({ app: 'Alfa Fang', exported: new Date().toISOString(), ...this.data }, null, 2);
   },
   import(text) {
-    const { data } = tidy(parseBackup(text));
+    const raw = parseBackup(text), { data } = tidy(raw);
+    since(raw, data);
     delete data.lastBulk;
     this.data = { ...empty(), ...data, look: { ...DEFAULT_LOOK, ...data.look } };
     this.undo.clear();

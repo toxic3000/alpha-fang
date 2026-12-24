@@ -1,6 +1,9 @@
 // Tus datos: revisar que estén sanos antes de usarlos. Sin pantalla, para poder probarlo aparte.
+import { tidyLedger } from './ledger-core.js';
+import { cleanWatch } from './riven-watch-core.js';
+
 const OBJ = ['items', 'relics', 'relicRef', 'stock', 'res', 'mods', 'leveled', 'settings', 'prices', 'routine', 'next', 'trial', 'alarms', 'look', 'notes'];
-const LIST = ['history', 'builds', 'spare', 'watch', 'sessions', 'gains', 'days', 'favs'];
+const LIST = ['history', 'builds', 'spare', 'watch', 'sessions', 'gains', 'days', 'favs', 'ledger'];
 const STATES = ['none', 'want', 'building', 'owned'];
 const count = v => { const n = Math.floor(Number(v)); return n > 0 && n < 1e6 ? n : 1; };
 const MOST = 1e9;
@@ -57,6 +60,10 @@ export function tidy(raw) {
     lost += data[k].length - ok.length;
     data[k] = ok.map(x => ({ ...x, n: typeof x.n === 'string' && x.n ? x.n : x.slug, img: typeof x.img === 'string' ? x.img : null, ...(k === 'spare' && { q: count(x.q) }) }));
   }
+  // Historial de comercio: un movimiento que no se entiende se quita; los demás se quedan.
+  const led = tidyLedger(data.ledger); data.ledger = led.list; lost += led.lost;
+  // Búsquedas de Rivens que se vigilan: lo que no se entiende se quita.
+  if (data.rivenWatch != null) { if (!isObj(data.rivenWatch)) { lost++; delete data.rivenWatch; } else { const n = Array.isArray(data.rivenWatch.list) ? data.rivenWatch.list.length : 0; data.rivenWatch = cleanWatch(data.rivenWatch); lost += n - data.rivenWatch.list.length; } }
   if (!isObj(data.session) || !Array.isArray(data.session.items) || !Array.isArray(data.session.ok)) data.session = null;
   return { data, lost };
 }
@@ -69,13 +76,13 @@ export function parseBackup(text) {
   return raw;
 }
 
-/** Qué trae: cuándo se hizo y cuánto hay (pieces: piezas sueltas; res: clases de recursos; mods: mods y arcanos; spare: lo que tienes a la venta; leveled: lo que marcaste como subido). */
+/** Qué trae: cuándo se hizo y cuánto hay (pieces: piezas sueltas; res: clases de recursos; mods: mods y arcanos; spare: lo que tienes a la venta; leveled: lo que marcaste como subido; moves: movimientos de tu historial de comercio, solo si hay; hunts: búsquedas de Rivens guardadas, solo si hay). */
 export function summary(raw) {
   const { data } = tidy(raw), st = Object.values(data.items).map(s => s.st);
   return { t: Date.parse(raw.exported) || 0, owned: st.filter(s => s === 'owned').length, goals: st.filter(s => s === 'want' || s === 'building').length, relics: Object.values(data.relics).reduce((a, n) => a + n, 0),
     pieces: Object.values(data.stock).reduce((a, n) => a + n, 0), res: Object.keys(data.res).length, mods: Object.values(data.mods).reduce((a, n) => a + n, 0),
-    spare: data.spare.reduce((a, x) => a + x.q, 0), leveled: Object.keys(data.leveled).length };
+    spare: data.spare.reduce((a, x) => a + x.q, 0), leveled: Object.keys(data.leveled).length, ...(data.ledger.length && { moves: data.ledger.length }), ...(data.rivenWatch?.list.length && { hunts: data.rivenWatch.list.length }) };
 }
 
 /** ¿No hay nada tuyo todavía? Un respaldo así no sirve y podría tapar uno bueno. */
-export const isBlank = d => !Object.keys(d.items || {}).length && !Object.keys(d.relics || {}).length && !Object.keys(d.stock || {}).length && !Object.keys(d.res || {}).length && !Object.keys(d.mods || {}).length && !Object.keys(d.leveled || {}).length && !d.spare?.length && !d.builds?.length && !d.rivens?.length && !d.history?.length && !d.routine?.mine?.length;
+export const isBlank = d => !Object.keys(d.items || {}).length && !Object.keys(d.relics || {}).length && !Object.keys(d.stock || {}).length && !Object.keys(d.res || {}).length && !Object.keys(d.mods || {}).length && !Object.keys(d.leveled || {}).length && !d.spare?.length && !d.ledger?.length && !d.rivenWatch?.list?.length && !d.builds?.length && !d.rivens?.length && !d.history?.length && !d.routine?.mine?.length;

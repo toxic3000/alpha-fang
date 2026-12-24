@@ -1,6 +1,6 @@
 // Prueba de humo: abre la app de verdad (app/index.html y app/js/app.js) en jsdom, sin navegador, y recorre todo.
 //   node tools/smoke.mjs            español e inglés × vacio, ejemplo y sinred
-//   node tools/smoke.mjs en ejemplo solo esa combinación     node tools/smoke.mjs --solo=market   solo ese módulo
+//   node tools/smoke.mjs en ejemplo solo esa combinación     node tools/smoke.mjs --solo=market   solo ese módulo (o varios: --solo=ledger,market)
 // Con SMOKE_VER=1 dice cuánto tarda cada paso y la memoria.
 // Falla si hay una excepción, una promesa rechazada, un console.error, una consulta sin respuesta guardada,
 // «undefined», «NaN» u «[object Object]» a la vista, código dentro del HTML (la CSP lo bloquea) o,
@@ -28,7 +28,7 @@ const args = process.argv.slice(2), child = args[0] === '--hijo', only = args.fi
 const BAD = /\bundefined\b|\bNaN\b|\[object \w+\]|Invalid Date/;
 const json = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 /** Un error en una línea: el mensaje y dónde pasó dentro de la app o de las pruebas. */
-const why = e => { const l = String(e?.stack || e).split('\n').map(x => x.trim()); return [l[0], ...l.slice(1).filter(x => /\/(app|tools)\//.test(x)).slice(0, 3).map(x => x.replace(/file:\/\/\S*?\/(app|tools)\//, '$1/'))].join(' | '); };
+const why = e => { const l = String(e?.stack || e).split('\n').map(x => x.trim()); const diff = e?.generatedMessage && e.operator?.endsWith('trictEqual') ? ` salió ${String(JSON.stringify(e.actual)).slice(0, 200)}, se esperaba ${String(JSON.stringify(e.expected)).slice(0, 200)}` : ''; return [l[0] + diff, ...l.slice(1).filter(x => /\/(app|tools)\//.test(x)).slice(0, 3).map(x => x.replace(/file:\/\/\S*?\/(app|tools)\//, '$1/'))].join(' | '); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 if (child) await run(args[1], args[2]); else await main();
@@ -74,7 +74,7 @@ async function run(lang, state) {
   const dir = path.join(HERE, 'smoke');
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.smoke.mjs')).sort() : []) {
     const name = f.replace('.smoke.mjs', '');
-    if (only && only !== name) continue;
+    if (only && !only.split(',').includes(name)) continue;
     where = f;
     try { const m = await import(pathToFileURL(path.join(dir, f))); mods.push({ name, m }); Object.assign(net.extra, m.fixtures); }
     catch (e) { fail('no se pudo cargar: ' + why(e)); }
@@ -277,6 +277,8 @@ async function page(fail, net, online, state) {
   for (const k of Object.getOwnPropertyNames(W)) if (own.has(k) || !(k in globalThis)) try { set(globalThis, k, W[k]); } catch { /* fijo de node */ }
   for (const k of ['addEventListener', 'removeEventListener', 'dispatchEvent', 'getComputedStyle', 'matchMedia', 'requestAnimationFrame', 'cancelAnimationFrame', 'scrollTo']) set(globalThis, k, W[k].bind(W));
   set(globalThis, 'window', W); set(globalThis, 'self', W);
+  // En una PC ocupada la tanda dura más de 5 minutos: lo que la app repite cada tanto (pedir otra vez el mundo) no debe caer a media prueba y cambiarle los datos.
+  const again = globalThis.setInterval; globalThis.setInterval = (fn, ms, ...a) => again(fn, ms >= 3e5 ? 2 ** 31 - 1 : ms, ...a);
   return W;
 }
 /** Respuesta guardada: el archivo exacto o, si no, el de la carpeta «_». */

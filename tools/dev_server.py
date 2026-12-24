@@ -74,6 +74,37 @@ def classify(line):
     return None
 
 
+STAMP = re.compile(r"\d[\d.]*\.\d* \S+ \[\S*\]: ")
+ASK = "Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to accept this trade?"
+ONE = ("Dialog.lua: Dialog::CreateOk(description=The trade ", "Current time: ", "Using language: ")
+
+
+def scan(buf):
+    """Lo mismo que scan() de eelog.rs: (eventos, bytes leídos)."""
+    events, at, held = [], 0, None
+    ends = lambda s: any(k in s for k in ("title=", "leftItem=", "rightItem="))
+    for raw in buf.split(b"\n")[:-1]:
+        line, start = raw.decode("utf-8", "replace").rstrip("\r"), at
+        at += len(raw) + 1
+        m = STAMP.match(line)
+        said = line[m.end():] if m else ""
+        if held:
+            if not m and len(held[1]) < 120:
+                held[1].append("log:" + line)
+                if ends(line):
+                    events += held[1]
+                    held = None
+                continue
+            held = None
+        if said.startswith(ASK) and not ends(said):
+            held = (start, ["log:" + line])
+        elif said.startswith((ASK, *ONE)):
+            events.append("log:" + line)
+        elif e := classify(line):
+            events.append(e)
+    return events, held[0] if held else at
+
+
 def eelog_poll(offset):
     """Igual que el comando de Rust: solo lectura y solo devuelve eventos."""
     try:
@@ -81,7 +112,9 @@ def eelog_poll(offset):
     except OSError:
         return [False, 0, []]
     if offset is None:
-        return [True, size, []]
+        with open(EELOG, "rb") as f:
+            top = scan(f.read(64 * 1024))[0]
+        return [True, size, [e for e in top if "]: Current time: " in e or "]: Using language: " in e]]
     start = 0 if offset > size else offset
     with open(EELOG, "rb") as f:
         f.seek(start)
@@ -89,12 +122,8 @@ def eelog_poll(offset):
     last = buf.rfind(b"\n")
     if last < 0:
         return [True, start, []]
-    events = []
-    for line in buf[: last + 1].decode("utf-8", "replace").splitlines():
-        e = classify(line)
-        if e:
-            events.append(e)
-    return [True, start + last + 1, events]
+    events, read = scan(buf[: last + 1])
+    return [True, start + read, events]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

@@ -12,6 +12,8 @@ import { t, locale } from './i18n.js';
 import * as core from './alarms-core.js';
 import { icon } from './icons.js';
 import { scene } from './art.js';
+import { watch } from './riven-watch.js';
+import { stateText } from './riven-watch-view.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let el = null, hooks = {}, catalog = { items: [], relics: [] };
@@ -86,6 +88,13 @@ export async function checkPrices() {
   if (list.length) { send(list); renderAlarms(); }
 }
 
+/** El registro del juego trajo un intercambio terminado (ledger.js ya lo dejó por confirmar). */
+export function tradeAlarm(x) {
+  if (!cfg().trades || core.isQuiet(cfg(), Date.now())) return;
+  send([{ title: x.k === 'sell' ? `Terminaste una venta de ${x.pl} pl` : `Terminaste una compra de ${x.pl} pl`, body: 'Confírmala en Market, en «Mis ventas».' }]);
+  renderAlarms();
+}
+
 /** Pausa los avisos unas horas; con 0, los reanuda. */
 export const pauseAlarms = h => { set({ pause: h ? Date.now() + h * 36e5 : 0 }); renderAlarms(); };
 export const alarmsPaused = () => cfg().pause > Date.now();
@@ -134,6 +143,24 @@ function pricesHtml() {
     <div class="al-prices">${watch.map(w => ({ ...w, l: labelOf(w, true) })).map(w => `<label><span><span data-no-tr>${esc(w.l.n)}</span>${w.l.v ? ` · <span>${esc(w.l.v)}</span>` : ''}</span><span class="al-pl"><input type="number" min="1" max="100000" inputmode="numeric" data-al-price="${esc(w.slug)}" value="${c.prices[w.slug] || ''}" placeholder="—" aria-label="Tope en platino"> pl</span></label>`).join('')}</div>`
     : '<p class="muted">Todavía no sigues ningún precio. En Market, toca ☆ en lo que quieras comprar.</p>');
 }
+/** El vigilante de Rivens: aquí se enciende o se apaga; lo demás se cambia en su pestaña. */
+function rivensHtml() {
+  const st = watch.status();
+  return block('rivens', 'Rivens', 'Te aviso cuando salga en Warframe Market uno como los que buscas, o cuando baje de precio.', st.saved ? `
+    <label class="field check"><input type="checkbox" id="al-rw" ${st.on ? 'checked' : ''}> Vigilar mis búsquedas de Rivens</label>
+    <div class="al-line"><span>${stateText(st).title}</span> <button class="btn ghost small" id="al-rw-go" data-al-rivens>Ver mis búsquedas</button></div>`
+    : '<div class="al-line"><span class="muted">Todavía no guardas ninguna búsqueda.</span> <button class="btn ghost small" id="al-rw-go" data-al-rivens>Crear una búsqueda</button></div>');
+}
+/** Solo este bloque: el vigilante cambia de estado seguido y no debe mover lo que estás tocando. */
+export function watchAlarm() {
+  const box = el?.querySelector('#al-rwb'), html = box && rivensHtml(); if (!box || box._h === html) return;
+  const id = box.contains(document.activeElement) && document.activeElement.id;
+  box._h = html; box.innerHTML = html;
+  if (id) box.querySelector('#' + id)?.focus({ preventScroll: true });
+}
+function tradesHtml() {
+  return block('trade', 'Intercambios', 'Cuando terminas uno en el juego, queda por confirmar en Market, en «Mis ventas». Necesita el lector de EE.log encendido y el juego en inglés.', sw('trades', 'Avisarme también con un aviso de Windows'));
+}
 function routineHtml() {
   const c = cfg();
   return block('routine', 'Rutina', 'Te recuerdo lo que no has palomeado antes de que se reinicie. Lo de la semana, un día antes.', `
@@ -153,7 +180,7 @@ function quietHtml() {
 /** ¿Elegiste algún aviso? */
 export function anyAlarm() {
   const c = cfg();
-  return !!(c.cycles.length || c.fis.length || c.mine || c.baro || c.rewards || c.routine || Object.values(c.prices).some(p => p > 0));
+  return !!(c.cycles.length || c.fis.length || c.mine || c.baro || c.rewards || c.routine || c.trades || (watch.status().on && watch.status().active) || Object.values(c.prices).some(p => p > 0));
 }
 /** El último aviso, si fue hace menos de 20 minutos. */
 export const lastAlarm = () => cfg().log.find(x => Date.now() - x.t < 20 * 60000) || null;
@@ -176,18 +203,22 @@ export function renderAlarms(into) {
     ${fissuresHtml()}
     ${extrasHtml()}
     ${pricesHtml()}
+    <div id="al-rwb"></div>
+    ${tradesHtml()}
     ${routineHtml()}
     ${quietHtml()}
     ${logHtml()}
   `;
+  watchAlarm();
 }
 
-/** h: {toast} */
+/** h: {toast, section('rivens:watch')} */
 export function bindAlarms(root, h) {
   el = root; hooks = h;
   root.addEventListener('click', e => {
     const b = e.target.closest('button'), d = b?.dataset;
     if (!b) return;
+    if ('alRivens' in d) return hooks.section('rivens:watch');
     if (d.alCycle) set({ cycles: toggleIn(cfg().cycles, d.alCycle) });
     else if ('alAddfis' in d) {
       if (cfg().fis.some(r => r.tier === pick.tier && r.mission === pick.mission && r.kind === pick.kind)) return hooks.toast('Esa ya la tienes');
@@ -204,6 +235,7 @@ export function bindAlarms(root, h) {
     if (x.id === 'al-before') set({ before: +x.value });
     if (d.alPick) pick[d.alPick] = x.value;
     if (d.alSw) set({ [d.alSw]: x.checked });
+    if (x.id === 'al-rw') watch.setOn(x.checked);
     if (d.alPrice) {
       const v = Math.max(0, Math.floor(+x.value || 0)), prices = { ...cfg().prices }, hits = { ...cfg().hits };
       if (v) prices[d.alPrice] = v; else delete prices[d.alPrice];

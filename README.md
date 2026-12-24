@@ -28,6 +28,13 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 2.0.0 — Comercio y avisos
+
+- Mis ventas: historial de lo que vendes, compras y cambias por ducados, con gráficas por día, semana y mes; se exporta e importa en CSV.
+- Buscar y avisar: di qué Riven quieres y a qué precio, y la app te avisa cuando aparezca en warframe.market. Funciona mientras la app está abierta.
+- Ciclos, fisuras y Baro siempre a la vista, arriba en todas las secciones y en la versión mini; eliges qué se ve.
+- Con el juego en inglés, detecta los intercambios terminados y te propone anotarlos. Con el juego en español se anotan a mano.
+
 ## Versión 1.9.0 — Colección
 
 - Ficha nueva de cada warframe, arma y compañero: estadísticas comparadas, habilidades y de qué reliquia sale cada pieza.

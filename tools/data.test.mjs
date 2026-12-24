@@ -49,3 +49,9 @@ test('mods y arcanos: por rango, y lo dañado se quita', () => {
   assert.equal(summary(data).mods, 4);
   assert.deepEqual(tidy(good).data.mods || {}, {}, 'un respaldo viejo, sin mods, se lee igual');
 });
+test('las búsquedas de Rivens viajan en el respaldo', () => {
+  const s = { id: 'w1', on: true, weapon: 'torid', pos: ['critical_chance'] }, { data, lost } = tidy({ ...good, rivenWatch: { on: true, list: [s, 7], runs: {} } });
+  assert.deepEqual([data.rivenWatch.list.map(x => x.id), lost, summary(data).hunts], [['w1'], 1, 1]);
+  assert.ok(!isBlank({ items: {}, rivenWatch: { list: [s] } })); assert.ok(isBlank({ items: {}, rivenWatch: { on: true, list: [] } }), 'el vigilante sin búsquedas no es algo tuyo');
+  assert.ok(!('rivenWatch' in tidy(good).data)); assert.equal(tidy({ ...good, rivenWatch: 'x' }).lost, 1); assert.ok(!('hunts' in summary(good)));
+});

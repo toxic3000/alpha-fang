@@ -1,6 +1,6 @@
 // La sección Rivens: los tuyos, analizar uno, probabilidades antes de ciclar, comparar dos al ciclar, qué buscar por arma y anuncios parecidos en Warframe Market.
 // Los cálculos los hace riven-core.js; lo de la pantalla del juego lo entiende riven-read.js; lo que se ve lo arma riven-view.js.
-// Las probabilidades las calcula riven-odds.js y las dibuja riven-odds-view.js.
+// Las probabilidades las calcula riven-odds.js y las dibuja riven-odds-view.js. «Buscar y avisar» es de riven-watch-view.js.
 // Un Riven leído nunca se usa hasta que tú lo confirmas. Aquí no se publica ni se compra nada.
 import { store } from './store.js';
 import { t, locale } from './i18n.js';
@@ -17,13 +17,15 @@ import { cleanRiven, okId, indexMods, normalizeBuild } from './builds-core.js';
 import { rivenDraft, checkRiven, numOf } from './build-extra.js';
 import { BUILD_CATS, getBuild, newBuild, putRiven, syncRiven, openBuild } from './builds.js';
 import { readRivens, fixCard, toRiven, pairUp } from './riven-read.js';
-import { rivenAds } from './market.js';
+import { rivenAds, FULL } from './market.js';
 import { GONE } from './market-core.js';
 import * as view from './riven-view.js';
 import { makeOdds, inSlices, recipes } from './riven-odds.js';
 import * as odds from './riven-odds-view.js';
+import { watch } from './riven-watch.js';
+import { makeWatchTab } from './riven-watch-view.js';
 
-const TABS = [['mine', 'rivens', 'Mis Rivens'], ['check', 'scan', 'Analizar'], ['odds', 'progress', 'Probabilidades'], ['compare', 'refresh', 'Comparar'], ['weapon', 'search', 'Por arma'], ['market', 'market', 'En Market']];
+const TABS = [['mine', 'rivens', 'Mis Rivens'], ['check', 'scan', 'Analizar'], ['odds', 'progress', 'Probabilidades'], ['compare', 'refresh', 'Comparar'], ['weapon', 'search', 'Por arma'], ['market', 'market', 'En Market'], ['watch', 'alarms', 'Buscar y avisar']];
 const blank = () => ({ id: null, name: '', pol: '', rank: 8, pos: [0, 1, 2].map(() => ({ k: '', v: '' })), neg: { k: '', v: '' }, mr: '', rerolls: '' });
 /** Lo que se ve. a: el que analizas (y el anterior al comparar); b: el nuevo (o el de un anuncio, con ad: true);
     read: lo leído de la pantalla, sin confirmar: { cards, doubts: lo que falta saber de las dos juntas, many, picked: tú dijiste cuál es el anterior }. */
@@ -32,7 +34,7 @@ let root = null, hooks = { toast() {} }, catalog = null, raw = null, K = null, f
 const $ = s => root?.querySelector(s), $$ = s => [...(root?.querySelectorAll(s) || [])];
 
 /* ---------- datos ---------- */
-export function indexRivens(c) { catalog = c; K = null; }
+export function indexRivens(c) { catalog = c; K = null; seek.index(c); }
 function load() { return loadGameData().then(d => { raw = d; failed = false; }, () => { failed = true; }).then(() => paint()); }
 /** Todo lo que se calcula sale de aquí. false si los datos no han llegado. */
 function ready() {
@@ -60,6 +62,24 @@ function pickWeapon(slug, u = null) {
     if (had) for (const k of ['a', 'b']) { vui[k] = form && !vui[k].ad ? { ...vui[k], id: null } : blank(); vui.errs[k] = false; } else if (vui.b.ad) vui.b = blank();
   }
   vui.slug = slug; vui.u = u || itemOf(slug)?.u || null;
+}
+
+/* ---------- «Buscar y avisar» ---------- */
+const seek = makeWatchTab({
+  $: s => $(s), set, say, toast: x => hooks.toast(x), redraw, reopen, on: () => vui.tab === 'watch' && !!root?.closest('.view.active'), K: () => (ready() ? K : null), slug: () => vui.slug, u: () => itemOf()?.u || null, pick: pickWeapon,
+  bar: () => bar().replace(/<label class="ri-f"><span>(Calcular con|Ataque)<\/span>[\s\S]*?<\/label>/g, ''),   // el vigilante califica con la build de referencia
+  mine: slug => mine().filter(x => K.R.weapon(x.r.weapon)?.slug === slug).map(x => ({ id: x.id, name: x.r.name, r: x.r })),
+  compare(r, more, s, id) { if (!loadMine(id)) return; Object.assign(vui, { u: s.u || vui.u, build: '', mode: null }); vui.b = { ...draftOf(r, more), ad: 'watch' }; vui.errs.b = false; go('compare'); },
+});
+/** Para pruebas: otro vigilante, con reloj y red de mentira. */
+export const useWatch = w => seek.use(w);
+/** «Avísame de uno así»: from dice de dónde salen las estadísticas. */
+const likeBtn = (from, note = '') => `<div class="ri-acts"><button class="btn small ghost" type="button" data-ri="like" data-from="${from}" data-k="ri-like-${from}">${icon('alarms')}<span>Avísame de uno así</span></button>${note ? `<span class="ri-hint">${note}</span>` : ''}</div>`;
+function like(from) {
+  const neg = l => (l?.length ? { mode: 'ok', list: l } : { mode: 'none' });
+  if (from === 'odds') { const { P } = oddsOf(judge(vui.a), 0); return { pos: P.want, need: P.need, neg: P.neg === 'any' ? null : neg(P.neg === 'soft' ? P.soft : P.neg === 'pick' ? P.ok : []) }; }
+  const r = from === 'market' ? target().r : judge(vui[from]).riven;
+  return { pos: r?.pos.map(x => x.k), neg: r?.neg ? neg([r.neg.k]) : null };
 }
 
 /* ---------- tus Rivens: store.data.rivens = [{ id, at, …riven, mr?, rerolls?, odds?: lo elegido en Probabilidades }], los mismos de las builds ---------- */
@@ -126,7 +146,7 @@ function paint() {
   if (!root) return;
   if (!$('#ri-b')) root.innerHTML = `<div class="ri"><div class="chips al-tabs" role="tablist" aria-label="Rivens">${TABS.map(([k, ico, n]) => `<button class="chip" type="button" role="tab" id="ri-t-${k}" aria-controls="ri-b" data-tab="${k}">${icon(ico)}${n}</button>`).join('')}</div>
     <p class="bd-vh" id="ri-live" role="status"></p><div id="ri-b" role="tabpanel"></div></div><dialog class="reward ri-dlg" id="ri-dlg" aria-labelledby="ri-dt"></dialog>`;
-  for (const b of $$('[data-tab]')) { const on = b.dataset.tab === vui.tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  for (const b of $$('[data-tab]')) { const on = b.dataset.tab === vui.tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (b.dataset.tab === 'watch') seek.mark(b); }
   $('#ri-b').setAttribute('aria-labelledby', 'ri-t-' + vui.tab);
   if (!ready()) return set($('#ri-b'), failed ? emptyState({ title: 'No se pudieron leer los datos', text: 'Hacen falta los datos de los Rivens, que vienen con la app.', action: { id: 'ri-again', text: 'Reintentar' } }) : skeleton(3));
   if (vui.slug && !weapon()) vui.slug = null;
@@ -134,10 +154,11 @@ function paint() {
   // Si sus ciclos guardados cambiaron sin pasar por el campo (al deshacer), el campo los sigue.
   const row = rowOf(vui.a), n = row && whole(row.rerolls); if (row && seen.id === row.id && seen.n !== n) vui.a.rerolls = n ?? ''; seen = { id: row?.id, n };
   const was = $('#ri-ws') && !$('#ri-ws').hidden ? $('#ri-q').value : null;
-  set($('#ri-b'), { mine: mineHtml, check: checkHtml, odds: oddsHtml, compare: cmpHtml, weapon: weaponHtml, market: marketHtml }[vui.tab]());
+  set($('#ri-b'), { mine: mineHtml, check: checkHtml, odds: oddsHtml, compare: cmpHtml, weapon: weaponHtml, market: marketHtml, watch: seek.shell }[vui.tab]());
   if (was !== null && $('#ri-q')) { $('#ri-q').value = was; openList(); }
   reopen(); paintOut();
   if (vui.tab === 'market') { paintAds(); searchAds(); }
+  if (vui.tab === 'watch') seek.paint();
 }
 function bar() {
   const w = weapon(), S = w && itemOf() ? core.suggest(itemOf(), K.R) : null;
@@ -177,7 +198,7 @@ function checkHtml() {
     <div class="ri-acts"><button class="btn" type="button" data-ri="save" data-k="ri-save">${icon('check')}<span>${rowOf(vui.a) ? 'Guardar cambios' : 'Guardar en Mis Rivens'}</span></button><button class="btn ghost" type="button" data-ri="tocmp">${icon('refresh')}<span>Comparar con otro</span></button><button class="btn ghost" type="button" data-ri="toodds">${icon('progress')}<span>Probabilidades al ciclar</span></button><button class="btn ghost" type="button" data-ri="tomarket">${icon('market')}<span>Buscar parecidos</span></button></div></div></div>`;
 }
 function cmpHtml() {
-  const ad = vui.b.ad && !vui.read, top = `<p class="ri-hint">${ad ? 'Tu Riven frente a uno que alguien vende. Aquí solo se comparan: el tuyo no cambia y no se guarda ni se compra nada.' : 'Para cuando ciclas un Riven: el que tenías va en «Anterior» y el que te salió, en «Nuevo».'}</p><div class="ri-bar1">${readBtn(2)}${ad ? `<button class="btn ghost" type="button" data-ri="ads">${icon('market')}<span>Volver a los anuncios</span></button><button class="btn ghost" type="button" data-ri="tocmp">${icon('refresh')}<span>Comparar con otro</span></button>` : `<button class="btn ghost" type="button" data-ri="swap" data-k="ri-swap">${icon('refresh')}<span>Intercambiar lados</span></button>`}</div>${readNote()}`;
+  const ad = vui.b.ad && !vui.read, top = `<p class="ri-hint">${ad ? 'Tu Riven frente a uno que alguien vende. Aquí solo se comparan: el tuyo no cambia y no se guarda ni se compra nada.' : 'Para cuando ciclas un Riven: el que tenías va en «Anterior» y el que te salió, en «Nuevo».'}</p><div class="ri-bar1">${readBtn(2)}${ad ? `<button class="btn ghost" type="button" data-ri="ads">${icon(vui.b.ad === 'watch' ? 'alarms' : 'market')}<span>${vui.b.ad === 'watch' ? 'Volver a tus búsquedas' : 'Volver a los anuncios'}</span></button><button class="btn ghost" type="button" data-ri="tocmp">${icon('refresh')}<span>Comparar con otro</span></button>` : `<button class="btn ghost" type="button" data-ri="swap" data-k="ri-swap">${icon('refresh')}<span>Intercambiar lados</span></button>`}</div>${readNote()}`;
   if (vui.read) return `${top}${readPanel()}`;
   const room = '<div data-room="riven-odds" hidden></div>';   // el resumen de «Probabilidades»: paintRoom()
   if (!vui.slug) return `${top}${bar()}${noWeapon('Los dos Rivens son de la misma arma.')}${room}`;
@@ -213,7 +234,7 @@ function paintOut() {
   const own = !!vui.build, ad = !!vui.b.ad, c = core.compare(J.a.riven, J.b.riven, { item: itemOf(), ...opts() }, K.R), v = view.verdict(c, J.a.score, J.b.score, { mine: own, ad });
   paintRoom(J, v);
   if (v && v.title !== lastPick) { lastPick = v.title; say(`${t(v.title)}. ${v.why.map(t).join(' ')}`); }
-  set($('#ri-out'), `${view.compareHtml(c, v, J.a.score, J.b.score, { mine: own, ad, loc })}${ad ? '' : `<div class="ri-acts"><button class="btn${v?.pick === 'b' ? ' ghost' : ''}" type="button" data-ri="take" data-side="a" data-k="ri-ta">${icon('check')}<span>Me quedo con el anterior</span></button><button class="btn${v?.pick === 'b' ? '' : ' ghost'}" type="button" data-ri="take" data-side="b" data-k="ri-tb">${icon('check')}<span>Me quedo con el nuevo</span></button></div><p class="ri-hint">Guarda el que elijas en Mis Rivens y deja listo el otro lado para el siguiente ciclo. En el juego lo eliges tú.</p><p class="ri-hint">Si anotaste cuántos ciclos lleva el anterior, se suma este ciclo.</p>`}`);
+  set($('#ri-out'), `${view.compareHtml(c, v, J.a.score, J.b.score, { mine: own, ad, loc })}${ad ? '' : `<div class="ri-acts"><button class="btn${v?.pick === 'b' ? ' ghost' : ''}" type="button" data-ri="take" data-side="a" data-k="ri-ta">${icon('check')}<span>Me quedo con el anterior</span></button><button class="btn${v?.pick === 'b' ? '' : ' ghost'}" type="button" data-ri="take" data-side="b" data-k="ri-tb">${icon('check')}<span>Me quedo con el nuevo</span></button></div><p class="ri-hint">Guarda el que elijas en Mis Rivens y deja listo el otro lado para el siguiente ciclo. En el juego lo eliges tú.</p><p class="ri-hint">Si anotaste cuántos ciclos lleva el anterior, se suma este ciclo.</p>`}${likeBtn(v?.pick || 'b', (v?.pick || 'b') === 'a' ? (ad ? 'Con las estadísticas del tuyo.' : 'Con las estadísticas del anterior.') : ad ? 'Con las estadísticas del que está en el anuncio.' : 'Con las estadísticas del nuevo.')}`);
 }
 
 /* ---------- probabilidades al ciclar ---------- */
@@ -258,7 +279,7 @@ async function paintOdds() {
   clearTimeout(slow); delete box.dataset.slow; slow = setTimeout(() => { if (alive() && box.getAttribute('aria-busy') === 'true') box.dataset.slow = ''; }, 450);
   const m = await inSlices(odds.model(O, P, { r, fuses: recipes(vui.slug, K.R) }), { alive }); if (!m || !alive()) return;
   $('#ro-metric').hidden = !m.cycle.ok; const why = j.empty ? '' : !j.riven ? 'Falta completar o corregir un renglón de tu Riven.' : '';
-  for (const [id, html] of [['top', odds.topHtml(m, { knows: done !== null, why })], ['stats', odds.statsHtml(m)], ['gain', odds.gainHtml(m)], ['wish-o', odds.wishOut(m)], ['kuva-o', odds.kuvaOut(m, { typed: typing?.kuva?.trim() })], ['lock', odds.lockHtml(m)], ['spl', odds.spliceHtml(m)], ['dist', odds.distHtml(m)], ['all', odds.allHtml(m, t)], ['how', odds.howHtml(m)]]) { const el = $('#ro-' + id); set(el, html); el.hidden = !html; }
+  for (const [id, html] of [['top', odds.topHtml(m, { knows: done !== null, why })], ['stats', odds.statsHtml(m)], ['gain', odds.gainHtml(m)], ['wish-o', odds.wishOut(m) + (P.want.length ? likeBtn('odds', 'Busca en Warframe Market lo que elegiste aquí.') : '')], ['kuva-o', odds.kuvaOut(m, { typed: typing?.kuva?.trim() })], ['lock', odds.lockHtml(m)], ['spl', odds.spliceHtml(m)], ['dist', odds.distHtml(m)], ['all', odds.allHtml(m, t)], ['how', odds.howHtml(m)]]) { const el = $('#ro-' + id); set(el, html); el.hidden = !html; }
   box.setAttribute('aria-busy', 'false'); clearTimeout(slow); delete box.dataset.slow; reopen(); 
   // Al entrar o si cambia, la respuesta de arriba; si no, solo el resultado que cambió.
   const now = { slug: vui.slug, top: odds.sayTop(m.cycle, t), ...odds.sayOut(m, t) }, was = oddsSaid; oddsSaid = now;
@@ -345,7 +366,7 @@ function useRead() {
 const same = (x, y) => { const f = r => r && JSON.stringify([...r.pos, ...(r.neg ? [{ ...r.neg, n: 1 }] : [])].map(o => [o.k, o.n || 0, Math.round(Math.abs(o.v) * 10)]).sort()); return !!x && !!y && f(x) === f(y); };
 
 /* ---------- anuncios en Warframe Market ---------- */
-let ads = { key: '', gen: 0, list: [], cut: false, t: 0, old: false, busy: false, err: '', path: '', text: '' };
+let ads = { key: '', gen: 0, list: [], cut: false, t: 0, old: false, busy: false, err: '', path: '', text: '', full: false };
 /** Qué Riven se busca: el que analizas, el mejor para el arma o cualquiera. */
 function target() {
   const j = judge(vui.a), like = j.riven && !j.score?.errs?.length ? j : null, want = vui.want === 'like' && !like ? 'any' : vui.want;
@@ -366,15 +387,23 @@ const ago = ms => `hace ${span(Math.max(1, (Date.now() - ms) / 6e4))}`;
 async function searchAds(fresh = false) {
   if (!vui.slug) return;
   const T = target(), key = JSON.stringify([T.want, T.r]); if (!fresh && ads.key === key) return;
-  const gen = ads.gen + 1, alive = () => ads.gen === gen && vui.tab === 'market' && !!root?.closest('.view.active');
-  ads = { key, gen, list: [], cut: false, t: 0, old: false, busy: true, err: '', path: '', text: '' }; vui.more = false; paintAds();
+  const was = ads.key === key ? ads : null, gen = ads.gen + 1, alive = () => ads.gen === gen && vui.tab === 'market' && !!root?.closest('.view.active');
+  // Cada consulta aparta su lugar entre las 10 por minuto; si ya no cabe, no se hace. El vigilante también cede su turno a lo que buscas tú.
+  const room = () => { if (!watch.adsRoom()) return false; watch.noteAds(); return true; };
+  ads = { key, gen, list: [], cut: false, t: 0, old: false, busy: true, err: '', path: '', text: '', full: false }; vui.more = false; paintAds();
   const steps = core.searchSteps(T.r, K.R, T.first), rank = T.want === 'any' ? l => [...new Map(l.map(a => [a.id, a])).values()] : l => core.rankAds(l, T.r, K.R); ads.path = steps[0]?.path || '';
   let found = [];
   for (const s of steps) {
     try {
-      const x = await rivenAds(s.path, { alive, fresh }); if (ads.gen !== gen) return;
+      const x = await rivenAds(s.path, { alive, fresh, room }); if (x.old) watch.noteAds(3); if (ads.gen !== gen) return;
       found = rank([...found, ...core.cleanAds(x.data, K.R)]); ads.cut ||= core.isCut(x.data); ads.old ||= x.old; ads.t = ads.t ? Math.min(ads.t, x.t) : x.t; Object.assign(ads, { list: found, text: s.text });
     } catch (e) {
+      if (e?.message === FULL) {   // se queda con lo que ya se juntó o, si no alcanzó a nada, con lo que se veía
+        if (ads.gen !== gen) return;
+        if (!found.length && was?.list.length) Object.assign(ads, { list: was.list, cut: was.cut, t: was.t, old: was.old, err: was.err, text: was.text });
+        ads.full = true; break;
+      }
+      if (e?.message !== GONE) watch.noteAds(3);   // market.js reintenta hasta 3 veces
       if (ads.gen !== gen) return;
       if (e?.message === GONE) { ads.key = ''; ads.busy = false; return; }   // te fuiste a otra parte: al volver se pide de nuevo
       ads.err = 'No se pudo conectar con warframe.market ahora.'; if (!found.length) break; ads.old = true; break;
@@ -395,9 +424,10 @@ function paintAds() {
   const loc = locale(), l = shownAds(), n = vui.more ? 60 : 10, T = target(), web = ads.path ? view.searchRef(ads.path) : '';
   const link = web ? `<a class="btn ghost" href="https://warframe.market/${esc(web)}" data-wfm="${esc(web)}" target="_blank" rel="noopener">${icon('external')}<span>Ver la búsqueda en Warframe Market</span></a>` : '';
   const state = ads.err || ads.old ? `<p class="ri-warn" role="status">${icon('warn')}<span>${esc(ads.err || 'No se pudo conectar con warframe.market ahora.')}</span> ${ads.list.length ? `<span>Esto es lo último guardado (${ago(ads.t)}).</span>` : '<span>No hay nada guardado de esta búsqueda.</span>'}</p>` : ads.t && !ads.busy ? `<p class="ri-hint">Consultado ${ago(ads.t)}.</p>` : '';
-  set(el, `${state}<div class="ri-acts"><button class="btn ghost" type="button" data-ri="again" data-k="ri-again"${ads.busy ? ' disabled' : ''}>${icon('refresh')}<span>Actualizar</span></button>${link}</div>
+  const full = ads.full ? `<p class="ri-warn" role="status">${icon('info')}<span>Ya van muchas búsquedas en este minuto. Espera un momento y toca «Actualizar».</span>${ads.list.length ? ' <span>Esto es lo que se alcanzó a juntar.</span>' : ''}</p>` : '';
+  set(el, `${full}${state}<div class="ri-acts"><button class="btn ghost" type="button" data-ri="again" data-k="ri-again"${ads.busy ? ' disabled' : ''}>${icon('refresh')}<span>Actualizar</span></button>${link}</div>${likeBtn('market')}
     ${ads.list.length ? view.priceHtml(core.priceSummary(ads.list, { cut: ads.cut }), { loc }) : ''}
-    ${ads.busy && !ads.list.length ? skeleton(3) : ''}${!ads.busy && !ads.list.length && !ads.err && !ads.old ? emptyState({ title: 'No hay anuncios', text: 'Nadie vende ahora un Riven de esta arma en Warframe Market.' }) : ''}
+    ${ads.busy && !ads.list.length ? skeleton(3) : ''}${!ads.busy && !ads.list.length && !ads.err && !ads.old && !ads.full ? emptyState({ title: 'No hay anuncios', text: 'Nadie vende ahora un Riven de esta arma en Warframe Market.' }) : ''}
     ${ads.list.length ? `<h2>Anuncios</h2><p class="ri-hint"><span>${ads.list.length === 1 ? '1 anuncio' : `${ads.list.length} anuncios`}</span>${ads.busy ? ' · <span>Buscando más parecidos…</span>' : ''} · <span>Los números se ven a rango 8.</span></p>${l.length ? `<ul class="ri-adl">${l.slice(0, n).map(a => view.adHtml(a, ads.list.indexOf(a), K.R, { loc, ago, mine: !!T.like })).join('')}</ul>` : '<p class="ri-hint">Ninguno de sus vendedores está en línea ahora.</p>'}${l.length > n && !vui.more ? `<button class="btn ghost" type="button" data-ri="more" data-k="ri-more">Ver más anuncios</button>` : ''}` : ''}`);
 }
 
@@ -418,7 +448,7 @@ async function put(bid, id) {
 }
 
 /* ---------- acciones ---------- */
-const go = tab => { vui.tab = tab; vui.readErr = ''; typing = null; redraw(); $(`#ri-t-${tab}`)?.focus({ preventScroll: true }); root.closest('.main')?.scrollTo?.(0, 0); };
+const go = tab => { if (tab !== 'watch') seek.leave(); vui.tab = tab; vui.readErr = ''; typing = null; redraw(); $(`#ri-t-${tab}`)?.focus({ preventScroll: true }); root.closest('.main')?.scrollTo?.(0, 0); };
 /** Abre la sección en una pestaña. o: { tab, slug, id }. La llaman el buscador y otras secciones. */
 export function openRivens({ tab = 'mine', slug = null } = {}) { vui.tab = tab; vui.readErr = ''; hooks.go('rivens'); if (slug && ready() && weapon(slug)) pickWeapon(slug); redraw(); }
 function loadMine(id) { const x = mine().find(r => r.id === id); if (!x) return false; const slug = K.R.weapon(x.r.weapon)?.slug; if (!slug) { hooks.toast('No conozco el arma de ese Riven.'); return false; } pickWeapon(slug); vui.a = { ...draftOf(x.r, x), id }; vui.errs.a = false; vui.read = null; return true; }
@@ -436,7 +466,7 @@ const ACT = {
   save() { const had = !!rowOf(vui.a), id = keep('a'); if (id) { paint(); hooks.toast(had ? 'Cambios guardados' : 'Riven guardado'); say(had ? 'Cambios guardados' : 'Riven guardado'); if (vui.tab === 'odds') $('[data-k="ro-edit"]')?.focus(); } },
   odds: d => loadMine(d.id) && go('odds'), toodds: () => go('odds'), tocheck: () => go('check'),
   rogoal(d) { setOdds({ goal: d.g }); paintOdds(); }, rosug() { setOdds({ want: null, need: null, neg: null, ok: null }); paintOdds(); }, roeven() { setOdds({ shapes: null }); paintOdds(); $('[data-o="shape:2+0"]')?.focus(); },
-  tocmp() { vui.b = blank(); vui.errs.b = false; go('compare'); }, ads: () => go('market'), tomarket() { vui.want = 'like'; go('market'); }, best() { vui.want = 'best'; go('market'); },
+  tocmp() { vui.b = blank(); vui.errs.b = false; go('compare'); }, ads: () => go(vui.b.ad === 'watch' ? 'watch' : 'market'), like(d) { const x = like(d.from); go('watch'); seek.start(x); }, tomarket() { vui.want = 'like'; go('market'); }, best() { vui.want = 'best'; go('market'); },
   read: () => readScreen(), noread() { vui.read = null; redraw(); $('[data-k="ri-read"]')?.focus(); }, use: useRead,
   old(d) { const R = vui.read; R.picked = true; R.cards.forEach((c, i) => { c.role = i === +d.c ? 'old' : 'new'; }); pair(); redraw(); },
   only(d) { const c = vui.read.cards[d.c]; c.role = c.side = null; vui.read = { cards: [c], doubts: [], many: false, picked: false }; vui.tab = 'check'; redraw(); $('#ri-rh')?.focus(); },
@@ -470,7 +500,7 @@ function choose(slug) { shutList(); pickWeapon(slug); vui.q ||= ''; $('#ri-q').v
 /* ---------- eventos ---------- */
 /** h: { toast, go(sección) } */
 export function bindRivens(el, h) {
-  root = el; hooks = h; let timer;
+  root = el; hooks = h; let timer; seek.bind(el);
   el.addEventListener('click', e => {
     const x = e.target.closest('button, [data-w]'); if (x) {
       const d = x.dataset;

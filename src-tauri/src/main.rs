@@ -20,7 +20,7 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlfaFang/1.9.0")
+        .set("User-Agent", "AlfaFang/2.0.0")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
@@ -98,7 +98,7 @@ async fn profile_get(id: String) -> Result<String, String> {
     if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
-        match agent(25)?.get(&url).set("User-Agent", "AlfaFang/1.9.0").call() {
+        match agent(25)?.get(&url).set("User-Agent", "AlfaFang/2.0.0").call() {
             Ok(r) => {
                 use std::io::Read;
                 let mut s = String::new();
@@ -233,8 +233,8 @@ fn ee_log_path() -> Option<std::path::PathBuf> {
 }
 
 /// Lee lo nuevo de EE.log desde `offset`, SOLO EN MODO LECTURA, y devuelve únicamente los eventos
-/// que nos interesan (nunca el texto del registro): (encontrado, nuevo_offset, eventos).
-/// Sin offset, empieza desde el final (ignora lo viejo).
+/// que nos interesan (cuáles son está en eelog.rs): (encontrado, nuevo_offset, eventos).
+/// Sin offset, empieza desde el final (ignora lo viejo); del principio solo toma la hora en que abrió el juego y su idioma.
 #[tauri::command]
 async fn eelog_poll(offset: Option<u64>) -> Result<(bool, u64, Vec<String>), String> {
     use std::io::{Read, Seek, SeekFrom};
@@ -243,7 +243,11 @@ async fn eelog_poll(offset: Option<u64>) -> Result<(bool, u64, Vec<String>), Str
         let Ok(mut f) = std::fs::File::open(&path) else { return Ok((false, 0, vec![])) };
         let len = f.metadata().map_err(|e| e.to_string())?.len();
         let start = match offset {
-            None => return Ok((true, len, vec![])),
+            None => {
+                let mut top = vec![];
+                f.take(64 * 1024).read_to_end(&mut top).map_err(|e| e.to_string())?;
+                return Ok((true, len, eelog::head(&top)));
+            }
             Some(o) if o > len => 0, // el juego empezó un registro nuevo
             Some(o) => o,
         };
@@ -253,12 +257,8 @@ async fn eelog_poll(offset: Option<u64>) -> Result<(bool, u64, Vec<String>), Str
         f.read_exact(&mut buf).map_err(|e| e.to_string())?;
         // Solo líneas completas; lo que quede a medias se lee en la siguiente vuelta.
         let Some(last) = buf.iter().rposition(|&b| b == b'\n') else { return Ok((true, start, vec![])) };
-        let text = String::from_utf8_lossy(&buf[..=last]);
-        let mut events = vec![];
-        for line in text.lines() {
-            if let Some(e) = eelog::classify(line) { events.push(e); }
-        }
-        Ok((true, start + last as u64 + 1, events))
+        let (events, read) = eelog::scan(&buf[..=last]);
+        Ok((true, start + read as u64, events))
     }).await.map_err(|e| e.to_string())?
 }
 

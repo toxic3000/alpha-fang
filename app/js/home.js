@@ -8,8 +8,11 @@ import { pending } from './routine.js';
 import { topNext } from './next.js';
 import { TESTS, nextTest } from './trial-core.js';
 import { lastAlarm, anyAlarm } from './alarms.js';
-import { askHtml } from './session.js';
-import { current } from './session.js';
+import { askHtml, current } from './session.js';
+import { skyPrefs } from './skybar.js';
+import { PLACES, shown } from './skybar-core.js';
+import { pendingTrades } from './ledger.js';
+import { watch } from './riven-watch.js';
 import { game } from './game.js';
 import { reader } from './relics-rewards.js';
 import { invTips } from './inventory.js';
@@ -64,6 +67,11 @@ export function todayTips(catalog) {
     else if (days >= 7 && !waitLeft(acc, now)) tips.push({ ico: 'account', jump: 'account', title: 'Actualiza tu perfil', sub: `Lo trajiste hace ${days} días.` });
   }
 
+  // Lo que llegó solo y espera por ti: intercambios por confirmar y Rivens que encontró «Buscar y avisar».
+  const deals = pendingTrades(), found = watch.status().unseen;
+  if (deals) tips.push({ ico: 'plat', jump: 'market:sales', hot: true, title: deals === 1 ? 'Confirma 1 intercambio' : `Confirma ${deals} intercambios`, sub: 'Los leí del registro del juego. Confírmalos en «Mis ventas».' });
+  if (found) tips.push({ ico: 'rivens', jump: 'rivens:watch', hot: true, title: found === 1 ? 'Salió 1 Riven como los que buscas' : `Salieron ${found} Rivens como los que buscas`, sub: 'Míralos en Rivens, en «Buscar y avisar».' });
+
   const need = neededParts();
   const goals = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
   if (!goals.length) {
@@ -72,18 +80,18 @@ export function todayTips(catalog) {
     // 2. Reliquias tuyas que te sirven, con una fisura abierta ahora.
     const rels = (catalog.relics || []).map(r => ({ r, c: usefulChance(r, need, 0) })).filter(x => x.c > 0);
     const mine = rels.filter(x => store.relicCount(x.r.n) > 0).sort((a, b) => b.c - a.c);
-    const shown = new Set();
+    const done = new Set();
     for (const { r, c } of mine) {
       const f = fissureFor(r.e);
-      if (!f || shown.has(r.e)) continue;
-      shown.add(r.e);
+      if (!f || done.has(r.e)) continue;
+      done.add(r.e);
       const goal = relicFor(r, need);
       tips.push({ ico: 'relics', jump: 'relics', img: r.img,
         title: `Abre tu ${r.n} (${Math.round(c)} % para tus metas)`,
         sub: `Fisura ${r.e} ahora: ${esc(missionName(f.missionType))} en ${esc(nodeName(f.node))}, termina en ${ends(f.expiry)}${goal ? ` · puede salir ${esc(goal.n)}` : ''}`, html: true });
-      if (shown.size >= 2) break;
+      if (done.size >= 2) break;
     }
-    if (mine.length && !shown.size) tips.push({ ico: 'relics', jump: 'world', img: mine[0].r.img,
+    if (mine.length && !done.size) tips.push({ ico: 'relics', jump: 'world', img: mine[0].r.img,
       title: `Tienes ${mine.length} reliquia${mine.length > 1 ? 's' : ''} que te sirve${mine.length > 1 ? 'n' : ''}`,
       sub: `Ahora no hay fisura ${[...new Set(mine.map(x => x.r.e))].join(' / ')} abierta; revisa Mundo en vivo más tarde.` });
     // 3. Si no tienes reliquias útiles: cuál conseguir.
@@ -118,11 +126,11 @@ export function todayTips(catalog) {
   // El último aviso, por si no lo viste; o la invitación a elegir alguno.
   const al = lastAlarm();
   if (al) tips.unshift({ ico: 'alarms', jump: 'alarms', title: al.title, sub: `${al.body} · aviso de hace ${Math.max(1, Math.round((Date.now() - al.t) / 60000))} min` });
-  else if (!anyAlarm()) tips.push({ ico: 'alarms', jump: 'alarms', title: 'Elige de qué quieres que te avise', sub: 'Ciclos, fisuras, Baro, precios y tu Rutina.' });
+  else if (!anyAlarm()) tips.push({ ico: 'alarms', jump: 'alarms', title: 'Elige de qué quieres que te avise', sub: 'Ciclos, fisuras, Baro, precios, Rivens y tu Rutina.' });
 
-  // 5. Baro Ki'Teer.
-  const baro = world.data?.voidTrader;
-  if (baro && Date.parse(baro.activation) <= now && Date.parse(baro.expiry) > now) tips.push({ ico: 'world', jump: 'world',
+  // 5. Baro Ki'Teer, si no lo ves ya en la franja de arriba.
+  const baro = world.data?.voidTrader, sky = skyPrefs();
+  if ((sky.hide || sky.off.includes('baro')) && baro && Date.parse(baro.activation) <= now && Date.parse(baro.expiry) > now) tips.push({ ico: 'world', jump: 'world',
     title: `Baro Ki'Teer está en ${baro.location}`, sub: `Se va en ${ends(baro.expiry)}`, html: true });
 
   // 6. Lo que te sobra (con los últimos precios que viste, sin consultar nada).
@@ -218,7 +226,8 @@ export function renderHome(el, catalog) {
   const tips = todayTips(catalog).filter(x => (x.jump !== 'account' || account()) && !(told && x.jump === 'next'));   // la invitación a conectar tu cuenta ya va arriba, en grande
   freshCycles();
   const d = world.data;
-  const cyc = d ? Object.entries(CYCLE_NAMES).filter(([k, [, st]]) => k !== 'earthCycle' && st[d[k]?.state]) : [];
+  const sky = skyPrefs(), up = sky.hide ? [] : shown(sky).map(k => PLACES[k]?.[0]);   // los ciclos que ya ves en la franja de arriba no se repiten aquí
+  const cyc = d ? Object.entries(CYCLE_NAMES).filter(([k, [, st]]) => k !== 'earthCycle' && !up.includes(k) && st[d[k]?.state]) : [];
   const was = el.querySelector('.h-cover-img');
   el.innerHTML = `
     ${coverHtml(cover, catalog, date)}

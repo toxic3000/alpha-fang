@@ -16,6 +16,7 @@ import { myRank, rankOf } from './account.js';
 import { masteryPoints, maxRank } from './mastery.js';
 import { loadCollection } from './inventory.js';
 import { slugFor, slugSync, priceOf, lastQuote, itemOf, marketUrl } from './market.js';
+import { ledgerBtn } from './ledger.js';
 import { setOrParts } from './market-core.js';
 import { isWatched, toggleWatch } from './trade.js';
 import { world, ends, missionName, place, nodeName } from './world.js';
@@ -306,7 +307,7 @@ const watchText = ref => `${icon(isWatched(ref) ? 'star-on' : 'star')}<span>${is
 function priceHtml() {
   const { state, ref } = price, q = ref && lastQuote(ref);
   if (state === 'none') return '<span class="wcard-s">No se comercia en warframe.market.</span>';
-  const foot = ref ? `<span class="sh-pf"><button class="btn small ghost" data-dmarket="${esc(ref)}" data-fk="see">Ver vendedores</button><button class="btn small ghost" data-dwatch="${esc(ref)}" data-fk="watch" aria-pressed="${isWatched(ref)}">${watchText(ref)}</button><a href="${esc(marketUrl(ref))}" data-wfm="${esc(ref)}" data-fk="wfm" target="_blank" rel="noopener">Ver en warframe.market ↗</a></span>` : '';
+  const foot = ref ? `<span class="sh-pf"><button class="btn small ghost" data-dmarket="${esc(ref)}" data-fk="see">Ver vendedores</button><button class="btn small ghost" data-dwatch="${esc(ref)}" data-fk="watch" aria-pressed="${isWatched(ref)}">${watchText(ref)}</button>${ledgerBtn(ref)}<a href="${esc(marketUrl(ref))}" data-wfm="${esc(ref)}" data-fk="wfm" target="_blank" rel="noopener">Ver en warframe.market ↗</a></span>` : '';
   if (q?.sell != null) return `<span><span class="plat"></span><b data-no-tr>${num(q.sell)}</b> pl</span><span class="wcard-s">${`venta más baja en línea${q.buy != null ? ` · compran a ${num(q.buy)}` : ''}`}</span>${state === 'fail' ? `<span class="wcard-s">${`Sin conexión: es de ${ago(Date.now() - q.t)}`}</span>` : ''}${foot}`;
   return `<span class="wcard-s">${state === 'busy' ? 'Buscando precio en warframe.market…' : state === 'fail' ? 'No se pudo consultar warframe.market ahora.' : 'Nadie lo vende en línea ahora.'}</span>${foot}`;
 }

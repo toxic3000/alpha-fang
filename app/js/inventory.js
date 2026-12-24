@@ -16,6 +16,7 @@ import { ask } from './ask.js';
 import { rewardRarity, rewardTarget, REFINE_LABEL } from './relics.js';
 import { ensureIndex, slugSync, itemOf, lastQuote, priceOf } from './market.js';
 import { addSpare, setSpareQty, labelOf } from './trade.js';
+import { ledgerBtn } from './ledger.js';
 import { runPlan, ago } from './relic-plan-core.js';
 import * as core from './inventory-core.js';
 
@@ -234,6 +235,8 @@ function priceHtml(r) {
 }
 const ducHtml = duc => (duc ? `<span class="iv-val"><b>${icon('ducat')}${num(duc)}</b><small>Ducados por una</small></span>` : '');
 const names = l => l.slice(0, 2).map(i => i.n).join(', ');
+/** Anotar lo que ya vendiste o cambiaste: abre el formulario de «Mis ventas», que es el que lo descuenta de aquí. */
+const soldBtn = (r, k = 'sell', ref = r.ref) => (r.q && ref ? ledgerBtn(ref, { k }) : '');
 const askHtml = () => `<div class="iv-say" data-v="ask">${icon('search')}<div><b>Falta su precio</b><span>Consúltalo arriba para saber si conviene venderlo.</span></div></div>`;
 const SAY = { plat: ['plat', 'Véndela por platino'], ducats: ['ducat', 'Cámbiala por ducados'], ask: ['search', 'Falta su precio'] };
 /** Por qué conviene eso: cada razón es una frase completa. */
@@ -262,7 +265,7 @@ function partCard(r) {
     <div class="iv-vals">${priceHtml(r)}${ducHtml(r.duc)}</div>
     ${goals.length ? `<p class="iv-need">${icon('goals')}<span><span>${r.short ? `Tu meta pide ${num(r.need)}; por juntar, ${num(r.short)}:` : 'Ya la tienes para tu meta:'}</span> ${raw(names(goals))}</span></p>` : ''}
     ${v ? `<div class="iv-say" data-v="${v.v}">${icon(SAY[v.v][0])}<div><b>${SAY[v.v][1]}</b>${reasons(v, r).map(x => `<span>${esc(x)}</span>`).join(' ')}</div></div>` : ''}
-    <footer>${r.ref ? act('market', r.id, 'market', 'Market') : ''}${r.of.length ? act('open', r.id, 'arsenal', 'Ficha') : ''}${move ? sellBtn(r, move) : ''}</footer></article>`;
+    <footer>${r.ref ? act('market', r.id, 'market', 'Market') : ''}${r.of.length ? act('open', r.id, 'arsenal', 'Ficha') : ''}${move ? sellBtn(r, move) : ''}${soldBtn(r, v?.v === 'ducats' ? 'ducats' : 'sell')}</footer></article>`;
 }
 function setCard(s) {
   const best = { set: `Completo vale ${num(s.diff || 0)} pl más que por piezas.`, parts: `Por piezas vale ${num(s.diff || 0)} pl más que completo.`, same: 'Vale lo mismo completo que por piezas.' }[s.best] || 'Falta algún precio para compararlo con sus piezas.';
@@ -274,7 +277,7 @@ function setCard(s) {
     <p class="iv-need">${icon(s.best ? 'trade' : 'info')}<span>${best}</span></p>
     ${s.n && !s.free ? `<p class="iv-need">${icon('goals')}<span>Tus metas usan estas piezas: no es un sobrante.</span></p>` : ''}
     ${s.weapons.length ? `<p class="iv-need">${icon('foundry')}<span><span>Para construirlo se gasta también</span> ${raw(s.weapons.map(w => (w.i?.n || '?') + (w.q > 1 ? ` ×${w.q}` : '')).join(', '))}</span></p>` : ''}
-    <footer>${act('market', s.id, 'market', 'Market')}${act('open', s.id, 'arsenal', 'Ficha')}</footer></article>`;
+    <footer>${act('market', s.id, 'market', 'Market')}${act('open', s.id, 'arsenal', 'Ficha')}${soldBtn({ q: s.n, ref: s.ref })}</footer></article>`;
 }
 function relicCard(r) {
   return `<article class="iv-card iv-relic${r.q ? '' : ' none'}" data-id="${esc(r.id)}" data-tier="${esc(r.e)}">
@@ -283,7 +286,7 @@ function relicCard(r) {
     ${r.wants.length ? `<p class="iv-need">${icon('goals')}<span><span>Trae algo que falta a tus metas:</span> ${raw(r.wants.join(', '))}</span></p>` : ''}
     <div class="iv-vals">${priceHtml(r)}</div>${r.pl?.p != null && r.split.slice(1).some(Boolean) ? '<p class="iv-need"><span>Ese precio es el de una intacta.</span></p>' : ''}
     ${r.spare ? `<p class="iv-need">${icon('market')}<span>${`Además pusiste ${num(r.spare)} en tu lista de venta. Si son estas mismas, no cuentan dos veces.`}</span></p>` : ''}
-    <footer>${act('relic', r.id, 'relics', 'Qué suelta')}${r.ref ? act('market', r.id, 'market', 'Market') : ''}${r.free && r.ref ? sellBtn(r, r.free) : ''}</footer></article>`;
+    <footer>${act('relic', r.id, 'relics', 'Qué suelta')}${r.ref ? act('market', r.id, 'market', 'Market') : ''}${r.free && r.ref ? sellBtn(r, r.free) : ''}${soldBtn(r)}</footer></article>`;
 }
 function resRow(r) {
   const ok = r.need && !r.short;
@@ -305,10 +308,10 @@ function modCard(r) {
     ${rest.length ? `<label class="iv-f iv-rk"><span>¿Tienes de otro rango?</span><select data-modrank="${esc(r.id)}" data-k="rk:${esc(r.id)}"><option value="">Elegir rango</option>${rest.map(k => `<option value="${k}">${`Rango ${k}`}</option>`).join('')}</select></label>` : ''}
     <div class="iv-vals">${priceHtml(r)}</div>
     ${!sell.length ? '' : !known.length ? askHtml() : sum ? `<div class="iv-say" data-v="plat">${icon('plat')}<div><b>${`Vende los repetidos: unos ${num(Math.round(sum))} pl`}</b><span>Te quedas con uno, el de mayor rango.</span>${r.arc ? ' <span>Si vas a subirlo, guárdalos: cada rango gasta copias.</span>' : ''}</div></div>` : `<p class="iv-need">${icon('info')}<span>Ahora nadie lo vende ni lo compra.</span></p>`}
-    <footer>${r.ref ? act('market', r.id, 'market', 'Market') : ''}${sell.length ? sellBtn(r, sell.reduce((s, x) => s + x.free, 0)) : ''}</footer></article>`;
+    <footer>${r.ref ? act('market', r.id, 'market', 'Market') : ''}${sell.length ? sellBtn(r, sell.reduce((s, x) => s + x.free, 0)) : ''}${soldBtn(r, 'sell', (sell.at(-1) || r.at.find(x => x.q && x.ref))?.ref)}</footer></article>`;
 }
 const otherCard = r => `<article class="iv-card" data-id="${esc(r.id)}"><header>${pic(r.img, 'mods')}<div><b data-no-tr>${esc(r.n)}</b></div></header>
-    <div class="iv-have"><span><b>En tu lista de venta</b></span>${stepper(r.id, r.q, r.n)}</div><div class="iv-vals">${priceHtml(r)}${ducHtml(r.duc)}</div><footer>${act('market', r.id, 'market', 'Market')}</footer></article>`;
+    <div class="iv-have"><span><b>En tu lista de venta</b></span>${stepper(r.id, r.q, r.n)}</div><div class="iv-vals">${priceHtml(r)}${ducHtml(r.duc)}</div><footer>${act('market', r.id, 'market', 'Market')}${soldBtn(r)}</footer></article>`;
 const CARD = { parts: partCard, sets: setCard, relics: relicCard, res: resRow, other: r => (r.k === 'mod' ? modCard(r) : otherCard(r)) };
 
 /* ---------- resumen ---------- */
@@ -460,7 +463,7 @@ const WAYS = () => [
   ['account', 'Tu perfil', 'Trae tu rango y lo que has subido. No trae piezas, reliquias, mods ni recursos.', 'account', 'Ir a Mi cuenta'],
 ];
 const waysHtml = () => `<div class="iv-ways">${WAYS().map(([ico, title, text, go, btn], k) => `<div class="iv-way">${icon(ico)}<b>${title}</b><p>${text}</p><button class="btn small${k ? ' ghost' : ''}" type="button" data-iv="way" data-go="${go}" data-k="way:${go}">${btn}</button></div>`).join('')}</div>
-  <p class="iv-need">${icon('info')}<span><span>Warframe no ofrece una forma oficial de leer tu inventario, y Alfa Fang no toca la memoria del juego ni pide tu contraseña.</span> <span>Aquí solo está lo que marcas o escribes: si vendes o gastas algo en el juego, cámbialo también aquí.</span></span></p>`;
+  <p class="iv-need">${icon('info')}<span><span>Warframe no ofrece una forma oficial de leer tu inventario, y Alfa Fang no toca la memoria del juego ni pide tu contraseña.</span> <span>Aquí solo está lo que marcas o escribes. Si vendes algo en el juego, toca «Anotar venta» en su tarjeta: se guarda en tu historial y se descuenta de aquí.</span></span></p>`;
 const howHtml = () => `<section class="af-panel iv-first"><h2>${icon('collection')}<span>Tu inventario está vacío</span></h2><p class="iv-hint">Anota lo que tienes y verás cuánto vale, qué sets completas, qué vender y qué te falta para tus metas.</p>${waysHtml()}</section>`;
 const howFold = () => `<details class="iv-fold"><summary data-k="how">Cómo se llena y qué no se puede leer solo</summary>${waysHtml()}</details>`;
 

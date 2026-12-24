@@ -9,6 +9,7 @@ import { copyText, openMarket } from './net.js';
 import { span } from './plan-core.js';
 import { lang, locale, t } from './i18n.js';
 import { icon } from './icons.js';
+import { renderLedger, bindLedger, ledgerBtn } from './ledger.js';
 
 const IMG = 'https://cdn.warframestat.us/img/', ASSETS = 'https://warframe.market/static/assets/';
 const $ = s => document.querySelector(s);
@@ -18,10 +19,18 @@ const pl = v => (v == null ? '—' : `${num(v)} pl`);
 const ago = ms => `hace ${span(Math.max(1, (Date.now() - ms) / 6e4))}`;
 const web = (ref, text = 'Abrir en Warframe Market ↗', cls = 'btn small ghost') => `<a class="${cls}" href="${esc(marketUrl(ref))}" data-wfm="${esc(String(ref || '').split('@')[0])}" target="_blank" rel="noopener">${text}</a>`;
 
-/** Lo que se ve en Market. open: ref de la ficha abierta; rank: '0', 'max' o 'all'. */
-export const tui = { q: '', open: null, rank: '0', sub: null, range: '90days', off: false, long: {}, back: [] };
+/** Lo que se ve en Market. tab: 'prices' o 'sales' (ledger.js); open: ref de la ficha abierta; rank: '0', 'max' o 'all'. */
+export const tui = { tab: 'prices', q: '', open: null, rank: '0', sub: null, range: '90days', off: false, long: {}, back: [] };
 let catalog = null, hooks = { toast() {}, open() {}, go() {} }, gen = 0;
-const showing = () => !!$('#view-market')?.classList.contains('active');
+const inMarket = () => !!$('#view-market')?.classList.contains('active'), showing = () => inMarket() && tui.tab === 'prices';
+/** Cambia de pestaña sin volver a dibujar. */
+function setTab(tab) {
+  tui.tab = tab;
+  for (const b of document.querySelectorAll('[data-mktab]')) { const on = b.dataset.mktab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  $('#mk-prices').hidden = tab !== 'prices'; $('#ledger').hidden = tab !== 'sales';
+}
+/** Abre Market en «Precios» o en «Mis ventas». */
+export function openMarketTab(tab) { setTab(tab); if (!inMarket()) return hooks.go('market'); renderMarket($('#market'), catalog); $('.main').scrollTop = 0; }
 
 /* ---------- nombres e imágenes ---------- */
 let names = null, pics = null, extra = null, entries = null, bySlug = null;
@@ -59,7 +68,7 @@ function picOf(it) {
   }
   return pics[it.r] || pics[it.n] || null;
 }
-function pic(it, saved) {
+export function pic(it, saved) {
   const n = picOf(it) || saved, src = n ? IMG + encodeURIComponent(n) : it?.th ? ASSETS + it.th.split('/').map(encodeURIComponent).join('/') : '';
   return src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="mk-noimg" aria-hidden="true">${icon('market')}</span>`;
 }
@@ -73,7 +82,7 @@ export function labelOf(s, quiet) {
 
 /* ---------- tus listas ---------- */
 const save = () => store.save();
-const pack = ref => { const it = itemOf(ref), v = parseRef(ref, it); return it ? { slug: ref, n: fullName(it, v.rank, v.sub), img: picOf(it) } : null; };
+export const pack = ref => { const it = itemOf(ref), v = parseRef(ref, it); return it ? { slug: ref, n: fullName(it, v.rank, v.sub), img: picOf(it) } : null; };
 export function addSpare(c, q = 1) {
   const list = store.data.spare || [];
   store.undo.note('spare');
@@ -108,7 +117,9 @@ function suggestions() {
 
 /* ---------- buscador ---------- */
 let shown = [], at = -1;
-function search(q) {
+/** Deja listos los nombres y la lista del sitio, para search() y pack(). Falla sin internet si nunca se bajó. */
+export const tradeReady = () => Promise.all([ensureIndex(), loadExtra()]);
+export function search(q) {
   entries ??= allItems().map(it => { const n = nameOf(it), other = [it.n, esName(it), kindOf(it), t(kindOf(it))].join(' '); return { t: n, hay: other, w: weightOf(it), it }; });
   return find(entries, q, 12).map(e => e.it.s);
 }
@@ -158,11 +169,12 @@ function select(ref) {
 /** Abre la ficha de un objeto dentro de la app (ref: slug, o slug con su variante). */
 export function openItem(ref, stay) {
   if (tui.open && tui.open !== ref && !stay) tui.back.push(tui.open);
+  setTab('prices');
   closeList(); $('#mk-q').value = '';
   select(ref);
   store.setSetting('marketSeen', [ref, ...(store.setting('marketSeen') || []).filter(x => x !== ref)].slice(0, 12));
   toTitle = document.activeElement;
-  if (!showing()) return hooks.go('market');   // al llegar se dibuja sola
+  if (!inMarket()) return hooks.go('market');   // al llegar se dibuja sola
   renderMarket($('#market'), catalog);
   $('.main').scrollTop = 0;
 }
@@ -264,7 +276,7 @@ const spareHtml = () => {
       <div class="mk-row" data-row="${esc(s.slug)}">${pic(itemOf(s.slug), s.img)}
         <div class="mk-name">${nameHtml(s)}</div>
         <div class="mk-qty"><button class="btn small ghost" data-qty="-1" data-k="m:${esc(s.slug)}" aria-label="Uno menos">−</button><span>${esc(num(s.q))}</span><button class="btn small ghost" data-qty="1" data-k="p:${esc(s.slug)}" aria-label="Uno más">+</button></div>
-        ${priceCell(s.slug)}<div class="mk-sub">…</div>${web(s.slug, '↗', 'btn small ghost mk-go')}
+        ${priceCell(s.slug)}<div class="mk-sub">…</div>${ledgerBtn(s.slug, { text: 'Ya lo vendí', cls: 'lg-sold' })}${web(s.slug, '↗', 'btn small ghost mk-go')}
       </div>`).join('') : '<p class="muted">Aún no agregas nada. Busca arriba lo que te sobra, ábrelo y toca «+ Tengo de sobra».</p>'}</div>`;
 };
 const watchHtml = () => {
@@ -296,6 +308,7 @@ function redraw(el, html) {
 export async function renderMarket(el, cat, fresh = false) {
   if (cat && cat !== catalog) { catalog = cat; pics = entries = bySlug = null; }
   const my = ++gen, alive = () => my === gen && showing();
+  if (tui.tab === 'sales') { renderLedger($('#ledger')); return sumUp({ n: 0, bad: 0, stop: true }); }
   if (tui.open) return renderItem(el, alive, fresh);
   const ready = itemById().size > 0;
   redraw(el, `
@@ -406,6 +419,7 @@ function drawItem(el, it) {
         <div class="mk-acts">${web(it.s, 'Abrir en Warframe Market ↗', 'btn small')}
           <button class="btn small ghost" data-watch="${esc(ref)}" data-k="watch" aria-pressed="${isWatched(ref)}">${icon(isWatched(ref) ? 'star-on' : 'star')}<span>${isWatched(ref) ? 'Siguiendo precio' : 'Seguir precio'}</span></button>
           <button class="btn small ghost" data-spare="${esc(ref)}" data-k="spare">+ Tengo de sobra${q ? ` (${q})` : ''}</button>
+          ${ledgerBtn(ref)}${ledgerBtn(ref, { k: 'buy' })}
           ${own ? `<button class="btn small ghost" data-arsenal="${esc(own.u)}">Ver en el Arsenal</button>` : ''}</div></div></section>
     ${it.m || it.st?.length > 1 ? `<div class="mk-vars">
       ${it.m ? `<div role="group" aria-label="Rango"><span>Rango</span><div class="chips">${chip(tui.rank === '0', 'data-rank="0" data-k="r0"', 'Rango 0')}${chip(tui.rank === 'max', 'data-rank="max" data-k="rmax"', `Máximo (${it.m})`)}${chip(tui.rank === 'all', 'data-rank="all" data-k="rall"', 'Todos')}</div></div>` : ''}
@@ -524,7 +538,10 @@ export function bindMarket(h) {
   list.addEventListener('click', e => { if (e.target.closest('a')) return; const o = e.target.closest('[data-open]'); if (o) openItem(o.dataset.open); });
   input.addEventListener('blur', () => { asked++; closeList(); });
   // «Market» en el menú, si ya estás en Market, regresa a la pantalla inicial.
-  $('.nav-btn[data-view="market"]').addEventListener('click', () => { if (showing()) { tui.open = null; tui.back = []; } }, true);
+  $('.nav-btn[data-view="market"]').addEventListener('click', () => { if (inMarket()) { tui.open = null; tui.back = []; setTab('prices'); } }, true);
+  $('#mk-tabs').addEventListener('click', e => { const b = e.target.closest('[data-mktab]'); if (b && b.dataset.mktab !== tui.tab) openMarketTab(b.dataset.mktab); });
+  $('#mk-tabs').addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); openMarketTab(tui.tab === 'prices' ? 'sales' : 'prices'); $('#mk-tabs [aria-selected="true"]').focus(); } });
+  bindLedger($('#ledger'), { ...h, market: openItem, prices: () => openMarketTab('prices'), redraw: () => (h.refresh ? h.refresh() : inMarket() && renderMarket(el, catalog)) });
 
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;

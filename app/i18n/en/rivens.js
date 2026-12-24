@@ -3,6 +3,7 @@ import { TXT_EN } from '../../js/riven-core.js';
 import { TXT_EN as ODDS_EN } from '../../js/riven-odds.js';
 
 export default {
+  'Ya van muchas búsquedas en este minuto. Espera un momento y toca «Actualizar».': 'That is a lot of searches for one minute. Wait a moment and press “Refresh”.', 'Esto es lo que se alcanzó a juntar.': 'This is what could be gathered.',
   ...ODDS_EN,   // supuestos, metas, traba, uniones y consejo de riven-odds.js
   ...TXT_EN,   // calificación, avisos y precios de riven-core.js
   // sección
@@ -29,7 +30,7 @@ export default {
   'Escribe al menos dos estadísticas buenas con su número y aquí sale al instante.': 'Type at least two positive stats with their numbers and it shows up here instantly.', 'Falta completar o corregir un renglón para calificarlo.': 'A line still needs to be completed or fixed to grade it.',
   // editor
   'Tu Riven': 'Your Riven', 'Riven nuevo': 'New Riven', 'Escribe los números como los ves en el juego con ese rango.': 'Type the numbers as the game shows them at that rank.', 'Estadística {1}': 'Stat {1}', 'Estadística mala': 'Negative stat', 'Valor {1}': 'Value {1}', 'Valor de la mala': 'Negative value', 'Sin estadística': 'No stat', 'Sin mala': 'No negative', 'Solo con Riven Splicing': 'Only with Riven Splicing',
-  'Polaridad': 'Polarity', 'Rango': 'Rank', 'Ciclos': 'Rerolls', 'Maestría': 'Mastery', 'Nombre (opcional)': 'Name (optional)', 'Elige': 'Choose', '¿Es {1}?': 'Is it {1}?', 'Elige su polaridad.': 'Choose its polarity.', 'Revisa los datos marcados.': 'Check the marked fields.',
+  'Polaridad': 'Polarity', 'Rango': 'Rank', 'Veces ciclado': 'Rerolls', 'Maestría': 'Mastery', 'Nombre (opcional)': 'Name (optional)', 'Elige': 'Choose', '¿Es {1}?': 'Is it {1}?', 'Elige su polaridad.': 'Choose its polarity.', 'Revisa los datos marcados.': 'Check the marked fields.',
   'Empezar uno en blanco': 'Start a blank one', 'Guardar en Mis Rivens': 'Save to My Rivens', 'Guardar cambios': 'Save changes', 'Comparar con otro': 'Compare with another', 'Buscar parecidos': 'Find similar ones', 'Cambios guardados': 'Changes saved', 'Riven guardado': 'Riven saved',
   // probabilidades al ciclar
   'Probabilidades': 'Odds', 'Probabilidades al ciclar': 'Reroll odds', 'Probabilidades al ciclar un Riven': 'Riven reroll odds', 'Calculando…': 'Calculating…',

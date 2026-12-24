@@ -2,28 +2,25 @@ import './errors.js';
 import './images.js';
 import { watchGame } from './game.js';
 import { THEMES, FX, applyLook, fxChange, lessMotion, DEFAULT_LOOK } from './themes.js';
-import { bindLook, paintIcons } from './look.js';
+import { bindLook, paintIcons, stat, bar, emptyState } from './look.js';
 import { icon } from './icons.js';
-import { stat, bar, emptyState } from './look.js';
 import { catIcon, ring, runClocks } from './art.js';
-import { indexWorld } from './world.js';
 import { store } from './store.js';
-import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
-import { world, loadWorld, renderWorld } from './world.js';
-import { offline } from './world.js';
-import { useSaved } from './world.js';
+import { notify, askNotifyPermission, copyText, openMarket, setZoom } from './net.js';
+import { world, indexWorld, loadWorld, renderWorld, offline, useSaved } from './world.js';
+import { indexSky, bindSky, renderSky, tickSky, openSky } from './skybar.js';
 import { span } from './plan-core.js';
-import { setZoom } from './net.js';
-import { indexReview, bindReview } from './review.js';
-import { runReview } from './review.js';
+import { indexReview, bindReview, runReview } from './review.js';
 import { fullReport } from './trial.js';
-import { renderMarket, bindMarket, openItem, resetTradeIndex } from './trade.js';
+import { renderMarket, bindMarket, openItem, openMarketTab, resetTradeIndex } from './trade.js';
+import { feedLog, openMove, pendingTrades } from './ledger.js';
 import { MAX_RANK, rankFromXp, xpForRank, rankName, maxRank } from './mastery.js';
 import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js';
 import { rui, indexRelics, renderRelics } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { indexBuilds, renderBuilds, bindBuilds, undoName, openBuild } from './builds.js';
 import { indexRivens, renderRivens, bindRivens, openRivens, readScreen } from './rivens.js';
+import { watch as rivenWatch } from './riven-watch.js';
 import { resetOcrIndex } from './ocr-match.js';
 import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, savedText, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
@@ -38,18 +35,14 @@ import { indexAccount, renderAccount, bindAccount, startLogin, rankOf, saidRank,
 import { indexInventory, enterInventory, renderInventory, bindInventory, openInventory, showFree, showName, looseFree, takeLoose, invTips } from './inventory.js';
 import { indexMastery, renderMastery, bindMastery, showMastery } from './mastery-view.js';
 import { diary } from './diary.js';
-import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
+import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms, pauseAlarms, alarmsPaused, tradeAlarm, watchAlarm } from './alarms.js';
 import { indexFinder, bindFinder, openFinder } from './finder.js';
 import { bindWindow } from './window.js';
 import { indexMini, bindMini, toggleMini, isMini, renderMini } from './mini.js';
-import { indexSession, bindSession, renderSession } from './session.js';
-import { toggleItem, newPlan } from './session.js';
+import { indexSession, bindSession, renderSession, toggleItem, newPlan } from './session.js';
 import { indexProgress, bindProgress, renderProgress, track } from './progress.js';
-import { pauseAlarms, alarmsPaused } from './alarms.js';
-import { offerRecovery } from './backup.js';
-import { useBackup } from './backup.js';
 import { ask } from './ask.js';
-import { autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
+import { offerRecovery, useBackup, autoBackup, restoreBackup, renderBackups, openBackupFolder } from './backup.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const $ = s => document.querySelector(s);
@@ -86,7 +79,7 @@ function doUndo() {
   const g = store.undoLast();
   if (!g) return toast('No hay nada que deshacer');
   const has = box => g.ops.filter(o => o.box === box).map(o => o.key), names = [...new Set(has('items').map(u => byId.get(u)?.n).filter(Boolean))];
-  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : has('rivens').length ? 'tu Riven' : has('stock').length || has('res').length || has('mods').length || has('spare').length ? 'tu inventario' : has('leveled').length ? 'tu maestría' : has('watch').length ? 'los precios que sigues' : 'lo último');
+  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : has('rivens').length ? 'tu Riven' : has('ledger').length ? 'tu historial de comercio' : has('stock').length || has('res').length || has('mods').length || has('spare').length ? 'tu inventario' : has('leveled').length ? 'tu maestría' : has('watch').length ? 'los precios que sigues' : 'lo último');
   refresh(); renderRoutineBadge(); renderMulti(); renderMini();
   toast(`Deshecho: ${what}`, true);
   if (what === 'tu build' && build) { const n = document.createElement('span'); n.dataset.noTr = ''; n.textContent = ` «${build}»`; $('#toast').append(n); }   // el nombre lo pusiste tú: no se traduce
@@ -100,6 +93,7 @@ function useCatalog(c) {
   byId = new Map(catalog.items.map(i => [i.u, i]));
   indexRelics(catalog);
   indexWorld(catalog);
+  indexSky(catalog);
   indexCollect(catalog);
   indexSheet(catalog);
   indexBuilds(catalog);
@@ -231,11 +225,14 @@ function renderTotals() {
   $('#total-num').textContent = `${owned} de ${total} · ${Math.round(owned / total * 100)} %`;
   $('#badge-goals').textContent = goals || '';
   $('#badge-foundry').textContent = building || '';
-  renderRoutineBadge();
+  $('#badge-market').textContent = pendingTrades() || '';
+  renderRoutineBadge(); renderRivenBadge();
 }
 
 // Lo que falta hoy en tu Rutina.
 function renderRoutineBadge() { $('#badge-routine').textContent = pending().day.length || ''; }
+// Rivens que encontró «Buscar y avisar» y no has visto.
+function renderRivenBadge() { $('#badge-rivens').textContent = rivenWatch.status().unseen || ''; }
 
 // Pestañas de Inicio: Hoy, Tu sesión y Tu avance.
 let homeTab = 'home';
@@ -247,11 +244,12 @@ function paintHome() {
 function showHome(tab) {
   homeTab = tab;
   document.querySelectorAll('[data-htab]').forEach(b => { const on = b.dataset.htab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); $('#' + b.dataset.htab).hidden = !on; });
-  if (ui.view === 'home') paintHome(); else document.querySelector('.nav-btn[data-view="home"]').click();
+  if (ui.view === 'home') paintHome(); else goTo('home');
 }
 function refresh() {
   track();
   renderTotals();
+  renderSky();   // la fisura que te sirve depende de tus reliquias y metas
   if (ui.view === 'home') paintHome();
   if (ui.view === 'routine') renderRoutine($('#routine'));
   if (ui.view === 'next') renderNext($('#next'));
@@ -322,7 +320,7 @@ function renderFoundry() {
 const notified = new Set();
 let worldExpired = false, lastWorldPaint = 0, lastTick = Date.now();
 function tick() {
-  if (!document.hidden) runClocks();
+  if (!document.hidden) { runClocks(); tickSky(); }
   for (const el of document.querySelectorAll('.timer[data-end]')) {
     const left = (Number(el.dataset.end) - Date.now()) / 1000;
     el.textContent = left <= 0 && 'world' in el.dataset ? 'cambiando…' : fmtDuration(left);
@@ -378,13 +376,22 @@ function setLook(change) { store.setLook(change); renderThemes(); }
 const goTo = view => document.querySelector(`.nav-btn[data-view="${view}"]`)?.click();
 /** Reliquias, con esa buscada y sin otros filtros. */
 function goRelic(n) { rui.tab = 'mine'; rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); $('#rq').focus({ preventScroll: true }); }
-/** Una sección y, si tiene, su pestaña: 'mastery', 'inventory:sets', 'inventory:free' (lo que sobra), 'relics:plan'. */
+/** Una sección y, si tiene, su pestaña: 'mastery', 'inventory:sets', 'inventory:free' (lo que sobra), 'relics:plan', 'market:sales', 'rivens:watch', 'world:alarms'. */
 function goSection(to, name) {
   const [view, tab] = to.split(':');
+  if (view === 'market' && tab) return openMarketTab(tab);
+  if (view === 'rivens' && tab) return openRivens({ tab });
+  if (view === 'world' && tab) worldTab(tab);
   if (view === 'inventory') { if (tab === 'free') showFree(); else if (name) showName('parts', name); else if (tab) openInventory(tab); }
   if (view === 'mastery' && name) showMastery(name);
   if (view === 'relics' && tab) rui.tab = tab;
   goTo(view);
+}
+/** Mundo en vivo: 'now' o 'alarms'. */
+function worldTab(tab) {
+  document.querySelectorAll('[data-wtab]').forEach(b => { b.classList.toggle('active', b.dataset.wtab === tab); b.setAttribute('aria-selected', b.dataset.wtab === tab); });
+  $('#world').hidden = tab !== 'now'; $('#alarms').hidden = tab === 'now'; $('#world-refresh').hidden = tab !== 'now';
+  renderAlarms($('#alarms'));
 }
 function bind() {
   const langSel = $('#lang');
@@ -395,7 +402,7 @@ function bind() {
   wl.innerHTML = langSel.innerHTML;
   wl.value = lang;
   wl.addEventListener('change', () => setLang(wl.value));
-  const closeWelcome = view => { store.setSetting('welcomed', true); $('#welcome').close(); document.querySelector(`.nav-btn[data-view="${view}"]`)?.click(); };
+  const closeWelcome = view => { store.setSetting('welcomed', true); $('#welcome').close(); goTo(view); };
   $('#welcome-go').addEventListener('click', () => closeWelcome('arsenal'));
   $('#welcome-home').addEventListener('click', () => closeWelcome('home'));
   $('#welcome').addEventListener('cancel', () => store.setSetting('welcomed', true));
@@ -419,7 +426,7 @@ function bind() {
   for (const id of ['#home', '#session']) $(id).addEventListener('click', e => {
     const j = e.target.closest('[data-jump]');
     if (j?.dataset.jump === 'session') return showHome('session');
-    if (j?.dataset.jump === 'alarms') { document.querySelector('.nav-btn[data-view="world"]').click(); return worldTab('alarms'); }
+    if (j?.dataset.jump === 'alarms') return goSection('world:alarms');
     if (j) goSection(j.dataset.jump);
     if (j && 'login' in j.dataset) startLogin();   // «Iniciar sesión con Warframe» desde Inicio
   });
@@ -516,7 +523,7 @@ function bind() {
   };
   const eeToggle = (on, quiet) => {
     if (!quiet) diary.add(on ? 'on' : 'off');
-    store.setSetting('eelog', on); $('#eelog-on').checked = on; on ? startReader({ screen: onScreen, end: onEnd, mission: onMission, status: eeStatus }) : stopReader(); eeStatus(); };
+    store.setSetting('eelog', on); $('#eelog-on').checked = on; on ? startReader({ screen: onScreen, end: onEnd, mission: onMission, status: eeStatus, log: feedLog }) : stopReader(); eeStatus(); };
   $('#ocr-on').checked = ocrOn();
   $('#ocr-on').addEventListener('change', e => store.setSetting('ocr', e.target.checked));
   window.__missionTest = o => scanMission(catalog, o);   // pruebas
@@ -526,7 +533,7 @@ function bind() {
   bindTrial($('#trial'), { mini: () => toggleMini(true), toast, refresh, collect: openCollect, reader: eeToggle, rehearse: id => { if (rehearse(catalog, id) && id === 'mission') toast('Ensayo enviado: mira el aviso de Windows'); },
   });
   bindBuilds($('#builds'), { toast, undo: doUndo });
-  bindRivens($('#rivens'), { toast, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
+  bindRivens($('#rivens'), { toast, go: goTo });
   // ---------- Market ----------
   // Enlaces a warframe.market: en el programa se abren en tu navegador.
   document.addEventListener('click', e => {
@@ -544,7 +551,7 @@ function bind() {
   bindInventory($('#inventory'), { toast, refresh, undo: doUndo, open: openDrawer, market: openItem, relic: goRelic, collect: openCollect, go: goTo });
   bindMastery($('#mastery'), { toast, refresh, open: openDrawer, go: goTo });
   $('#inv-collect').addEventListener('click', openCollect);
-  bindMarket({ toast, open: openDrawer, loose: looseFree, take: takeLoose, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
+  bindMarket({ toast, open: openDrawer, loose: looseFree, take: takeLoose, go: goTo, refresh, found: x => { refresh(); tradeAlarm(x); } });
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
   $('#relics').addEventListener('click', e => {
@@ -570,13 +577,9 @@ function bind() {
     if (e.target.id === 'r-useful') rui.useful = e.target.checked;
     renderRelics($('#relics'));
   });
-  const worldTab = tab => {
-    document.querySelectorAll('[data-wtab]').forEach(b => { b.classList.toggle('active', b.dataset.wtab === tab); b.setAttribute('aria-selected', b.dataset.wtab === tab); });
-    $('#world').hidden = tab !== 'now'; $('#alarms').hidden = tab === 'now'; $('#world-refresh').hidden = tab !== 'now';
-    renderAlarms($('#alarms'));
-  };
   $('#view-world .al-tabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b) worldTab(b.dataset.wtab); });
-  bindAlarms($('#alarms'), { toast });
+  bindAlarms($('#alarms'), { toast, section: goSection });
+  bindSky({ toast, world: () => goSection('world:now'), alarms: () => goSection('world:alarms'), reload: () => loadWorld().then(worldViews), prefs: () => { if (ui.view === 'home' && homeTab !== 'progress') paintHome(); } });
   $('#home-tabs').addEventListener('click', e => { const b = e.target.closest('[data-htab]'); if (b) showHome(b.dataset.htab); });
   bindSession($('#session'), $('#home'), {
     toast,
@@ -588,7 +591,7 @@ function bind() {
   bindFinder({
     open: openDrawer,
     relic: goRelic,
-    alarms: () => { goTo('world'); worldTab('alarms'); },
+    alarms: () => goSection('world:alarms'),
     home: showHome,
     rivens: tab => openRivens({ tab }),
     section: goSection,
@@ -602,6 +605,8 @@ function bind() {
       { t: 'Revisar que todo esté bien', hay: 'revision checkup', run: async () => { await toggleMini(false); goTo('settings'); $('#review-h').scrollIntoView(); runReview(); } },
       { t: 'Ayuda: si algo no sale', hay: 'ayuda help problemas', run: async () => { await toggleMini(false); goTo('trial'); $('#trial-help').scrollIntoView(); } },
       { t: 'Leer un Riven de la pantalla', hay: 'riven ocr scan leer calificar grade', ico: 'scan', run: async () => { await toggleMini(false); openRivens({ tab: 'check' }); readScreen(); } },
+      { t: 'Anotar una venta', hay: 'vendi venta historial comercio ganancias sale sold log trade', ico: 'plat', run: async () => { await toggleMini(false); openMove(); } },
+      { t: 'Ver ciclos, fisuras y Baro', hay: 'franja skybar cycles fissures cetus fortuna deimos vallis cambion noche dia', ico: 'world', run: async () => { await toggleMini(false); openSky(); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
     ].map(a => ({ act: true, ico: 'next', ...a })),
   });
@@ -653,8 +658,8 @@ function bind() {
     const busy = document.querySelector('dialog[open]'), typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !['checkbox', 'radio'].includes(document.activeElement.type);
     if (e.key === '/' && !typing && !busy) {   // el buscador de esta sección; si no tiene, el rápido
       e.preventDefault();
-      const box = document.querySelector('.view.active input[type="search"]');
-      if (box?.offsetParent) { box.focus(); box.select(); } else openFinder();
+      const box = [...document.querySelectorAll('.view.active input[type="search"]')].find(x => x.offsetParent);   // el primero a la vista: una pestaña escondida puede traer el suyo
+      if (box) { box.focus(); box.select(); } else openFinder();
     }
     if (e.key === '?' && !typing && !busy) { e.preventDefault(); $('#keys').showModal(); }
     const n = e.ctrlKey && !e.altKey && !e.shiftKey && !busy ? '123456789'.indexOf(e.key) : -1;
@@ -733,10 +738,19 @@ function renderNet() {
   el.hidden = !why;
   el.innerHTML = why && `<b>${why}</b>${world.data ? `<span>${`Datos de hace ${span(Math.max(1, (Date.now() - world.at) / 6e4))}`}</span>` : ''}`;
 }
-const worldViews = () => { renderNet();
+let cut = false;   // ¿la última vez no se pudo leer el mundo?
+const worldViews = () => { if (cut && !world.error) rivenWatch.netBack(); cut = !!world.error; renderNet(); renderSky();
   renderRoutineBadge(); renderMini(); if (ui.view === 'routine') renderRoutine($('#routine')); if (ui.view === 'world') renderWorld($('#world')); if (ui.view === 'home' && homeTab !== 'progress') paintHome(); };
 watchGame(() => { if (ui.view === 'home') paintHome(); });
 loadWorld().then(() => { worldViews(); checkAlarms(); startAlarms(); });
+// Vigilante de Rivens: arranca con la app y se detiene solo al cerrarla (escucha pagehide).
+let unseen = rivenWatch.status().unseen;
+rivenWatch.onChange(() => {
+  renderRivenBadge(); watchAlarm();
+  const n = rivenWatch.status().unseen;
+  if (n !== unseen) { unseen = n; if (ui.view === 'home' && homeTab === 'home') paintHome(); }
+});
+rivenWatch.start();
 setInterval(() => loadWorld().then(worldViews), 5 * 60000);
 // Sin conexión se reintenta cada minuto, y de inmediato cuando Windows dice que volvió.
 const retry = async () => { if (!world.error) return; await loadWorld(); worldViews(); if (!world.error) toast('De vuelta en línea'); };

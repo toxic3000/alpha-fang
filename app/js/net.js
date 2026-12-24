@@ -20,7 +20,7 @@ export async function worldGet() {
   return res.json();
 }
 
-/** Lo nuevo de EE.log (solo lectura): [encontrado, offset, eventos]. */
+/** Lo nuevo de EE.log (solo lectura): [encontrado, offset, eventos]. Qué eventos hay: src-tauri/src/eelog.rs. */
 export async function eelogPoll(offset) {
   if (isDesktop) return tauri.core.invoke('eelog_poll', { offset: offset ?? null });
   const res = await fetch('/eelog?offset=' + (offset ?? ''));

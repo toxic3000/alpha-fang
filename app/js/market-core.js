@@ -171,6 +171,7 @@ export function createQueue({ gap = 350, waits = [2000, 4000, 8000], rest: calm 
       let tries = 0;
       for (;;) {
         if (!live(j)) { jobs.shift(); j.no(new Error(GONE)); break; }
+        const t = now(); if (last > t) last = t; if (until > t + calm) until = t + calm;   // atrasaron el reloj de la PC: nadie espera a una hora que ya no es
         const tired = now() < until;
         if (tired && !j.first) { jobs.shift(); j.no(why); break; }
         const rest = last + gap - now();

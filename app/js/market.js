@@ -6,6 +6,8 @@ import { kvGet, kvSet } from './catalog.js';
 import * as core from './market-core.js';
 
 const DAY = 864e5, MIN = 6e4;
+/** ¿Se guardó hace menos de eso? Algo guardado «en el futuro» (la PC estaba adelantada) no cuenta como reciente. */
+const young = (t, age) => { const d = Date.now() - t; return d >= 0 && d < age; };
 const queue = core.createQueue();
 /** alive: función que dice si la pantalla que lo pidió sigue abierta. first: va antes que lo demás. */
 const ask = (path, alive, first) => queue.add(path, () => wfm(path), alive, first);
@@ -34,7 +36,7 @@ async function load() {
   const saved = await kvGet(LIST).catch(() => null);
   if (!saved?.list?.length) return download();
   useList(saved.list);
-  if (Date.now() - saved.t > DAY) download().catch(() => { /* sigue la guardada */ });
+  if (!young(saved.t, DAY)) download().catch(() => { /* sigue la guardada */ });
 }
 /** Deja lista la lista de objetos. Sin internet sirve la última que se bajó. */
 export function ensureIndex() {
@@ -81,7 +83,7 @@ export const lastQuote = ref => quotes[ref] || null;
  */
 export async function priceOf(ref, fresh = false, alive, first, { log = true } = {}) {
   const hit = quotes[ref];
-  if (!fresh && hit && Date.now() - hit.t < FRESH) return hit;
+  if (!fresh && hit && young(hit.t, FRESH)) return hit;
   await ensureIndex();
   const it = itemOf(ref), v = core.parseRef(ref, it);
   const r = await ask(`v2/orders/item/${v.slug}/top${core.topQuery(it, v.rank, v.sub)}`, alive, first);
@@ -92,7 +94,7 @@ export async function priceOf(ref, fresh = false, alive, first, { log = true } =
 const memo = new Map();
 async function remember(key, age, fresh, get) {
   const hit = memo.get(key);
-  if (!fresh && hit && Date.now() - hit.t < age) return hit.d;
+  if (!fresh && hit && young(hit.t, age)) return hit.d;
   const d = await get();
   memo.delete(key); memo.set(key, { t: Date.now(), d });
   if (memo.size > 40) memo.delete(memo.keys().next().value);
@@ -119,15 +121,18 @@ export const recentOrders = (fresh, alive) => remember('recent', 2 * MIN, fresh,
 
 /* ---------- anuncios de Rivens ---------- */
 const ADS = 'wfm.rivens.1', ADS_MAX = 24;
+export const FULL = 'sin turno';   // el error de una búsqueda que no se hizo porque ya no cabía en este minuto
 let adsBook = null;
 /**
  * Una búsqueda de Rivens (path de searchSteps, en riven-core.js) por la misma fila. → { data, t, old }
- * old: no se pudo consultar y es lo último guardado. Sin nada guardado, falla. Se guardan las últimas 24 búsquedas.
+ * old: no se pudo consultar y es lo último guardado; why dice qué falló. Sin nada guardado, falla. Se guardan las últimas 24 búsquedas.
+ * room: se llama justo antes de usar la red; si dice que no, falla con FULL sin consultar.
  */
-export async function rivenAds(path, { alive, fresh = false } = {}) {
+export async function rivenAds(path, { alive, fresh = false, room } = {}) {
   adsBook ||= (await kvGet(ADS).catch(() => null)) || {};
   const hit = Object.hasOwn(adsBook, path) ? adsBook[path] : null;
-  if (!fresh && hit && Date.now() - hit.t < 5 * MIN) return { ...hit, old: false };
+  if (!fresh && hit && young(hit.t, 5 * MIN)) return { ...hit, old: false };
+  if (room && !room()) throw new Error(FULL);
   try {
     const data = await ask(path, alive);
     if (!Array.isArray(data?.payload?.auctions)) throw new Error('respuesta rara de warframe.market');
@@ -135,7 +140,7 @@ export async function rivenAds(path, { alive, fresh = false } = {}) {
     for (const k of Object.keys(adsBook).slice(0, -ADS_MAX)) delete adsBook[k];
     kvSet(ADS, adsBook).catch(() => { /* sin IndexedDB: solo en memoria */ });
     return { ...adsBook[path], old: false };
-  } catch (e) { if (e?.message === core.GONE || !hit) throw e; return { ...hit, old: true }; }
+  } catch (e) { if (e?.message === core.GONE || !hit) throw e; return { ...hit, old: true, why: String(e?.message || e) }; }
 }
 
 /* Historial de precios que vas viendo: un punto cada 15 min (o cuando cambia), 60 por objeto, 300 objetos.

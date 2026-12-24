@@ -1,0 +1,33 @@
+/* Pestaña «Buscar y avisar» de Rivens. Se carga después de rivens.css y usa sus piezas (.ri-ad, .ri-f, .ri-warn…).
+   Todo estado lleva icono y texto; el color solo acompaña. */
+.rw, .rw-edit, .rw-list { display: grid; gap: 14px; min-width: 0; }
+.rw :is(.btn, .chip) { min-height: 34px; } .rw .chip { display: inline-flex; align-items: center; gap: 7px; } .rw .chip .ic { width: 13px; height: 13px; stroke-width: 3; }
+.rw :is(h2, h3):focus { outline: none; } .rw :is(h2, h3):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 4px; }
+.rw-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* estado */
+.rw-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; } .rw-top > .ic { width: 28px; height: 28px; color: var(--accent-text); } .rw-top:is([data-state=wait], [data-state=retry], [data-state=offline], [data-state=nodata]) > .ic { color: var(--bd-bad); }
+.ri .rw-top h2 { font-size: 20px; } .rw-top p { margin: 3px 0 0; color: var(--muted-strong); font-size: 13.5px; line-height: 1.4; }
+.rw-honest { display: flex; gap: 8px; margin: 0; color: var(--text); font-size: 13.5px; line-height: 1.45; } .rw-honest .ic { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; color: var(--accent2-text); }
+.rw-fact { color: var(--muted-strong); font-size: 13px; } .rw-fact b { margin-left: 3px; color: var(--text); font-variant-numeric: tabular-nums; } #rw-st .ri-bar1 { gap: 8px 20px; }
+
+/* formulario */
+.ri .rw-form, .ri #rw-form { gap: 18px; } .rw-set { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; } .rw-set legend { padding: 0; margin-bottom: 6px; color: var(--text); font: 700 15px/1.25 var(--display); } .rw-set .check, #rw-form .check { width: fit-content; min-height: 28px; color: var(--text); font-size: 13.5px; }
+.rw-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; align-items: start; } .rw-num { display: grid; gap: 4px; min-width: 0; } #rw-form details .check { margin-top: 12px; } #rw-form .ri-err { margin: 0; }
+
+/* una búsqueda */
+.rw-s > header { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; } .rw-id { flex: 1 1 160px; min-width: 0; } .ri .rw-id h3 { width: fit-content; font-size: 18px; overflow-wrap: anywhere; } .rw-id small { color: var(--muted-strong); font-size: 12.5px; }
+.rw-s h4 { margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--border); color: var(--text); font: 700 15px/1.25 var(--display); letter-spacing: 0; text-transform: none; }
+.rw-conds { display: grid; gap: 7px; margin: 0; font-size: 13.5px; } .rw-conds > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 2px 12px; } .rw-conds dt { color: var(--muted-strong); } .rw-conds dd { margin: 0; min-width: 0; }
+.rw-conds ul { display: flex; flex-wrap: wrap; gap: 4px 16px; } .rw-conds li { display: inline-flex; align-items: center; gap: 6px; } .rw-conds .ic { width: 13px; height: 13px; stroke-width: 2.6; color: var(--accent2-text); } .rw-conds .neg .ic { color: var(--bd-bad); } .rw-conds .af-pol { width: 18px; height: 18px; }
+.rw-when { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; color: var(--muted-strong); font-size: 13px; line-height: 1.45; }
+.rw-gone > p { margin: 0; } .ri .rw-gone { grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-style: dashed; }
+
+/* lo encontrado */
+.rw-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; } .rw-body > div:first-child { display: grid; gap: 9px; min-width: 0; } .rw-body > div:only-child { grid-column: 1 / -1; } .rw-f .ri-ad-h .af-badge { margin-left: 0; }
+.rw-grade { display: grid; justify-items: center; gap: 2px; width: 84px; text-align: center; } .rw-grade .ring { --size: 54px; } .rw-grade b { font-size: 13px; } .rw-grade small { color: var(--muted-strong); font-size: 12px; }
+.rw-vs { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface2); font-size: 13.5px; } .rw-vs[data-pick=b] { border-color: var(--accent-text); } .rw-vs > .ic { width: 15px; height: 15px; margin-top: 2px; stroke-width: 3; color: var(--muted-strong); } .rw-vs[data-pick=b] > .ic { color: var(--accent-text); } .rw-vs > div { display: grid; gap: 2px; } .rw-vs small { color: var(--muted-strong); font-size: 12.5px; line-height: 1.4; }
+.rw-f .ri-acts .btn { flex: 1 1 auto; }
+
+/* angosto: 900×600 deja unos 630 px; con la letra al 140 %, menos */
+@container rivens (max-width: 560px) { .rw-conds > div { grid-template-columns: minmax(0, 1fr); } .rw-top { grid-template-columns: auto minmax(0, 1fr); } .rw-top > .btn { grid-column: 1 / -1; justify-self: start; } }

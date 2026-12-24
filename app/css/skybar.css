@@ -1,0 +1,69 @@
+/* Franja del mundo (js/skybar.js): ciclos, fisura y Baro arriba del contenido, en todas las secciones; y su ventanita con el detalle.
+   Mide siempre 40 px y nada pasa a otro renglón: skybar.js mide y, si no cabe todo, quita los segundos (.calm), luego el dibujo (.tight) y al final junta lo que sobra en «+2».
+   Va después de las demás hojas: le aparta su lugar a la franja en .shell y le resta su alto al tablero de Builds. */
+.shell { --sky: 0px; grid-template-rows: auto minmax(0, 1fr); }
+.shell:has(> #skybar:not([hidden])) { --sky: 40px; }
+.shell > .side { grid-area: 1 / 1 / -1 / 2; } .shell > .main { grid-area: 2 / 2; min-width: 0; min-height: 0; }
+.shell > #mini { grid-area: 1 / 1 / -1 / 2; }
+.bd { --row: clamp(68px, calc((100dvh - var(--sky) - 480px) / 3.2), 150px); }
+@media (min-width: 761px) { .bd { height: calc(100dvh - 26px - var(--sky)); } }
+
+#skybar { grid-area: 1 / 2; position: relative; display: flex; align-items: stretch; min-width: 0; height: 40px; padding: 0 12px; overflow: hidden; border-bottom: 1px solid var(--edge); background: color-mix(in oklab, var(--surface) 82%, var(--bg)); }
+#skybar[hidden], :root.mini #skybar { display: none; }
+.sky-row { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; }
+.sky-i, .sky-x { display: flex; flex: none; align-items: center; margin: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.sky-i { flex: 1 0 auto; gap: 8px; padding: 0 10px; box-shadow: inset 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent); }
+.sky-i[hidden], .sky-x[hidden] { display: none; }
+:is(.sky-m .sky-i, .sky-row:not(:has(> :nth-child(5))) .sky-i) { flex: none; }   /* con pocas piezas no se estiran; al medir, cada una con su ancho propio */
+.sky-i:first-child { box-shadow: none; }
+.sky-i > .ic, .sky-i > .era { flex: none; width: 19px; height: 19px; margin: 0; color: var(--accent-text); --ico2: var(--accent2); }
+.sky-i[data-tone=cool] > .ic { color: var(--accent2-text); --ico2: var(--accent); }
+.sky-b { display: grid; gap: 1px; }
+.sky-b small { color: var(--muted-strong); font-size: 11px; line-height: 14px; }
+.sky-v { font-size: 13px; line-height: 16px; } .sky-v b { font-weight: 600; }
+.sky-t { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sky-i.hot { background: var(--a-soft); } .sky-i.hot small { color: var(--text); }
+:is(.sky-i, .sky-x):hover { background: var(--a2-soft); }
+:is(.sky-i, .sky-x, .sky-bell, .sky-mv):focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+.sky-x { justify-content: center; min-width: 36px; padding: 0 9px; font-weight: 600; } .sky-x .ic { width: 18px; height: 18px; color: var(--accent-text); --ico2: var(--accent2); }
+.sky-wait { align-self: center; padding: 0 12px; color: var(--muted-strong); font-size: 13px; white-space: nowrap; }
+#skybar.calm { padding: 0 4px; } .calm .sky-i { gap: 6px; padding: 0 8px; } .calm .sky-i > :is(.ic, .era) { width: 17px; height: 17px; } .tight .sky-i { gap: 0; padding: 0 7px; } .tight .sky-i > :is(.ic, .era) { display: none; } .tight .sky-v { font-size: 12.5px; }
+
+/* ---------- detalle ---------- */
+dialog.sky-dlg { width: min(780px, 94vw); height: min(720px, 90vh); max-height: none; padding: 18px 22px; overflow: hidden; }
+dialog.sky-dlg[open] { display: flex; flex-direction: column; gap: 10px; }
+.sky-dlg > * { flex: none; } .sky-dlg .net-note { margin: 0 0 6px; } #sky-note:empty, .sky-said:empty { display: none; }
+#sky-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 4px 2px; container: sky / inline-size; outline: none; }
+.sky-dlg .chip { display: inline-flex; align-items: center; gap: 7px; } .sky-dlg .chip small { opacity: 1; }
+.sky-dlg h3 { margin: 0; color: var(--text); font: 700 16px/1.2 var(--display); letter-spacing: 0; text-transform: none; }
+.sky-said { margin: 0; padding: 6px 12px; border: 1px solid var(--accent2); border-radius: 8px; corner-shape: var(--cut); font-size: 13px; }
+.sky-ps { display: grid; gap: 10px; }
+.sky-p { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); corner-shape: var(--cut); background: var(--panel); }
+.sky-p > .ic { width: 26px; height: 26px; color: var(--accent-text); --ico2: var(--accent2); } .sky-p[data-tone=cool] > .ic { color: var(--accent2-text); --ico2: var(--accent); }
+.sky-pn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .sky-pn small, .sky-nx { color: var(--muted-strong); font-size: 13px; }
+.sky-ps1 { font-size: 16px; text-align: right; } .sky-p > :is(.af-bar, .sky-al, .sky-nx) { grid-column: 2 / -1; margin: 0; } .sky-p > .af-bar { height: 5px; }
+.sky-al { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .sky-al > span { color: var(--muted-strong); font-size: 13px; }
+.sky-al .chip { text-align: left; }
+.sky-foot { margin: 12px 0 0; color: var(--muted-strong); font-size: 13px; } .sky-foot .link { min-height: 24px; font-size: 13px; }
+.sky-fil { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 12px 0; } .sky-fil label:not(.check) { display: grid; gap: 4px; } .sky-fil label > span { color: var(--muted-strong); font-size: 12px; }
+.sky-fil select { max-width: 100%; min-height: 36px; background: var(--surface); color: var(--text); } .sky-fil .check { min-height: 36px; color: var(--text); }
+.sky-n { margin: 12px 0 8px; color: var(--muted-strong); font-size: 13px; }
+.sky-fs, .sky-ord { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sky-f { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 36px; gap: 4px 12px; align-items: center; padding: 8px 8px 8px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) * .8); corner-shape: var(--cut); background: var(--panel); }
+.sky-f > .era { width: 22px; height: 22px; margin: 0; background: var(--tone); } .sky-fn { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; min-width: 0; } .sky-fn b { font-weight: 600; } .sky-fn small { color: var(--muted-strong); font-size: 12.5px; }
+.sky-f > .sky-t { font-weight: 600; }
+.sky-bell, .sky-mv { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid color-mix(in oklab, var(--muted) 55%, var(--border)); border-radius: 9px; corner-shape: var(--cut); background: var(--surface); color: var(--text); cursor: pointer; }
+.sky-bell .ic, .sky-mv .ic { width: 18px; height: 18px; } .sky-bell:hover, .sky-mv:hover:not(:disabled) { border-color: var(--accent); }
+.sky-bell[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); --ico2: var(--on-accent); }
+.sky-bell[aria-pressed=true] .ic:first-child { transform: translate(-3px, 2px); } .sky-bell .ic + .ic { position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; stroke-width: 3; }
+.sky-mv:disabled { opacity: .4; cursor: default; }
+.sky-none { padding: 22px 8px; color: var(--muted-strong); text-align: center; text-wrap: balance; }
+.sky-baro { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 16px; padding: 18px; border: 1px solid var(--edge); border-radius: var(--radius); corner-shape: var(--cut); background: var(--panel); }
+.sky-baro > .ic { width: 52px; height: 52px; color: var(--accent-text); --ico2: var(--accent2); } .sky-baro h3 { font-size: 22px; } .sky-baro p { margin: 6px 0 0; }
+.sky-ord li { display: grid; grid-template-columns: minmax(0, 1fr) 36px 36px; gap: 6px; align-items: center; padding: 5px 6px 5px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) * .8); corner-shape: var(--cut); background: var(--panel); }
+.sky-ord .check { min-height: 36px; color: var(--text); } #sky-body > .hint { margin: 0 0 12px; color: var(--muted-strong); } #sky-body > .hint.small { margin: 12px 0; }
+@container sky (max-width: 520px) {
+  .sky-f { grid-template-columns: 24px minmax(0, 1fr) 36px; } .sky-f > .sky-t { grid-area: 2 / 2; } .sky-f > .sky-bell { grid-area: 1 / 3 / 3 / 4; }
+  .sky-p { grid-template-columns: 26px minmax(0, 1fr); } .sky-ps1 { grid-column: 2; text-align: left; }
+}
+@media (max-height: 500px) { dialog.sky-dlg { height: 96vh; padding: 10px 14px; } dialog.sky-dlg[open] { gap: 6px; } }

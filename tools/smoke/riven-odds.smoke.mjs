@@ -13,7 +13,7 @@ export default async ({ window, document, lang, go, click, type, key, wait, unti
   const labeled = () => { for (const p of $$('#ro section')) if (!p.hidden && !p.querySelector(':scope > details') && /\d\s?%/.test(p.textContent)) assert.match(p.textContent, en ? /Estimate/ : /Estimación/, p.querySelector('h2')?.textContent); assert.match(text('#ro-top'), en ? /Estimate/ : /Estimación/); };
 
   /* desde su carta */
-  await go('rivens'); await until(() => $('#ri-t-mine') && !$('#ri-b .af-skel')); await tab('mine'); assert.equal($$('.ri-card [data-ri="odds"]').length, 3); assert.deepEqual($$('.ri [role="tab"]').map(b => b.dataset.tab), ['mine', 'check', 'odds', 'compare', 'weapon', 'market']);
+  await go('rivens'); await until(() => $('#ri-t-mine') && !$('#ri-b .af-skel')); await tab('mine'); assert.equal($$('.ri-card [data-ri="odds"]').length, 3); assert.deepEqual($$('.ri [role="tab"]').map(b => b.dataset.tab), ['mine', 'check', 'odds', 'compare', 'weapon', 'market', 'watch']);
   await click('[data-ri="odds"][data-id="o1"]'); await done(); assert.equal($('#ri-t-odds').getAttribute('aria-selected'), 'true'); unique();
 
   /* 1) la respuesta: tres partes que suman 100, con palabra y signo; recomendación con razón, costo y etiqueta */

@@ -90,6 +90,7 @@ export default async ({ window, document, lang, state, go, click, type, key, wai
   await click('[data-ri="old"][data-c="1"]'); assert.ok(use()); assert.equal($('[data-ri="old"][data-c="1"]').getAttribute('aria-pressed'), 'true'); await click('[data-ri="use"]'); await until(() => $('.ri-t')); assert.equal($(f('a:v0')).value, right, 'el que elegiste queda como anterior'); delete window.__fakeRivenOcr;
 
   /* Market: bajo demanda, precio honesto, mensaje y enlace seguros; sin red lo dice */
+  const { watch } = await import('../../app/js/riven-watch.js'), room = watch.adsRoom; watch.adsRoom = () => true;   // aquí se busca más que en un minuto de verdad; el tope se prueba en zz-revision
   asked.length = 0; await tab('mine'); await click(`[data-ri="sell"][data-id="${id}"]`); await until(() => $('#ri-ads') && !$('#ri-ads .af-skel'));
   if (state === 'sinred') { assert.ok($('#ri-ads .ri-warn')); assert.ok(!$('.ri-ad')); }
   else {
@@ -100,6 +101,7 @@ export default async ({ window, document, lang, state, go, click, type, key, wai
     const mineNow = JSON.stringify(store.data.rivens); await click('[data-ri="adcmp"]'); assert.equal($(f('b:k0')).value, 'critical_chance'); await until(() => $('.ri-t'));
     assert.equal($('#ri-h-b').textContent, en ? 'The listed one' : 'El del anuncio'); assert.ok(!$('[data-ri="take"]') && !$('[data-ri="swap"]'), 'el de un anuncio no se guarda como tuyo'); assert.equal(JSON.stringify(store.data.rivens), mineNow); await click('[data-ri="tocmp"]'); assert.ok($('[data-ri="swap"]') && $(f('b:v0')).value === ''); await tab('market'); await click('[data-ri="adcmp"]'); await click('[data-ri="ads"]'); assert.equal($('#ri-t-market').getAttribute('aria-selected'), 'true'); assert.match($('.ri-who').textContent, en ? /Rank 8 of 8/ : /Rango 8 de 8/); await click('[data-want="best"]'); await until(() => !$('[data-ri="again"]').disabled); await click('[data-want="any"]'); await until(() => $('.ri-ad')); await pick('boltor'); await until(() => $('#ri-ads .empty'));
   }
+  watch.adsRoom = room;
 
   /* poner en una build: nueva y otra vez; la carta sigue siendo la misma */
   await tab('mine'); await click(`[data-ri="put"][data-id="${id}"]`); assert.ok($('#ri-dlg').open); await click('#ri-dlg [data-ri="newbuild"]'); await until(() => $('#view-builds').classList.contains('active') && $('.bd-slot.filled'));

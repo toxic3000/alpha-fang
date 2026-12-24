@@ -21,7 +21,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // ---------- Lector ----------
 export const reader = { on: false, found: null, offset: null, lastScreen: null, timer: null };
 
-/** on: { screen(round), end(round), mission(), status() } */
+/** on: { screen(round), end(round), mission(), status(), log(líneas del registro que sirven al historial de comercio) } */
 export function startReader(on) {
   stopReader();
   reader.on = true; reader.offset = null;
@@ -47,7 +47,9 @@ export function startReader(on) {
     busy = false;
     if (!reader.on) return;
     if (reader.found !== was) { was = reader.found; diary.add(was ? 'log' : 'nolog'); }
-    for (const a of rounds.feed(events)) act[a.type](a);
+    const log = events.filter(e => e.startsWith('log:')).map(e => e.slice(4));
+    if (log.length) on.log?.(log);
+    for (const a of rounds.feed(events.filter(e => !e.startsWith('log:')))) act[a.type](a);
     on.status();
   };
   poll();

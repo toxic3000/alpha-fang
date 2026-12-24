@@ -34,3 +34,9 @@ test('recuerda solo los últimos pasos', () => {
   assert.equal(n, 3);
   assert.deepEqual(Object.keys(box.d.items), ['a', 'c', 'd']);
 });
+test('una lista a la que le llegan cosas solas: deshacer no se lleva lo que llegó después', () => {
+  const { box, U, next } = setup(); box.d.wait = ['a'];
+  U.note('wait', 'l', d => { d.wait = [...d.wait, 'a']; }); U.note('items', 'a'); box.d.wait = []; box.d.items = {}; next();
+  box.d.wait = ['nuevo'];
+  assert.equal(U.undo().ops.length, 2); assert.deepEqual([box.d.wait, box.d.items], [['nuevo', 'a'], { a: { st: 'want' } }]);
+});
