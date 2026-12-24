@@ -9,9 +9,12 @@ import builds from '../i18n/en/builds.js';
 import rivens from '../i18n/en/rivens.js';
 import collection from '../i18n/en/collection.js';
 import trade2 from '../i18n/en/trade2.js';
+import sheet from '../i18n/en/sheet.js';
+import inventory from '../i18n/en/inventory.js';
+import relicPlan from '../i18n/en/relic-plan.js';
 
 // Si un texto está en dos archivos, gana el del tema.
-const EN = { ...BASE, ...market, ...look, ...lookB, ...lookA, ...builds, ...rivens, ...collection, ...trade2 };
+const EN = { ...BASE, ...market, ...look, ...lookB, ...lookA, ...builds, ...rivens, ...sheet, ...inventory, ...relicPlan, ...trade2, ...collection };
 
 const KEY = 'alphafang.lang';
 export const LANGS = { es: 'Español', en: 'English' };

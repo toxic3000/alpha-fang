@@ -1,6 +1,6 @@
 // Tu sesión: dices cuánto tiempo tienes y te arma qué hacer, con lo que tienes pendiente y lo que está abierto ahora.
 import { store } from './store.js';
-import { ends, missionName } from './world.js';
+import { ends, missionName, nodeName } from './world.js';
 import { neededParts, usefulChance } from './relics.js';
 import { shoppingList, whereText } from './shopping.js';
 import { pending, detail, dailyActs, setTask, taskDone, taskIcon } from './routine.js';
@@ -47,7 +47,7 @@ function candidates() {
     for (const { r, c } of rels) {
       const f = fissureFor(r.e);
       if (!f) continue;
-      add('relic:' + r.n, 80 + c / 10, { jump: 'relics', img: r.img, t: `Abre tu ${r.n}`, s: `Fisura ${r.e}: ${missionName(f.missionType)} en ${f.node}`, end: f.expiry, goal: relicFor(r, need)?.n });
+      add('relic:' + r.n, 80 + c / 10, { jump: 'relics', img: r.img, t: `Abre tu ${r.n}`, s: `Fisura ${r.e}: ${missionName(f.missionType)} en ${nodeName(f.node)}`, end: f.expiry, goal: relicFor(r, need)?.n });
     }
     shoppingList(catalog).rows.mission.slice(0, 6).forEach((m, k) => add('farm:' + m.p.u, 56 - k / 10, { jump: 'goals', img: m.i.img, t: `Busca ${m.p.fn}`, s: whereText(m.src), raw: true }));
   }

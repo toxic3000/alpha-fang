@@ -29,11 +29,23 @@ test('listas de Market dañadas: se limpian y no rompen la pantalla', () => {
 test('lo que no es un respaldo se dice con claridad', () => {
   assert.throws(() => parseBackup('{"version":1,'), /dañado/);
   for (const t of ['null', '[]', '{}', '{"version":1}', '{"version":1,"items":null}', '{"version":1,"items":[]}', '{"version":2,"items":{}}']) assert.throws(() => parseBackup(t), /no es un respaldo de Alfa Fang/, t);
-  assert.deepEqual(summary(parseBackup(JSON.stringify(good))), { t: Date.parse(good.exported), owned: 1, goals: 1, relics: 2 });
+  assert.deepEqual(summary(parseBackup(JSON.stringify(good))), { t: Date.parse(good.exported), owned: 1, goals: 1, relics: 2, pieces: 0, res: 0, mods: 0, spare: 0, leveled: 0 });
 });
 test('sin nada tuyo no hay qué respaldar', () => {
   assert.ok(isBlank({ version: 1, items: {}, relics: {}, routine: {}, days: [['2026-12-16', 0, 0]] }));
   assert.ok(!isBlank(good));
   assert.ok(!isBlank({ items: {}, routine: { mine: [{ id: 'my:1' }] } }));
   assert.ok(!isBlank({ items: {}, rivens: [{ id: 'r1' }] }), 'tus Rivens también son tuyos');
+  for (const d of [{ leveled: { a: 5 } }, { spare: [{ slug: 'x', n: 'X', q: 1 }] }, { stock: { a: 1 } }, { res: { a: 1 } }, { mods: { a: 1 } }]) assert.ok(!isBlank({ items: {}, ...d }), Object.keys(d)[0]);
+});
+test('lo que marcaste como subido viaja en el respaldo y lo dañado se quita', () => {
+  const { data, lost } = tidy({ ...good, leveled: { a: 1700000000000, b: 'x', c: -1, d: null }, stock: { p: 2 }, res: { oro: 12500 } });
+  assert.deepEqual([data.leveled, lost], [{ a: 1700000000000 }, 3]);
+  const s = summary(data); assert.deepEqual([s.pieces, s.res, s.leveled], [2, 1, 1]);
+});
+test('mods y arcanos: por rango, y lo dañado se quita', () => {
+  const { data, lost } = tidy({ ...good, mods: { '/a': 3, '/a@10': 1, '/b': 'x', '/c': -2 } });
+  assert.deepEqual([data.mods, lost], [{ '/a': 3, '/a@10': 1 }, 2]);
+  assert.equal(summary(data).mods, 4);
+  assert.deepEqual(tidy(good).data.mods || {}, {}, 'un respaldo viejo, sin mods, se lee igual');
 });

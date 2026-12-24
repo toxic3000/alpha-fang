@@ -70,7 +70,8 @@ export function readMore(r, st) {
   }
   if (Array.isArray(r?.Missions)) {
     const done = r.Missions.filter(m => typeof m?.Tag === 'string' && (!has(m.Completes) || n0(m.Completes) > 0));
-    more.nodes = { done: new Set(done.filter(m => !m.Tier).map(m => m.Tag)).size, steel: new Set(done.filter(m => m.Tier === 1).map(m => m.Tag)).size };
+    const of = tier => [...new Set(done.filter(m => (m.Tier || 0) === tier).map(m => m.Tag))], tags = of(0), steelTags = of(1);
+    more.nodes = { done: tags.length, steel: steelTags.length, tags, steelTags };   // cuáles: no todos dan los mismos puntos de maestría
   }
   if (has(r?.DailyFocus)) more.focus = n0(r.DailyFocus);
   const created = n0(r?.Created?.$date?.$numberLong ?? r?.Created?.$date ?? r?.Created);

@@ -1,0 +1,70 @@
+/* Planeador de reliquias. Se carga después de rivens.css: usa sus tablas (.ri-tw, .ri-t). El tono de la era solo tiñe luces e iconos.
+   Lo que conviene lleva fondo, filo y palabra; nada se dice solo con color. */
+.rl-tabs .chip, .rp .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; }
+.rp { container: relicplan / inline-size; display: grid; gap: 14px; } .rp > div:empty { display: none; }
+.rp .af-panel { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.rp :is(h2, h3, h4) { margin: 0; color: var(--text); font: 700 16px/1.25 var(--display); letter-spacing: 0; text-transform: none; } .rp :is(h3, h4) { font-size: 14px; }
+.rp :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.rp-hint { max-width: 88ch; margin: 0; color: var(--muted-strong); font-size: 13px; line-height: 1.45; } .rp-say { margin: 0; font-size: 14px; line-height: 1.45; }
+.rp-hd { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.rp-acts { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.rp .btn { gap: 7px; }
+
+/* lo que eliges */
+.rp-f { display: grid; gap: 6px; min-width: 0; align-content: start; } .rp-l { color: var(--muted-strong); font-size: 12px; }
+#rp-ctl > .rp-f:first-child > .rp-l { color: var(--text); font: 700 16px/1.25 var(--display); }
+.rp-two { display: flex; flex-wrap: wrap; gap: 12px 28px; } .rp .chip .era { margin: 0; }
+.rp-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+#relics .rp select, .rp input[type=text] { width: 100%; min-width: 0; min-height: 36px; padding: 5px 9px; border: 1px solid var(--muted); border-radius: 8px; background: var(--surface2); color: var(--text); font: inherit; }
+.rp :is(input, select, button, [tabindex]):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.rp input::placeholder { color: var(--muted-strong); opacity: 1; }
+.rp-row1 { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; } .rp .check { min-height: 30px; color: var(--text); }
+.rp-more { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); } .rp-more[hidden] { display: none; }
+.rp-mix { display: flex; flex-wrap: wrap; gap: 8px 24px; } .rp-mix label, .rp-tl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; } .rp .rp-mix input[type=text] { width: 72px; } .rp .rp-tl input[type=text] { width: 104px; font-size: 16px; font-weight: 700; }
+
+/* la mejor */
+.rp-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .rp-now { display: inline-flex; background: var(--surface); color: var(--text); border: 1px solid var(--accent2); } .rp-now .ic { color: var(--accent2-text); }
+.rp .rp-best { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; padding: 20px; background: radial-gradient(circle at 84px 50%, color-mix(in oklab, var(--tone) 16%, transparent), transparent 220px), var(--panel); }
+.rp-art { display: grid; place-items: center; } .rp-art .r-pic { width: 128px; height: 128px; } .rp-art .r-pic img { width: 122px; height: 122px; } .rp-art .r-pic .era { width: 28px; height: 28px; right: 2px; bottom: 2px; } .rp-art .r-pic::after { width: 38px; height: 38px; right: -3px; bottom: -3px; }
+.rp-bb { display: grid; gap: 10px; min-width: 0; } .rp .rp-bb h2 { font-size: 26px; line-height: 1.15; }
+.rp-big { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0; font-size: 15px; } .rp-big > b { font: 700 30px/1.1 var(--display); font-variant-numeric: tabular-nums; } .rp-big .af-badge { align-self: center; }
+.rp .rp-why { display: grid; gap: 5px; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 1.45; } .rp-why li::marker { color: var(--accent-text); }
+.rp-warn, .rp-if { display: flex; gap: 8px; margin: 0; font-size: 13px; line-height: 1.45; } :is(.rp-warn, .rp-if) .ic { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--accent-text); }
+.rp .rp-none { justify-items: start; }
+
+/* trazas y precios */
+.rp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.rp-sp { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; } .rp-sp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.rp-to { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; } .rp-to .ic { width: 13px; height: 13px; color: var(--accent-text); } .rp-sp small { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 2px 14px; color: var(--muted-strong); font-size: 12.5px; }
+#rp-run { display: grid; gap: 8px; } #rp-run .rp-hint { font-variant-numeric: tabular-nums; }
+
+/* la lista */
+#rp-list { display: grid; gap: 10px; margin-top: 8px; } .rp-rows { display: grid; gap: 8px; }
+.rp-row { min-width: 0; border: 1px solid color-mix(in oklab, var(--tone) 24%, var(--border)); border-radius: var(--radius); background: var(--panel); } .rp-row.first { border-color: var(--accent); }
+.rp-line { display: grid; grid-template-columns: 26px 66px minmax(120px, 1.1fr) minmax(104px, .9fr) minmax(120px, 1.2fr) minmax(88px, .7fr) minmax(120px, 1fr) 36px; gap: 6px 14px; align-items: center; padding: 10px 12px; cursor: pointer; } .rp-line:hover { background: color-mix(in oklab, var(--surface2) 55%, transparent); }
+.rp-n { color: var(--muted-strong); font: 700 15px/1 var(--display); text-align: center; font-variant-numeric: tabular-nums; } .first .rp-n { color: var(--accent-text); }
+.rp-id { display: grid; gap: 5px; min-width: 0; } .rp .rp-id h3 { font-size: 17px; }
+.rp-c { display: grid; gap: 1px; min-width: 0; align-self: start; font-variant-numeric: tabular-nums; } .rp-c small, .rp-c > span { color: var(--muted-strong); font-size: 12px; line-height: 1.35; } .rp-c b { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; } .rp-v b { font: 700 18px/1.2 var(--display); }
+.rp-x { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--muted); border-radius: 8px; corner-shape: var(--cut); background: var(--surface); cursor: pointer; } .rp-x:hover { border-color: var(--accent); } .rp-x .ic { width: 16px; height: 16px; }
+
+/* el detalle */
+.rp-d { display: grid; gap: 18px; padding: 14px 14px 16px; border-top: 1px solid var(--border); } .rp-d[hidden] { display: none; } .rp-d > section { display: grid; gap: 9px; min-width: 0; }
+.rp-t { min-width: 560px; } .rp-t td > .af-badge, .rp-t th > .af-badge { vertical-align: middle; } .rp-t td small { color: var(--muted-strong); font-size: 12px; } .ri-tw .rp-t td > b:first-child { margin-right: 4px; font-weight: 600; }
+.rp-t .best > * { background: color-mix(in oklab, var(--accent) 12%, transparent); } .rp-t .best > th { box-shadow: inset 4px 0 0 var(--accent-text); } .rp-t .best small { color: var(--text); }
+.rp-w { display: inline-flex; gap: 9px; align-items: center; } .rp-rar { display: inline-flex; color: var(--rar, var(--muted-strong)); } .ri-t .rp-rar .ic { width: 14px; height: 14px; }
+.rp-a { min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--text); font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; cursor: pointer; } .rp-a:hover { text-decoration-color: var(--accent-text); }
+.rp-ok { display: inline-flex; gap: 6px; align-items: center; color: var(--muted-strong); } .rp-ok .ic { color: var(--accent-text); }
+.rp-need { display: grid; gap: 6px; } .rp-need li { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; } .rp-need b { flex: 1 0 100%; font-size: 14px; } .rp-need span { color: var(--muted-strong); }
+.rp-fl { display: grid; gap: 4px; } .rp-fis { font-size: 13px; } .rp-fis .timer { display: inline; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* la ventana mínima (900×600) deja unos 630 px; con la letra al 140 %, menos */
+@container relicplan (min-width: 521px) and (max-width: 860px) {
+  .rp-line { grid-template-columns: 22px 66px repeat(3, minmax(0, 1fr)) 36px; } .rp-id { grid-column: 3 / 6; } .rp-line > .rp-x { grid-column: 6; grid-row: 1; } .rp-line > .rp-n { grid-row: 1; } .rp-line > .rp-c { grid-row: 2; }
+  .rp-line > .rp-v { grid-column: 1 / 3; } .rp-v b { font-size: 16px; } .rp-line > .rp-p { grid-column: 3; } .rp-line > .rp-p + .rp-c { grid-column: 4; } .rp-line > .rp-p + .rp-c + .rp-c { grid-column: 5 / 7; }
+}
+@container relicplan (max-width: 700px) { .rp-cols { grid-template-columns: minmax(0, 1fr); } }
+@container relicplan (max-width: 520px) {
+  .rp .rp-best { grid-template-columns: minmax(0, 1fr); } .rp-art { display: none; }
+  .rp-line { grid-template-columns: 22px 66px minmax(0, 1fr) 36px; } .rp-id { grid-column: 3; } .rp-line > .rp-x { grid-column: 4; } .rp-line > .rp-c { grid-row: auto; grid-column: 1 / -1; }
+}
+.rp-cap::first-letter { text-transform: uppercase; }

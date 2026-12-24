@@ -7,6 +7,8 @@ import { eelogPoll, notify, rewardOcr } from './net.js';
 import { matchRewards, matchMissionParts } from './ocr-match.js';
 import { slugSync, priceOf, ensureIndex } from './market.js';
 import { rewardTarget, neededParts, rewardRarity } from './relics.js';
+import { split } from './inventory-core.js';
+import { setSpareQty } from './trade.js';
 import { createRounds, certain } from './rounds.js';
 import { diary, textOf } from './diary.js';
 import { locale } from './i18n.js';
@@ -207,23 +209,45 @@ export function searchRewards(catalog, q) {
   el.innerHTML = hits.length ? hits.map(choiceBtn).join('') : '<p class="hint small">Nada con ese nombre.</p>';
 }
 
-/** Registra lo que te salió: lo marca como conseguido y lo guarda en el historial. */
+/** La hora es el nombre de cada recompensa: dos en el mismo instante no pueden compartirla. */
+function stamp() { const used = new Set((store.data.history || []).map(h => h.t)); let t = Date.now(); while (used.has(t)) t++; return t; }
+/**
+ * Registra lo que te salió, en un solo lugar: si a ese objeto todavía le falta la pieza, queda apartada para él;
+ * si ya la tenías, va a tus piezas sueltas del Inventario. Si pide varias iguales, se juntan sueltas hasta completar.
+ * En el historial, marked: quedó apartada (q: cuántas usó) · to: 'stock' suelta en tu inventario, 'spare' en tu lista de venta.
+ */
 export function recordReward(catalog, itemU, partU, name) {
-  if (name) { store.addHistory({ t: Date.now(), n: name, marked: false }); return name; }
+  if (name) { store.addHistory({ t: stamp(), n: name, marked: false }); return name; }
   const i = catalog.items.find(x => x.u === itemU);
   const p = i?.parts.find(x => x.u === partU);
   if (!p) return null;
-  const was = !!store.get(itemU).parts?.[partU];
-  if (!was) store.togglePart(itemU, partU);
-  store.addHistory({ t: Date.now(), u: itemU, pu: partU, n: p.fn, marked: !was });
+  const q = split(i, new Map(catalog.items.map(x => [x.u, x]))).parts.find(x => x.u === partU)?.q || 1;
+  const wants = !store.get(itemU).parts?.[partU] && !['owned', 'building'].includes(store.status(itemU));
+  let marked = wants && q === 1;
+  if (marked) store.togglePart(itemU, partU);
+  else { store.addQty('stock', partU, 1); marked = wants && store.useStock(itemU, [{ u: partU, q }]) > 0; }
+  store.addHistory({ t: stamp(), u: itemU, pu: partU, n: p.fn, marked, ...(marked ? q > 1 && { q } : { to: 'stock' }) });
   diary.add('mark', { n: p.fn });
   return p.fn;
 }
 
+/** Dónde quedó lo último que se registró, en una frase. names: si fueron varias. */
+export function savedText(name, h = store.data.history?.[0]) {
+  return h?.marked ? `Marcado: ${name}` : h?.to === 'stock' ? `A tu inventario: ${name}` : `En tu historial: ${name}`;
+}
+const WENT = { stock: 'a tu inventario', spare: 'a tu lista de venta' };
+
 export function undoReward(t) {
   const h = (store.data.history || []).find(x => x.t === t);
   if (!h) return;
-  if (h.marked && store.get(h.u).parts?.[h.pu]) store.togglePart(h.u, h.pu);
+  if (h.marked && store.get(h.u).parts?.[h.pu]) { store.togglePart(h.u, h.pu); if (h.q > 1) store.addQty('stock', h.pu, h.q - 1); }
+  if (h.to === 'stock') {
+    // Si ya no está suelta es porque otra completó el par y se apartaron juntas: se separan y se quita solo esta.
+    const pair = !(store.data.stock?.[h.pu] > 0) && store.data.history.find(x => x.marked && x.q > 1 && x.pu === h.pu && x.t !== t && store.get(x.u).parts?.[x.pu]);
+    if (pair) { store.togglePart(pair.u, pair.pu); store.addQty('stock', h.pu, pair.q - 1); store.tagHistory(new Set([pair.t]), { marked: false, to: 'stock', q: undefined }); }
+    else store.addQty('stock', h.pu, -1);
+  }
+  if (h.to === 'spare') { const s = store.data.spare?.find(x => x.slug === h.slug); if (s) setSpareQty(s.slug, s.q - 1); }
   store.removeHistory(t);
   diary.add('undo', { n: h.n });
 }
@@ -239,7 +263,7 @@ export function renderHistory(el) {
       <button class="btn ghost" id="reward-open">${icon('plus')}Registrar una recompensa</button></div>
     ${list.length ? `<div class="history">${list.slice(0, 25).map(h => `
       <div class="hist-row"><i>${icon(h.u ? 'reward' : 'relics')}</i><time>${new Date(h.t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
-        <span>${esc(h.n)}</span><button class="link" data-undo="${h.t}">Deshacer</button></div>`).join('')}</div>`
+        <span><span>${esc(h.n)}</span>${h.marked || h.to ? ` <small>${h.marked ? 'apartada para su objeto' : WENT[h.to] || ''}</small>` : ''}</span><button class="link" data-undo="${h.t}">Deshacer</button></div>`).join('')}</div>`
       : '<p class="hint">Cuando abras reliquias con el lector de EE.log encendido (en Apariencia), aquí quedará lo que te salió.</p>'}`;
 }
 

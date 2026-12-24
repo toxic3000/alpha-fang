@@ -1,1 +1,28 @@
-/* Colección. Se carga después de app.css. */
+/* Colección: lo que une Inventario, Maestría y Planeador con lo demás. Se carga después de app.css. */
+
+/* menú por grupos: nada se esconde; si no cabe, se desliza con su barra a la vista */
+.nav { gap: 10px; }
+.nav-g { display: flex; flex-direction: column; gap: 4px; }
+.nav-h { padding: 0 12px 2px; color: var(--muted-strong); font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+.side { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.nav-btn { scroll-margin-block: 28px; }
+@media (max-height: 1200px) { .nav { gap: 7px; } .nav-g { gap: 1px; } .nav-h { padding-bottom: 0; } .nav-btn { min-height: 32px; padding-block: 5px; } .side { gap: 14px; padding-block: 16px; } }
+@media (max-height: 840px) { .nav { gap: 5px; } .nav-btn { min-height: 28px; padding-block: 3px; } .side { gap: 9px; padding-block: 12px; } .mastery { padding-block: 10px; } }
+@media (max-width: 760px) { .nav-h { padding-inline: 8px; } }
+
+/* accesos entre secciones */
+.g-inv { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px 16px; margin-bottom: 14px; }
+.g-inv > .ic { width: 22px; height: 22px; color: var(--accent-text); --ico2: var(--accent2); }
+.g-inv > p { grid-column: 2; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.g-inv > p > span { flex: 1 1 220px; }
+.mk-loose { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0 0 12px; font-size: 13px; }
+.mk-loose > .ic { width: 18px; height: 18px; color: var(--accent-text); --ico2: var(--accent2); }
+.mk-loose > span { flex: 1 1 180px; }
+#drawer .sh-links { flex-wrap: wrap; }
+.hist-row small { color: var(--muted-strong); font-size: 12px; margin-left: 6px; }
+
+/* Carga rápida: cantidades del Inventario */
+.cu-item.cu-have { display: flex; align-items: center; gap: 10px; cursor: default; }
+.cu-have > label { flex: 1; min-width: 0; display: grid; grid-template-columns: 18px 46px minmax(0, 1fr); gap: 10px; align-items: center; cursor: pointer; }
+.cu-have > label > .ic { width: 30px; height: 30px; margin: 8px; color: var(--accent-text); --ico2: var(--accent2); }
+.cu-have > input { width: 84px; height: 34px; padding: 4px 8px; border: 1px solid var(--muted); border-radius: 8px; background: var(--surface2); color: var(--text); font: inherit; text-align: right; font-variant-numeric: tabular-nums; }

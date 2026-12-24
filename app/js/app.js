@@ -5,7 +5,7 @@ import { THEMES, FX, applyLook, fxChange, lessMotion, DEFAULT_LOOK } from './the
 import { bindLook, paintIcons } from './look.js';
 import { icon } from './icons.js';
 import { stat, bar, emptyState } from './look.js';
-import { catIcon, eraIcon, ring, runClocks } from './art.js';
+import { catIcon, ring, runClocks } from './art.js';
 import { indexWorld } from './world.js';
 import { store } from './store.js';
 import { notify, askNotifyPermission, copyText, openMarket } from './net.js';
@@ -17,23 +17,26 @@ import { setZoom } from './net.js';
 import { indexReview, bindReview } from './review.js';
 import { runReview } from './review.js';
 import { fullReport } from './trial.js';
-import { slugFor, priceOf, marketUrl } from './market.js';
-import { renderMarket, bindMarket, openItem, toggleWatch, isWatched, resetTradeIndex } from './trade.js';
-import { masteryPoints, rankFromXp, xpForRank, rankName, itemRank, maxRank } from './mastery.js';
+import { renderMarket, bindMarket, openItem, resetTradeIndex } from './trade.js';
+import { MAX_RANK, rankFromXp, xpForRank, rankName, maxRank } from './mastery.js';
 import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js';
-import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
+import { rui, indexRelics, renderRelics } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
-import { indexBuilds, renderBuilds, bindBuilds, undoName } from './builds.js';
+import { indexBuilds, renderBuilds, bindBuilds, undoName, openBuild } from './builds.js';
 import { indexRivens, renderRivens, bindRivens, openRivens, readScreen } from './rivens.js';
 import { resetOcrIndex } from './ocr-match.js';
-import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
+import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, savedText, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
 import { renderHome } from './home.js';
+import { enterPlan } from './relic-plan.js';
+import { sheet, indexSheet, bindSheet, refreshSheet, openSheet as openDrawer, closeSheet as closeDrawer } from './sheet.js';
 import { indexCollect, bindCollect, openCollect } from './collect-ui.js';
 import { renderRoutine, bindRoutine, pending, markDone } from './routine.js';
-import { indexNext, renderNext, bindNext, howFor } from './next.js';
+import { indexNext, renderNext, bindNext } from './next.js';
 import { renderTrial, bindTrial } from './trial.js';
-import { indexAccount, renderAccount, bindAccount, account, startLogin } from './account.js';
+import { indexAccount, renderAccount, bindAccount, startLogin, rankOf, saidRank, myRank, gearXp } from './account.js';
+import { indexInventory, enterInventory, renderInventory, bindInventory, openInventory, showFree, showName, looseFree, takeLoose, invTips } from './inventory.js';
+import { indexMastery, renderMastery, bindMastery, showMastery } from './mastery-view.js';
 import { diary } from './diary.js';
 import { indexAlarms, startAlarms, checkAlarms, renderAlarms, bindAlarms } from './alarms.js';
 import { indexFinder, bindFinder, openFinder } from './finder.js';
@@ -55,7 +58,7 @@ const ST_LABEL = { owned: 'Lo tengo', building: 'Haciendo', want: 'Me falta', no
 
 let catalog = { categories: {}, items: [] };
 let byId = new Map();
-const ui = { view: 'home', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, open: null, multi: null, anchor: null };   // multi: Set de elegidos, o null si está apagado
+const ui = { view: 'home', cat: 'all', q: '', status: 'all', sort: 'name', prime: false, multi: null, anchor: null };   // multi: Set de elegidos, o null si está apagado
 
 /* ---------- utilidades ---------- */
 function img(name, cls = '') {
@@ -83,7 +86,7 @@ function doUndo() {
   const g = store.undoLast();
   if (!g) return toast('No hay nada que deshacer');
   const has = box => g.ops.filter(o => o.box === box).map(o => o.key), names = [...new Set(has('items').map(u => byId.get(u)?.n).filter(Boolean))];
-  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : has('rivens').length ? 'tu Riven' : 'lo último');
+  const what = names.length === 1 ? names[0] : names.length ? 'varios objetos' : has('relics')[0] || (has('routine').length ? 'tu Rutina' : has('favs').length ? 'tus favoritos' : has('builds').length ? 'tu build' : has('rivens').length ? 'tu Riven' : has('stock').length || has('res').length || has('mods').length || has('spare').length ? 'tu inventario' : has('leveled').length ? 'tu maestría' : has('watch').length ? 'los precios que sigues' : 'lo último');
   refresh(); renderRoutineBadge(); renderMulti(); renderMini();
   toast(`Deshecho: ${what}`, true);
   if (what === 'tu build' && build) { const n = document.createElement('span'); n.dataset.noTr = ''; n.textContent = ` «${build}»`; $('#toast').append(n); }   // el nombre lo pusiste tú: no se traduce
@@ -98,6 +101,7 @@ function useCatalog(c) {
   indexRelics(catalog);
   indexWorld(catalog);
   indexCollect(catalog);
+  indexSheet(catalog);
   indexBuilds(catalog);
   indexRivens(catalog);
   indexAlarms(catalog);
@@ -107,6 +111,8 @@ function useCatalog(c) {
   indexReview(catalog);
   indexAccount(catalog);
   indexMini(catalog);
+  indexInventory(catalog);
+  indexMastery(catalog);
   resetTradeIndex();
   resetRewardIndex(); resetOcrIndex();
   indexNext(catalog).then(() => { if (ui.view === 'next') renderNext($('#next')); if (ui.view === 'home') paintHome(); });
@@ -140,9 +146,8 @@ function filtered() {
 
 /** Tu rango en este objeto, si tu perfil lo trae: «Rango 12» o «Dominado». */
 function rankLabel(i) {
-  const x = account()?.xp?.[i.u];
-  if (!x) return '';
-  const r = itemRank(i, x);
+  const r = rankOf(i);
+  if (r === null) return '';
   return r >= maxRank(i) ? 'Dominado' : rankName(r);
 }
 const ST_ICON = { owned: 'check', building: 'foundry', want: 'goals' };
@@ -210,19 +215,17 @@ function renderTotals() {
     if (st === 'want' || st === 'building') goals++;
     if (st === 'building') building++;
   }
-  const real = account()?.mr;   // tu rango de verdad, si conectaste tu cuenta
+  const real = myRank();   // tu rango de verdad: el que escribiste o el de tu perfil
   $('#mr-label').textContent = real != null ? 'Tu maestría' : 'Maestría por tu equipo';
   $('#mr-bar').parentElement.hidden = real != null;
   if (real != null) {
     $('#mr-rank').textContent = rankName(real);
-    $('#mr-num').textContent = 'Según tu perfil de Warframe';
+    $('#mr-num').textContent = saidRank() === null ? 'Según tu perfil de Warframe' : 'El rango que escribiste';
   } else {
-    let xp = 0;
-    for (const i of catalog.items) if (store.status(i.u) === 'owned') xp += masteryPoints(i);
-    const r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1);
+    const xp = gearXp(catalog.items), r = Math.min(MAX_RANK, rankFromXp(xp)), lo = xpForRank(r), hi = xpForRank(r + 1);
     $('#mr-rank').textContent = rankName(r);
-    $('#mr-bar').style.width = ((xp - lo) / (hi - lo) * 100) + '%';
-    $('#mr-num').textContent = `${fmtNum(xp)} de ${fmtNum(hi)} para ${rankName(r + 1)}`;
+    $('#mr-bar').style.width = Math.min(100, (xp - lo) / (hi - lo) * 100) + '%';
+    $('#mr-num').textContent = r === MAX_RANK ? 'Es el rango más alto' : `${fmtNum(xp)} de ${fmtNum(hi)} para ${rankName(r + 1)}`;
   }
   $('#total-bar').style.width = (owned / total * 100) + '%';
   $('#total-num').textContent = `${owned} de ${total} · ${Math.round(owned / total * 100)} %`;
@@ -233,112 +236,6 @@ function renderTotals() {
 
 // Lo que falta hoy en tu Rutina.
 function renderRoutineBadge() { $('#badge-routine').textContent = pending().day.length || ''; }
-
-/* ---------- ficha de detalle ---------- */
-function dropsHtml(d) {
-  if (!d?.length) return '';
-  // Reliquias que se consiguen hoy primero; como máximo 5 lugares.
-  const avail = x => { const r = relicByName(x.l.replace(/ Relic$/, '')); return r ? (r.v ? 1 : 0) : 0; };
-  d = [...d].sort((a, b) => avail(a) - avail(b) || b.c - a.c).slice(0, 5);
-  return `<div class="drops"><ul>${d.map(x => {
-    const rel = relicByName(x.l.replace(/ Relic$/, ''));
-    const extra = rel ? (rel.v ? ' <span class="tag vault">bóveda</span>' : ' <span class="tag avail">se consigue</span>')
-      + (store.relicCount(rel.n) ? ` <span class="tag meta">tienes ${store.relicCount(rel.n)}</span>` : '') : '';
-    return `<li>${rel ? eraIcon(rel.e) : ''}<span>${esc(x.l)} <em>${x.c} %</em>${extra}</span></li>`;
-  }).join('')}</ul></div>`;
-}
-
-function openDrawer(u) {
-  const i = byId.get(u); if (!i) return;
-  ui.open = u;
-  const s = store.get(u);
-  const st = s.st || 'none';
-  const parts = i.parts || [];
-  const got = parts.filter(p => s.parts?.[p.u]).length;
-  const building = st === 'building' && s.end, a = advance(i, s), fav = store.isFav(u);
-  $('#drawer-body').innerHTML = `
-    <div class="d-cover" data-c="${esc(i.c)}"${i.prime ? ' data-prime' : ''}>
-      <div class="d-hero">${img(i.img)}</div>
-      <div class="d-cap"><h2 class="d-name">${esc(i.n)}</h2>
-        <div class="d-tags">
-          ${i.prime ? '<span class="tag prime">Prime</span>' : ''}
-          <span class="tag vault">${catIcon(i.c)}${esc(catalog.categories[i.c] || i.c)}</span>
-          ${i.t && i.t !== 'Warframe' ? `<span class="tag vault">${esc(i.t)}</span>` : ''}
-          ${i.vault ? `<span class="tag vault">${icon('lock')}En la bóveda</span>` : ''}
-        </div></div>
-    </div>
-    <div class="status">
-      ${['owned', 'building', 'want'].map(k => `<button class="st-btn ${st === k ? 'on' : ''}" data-st="${k}" aria-pressed="${st === k}">${icon(ST_ICON[k])}<span>${ST_LABEL[k]}</span></button>`).join('')}
-    </div>
-    ${building ? `<div class="d-fnd">${ring(0, { clock: a.clock, label: 'Avance en la fundición', html: '<b data-pc></b>' })}
-      <div><b class="timer ${s.end <= Date.now() ? 'done' : ''}" data-end="${s.end}">${fmtDuration((s.end - Date.now()) / 1000)}</b><span>Termina ${new Date(s.end).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>
-      <div class="field-row"><button class="btn" data-act="claim">Ya lo reclamé</button><button class="btn ghost" data-act="cancel">Cancelar</button></div></div>`
-      : (st !== 'owned' && i.bt ? `<button class="btn alt wide d-start" data-act="start">${icon('foundry')}<span>Empezar en fundición</span></button>` : '')}
-    <p class="d-desc">${esc(i.desc)}</p>
-    <button class="btn small ghost d-fav" data-fav aria-pressed="${fav}">${icon(fav ? 'star-on' : 'star')}<span>Favorito</span></button>
-    ${st !== 'owned' && howFor(u) ? `<p class="d-how"><b>Cómo se consigue</b>${howFor(u)}</p>` : ''}
-    <div class="price" id="price" data-u="${esc(i.u)}"><span class="wcard-s">Buscando precio en warframe.market…</span></div>
-    <label class="d-note"><span>Tu nota</span><textarea id="d-note" rows="2" maxlength="500" placeholder="Ej. Le falta Forma. Lo cambio por otro.">${esc(store.note(u))}</textarea></label>
-    <div class="stats">
-      ${account()?.xp?.[u] ? `<div class="stat">${icon('progress')}<b>${itemRank(i, account().xp[u])} / ${maxRank(i)}</b><span>Tu rango</span></div>` : ''}
-      <div class="stat">${icon('account')}<b>${i.mr}</b><span>Maestría req.</span></div>
-      <div class="stat">${icon('foundry')}<b>${i.bt ? fmtDuration(i.bt) : '—'}</b><span>Fundición</span></div>
-      <div class="stat">${icon('credits')}<b>${i.bp ? fmtNum(i.bp) : '—'}</b><span>Créditos</span></div>
-    </div>
-    ${parts.length ? `<div class="d-need"><h2>Qué necesita · ${got} de ${parts.length}</h2>${bar(a.v, 'Piezas que ya tienes')}</div>
-    <div class="parts">${parts.map(p => `
-      <label class="part ${s.parts?.[p.u] ? 'got' : ''}">
-        <input type="checkbox" data-part="${esc(p.u)}" ${s.parts?.[p.u] ? 'checked' : ''}>
-        <span class="p-pic">${img(p.img)}</span>
-        <div><span class="part-name">${esc(p.n)}</span><span class="part-qty">×${p.q}</span><span class="part-price" data-pu="${esc(p.u)}" data-pn="${esc(p.efn)}"></span>${dropsHtml(p.d)}</div>
-      </label>`).join('')}</div>` : ''}
-    ${i.d?.length ? `<h2>Dónde se consigue</h2>${dropsHtml(i.d)}` : ''}
-  `;
-  $('#drawer').classList.add('open');
-  runClocks($('#drawer-body'));
-  loadPrices(i);
-  $('#drawer').setAttribute('aria-hidden', 'false');
-}
-
-const watchText = slug => `${icon(isWatched(slug) ? 'star-on' : 'star')}<span>${isWatched(slug) ? 'Siguiendo precio' : 'Seguir precio'}</span>`;
-const watchBtn = slug => `<button class="btn small ghost" data-dwatch="${esc(slug)}">${watchText(slug)}</button>`;
-
-// Precios: el del objeto (o su set) y el de cada pieza que se pueda comerciar. Si cierras la ficha, lo que falte ya no se pide.
-async function loadPrices(i) {
-  const box = $('#price');
-  const stillOpen = () => ui.open === i.u && document.body.contains(box);
-  let slug = null;
-  const foot = () => `<a href="${esc(marketUrl(slug))}" data-wfm="${esc(slug)}" target="_blank" rel="noopener">Ver en warframe.market ↗</a><button class="btn small ghost" data-dmarket="${esc(slug)}">Ver vendedores</button>${watchBtn(slug)}`;
-  try {
-    slug = await slugFor(i.u, i.en || i.n);
-    if (!stillOpen()) return;
-    if (!slug) { box.innerHTML = '<span class="wcard-s">No se comercia en warframe.market.</span>'; }
-    else {
-      const p = await priceOf(slug, false, stillOpen);
-      if (!stillOpen()) return;
-      box.innerHTML = p.sell != null
-        ? `<span><span class="plat"></span><b>${p.sell}</b> pl</span><span class="wcard-s">venta más baja en línea${p.buy != null ? ` · compran a ${p.buy}` : ''}</span>${foot()}`
-        : `<span class="wcard-s">Nadie lo vende en línea ahora.</span>${foot()}`;
-    }
-    for (const el of box.parentElement.querySelectorAll('.part-price[data-pu]')) {
-      const ps = await slugFor(el.dataset.pu, el.dataset.pn);
-      if (!stillOpen()) return;
-      if (!ps) continue;
-      const pp = await priceOf(ps, false, stillOpen);
-      if (stillOpen() && pp.sell != null) el.textContent = pp.sell + ' pl';
-    }
-  } catch (e) {
-    if (!stillOpen()) return;
-    if (!slug || !box.querySelector('b')) box.innerHTML = `<span class="wcard-s">No se pudo consultar warframe.market ahora.</span>${slug ? foot() : ''}`;
-  }
-}
-
-function closeDrawer() {
-  if (ui.open && $('#drawer').contains(document.activeElement)) document.querySelector(`.view.active [data-u="${CSS.escape(ui.open)}"]`)?.focus({ preventScroll: true });   // el foco vuelve a lo que abriste
-  ui.open = null;
-  $('#drawer').classList.remove('open');
-  $('#drawer').setAttribute('aria-hidden', 'true');
-}
 
 // Pestañas de Inicio: Hoy, Tu sesión y Tu avance.
 let homeTab = 'home';
@@ -361,6 +258,8 @@ function refresh() {
   if (ui.view === 'trial') renderTrial($('#trial'));
   if (ui.view === 'account') renderAccount($('#account'));
   if (ui.view === 'arsenal') renderGrid();
+  if (ui.view === 'inventory') renderInventory($('#inventory'));
+  if (ui.view === 'mastery') renderMastery($('#mastery'));
   if (ui.view === 'goals') renderGoals();
   if (ui.view === 'foundry') renderFoundry();
   if (ui.view === 'world') { renderWorld($('#world')); renderAlarms($('#alarms')); }
@@ -369,7 +268,7 @@ function refresh() {
   if (ui.view === 'rivens') renderRivens($('#rivens'));
   if (ui.view === 'settings') renderBackups($('#backups'));
   if (ui.view === 'market') renderMarket($('#market'), catalog);
-  if (ui.open && document.activeElement?.id !== 'd-note') openDrawer(ui.open);   // no te interrumpe si estás escribiendo
+  refreshSheet();
 }
 
 /* ---------- metas y fundición ---------- */
@@ -380,13 +279,21 @@ function rowHtml(i, right, sub, more = '') {
 const partPics = (i, s) => (i.parts.length ? `<div class="g-parts">${i.parts.slice(0, 9).map(p => { const has = !!s.parts?.[p.u]; return `<span class="g-part${has ? ' got' : ''}" title="${esc(p.n)}${has ? ' — Ya la tienes' : ''}">${img(p.img)}${has ? icon('check') : ''}</span>`; }).join('')}</div>` : '');
 const timeRing = (clock, end) => `${ring(0, { clock, label: 'Avance en la fundición', html: '<b data-pc></b>' })}<div class="timer ${end <= Date.now() ? 'done' : ''}" data-end="${end}">${fmtDuration((end - Date.now()) / 1000)}</div>`;
 
+/** Lo que tu Inventario ya resuelve de tus metas, con su acceso. */
+function haveHtml() {
+  const { cover, short } = invTips(), n = cover.length, bits = [];
+  if (n) bits.push(`<span>${n === 1 ? 'Ya tienes piezas sueltas para una de estas metas.' : `Ya tienes piezas sueltas para ${n} de estas metas.`}</span> <button class="btn small" data-goto="inventory:parts">Apartarlas en Inventario</button>`);
+  if (short) bits.push(`<span>${short === 1 ? 'Te falta 1 recurso.' : `Te faltan ${short} recursos.`}</span> <button class="btn small ghost" data-goto="inventory:res">Ver recursos</button>`);
+  return bits.length ? `<div class="af-panel g-inv">${icon('inventory')}${bits.map(b => `<p>${b}</p>`).join('')}</div>` : '';
+}
+
 function renderGoals() {
   const list = catalog.items.filter(i => ['want', 'building'].includes(store.status(i.u)));
   // Lo que está en la fundición ya gastó sus piezas: ahí cuenta el tiempo.
   const all = list.map(i => ({ i, s: store.get(i.u) })).map(x => ({ ...x, a: advance(x.i, x.s) })), want = all.filter(x => x.s.st === 'want' && x.a.n);
   const sum = k => want.reduce((t, x) => t + x.a[k], 0);
   $('#goals').innerHTML = list.length ? `<div class="g-sum">${stat({ ico: 'goals', value: list.length, label: list.length === 1 ? 'meta' : 'metas' })}${want.length ? stat({ ico: 'check', value: `${sum('got')} / ${sum('n')}`, label: 'piezas juntadas' }) + stat({ ico: 'forma', value: want.filter(x => x.a.got === x.a.n).length, label: 'con todas sus piezas' }) : ''}${stat({ ico: 'foundry', value: list.length - all.filter(x => x.s.st === 'want').length, label: 'en la fundición' })}</div>
-    <div class="list g-grid">${all.map(({ i, s, a }) => rowHtml(i,
+    ${haveHtml()}<div class="list g-grid">${all.map(({ i, s, a }) => rowHtml(i,
     a.clock ? timeRing(a.clock, s.end) : a.n ? `${ring(a.v, { html: `<b>${a.got}/${a.n}</b>`, label: 'Piezas que ya tienes' })}<div class="row-sub">${a.got} de ${a.n} piezas</div>` : '',
     `${ST_LABEL[s.st]} · ${esc(catalog.categories[i.c])}${a.clock && a.got ? ` · ${a.got} de ${a.n} piezas` : ''}`, s.st === 'want' ? partPics(i, s) : '')).join('')}</div>`
     : emptyState({ title: 'Aún no tienes metas', text: 'Abre cualquier objeto del Arsenal y márcalo como «Me falta».' });
@@ -468,6 +375,17 @@ function zoomBy(step) {
 function setLook(change) { store.setLook(change); renderThemes(); }
 
 /* ---------- eventos ---------- */
+const goTo = view => document.querySelector(`.nav-btn[data-view="${view}"]`)?.click();
+/** Reliquias, con esa buscada y sin otros filtros. */
+function goRelic(n) { rui.tab = 'mine'; rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); $('#rq').focus({ preventScroll: true }); }
+/** Una sección y, si tiene, su pestaña: 'mastery', 'inventory:sets', 'inventory:free' (lo que sobra), 'relics:plan'. */
+function goSection(to, name) {
+  const [view, tab] = to.split(':');
+  if (view === 'inventory') { if (tab === 'free') showFree(); else if (name) showName('parts', name); else if (tab) openInventory(tab); }
+  if (view === 'mastery' && name) showMastery(name);
+  if (view === 'relics' && tab) rui.tab = tab;
+  goTo(view);
+}
 function bind() {
   const langSel = $('#lang');
   langSel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${v}</option>`).join('');
@@ -502,13 +420,16 @@ function bind() {
     const j = e.target.closest('[data-jump]');
     if (j?.dataset.jump === 'session') return showHome('session');
     if (j?.dataset.jump === 'alarms') { document.querySelector('.nav-btn[data-view="world"]').click(); return worldTab('alarms'); }
-    if (j) document.querySelector(`.nav-btn[data-view="${j.dataset.jump}"]`)?.click();
+    if (j) goSection(j.dataset.jump);
     if (j && 'login' in j.dataset) startLogin();   // «Iniciar sesión con Warframe» desde Inicio
   });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (b) goSection(b.dataset.goto); });   // accesos entre secciones
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
     ui.view = b.dataset.view;
-    closeDrawer();
-    document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
+    enterInventory(); enterPlan();   // lo que cada una elige por ti se decide de nuevo al entrar
+    closeDrawer(true);
+    document.querySelectorAll('.nav-btn').forEach(x => { x.classList.toggle('active', x === b); if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    b.scrollIntoView?.({ block: 'nearest' });   // en ventana baja el menú se desliza
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + ui.view));
     document.querySelector('.main').scrollTop = 0;
     if (ui.view === 'foundry') askNotifyPermission();
@@ -532,7 +453,7 @@ function bind() {
       const name = recordReward(catalog, b.dataset.ru, b.dataset.rp, b.dataset.rn);
       seen.done = true;   // ya elegiste tú: no se marca nada solo
       reward.close();
-      if (name) toast(`Marcado: ${name}`);
+      if (name) toast(savedText(name));
       refresh(); return;
     }
     if (e.target.closest('#reward-close, #reward-none') || e.target === reward) reward.close();
@@ -560,7 +481,8 @@ function bind() {
       const name = recordReward(catalog, s.i?.u, s.p?.u, s.p ? null : s.n);
       diary.add('solo', { n: name });
       toast(`Te salió ${name}`);
-      notify('Alfa Fang', `Te salió ${name}. Ya quedó en tu historial.`);
+      const to = store.data.history[0];
+      notify('Alfa Fang', to.marked ? `Te salió ${name}. Ya quedó apartada para su objeto.` : to.to ? `Te salió ${name}. Ya está en tu inventario.` : `Te salió ${name}. Ya quedó en tu historial.`);
       refresh(); return;
     }
     scanScreen(catalog, round, ocrOn() && !round.ended, renderSeen);
@@ -573,8 +495,8 @@ function bind() {
     seen.done = true;
     const name = recordReward(catalog, s.i.u, s.p.u);
     if (reward.open) reward.close();
-    toast(`Marcado: ${name}`);
-    notify('Alfa Fang', `Marqué ${name}. Si elegiste otra, deshazlo en Mis metas.`);
+    toast(savedText(name));
+    notify('Alfa Fang', store.data.history[0].marked ? `Marqué ${name}. Si elegiste otra, deshazlo en Mis metas.` : `Sumé ${name} a tu inventario. Si elegiste otra, deshazlo en Mis metas.`);
     refresh();
   };
   // Fin de misión: si en la pantalla de recompensas sale una pieza que te falta, se marca sola.
@@ -588,7 +510,7 @@ function bind() {
     if (!hits.length) return;
     const names = hits.map(h => recordReward(catalog, h.i.u, h.p.u)).filter(Boolean);
     const list = names.join(', ');
-    toast(`Marcado: ${list}`);
+    toast(savedText(list));
     notify('Alfa Fang', `Marqué ${list} de la misión. Si no te salió, deshazlo en Mis metas.`);
     refresh();
   };
@@ -613,17 +535,16 @@ function bind() {
     e.preventDefault();
     Promise.resolve(openMarket(a.dataset.wfm)).catch(() => toast('No se pudo abrir el navegador'));
   });
-  $('#drawer').addEventListener('click', e => {
-    const see = e.target.closest('[data-dmarket]');
-    if (see) { closeDrawer(); return openItem(see.dataset.dmarket); }
-    const b = e.target.closest('[data-dwatch]');
-    if (!b) return;
-    const i = byId.get(ui.open);
-    toggleWatch({ slug: b.dataset.dwatch, n: i?.n || b.dataset.dwatch, img: i?.img });
-    b.innerHTML = watchText(b.dataset.dwatch);
-    toast(isWatched(b.dataset.dwatch) ? 'Precio en seguimiento (sección Market)' : 'Dejaste de seguir el precio');
+  bindSheet({
+    toast, refresh, fmtDuration, advance, labels: ST_LABEL, icons: ST_ICON, relic: goRelic, market: openItem,
+    noted: () => { if (ui.view === 'arsenal') renderGrid(); },
+    build: id => { goTo('builds'); openBuild(id); },
+    section: goSection,
   });
-  bindMarket({ toast, open: openDrawer, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
+  bindInventory($('#inventory'), { toast, refresh, undo: doUndo, open: openDrawer, market: openItem, relic: goRelic, collect: openCollect, go: goTo });
+  bindMastery($('#mastery'), { toast, refresh, open: openDrawer, go: goTo });
+  $('#inv-collect').addEventListener('click', openCollect);
+  bindMarket({ toast, open: openDrawer, loose: looseFree, take: takeLoose, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
   let rqTimer;
   $('#rq').addEventListener('input', e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { rui.q = e.target.value; renderRelics($('#relics')); }, 150); });
   $('#relics').addEventListener('click', e => {
@@ -664,13 +585,13 @@ function bind() {
     paint: el => { el.textContent = fmtDuration((Number(el.dataset.end) - Date.now()) / 1000); },
   });
   bindProgress($('#progress'), { toast });
-  const goTo = view => document.querySelector(`.nav-btn[data-view="${view}"]`).click();
   bindFinder({
     open: openDrawer,
-    relic: n => { rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); },
+    relic: goRelic,
     alarms: () => { goTo('world'); worldTab('alarms'); },
     home: showHome,
     rivens: tab => openRivens({ tab }),
+    section: goSection,
     before: e => { if (isMini() && !e.act) toggleMini(false); },
     actions: () => [
       alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
@@ -726,9 +647,8 @@ function bind() {
   bindCollect({ toast, refresh: () => { refresh(); renderMulti(); } });
   $('#collect-open').addEventListener('click', openCollect);
   $('#welcome-collect').addEventListener('click', () => { closeWelcome('arsenal'); openCollect(); });
-  $('#drawer-close').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (ui.multi && !ui.open && !document.querySelector('dialog[open]')) setMulti(false); closeDrawer(); }
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (ui.multi && !sheet.u) setMulti(false); closeDrawer(); }   // con una ventanita encima, Esc cierra solo esa
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card[data-u], .row[data-u]')) { e.preventDefault(); openOrPick(e.target, e.shiftKey); }
     const busy = document.querySelector('dialog[open]'), typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !['checkbox', 'radio'].includes(document.activeElement.type);
     if (e.key === '/' && !typing && !busy) {   // el buscador de esta sección; si no tiene, el rápido
@@ -745,33 +665,6 @@ function bind() {
     if (e.ctrlKey && !e.altKey && !e.shiftKey && !busy && e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMini(); }
   });
 
-  $('#drawer-body').addEventListener('click', e => {
-    const u = ui.open; if (!u) return;
-    const stBtn = e.target.closest('.st-btn');
-    if (stBtn) {
-      const cur = store.status(u); const next = cur === stBtn.dataset.st ? 'none' : stBtn.dataset.st;
-      const change = { st: next };
-      if (next !== 'building') { change.start = undefined; change.end = undefined; }
-      store.patch(u, change); toast(`${byId.get(u).n}: ${ST_LABEL[next]}`); refresh(); return;
-    }
-    if (e.target.closest('[data-fav]')) { store.toggleFav(u); return refresh(); }
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'start') {
-      const i = byId.get(u); const now = Date.now();
-      store.patch(u, { st: 'building', start: now, end: now + i.bt * 1000 });
-      toast(`${i.n} en la fundición: ${fmtDuration(i.bt)}`); refresh();
-    } else if (act === 'claim') {
-      store.patch(u, { st: 'owned', start: undefined, end: undefined }); toast(`${byId.get(u).n} agregado a tu colección`); refresh();
-    } else if (act === 'cancel') {
-      store.patch(u, { st: 'want', start: undefined, end: undefined }); refresh();
-    }
-  });
-  $('#drawer-body').addEventListener('change', e => {
-    const p = e.target.dataset.part; if (p && ui.open) { store.togglePart(ui.open, p); refresh(); }
-  });
-
-  $('#drawer-body').addEventListener('input', e => { if (e.target.id === 'd-note' && ui.open) store.setNote(ui.open, e.target.value); });
-  $('#drawer-body').addEventListener('change', e => { if (e.target.id === 'd-note' && ui.view === 'arsenal') renderGrid(); });
   $('#themes').addEventListener('click', e => {
     const b = e.target.closest('[data-theme]'); if (b) setLook({ theme: b.dataset.theme, accent: null, accent2: null });
   });
@@ -852,6 +745,7 @@ window.addEventListener('online', retry);
 window.addEventListener('offline', () => loadWorld().then(worldViews));
 checkForUpdate(catalog).then(async fresh => {
   if (!fresh) return;
+  const before = catalog.version;
   useCatalog(await localizeCatalog(fresh)); renderCats(); refresh();
-  toast(`Catálogo actualizado: ${fresh.items.length} objetos`);
+  toast(fresh.version === before ? 'Ya está al día qué reliquias salen hoy' : `Catálogo actualizado: ${fresh.items.length} objetos`);
 });

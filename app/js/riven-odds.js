@@ -103,6 +103,8 @@ export const chanceOf = (p, sure = false) => pctOf(sure ? p : Math.min(p, .9995)
 export const oneIn = p => (p > 0 && p <= .5 ? say('one', commas(sig(1 / p))) : null);
 export const cyclesText = n => (n === 1 ? TXT.about1 : say('cycles', n <= 20 ? n : say('about', commas(sig(n)))));
 export const kuvaText = n => say('kuva', n < 10000 ? commas(n) : say('about', commas(sig(n))));
+/** La cantidad que tú escribiste: tal cual, sin «unos» ni redondeo. */
+export const kuvaExact = n => say('kuva', commas(n));
 
 /* ---------- qué puede salir ---------- */
 const PHYS = { impact: 1, puncture: 1, slash: 1 }, HIT = /^hit-?scan$/i;
@@ -408,7 +410,7 @@ export function makeOdds(r, item, R, opts = {}) {
       if (met(g)) return { ok: true, est: true, act: 'keep', close: false, chance: null, why: [TXT.met], flips: [], sens: [] };
       const free = plan(null), base = chance(g, free); if (base.why) return { ok: false, why: base.why };
       // Cada opción: { at, label, one: probabilidad por ciclo, half: Kuva para llegar a la mitad, go(Kuva, formas) }.
-      const money = kuva ?? sumKuva(ADVICE.cycles, 1), L = ready ? O.locks(g) : null, S = g.kind === 'wish' ? later(g) : null, opt = (at, c, by, more) => { const one = P_(by, c); return { at, c, one, half: one.p > 0 ? effort(one.p, c.mult).kuva.median : Infinity, go: f => within(P_(by, c, f).p, afford(money, c.mult)), ...more }; };
+      const money = kuva ?? sumKuva(ADVICE.cycles, 1), has = (kuva == null ? kuvaText : kuvaExact)(money), L = ready ? O.locks(g) : null, S = g.kind === 'wish' ? later(g) : null, opt = (at, c, by, more) => { const one = P_(by, c); return { at, c, one, half: one.p > 0 ? effort(one.p, c.mult).kuva.median : Infinity, go: f => within(P_(by, c, f).p, afford(money, c.mult)), ...more }; };
       const all = [opt(null, free, base.by), ...(L ? L.rows.filter(o => o.at !== null && o.at !== LATER).map(o => { const c = plan(o.at); return opt(o.at, c, chance(g, c).by, { label: o.label, good: o.good }); }) : []), ...(S ? [{ at: LATER, c: free, one: S.free, half: S.effort.kuva.median, go: f => S.in(money, f && weights(free, f)) }] : [])];
       if (!all.some(o => o.one.p > 0 || o.at === LATER)) return { ok: true, est: true, act: 'keep', close: false, chance: { p: 0, text: pctOf(0), one: null }, why: [TXT.never], flips: [], sens: [] };
       // Manda lo que da más probabilidad con esa Kuva. Si casi da lo mismo (2 puntos, o la décima parte cuando es muy baja) se queda lo que menos gasta en promedio, si no cambia el consejo.
@@ -417,7 +419,7 @@ export function makeOdds(r, item, R, opts = {}) {
       const sens = held ? [] : SENS.map(([id, f]) => { const v = go(f); return { id, label: TXT[id], shapes: f, p: v, text: text(v), act: said(v) }; }), turn = sens.filter(s => s.act !== act), qs = sens.map(s => s.p), firm = free.sh >= 0 || (L?.sure !== false && SENS.every(([, f]) => all.every(o => o.c.sh >= 0 || o.go(f) <= p + .02)));
       const E = lock === LATER ? S.effort : effort(one.p, c.mult), close = !short && Math.abs(p - ADVICE.chance) < ADVICE.close, how = lock === LATER ? [S.how, ...(ready ? [TXT.gLose] : [])] : lock !== null ? [say(lock === cheap ? 'vHow' : 'vMost', label), say('vEach', label, one.text, all[0].one.text), ...(all[i].good ? [] : [TXT.lNeg])] : cheap !== null ? [TXT.vFree] : [];
       return { ok: true, est: true, act, close, short, chance: { p, text: text(p), one: oneIn(p) }, each: one, cycles: n, kuva: money, lock, effort: E, sens, need: { kuva: half },
-        why: short ? [say('vShort', kuvaText(money), kuvaText(kuvaOf(done)))] : [say(kuva == null ? 'vGoN' : 'vGo', kuvaText(money), text(p)), ...how, say('vRule', pctOf(ADVICE.chance)), ...(close ? [TXT.vClose] : []), ...(lock === LATER ? [] : [TXT.aKeep])],
+        why: short ? [say('vShort', has, kuvaText(kuvaOf(done)))] : [say(kuva == null ? 'vGoN' : 'vGo', has, text(p)), ...how, say('vRule', pctOf(ADVICE.chance)), ...(close ? [TXT.vClose] : []), ...(lock === LATER ? [] : [TXT.aKeep])],
         flips: [say(act === 'keep' ? 'fKuva' : 'fKuvaLess', kuvaText(half)), ...(short ? [] : held ? [firm ? TXT.fLock : TXT.fFree] : turn.length ? turn.map(s => say('fShape', s.label, s.text)) : [say('fHold', text(Math.min(...qs)), text(Math.max(...qs)))])] };
     },
   };

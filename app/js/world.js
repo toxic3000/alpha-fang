@@ -1,5 +1,5 @@
 // Mundo en vivo: datos públicos de api.warframestat.us (comunidad WFCD).
-import { locale } from './i18n.js';
+import { lang, locale } from './i18n.js';
 import { worldGet } from './net.js';
 import { kvGet, kvSet } from './catalog.js';
 import { span } from './plan-core.js';
@@ -15,7 +15,7 @@ const MISSION = {
   Alchemy: 'Alquimia', Cascade: 'Cascada', Flood: 'Inundación', Void: 'Vacío', 'Void Cascade': 'Cascada del Vacío',
   'Void Flood': 'Inundación del Vacío', 'Void Armageddon': 'Armagedón del Vacío', Skirmish: 'Escaramuza',
   Volatile: 'Volátil', Orphix: 'Orphix', Assault: 'Asalto', Defection: 'Deserción', Netracells: 'Netracells',
-  'Infested Salvage': 'Rescate infestado', 'Mirror Defense': 'Defensa espejo', 'Free Roam': 'Mundo abierto',
+  'Infested Salvage': 'Rescate infestado', 'Mirror Defense': 'Defensa espejo', 'Free Roam': 'Mundo abierto', Caches: 'Alijos',
 };
 const TIERS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem', 'Omnia'];
 const CYCLES = [
@@ -82,6 +82,17 @@ export const offline = () => (!world.error ? '' : navigator.onLine ? 'El mundo e
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const t = s => MISSION[s] || s;
 export const missionName = t;
+const PLANET = { Mercury: 'Mercurio', Earth: 'Tierra', Mars: 'Marte', Phobos: 'Fobos', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Void: 'Vacío', 'Kuva Fortress': 'Fortaleza Kuva' };
+/** «Venus/Fossa (Assassination)» → «Fossa, Venus · Asesinato». En inglés se deja como viene. */
+export function place(l) {
+  if (lang !== 'es') return l;
+  const [, where, type, rot] = /^(.*?)(?: \(([^)]+)\))?(?:, Rotation (\w))?$/.exec(l), [planet, node] = where.split('/');
+  const b = /^Level +(\d+) - (\d+) .*Bounty$/.exec(type || '');
+  return (node ? `${missionName(node)}, ${PLANET[planet] || planet}` : where) + (b ? ` · contrato de nivel ${b[1]} a ${b[2]}` : type ? ` · ${type === 'Steel Path' ? 'Camino de Acero' : missionName(type)}` : '') + (rot ? ` (rotación ${rot})` : '');
+}
+/** «Everest (Earth)» → «Everest (Tierra)». */
+export const nodeName = n => (lang !== 'es' ? n : String(n || '').replace(/ \(([^)]+)\)$/, (_, p) => ` (${PLANET[p] || p})`));
+
 function left(ms) {
   const sec = Math.max(0, ms / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = Math.floor(sec % 60);
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${String(m).padStart(2, '0')}m ${String(x).padStart(2, '0')}s` : `${m}m ${String(x).padStart(2, '0')}s`;
@@ -133,7 +144,7 @@ export function renderWorld(el) {
   const steps = o => [...(o.missions || []), ...(o.variants || [])].filter(m => m.missionType || m.type).slice(0, 3);
   const boss = (o, label, art) => o?.boss && Date.parse(o.expiry) > now ? `<article class="wcard w-boss">${poster(art)}<div class="w-b"><div class="wcard-k">${label}</div><div class="wcard-v">${esc(o.boss)}</div>
     <div class="wcard-s">${esc(o.faction)} · termina en ${ends(o.expiry)}</div>
-    ${steps(o).length ? `<ol class="w-steps3">${steps(o).map(m => `<li><b>${esc(t(m.missionType || m.type))}</b><span data-no-tr>${esc(m.node)}</span></li>`).join('')}</ol>` : ''}</div></article>` : '';
+    ${steps(o).length ? `<ol class="w-steps3">${steps(o).map(m => `<li><b>${esc(t(m.missionType || m.type))}</b><span data-no-tr>${esc(nodeName(m.node))}</span></li>`).join('')}</ol>` : ''}</div></article>` : '';
 
   const f = world.filter;
   const fis = (d.fissures || [])
@@ -153,7 +164,7 @@ export function renderWorld(el) {
     </div>
     <div class="fis">${byTier.length ? byTier.map(([tier, l]) => `
       <div class="fis-col" data-tier="${tier}"><div class="fis-tier">${eraIcon(tier)}<b>${tier}</b> <small>${l.length}</small></div>
-      ${l.map(x => `<div class="fis-row"><div><b>${esc(t(x.missionType))}</b><div class="wcard-s">${esc(x.node)} · ${esc(x.enemy)}</div></div>${ends(x.expiry)}</div>`).join('')}
+      ${l.map(x => `<div class="fis-row"><div><b>${esc(t(x.missionType))}</b><div class="wcard-s">${esc(nodeName(x.node))} · ${esc(x.enemy)}</div></div>${ends(x.expiry)}</div>`).join('')}
       </div>`).join('') : '<div class="empty">No hay fisuras de este tipo ahora.</div>'}</div>
     <p class="hint small">Actualizado ${new Date(world.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} · datos de la comunidad (warframestat.us)</p>`;
   runClocks(el);

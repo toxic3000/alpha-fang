@@ -4,7 +4,7 @@ import { noteDay, chart, dayTime } from './progress-core.js';
 import { between } from './progress-core.js';
 import { weekly } from './progress-core.js';
 import { masteryPoints } from './mastery.js';
-import { rankFromXp, rankName, xpForRank } from './mastery.js';
+import { MAX_RANK, rankFromXp, rankName, xpForRank } from './mastery.js';
 import { span } from './plan-core.js';
 import { copyText } from './net.js';
 import { t } from './i18n.js';
@@ -77,6 +77,7 @@ function weekHtml() {
 function paceHtml() {
   const perWeek = weekly(store.data.gains || [], Date.now(), byId(), masteryPoints);
   const xp = points(), r = rankFromXp(xp), lo = xpForRank(r), hi = xpForRank(r + 1), w = Math.ceil((hi - xp) / perWeek);
+  if (r >= MAX_RANK) return '';   // ya no hay otro rango
   const text = !perWeek ? `<span>${`Te faltan ${num(hi - xp)} puntos para ${rankName(r + 1)}.`}</span> <span>Marca lo que vayas consiguiendo unos días y te digo a qué ritmo vas.</span>`
     : `<span>${`Vas a unos ${num(perWeek)} puntos por semana.`}</span> <span>${w <= 1 ? `A ese ritmo llegas a ${rankName(r + 1)} en una semana o menos.` : `A ese ritmo llegas a ${rankName(r + 1)} en unas ${num(w)} semanas.`}</span>`;
   return `<h2>Tu ritmo</h2><div class="pg-pace">${crest(r, 'sm')}<div><p>${text}</p>${gauge((xp - lo) / (hi - lo), 'Maestría')}</div>${crest(r + 1, 'sm goal')}

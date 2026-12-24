@@ -7,7 +7,7 @@ export default {
   ...TXT_EN,   // calificación, avisos y precios de riven-core.js
   // sección
   'Rivens': 'Rivens',
-  'Califica los tuyos, decide con cuál quedarte al ciclar y mira cuánto piden por uno parecido.': 'Grade yours, decide which one to keep when you cycle, and see what sellers ask for similar ones.',
+  'Califica los tuyos, calcula la probabilidad de mejorarlos al ciclar y mira cuánto piden por uno parecido.': 'Grade yours, work out the odds of improving them when you cycle, and see what sellers ask for similar ones.',
   'Mis Rivens': 'My Rivens', 'Analizar': 'Grade', 'Comparar': 'Compare', 'Por arma': 'By weapon', 'En Market': 'On Market',
   'No se pudieron leer los datos': 'The data could not be read', 'Hacen falta los datos de los Rivens, que vienen con la app.': 'The Riven data that ships with the app is needed.',
   'No se pudieron leer los datos de los Rivens. Cierra y abre la app.': 'The Riven data could not be read. Close and reopen the app.',

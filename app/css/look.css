@@ -110,6 +110,8 @@
 #view-arsenal > .view-head, [data-art="arsenal"] { --art: url(../img/sec/arsenal.svg); }
 #view-relics > .view-head, [data-art="relics"] { --art: url(../img/sec/relics.svg); }
 #view-world > .view-head, [data-art="world"] { --art: url(../img/sec/world.svg); }
+#view-inventory > .view-head, [data-art="inventory"] { --art: url(../img/sec/inventory.svg); }
+#view-mastery > .view-head, [data-art="mastery"] { --art: url(../img/sec/mastery.svg); }
 #view-goals > .view-head, [data-art="goals"] { --art: url(../img/sec/goals.svg); }
 #view-market > .view-head, [data-art="market"] { --art: url(../img/sec/market.svg); }
 #view-builds > .view-head, [data-art="builds"] { --art: url(../img/sec/builds.svg); }

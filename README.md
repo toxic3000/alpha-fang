@@ -28,6 +28,13 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.9.0 — Colección
+
+- Ficha nueva de cada warframe, arma y compañero: estadísticas comparadas, habilidades y de qué reliquia sale cada pieza.
+- Inventario: piezas prime, sets, reliquias, recursos, mods y arcanos, con su valor y qué conviene vender o cambiar por ducados.
+- Maestría: cuánto te falta para el siguiente rango y el camino con menos esfuerzo.
+- Planeador de reliquias: cuál abrir según platino, ducados o lo que te falta, y si conviene refinarla.
+
 ## Versión 1.8.0 — Probabilidades antes de ciclar
 
 - Antes de gastar Kuva en un Riven, mira qué tan probable es que salga mejor, parecido o peor.

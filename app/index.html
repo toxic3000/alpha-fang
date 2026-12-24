@@ -14,6 +14,9 @@
   <link rel="stylesheet" href="css/rivens.css">
   <link rel="stylesheet" href="css/collection.css">
   <link rel="stylesheet" href="css/trade2.css">
+  <link rel="stylesheet" href="css/sheet.css">
+  <link rel="stylesheet" href="css/inventory.css">
+  <link rel="stylesheet" href="css/relic-plan.css">
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -23,28 +26,34 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alfa Fang</div>
-          <div class="brand-ver">v1.8.0</div>
+          <div class="brand-ver">v1.9.0</div>
         </div>
       </div>
       <div class="quick">
         <button class="btn small ghost" id="finder-open" aria-keyshortcuts="Control+K" title="Buscar (Ctrl+K)"><i data-ico="search"></i><span>Buscar</span></button>
         <button class="btn small ghost" id="mini-open" aria-keyshortcuts="Control+M" title="Versión mini (Ctrl+M)">Versión mini</button>
       </div>
-      <nav class="nav">
-        <button class="nav-btn active" data-view="home"><span class="ico">⌂</span>Inicio</button>
-        <button class="nav-btn" data-view="routine"><span class="ico">☑</span>Rutina<span class="pill" id="badge-routine"></span></button>
-        <button class="nav-btn" data-view="next"><span class="ico">➤</span>Qué sigue</button>
-        <button class="nav-btn" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
-        <button class="nav-btn" data-view="relics"><span class="ico">⬡</span>Reliquias</button>
-        <button class="nav-btn" data-view="world"><span class="ico">◐</span>Mundo en vivo</button>
-        <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
-        <button class="nav-btn" data-view="market"><span class="ico">◇</span>Market</button>
-        <button class="nav-btn" data-view="builds"><span class="ico">⚙</span>Builds</button>
-        <button class="nav-btn" data-view="rivens"><span class="ico"></span>Rivens</button>
-        <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
-        <button class="nav-btn" data-view="trial"><span class="ico">✓</span>Prueba</button>
-        <button class="nav-btn" data-view="settings"><span class="ico">✦</span>Apariencia</button>
-        <button class="nav-btn" data-view="account"><span class="ico">◉</span>Mi cuenta</button>
+      <nav class="nav" aria-label="Secciones">
+        <div class="nav-g" role="group" aria-labelledby="ng-1"><span class="nav-h" id="ng-1">Hoy</span>
+          <button class="nav-btn active" data-view="home"><span class="ico">⌂</span>Inicio</button>
+          <button class="nav-btn" data-view="routine"><span class="ico">☑</span>Rutina<span class="pill" id="badge-routine"></span></button>
+          <button class="nav-btn" data-view="next"><span class="ico">➤</span>Qué sigue</button>
+          <button class="nav-btn" data-view="world"><span class="ico">◐</span>Mundo en vivo</button></div>
+        <div class="nav-g" role="group" aria-labelledby="ng-2"><span class="nav-h" id="ng-2">Tu colección</span>
+          <button class="nav-btn" data-view="arsenal"><span class="ico">◈</span>Arsenal</button>
+          <button class="nav-btn" data-view="inventory"><span class="ico"></span>Inventario</button>
+          <button class="nav-btn" data-view="mastery"><span class="ico"></span>Maestría</button>
+          <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
+          <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
+          <button class="nav-btn" data-view="relics"><span class="ico">⬡</span>Reliquias</button></div>
+        <div class="nav-g" role="group" aria-labelledby="ng-3"><span class="nav-h" id="ng-3">Comercio y equipo</span>
+          <button class="nav-btn" data-view="market"><span class="ico">◇</span>Market</button>
+          <button class="nav-btn" data-view="builds"><span class="ico">⚙</span>Builds</button>
+          <button class="nav-btn" data-view="rivens"><span class="ico"></span>Rivens</button></div>
+        <div class="nav-g" role="group" aria-labelledby="ng-4"><span class="nav-h" id="ng-4">Ajustes</span>
+          <button class="nav-btn" data-view="account"><span class="ico">◉</span>Mi cuenta</button>
+          <button class="nav-btn" data-view="trial"><span class="ico">✓</span>Prueba</button>
+          <button class="nav-btn" data-view="settings"><span class="ico">✦</span>Apariencia</button></div>
       </nav>
       <p class="net-state" id="net-state" role="status" hidden></p>
       <div class="side-foot">
@@ -128,6 +137,17 @@
         <div class="empty" id="grid-empty" hidden>No hay nada con ese filtro.</div>
       </section>
 
+      <!-- Inventario y Maestría -->
+      <section class="view" id="view-inventory">
+        <header class="view-head"><div class="sec-t"><h1>Inventario</h1><p class="hint">Tus piezas, sets, reliquias y recursos: cuánto valen, qué te sobra y qué conviene vender o cambiar por ducados.</p></div>
+          <span class="head-btns"><button class="btn ghost" id="inv-collect"><i data-ico="download"></i>Carga rápida</button></span></header>
+        <div id="inventory"></div>
+      </section>
+      <section class="view" id="view-mastery">
+        <header class="view-head"><div class="sec-t"><h1>Maestría</h1><p class="hint">Cuánto te falta para tu siguiente rango y el camino con menos esfuerzo para llegar.</p></div></header>
+        <div id="mastery"></div>
+      </section>
+
       <!-- Reliquias -->
       <section class="view" id="view-relics">
         <header class="view-head"><div class="sec-t"><h1>Reliquias</h1><p class="hint">Qué suelta cada una, dónde se consigue y cuál te conviene abrir.</p></div>
@@ -170,7 +190,7 @@
 
       <!-- Rivens -->
       <section class="view" id="view-rivens">
-        <header class="view-head"><div class="sec-t"><h1>Rivens</h1><p class="hint">Califica los tuyos, decide con cuál quedarte al ciclar y mira cuánto piden por uno parecido.</p></div></header>
+        <header class="view-head"><div class="sec-t"><h1>Rivens</h1><p class="hint">Califica los tuyos, calcula la probabilidad de mejorarlos al ciclar y mira cuánto piden por uno parecido.</p></div></header>
         <div id="rivens"></div>
       </section>
 
@@ -302,6 +322,7 @@
         <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Deshacer lo último que marcaste</dd>
         <dt><kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>Agrandar, achicar o volver al tamaño normal</dd>
         <dt><kbd>/</kbd></dt><dd>Buscar en la sección donde estás</dd>
+        <dt><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>En una ficha: la anterior o la siguiente de la lista</dd>
         <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
         <dt><kbd>Esc</kbd></dt><dd>Cerrar lo que está abierto</dd>
       </dl>
@@ -320,7 +341,7 @@
 
     <dialog class="reward collect" id="collect" aria-labelledby="cu-title">
       <header><h2 id="cu-title">Carga rápida</h2><button class="drawer-close" id="cu-close" aria-label="Cerrar"><i data-ico="close"></i></button></header>
-      <p class="hint">Llena tu colección de una vez. Nada se guarda hasta que tú lo confirmes.</p>
+      <p class="hint">Llena tu colección y tu inventario de una vez. Nada se guarda hasta que tú lo confirmes.</p>
       <div class="chips" role="tablist"><button class="chip active" role="tab" aria-selected="true" data-cutab="read">Leer del juego</button><button class="chip" role="tab" aria-selected="false" data-cutab="paste">Pegar una lista</button></div>
       <div data-cupane="read">
         <ol class="cu-steps">
@@ -333,6 +354,7 @@
       </div>
       <div data-cupane="paste" hidden>
         <textarea id="cu-text" rows="6" aria-label="Lista de nombres" placeholder="Un nombre por renglón, en español o en inglés"></textarea>
+        <p class="hint small">También puedes pegar piezas prime, reliquias, recursos, mods y arcanos con su cantidad: «Lith A1 Radiante x3», «Ferrita: 12,000» o «Serration rango 10 x1». Escribe el total que tienes: reemplaza lo anotado, no se suma.</p>
         <button class="btn" id="cu-paste">Buscar estos nombres</button>
       </div>
       <div id="cu-result"></div>
@@ -350,9 +372,10 @@
       <footer><button class="btn ghost" id="reward-none">Nada que guardar</button></footer>
     </dialog>
 
-    <aside class="drawer" id="drawer" aria-hidden="true">
-      <button class="drawer-close" id="drawer-close" aria-label="Cerrar"><i data-ico="close"></i></button>
+    <div class="sheet-dim" id="sheet-dim" hidden></div>
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="sh-name" aria-hidden="true">
       <div id="drawer-body"></div>
+      <button class="drawer-close" id="drawer-close" aria-label="Cerrar"><i data-ico="close"></i></button>
     </aside>
   </div>
   <div class="toast" id="toast" role="status"></div>

@@ -20,6 +20,9 @@ export function indexFinder(catalog) {
     { id: 'v:alarms', t: 'Avisos', hay: t('Avisos') + ' alerts notificaciones', w: 30, ico: 'alarms', sub: 'Sección', run: () => hooks.alarms() },
     { id: 'v:session', t: 'Tu sesión', hay: t('Tu sesión') + ' plan tiempo time', w: 30, ico: 'session', sub: 'Sección', run: () => hooks.home('session') },
     { id: 'v:progress', t: 'Tu avance', hay: t('Tu avance') + ' historial history grafica chart semana week', w: 30, ico: 'progress', sub: 'Sección', run: () => hooks.home('progress') },
+    ...[['inventory:parts', 'Piezas prime', 'forma', 'inventario inventory parts stock vender sell ducados ducats sobrantes'], ['inventory:sets', 'Sets prime', 'collection', 'inventario inventory completos complete'], ['inventory:relics', 'Tus reliquias por refinamiento', 'relics', 'inventario inventory refinement radiante radiant'],
+      ['inventory:res', 'Tus recursos', 'foundry', 'inventario inventory resources materiales'], ['relics:plan', 'Planeador de reliquias', 'relics', 'relic planner abrir refinar trazas traces open refine sesion']]
+      .map(([k, n, ico, more]) => ({ id: 'v:' + k, t: n, hay: `${t(n)} ${more}`, w: 28, ico, sub: 'Sección', run: () => hooks.section(k) })),
     ...[['check', 'Calificar un Riven', 'analizar letra tirada grade roll'], ['odds', 'Probabilidades al ciclar un Riven', 'kuva trabar lock splicing unir odds chance reroll conviene'], ['compare', 'Comparar dos Rivens', 'ciclar reroll anterior nuevo old new'], ['weapon', 'Qué buscar en el Riven de un arma', 'estadisticas stats sugeridas best'], ['market', 'Rivens en Warframe Market', 'precio price vender comprar anuncios subasta auction']]
       .map(([k, n, more]) => ({ id: 'v:rivens-' + k, t: n, hay: `${t(n)} ${more}`, w: 28, ico: 'rivens', sub: 'Sección', run: () => hooks.rivens(k) })),
     ...catalog.items.map(i => ({ id: i.u, t: i.n, hay: i.en, w: i.prime ? 0 : 1, img: i.img, own: true, sub: () => ST[store.status(i.u)] || i.t || '', run: () => hooks.open(i.u) })),
@@ -58,7 +61,7 @@ export function openFinder() {
   $('#finder').showModal(); paint(); $('#fd-q').focus();
 }
 
-/** h: {open(u), relic(nombre), alarms(), home(pestaña), rivens(pestaña)} */
+/** h: {open(u), relic(nombre), alarms(), home(pestaña), rivens(pestaña), section('inventory:sets', 'relics:plan'…)} */
 export function bindFinder(h) {
   hooks = h;
   $('#fd-q').addEventListener('input', () => { at = 0; paint(); });

@@ -1,12 +1,13 @@
 // Catálogo de objetos. Viene uno incluido con la app; una vez al día se revisa si
 // @wfcd/items publicó datos nuevos (nuevo Warframe, arma, etc.) y se arma uno nuevo aquí mismo.
-// Misma lógica que tools/build_catalog.py.
+// Misma lógica que tools/build_catalog.py. Qué reliquias salen hoy se revisa aparte, en las tablas de botín: cambian sin que cambie lo demás.
 import { cache } from './net.js';
-import { lang } from './i18n.js';
-import { buildMods, FORMAT } from './catalog-core.js';
+import { lang, locale } from './i18n.js';
+import { buildMods, dropPlaces, applyDrops, dropsOf, FORMAT } from './catalog-core.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@wfcd/items@';
 const META = 'https://data.jsdelivr.com/v1/package/npm/@wfcd/items';
+const TABLES = 'https://cdn.jsdelivr.net/gh/WFCD/warframe-drop-data@gh-pages/data/';   // las tablas de botín oficiales, en JSON
 const CATEGORIES = {
   Warframes: ['warframes', 'Warframes'], Primary: ['primary', 'Primarias'], Secondary: ['secondary', 'Secundarias'],
   Melee: ['melee', 'Cuerpo a cuerpo'], Sentinels: ['companions', 'Compañeros'], Pets: ['companions', 'Compañeros'],
@@ -42,12 +43,14 @@ const cmp = (a, b) => {
 
 /** Carga el catálogo más nuevo que haya: el guardado o el incluido. Uno armado por una versión vieja de la app no cuenta. */
 export async function loadCatalog() {
-  const bundled = await (await fetch('data/catalog.json')).json();
+  let cat = await (await fetch('data/catalog.json')).json();
   try {
-    const saved = await kvGet('catalog');
-    if (saved?.format === bundled.format && cmp(saved.version, bundled.version) > 0) return saved;
+    const bundled = cat, saved = await kvGet('catalog'), drops = await kvGet('drops');
+    if (saved?.format === bundled.format && cmp(saved.version, bundled.version) > 0) cat = saved;
+    const newest = [dropsOf(bundled), drops].reduce((a, b) => (b?.by && b.t > a.t ? b : a));   // la app nueva puede traer tablas más nuevas que las guardadas
+    if (newest.t > (cat.drops || 0)) cat = applyDrops(cat, newest);
   } catch { /* sin IndexedDB: se usa el incluido */ }
-  return bundled;
+  return cat;
 }
 
 /**
@@ -56,7 +59,8 @@ export async function loadCatalog() {
  * (data/names-es.json) y guarda el inglés en .en para buscar y consultar precios.
  */
 export async function localizeCatalog(cat) {
-  for (const i of cat.items) for (const p of i.parts) { p.efn = `${i.n} ${p.n}`; p.fn = p.res ? p.n : p.efn; }
+  const own = new Map(cat.items.map(i => [i.u, i.n]));   // una pieza que es otra arma (la Bronco de la Akbronco) lleva su nombre, no el interno
+  for (const i of cat.items) for (const p of i.parts) { p.n = own.get(p.u) || p.n; p.efn = `${i.n} ${p.n}`; p.fn = p.res ? p.n : p.efn; }
   if (lang !== 'es') return cat;
   let es;
   try { es = await (await fetch('data/names-es.json')).json(); } catch { return cat; }
@@ -73,6 +77,8 @@ export async function localizeCatalog(cat) {
   for (const m of cat.mods) { m.en = m.n; m.n = es.n[m.u] || m.n; m.st = es.st[m.u] || m.st; }
   return cat;
 }
+/** De cuándo son las tablas que dicen qué reliquias salen hoy. */
+export const dropsText = cat => (cat?.drops ? `Según las tablas de botín del ${new Date(cat.drops).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}.` : '');
 /** Texto donde buscar: el nombre que ves y, si es otro, el original en inglés. */
 export const hay = x => (x.n + ' ' + (x.en || '')).toLowerCase();
 
@@ -98,9 +104,9 @@ function buildRelics(raw) {
     const p = r.name.split(' ');
     if (p.length !== 3 || !REFINES.includes(p[2])) continue;
     const name = p[0] + ' ' + p[1], ref = REFINES.indexOf(p[2]);
-    if (!relics.has(name)) relics.set(name, { n: name, e: p[0], v: !!r.vaulted, img: r.imageName, r: new Map(), loc: [] });
+    if (!relics.has(name)) relics.set(name, { n: name, e: p[0], v: !!r.vaulted, img: r.imageName, p: '', r: new Map(), loc: [] });
     const rel = relics.get(name);
-    if (ref === 0) rel.loc = slimDrops(r.locations, 4);
+    if (ref === 0) { rel.loc = slimDrops(r.locations, 4); rel.p = r.uniqueName.split('/').pop(); }   // p: con esto se reconoce en lo que vende Varzia
     for (const w of r.rewards || []) {
       const it = w.item || {}, u = it.uniqueName || it.name;
       if (!rel.r.has(u)) rel.r.set(u, { u, n: it.name || '', ra: 'C', c: [0, 0, 0, 0] });
@@ -144,19 +150,33 @@ async function build(version) {
   return { version, format: FORMAT, categories: labels, items, relics: buildRelics(await get('Relics')), mods: buildMods(await get('Mods')) };
 }
 
-/** Revisa (máx. una vez al día) si hay datos nuevos. Devuelve el catálogo nuevo o null. */
+/** Las tablas de botín si son más nuevas que las que ya hay; null si no. */
+async function newDrops(since) {
+  const ask = async f => { const r = await fetch(TABLES + f); if (!r.ok) throw new Error(`las tablas de botín respondieron ${r.status}`); return r.json(); };
+  const t = Number((await ask('info.json')).modified) || 0;
+  if (t <= since) return null;
+  const by = dropPlaces(await ask('missionRewards.json'));
+  return by && { t, by };
+}
+/** Revisa (máx. una vez al día) si hay objetos nuevos o cambió qué reliquias salen. Devuelve el catálogo nuevo o null. */
 export async function checkForUpdate(current) {
-  if (cache.get('af.catalog.checked', 864e5)) return null;
-  try {
+  let changed = false;
+  if (!cache.get('af.drops.checked', 864e5)) try {
+    const drops = await newDrops(current.drops || 0);
+    cache.set('af.drops.checked', drops?.t || current.drops || 1);
+    if (drops) { await kvSet('drops', drops); changed = true; }
+  } catch (e) { console.warn('no se pudieron leer las tablas de botín', e); }
+  if (!cache.get('af.catalog.checked', 864e5)) try {
     const meta = await (await fetch(META)).json();
     cache.set('af.catalog.checked', meta.tags.latest);
-    if (cmp(meta.tags.latest, current.version || '0') <= 0) return null;
-    const fresh = await build(meta.tags.latest);
-    if (fresh.items.length < current.items.length * 0.9) return null; // datos raros: no se usan
-    await kvSet('catalog', fresh);
-    return fresh;
-  } catch (e) {
-    console.warn('no se pudo actualizar el catálogo', e);
-    return null;
-  }
+    if (cmp(meta.tags.latest, current.version || '0') > 0) {
+      const fresh = await build(meta.tags.latest);
+      if (fresh.items.length >= current.items.length * 0.9) {   // con datos raros no se usan
+        // Lo de hoy, desde las tablas que ya se tienen; si no hay guardadas, se conserva lo que traía el catálogo de ahora.
+        const drops = await kvGet('drops');
+        await kvSet('catalog', applyDrops(fresh, drops?.t >= (current.drops || 0) ? drops : dropsOf(current))); changed = true;
+      }
+    }
+  } catch (e) { console.warn('no se pudo actualizar el catálogo', e); }
+  return changed ? loadCatalog() : null;
 }

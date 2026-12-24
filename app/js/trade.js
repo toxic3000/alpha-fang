@@ -75,30 +75,33 @@ export function labelOf(s, quiet) {
 const save = () => store.save();
 const pack = ref => { const it = itemOf(ref), v = parseRef(ref, it); return it ? { slug: ref, n: fullName(it, v.rank, v.sub), img: picOf(it) } : null; };
 export function addSpare(c, q = 1) {
-  const list = store.data.spare || (store.data.spare = []);
-  const cur = list.find(s => s.slug === c.slug);
-  if (cur) cur.q += q; else list.push({ slug: c.slug, n: c.n, img: c.img || null, q });
+  const list = store.data.spare || [];
+  store.undo.note('spare');
+  store.data.spare = list.some(s => s.slug === c.slug) ? list.map(s => (s.slug === c.slug ? { ...s, q: s.q + q } : s)) : [...list, { slug: c.slug, n: c.n, img: c.img || null, q }];
   save();
 }
 export function setSpareQty(slug, q) {
+  store.undo.note('spare');
   store.data.spare = (store.data.spare || []).map(s => s.slug === slug ? { ...s, q } : s).filter(s => s.q > 0);
   save();
 }
 export const isWatched = slug => (store.data.watch || []).some(w => w.slug === slug);
 export function toggleWatch(c) {
   const list = store.data.watch || [];
+  store.undo.note('watch');
   store.data.watch = isWatched(c.slug) ? list.filter(w => w.slug !== c.slug) : [...list, { slug: c.slug, n: c.n, img: c.img || null }];
   save();
 }
-/** Lo que salió de fisuras y no te hacía falta: lo que ya tenías o no es de tus metas. */
+/** Lo que salió de fisuras, no te hacía falta y no se ha contado en ningún lado (lo de versiones anteriores a la 1.9). */
 function suggestions() {
   const have = new Set((store.data.spare || []).map(s => s.slug));
-  const out = new Map();
+  const out = new Map(), from = Number(store.setting('invFrom')) || 0;
   for (const h of store.data.history || []) {
-    if (h.u && h.marked) continue;               // se usó para una meta
+    if (h.marked || h.to || (h.pu && h.t <= from)) continue;   // ya está en una meta, en tu Inventario o en esta lista
     const slug = slugSync(h.pu || '', h.n);
-    if (!slug || have.has(slug) || out.has(slug)) continue;
-    out.set(slug, { slug, n: h.n, why: h.u ? 'ya lo tenías' : 'no es de tus metas' });
+    if (!slug || have.has(slug)) continue;
+    if (out.has(slug)) { out.get(slug).ts.push(h.t); continue; }
+    out.set(slug, { slug, n: h.n, ts: [h.t], why: h.u ? 'ya lo tenías' : 'no es de tus metas' });
   }
   return [...out.values()].slice(0, 8);
 }
@@ -250,10 +253,13 @@ function goalsHtml() {
     <div class="mk-row goal">${pic(it)}<div class="mk-name">${openBtn(g.ref, nameOf(it), `<span>Para</span> <span data-no-tr>${esc([...g.for].join(', '))}</span>`)}</div><span class="mk-need">×${g.q}</span>${priceCell(g.ref)}</div>`; }).join('')}</div>
     <p class="mk-under"><span id="mk-gsum"></span>${list.length > FEW ? ` <button class="link" data-long="goals" data-k="l:goals">${tui.long.goals ? 'Ver menos' : `Ver las ${list.length}`}</button>` : ''}</p>`;
 }
+/** Lo que tienes suelto en tu Inventario y todavía no pusiste a la venta. */
+const looseHtml = () => { const n = hooks.loose?.() || 0; return n ? `<p class="mk-loose">${icon('inventory')}<span>${n === 1 ? 'Tienes 1 pieza suelta que ninguna meta pide.' : `Tienes ${num(n)} piezas sueltas que ninguna meta pide.`}</span> <button class="btn small ghost" data-goto="inventory:free" data-k="loose">Ver qué conviene</button></p>` : ''; };
 const spareHtml = () => {
   const spare = store.data.spare || [], sug = suggestions();
   return `${spare.length ? '<div class="mk-sum"><div><small>Lo que te sobra vale</small><b id="mk-total">…</b><span class="muted" id="mk-fast"></span></div></div>' : ''}
-    ${sug.length ? `<div class="mk-sugg"><small>De tu historial de fisuras:</small>${sug.map(s => `<button class="chip" data-sugg="${esc(s.slug)}" data-n="${esc(s.n)}" title="${s.why}">+ <span data-no-tr>${esc(s.n)}</span></button>`).join('')}</div>` : ''}
+    ${sug.length ? `<div class="mk-sugg"><small>De tu historial de fisuras:</small>${sug.map(s => `<button class="chip" data-sugg="${esc(s.slug)}" data-n="${esc(s.n)}" title="${s.why}">+ <span data-no-tr>${esc(s.n)}${s.ts.length > 1 ? ` ×${s.ts.length}` : ''}</span></button>`).join('')}</div>` : ''}
+    ${looseHtml()}
     <div class="mk-list" id="mk-spare">${spare.length ? spare.map(s => `
       <div class="mk-row" data-row="${esc(s.slug)}">${pic(itemOf(s.slug), s.img)}
         <div class="mk-name">${nameHtml(s)}</div>
@@ -542,8 +548,8 @@ export function bindMarket(h) {
       toggleWatch(pack(d.watch) || (store.data.watch || []).find(w => w.slug === d.watch) || { slug: d.watch, n: d.watch });
       hooks.toast(isWatched(d.watch) ? 'Ya sigues este precio' : 'Dejaste de seguir el precio'); return again();
     }
-    if (d.spare) { const c = pack(d.spare); addSpare(c); hooks.toast(`${c.n}: agregado`); return again(); }
-    if (d.sugg) { addSpare(pack(d.sugg) || { slug: d.sugg, n: d.n }); hooks.toast(`${d.n}: agregado`); return again(); }
+    if (d.spare) { const c = pack(d.spare), took = hooks.take?.(d.spare); addSpare(c); hooks.toast(took ? `${c.n}: pasó de tus piezas sueltas a tu lista de venta` : `${c.n}: agregado`); return again(); }
+    if (d.sugg) { const s = suggestions().find(x => x.slug === d.sugg), ts = s?.ts || []; addSpare(pack(d.sugg) || { slug: d.sugg, n: d.n }, ts.length || 1); store.tagHistory(new Set(ts), { to: 'spare', slug: d.sugg }); hooks.toast(`${d.n}: agregado`); return again(); }
     if (d.qty) { const s = store.data.spare.find(x => x.slug === b.closest('[data-row]').dataset.row); setSpareQty(s.slug, s.q + +d.qty); return again(); }
   });
   el.addEventListener('change', e => { if (e.target.id === 'mk-offline') { tui.off = e.target.checked; drawOffers(itemOf(page.slug)); } });

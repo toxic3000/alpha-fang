@@ -1,6 +1,7 @@
 """Genera app/data/catalog.json a partir de los JSON de @wfcd/items.
 
 Uso:  py -3.11 -I tools/build_catalog.py <carpeta_con_los_json> <salida.json> <versión de @wfcd/items>
+Después, siempre:  node tools/apply_drops.mjs <carpeta_con_las_tablas>   (qué reliquias salen hoy; sin eso va una rotación atrás)
 
 Los JSON se bajan de https://cdn.jsdelivr.net/npm/@wfcd/items@<versión>/data/json/<Categoria>.json
 (Warframes, Primary, Secondary, Melee, Sentinels, SentinelWeapons, Pets, Archwing,
@@ -63,10 +64,11 @@ def build_relics(raw):
         if len(parts) != 3 or parts[2] not in REFINES:
             continue
         name, refine = " ".join(parts[:2]), REFINES.index(parts[2])
-        rel = relics.setdefault(name, {"n": name, "e": parts[0], "v": bool(r.get("vaulted")), "img": r.get("imageName"),
+        rel = relics.setdefault(name, {"n": name, "e": parts[0], "v": bool(r.get("vaulted")), "img": r.get("imageName"), "p": "",
                                        "r": {}, "loc": []})
         if refine == 0:
             rel["loc"] = slim_drops(r.get("locations"), 4)
+            rel["p"] = r["uniqueName"].split("/")[-1]   # con esto se reconoce en lo que vende Varzia
         for w in r.get("rewards") or []:
             it = w.get("item") or {}
             u = it.get("uniqueName") or it.get("name")
@@ -85,7 +87,7 @@ def build_relics(raw):
     return out
 
 
-FORMAT = 3  # igual que en app/js/catalog-core.js: sube cuando cambia cómo se arma el catálogo
+FORMAT = 4  # igual que en app/js/catalog-core.js: sube cuando cambia cómo se arma el catálogo
 MOD_TYPES = {"Warframe Mod", "Primary Mod", "Shotgun Mod", "Secondary Mod", "Melee Mod", "Stance Mod", "Necramech Mod"}
 # Copias internas del juego: el mismo nombre con otro rango y otro costo, y nadie puede tenerlas. Se reconocen por su carpeta
 # o están en esta lista. Se usan solo si no hay otra con ese nombre: varios Primed viven en la carpeta «Expert».

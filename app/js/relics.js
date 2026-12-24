@@ -1,8 +1,10 @@
 // Reliquias del Vacío: recompensas, bóveda, las que tienes y cuál abrir para tus metas.
 import { store } from './store.js';
-import { hay } from './catalog.js';
+import { hay, dropsText } from './catalog.js';
 import { icon, rarity, rarityKey } from './icons.js';
 import { eraIcon, ring } from './art.js';
+import { renderPlan } from './relic-plan.js';
+import { place } from './world.js';
 
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +13,7 @@ const RARITY = { C: 'Común', U: 'Poco común', R: 'Rara' };
 const ERAS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
 const TOP = 26;   // tope de las barras: lo más probable es 25,33 % (una común en reliquia intacta). Misma escala en todas.
 
-export const rui = { q: '', era: 'all', avail: false, mine: false, useful: false, refine: 0 };
+export const rui = { tab: 'mine', q: '', era: 'all', avail: false, mine: false, useful: false, refine: 0 };
 
 let ctx = null; // { catalog, partOwner: Map(partU -> item), relicByName, rar: Map(recompensa -> C, U, R) }
 
@@ -34,13 +36,18 @@ export function rewardTarget(u) {
   return null;
 }
 
-/** Piezas que te faltan para tus metas (Me falta / Haciendo, sin marcar como conseguidas). */
+/** Piezas que te faltan para tus metas, con cuántas: Map(ruta → cantidad). Las que ya apartaste o tienes sueltas no cuentan. */
 export function neededParts() {
-  const need = new Set();
+  const need = new Map(), loose = { ...store.data.stock };
   for (const i of ctx.catalog.items) {
     const s = store.get(i.u);
     if (s.st !== 'want') continue;   // en la fundición ya gastó sus piezas
-    for (const p of i.parts) if (!s.parts?.[p.u]) need.add(p.u);
+    for (const p of i.parts) {
+      if (s.parts?.[p.u]) continue;
+      const q = p.q || 1, have = Math.min(q, loose[p.u] || 0);
+      if (have) loose[p.u] -= have;   // la que ya tienes suelta en el Inventario no hay que buscarla
+      if (have < q) need.set(p.u, (need.get(p.u) || 0) + q - have);
+    }
   }
   return need;
 }
@@ -100,12 +107,35 @@ function relicCard(rel, need) {
       return `<li class="rw ${st}" data-rar="${rarityKey(w.ra)}" style="--v:${+Math.min(1, w.c[rui.refine] / TOP).toFixed(3)}" ${t ? `data-open="${esc(t.item.u)}"` : ''} title="${RARITY[w.ra]}">
         <i></i><span>${esc(w.n)}</span>${st === 'need' ? '<b>meta</b>' : st === 'have' ? `<b class="ok" title="Ya la tienes">${icon('check')}</b>` : ''}<em>${w.c[rui.refine]} %</em></li>`;
     }).join('')}</ul>
-    ${!rel.v && rel.loc?.length ? `<div class="relic-loc">${icon('world')}Se consigue en: ${rel.loc.slice(0, 2).map(l => esc(l.l)).join(' · ')}</div>` : ''}
+    ${!rel.v && rel.loc?.length ? `<div class="relic-loc">${icon('world')}Se consigue en: ${rel.loc.slice(0, 2).map(l => esc(place(l.l))).join(' · ')}</div>` : ''}
   </article>`;
+}
+
+/* ---------- pestañas: Mis reliquias y Planeador ---------- */
+const TABS = [['mine', 'relics', 'Mis reliquias'], ['plan', 'progress', 'Planeador']];
+/** El cuerpo de la pestaña abierta. Las pestañas se dibujan una vez; al cambiar, el cuerpo empieza vacío. */
+function body(el) {
+  let b = el.querySelector('#rl-b');
+  if (!b) {
+    el.innerHTML = `<div class="chips al-tabs rl-tabs" role="tablist" aria-label="Reliquias">${TABS.map(([k, ico, n]) => `<button class="chip" type="button" role="tab" id="rl-t-${k}" aria-controls="rl-b" data-rltab="${k}">${icon(ico)}<span>${n}</span></button>`).join('')}</div><div id="rl-b" role="tabpanel"></div>`;
+    b = el.querySelector('#rl-b');
+    const tabs = el.querySelector('.rl-tabs'), show = k => { rui.tab = k; renderRelics(el); };
+    tabs.addEventListener('click', e => { const t = e.target.closest('[data-rltab]'); if (t) show(t.dataset.rltab); });
+    tabs.addEventListener('keydown', e => {
+      const at = TABS.findIndex(([k]) => k === rui.tab), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (to === undefined) return;
+      e.preventDefault(); show(TABS[(to + TABS.length) % TABS.length][0]); tabs.querySelector('[aria-selected="true"]').focus();
+    });
+  }
+  for (const t of el.querySelectorAll('[data-rltab]')) { const on = t.dataset.rltab === rui.tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
+  b.setAttribute('aria-labelledby', 'rl-t-' + rui.tab);
+  if (b.dataset.of !== rui.tab) { b.dataset.of = rui.tab; b.replaceChildren(); }
+  return b;
 }
 
 export function renderRelics(el) {
   if (!ctx) return;
+  const b = body(el);
+  if (rui.tab === 'plan') return renderPlan(b, { catalog: () => ctx.catalog, needed: neededParts, state: w => rewardState(w, neededParts()), target: rewardTarget, q: () => rui.q, mine: draw => { rui.tab = 'mine'; if (draw) renderRelics(el); } });
   const need = neededParts();
   const q = rui.q.trim().toLowerCase();
   let list = ctx.catalog.relics || [];
@@ -124,7 +154,7 @@ export function renderRelics(el) {
     .slice(0, 6);
   const owned = Object.values(store.data.relics || {}).reduce((a, b) => a + b, 0);
 
-  el.innerHTML = `
+  b.innerHTML = `
     <section class="pick">
       <div class="pick-h"><h2>Qué abrir para tus metas</h2><span class="af-badge">${REFINE_LABEL[rui.refine]}</span></div>
       ${need.size === 0 ? '<p class="hint">Marca algo como «Me falta» en el Arsenal y aquí verás qué reliquias te sirven.</p>'
@@ -143,9 +173,11 @@ export function renderRelics(el) {
         <select id="r-refine" aria-label="Refinamiento">${REFINE_LABEL.map((l, i) => `<option value="${i}" ${rui.refine === i ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="r-avail" ${rui.avail ? 'checked' : ''}> Fuera de bóveda</label>
         <label class="check"><input type="checkbox" id="r-mine" ${rui.mine ? 'checked' : ''}> Las que tengo (${owned})</label>
+        <button class="link" type="button" data-goto="inventory:relics">Anotar por refinamiento</button>
         <label class="check"><input type="checkbox" id="r-useful" ${rui.useful ? 'checked' : ''}> Útiles para mis metas</label>
       </div>
     </div>
+    ${ctx.catalog.drops ? `<p class="hint small"><span>Qué reliquias salen hoy:</span> <span>${esc(dropsText(ctx.catalog))}</span></p>` : ''}
     <div class="relics">${list.slice(0, 240).map(r => relicCard(r, need)).join('')}</div>
     ${list.length > 240 ? `<p class="hint small">Mostrando 240 de ${list.length}. Usa el buscador o los filtros.</p>` : ''}
     ${list.length === 0 ? '<div class="empty">No hay reliquias con ese filtro.</div>' : ''}`;

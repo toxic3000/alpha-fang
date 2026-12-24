@@ -1,12 +1,14 @@
 // Qué sigue: qué te conviene conseguir o hacer después, según lo que marcaste.
 import { store } from './store.js';
 import { relicByName } from './relics.js';
-import { missionName } from './world.js';
-import { masteryPoints, rankFromXp, rankName, itemRank, maxRank } from './mastery.js';
-import { account } from './account.js';
+import { place } from './world.js';
+import { MAX_RANK, masteryPoints, rankFromXp, rankName, maxRank } from './mastery.js';
+import { account, saidRank, myRank, rankOf, gearXp } from './account.js';
 import { lang, locale } from './i18n.js';
 import { analyze, recommend, canRecommend, pathToNext, almost, keepers, trips } from './next-core.js';
 import { STORY, SIDE } from './next-data.js';
+import { modularList } from './mastery-core.js';
+import { loadCollection } from './inventory.js';
 import { icon } from './icons.js';
 import { bar, badge } from './look.js';
 import { pic as picture, crest, headRing, tileIco } from './look-a.js';
@@ -16,28 +18,20 @@ const num = n => n.toLocaleString(locale());
 const pic = (i, cls = '') => picture(i.img, 'arsenal', cls);
 const raw = s => `<span data-no-tr>${esc(s)}</span>`;
 
-const PLANET = { Mercury: 'Mercurio', Earth: 'Tierra', Mars: 'Marte', Phobos: 'Fobos', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Void: 'Vacío', 'Kuva Fortress': 'Fortaleza Kuva' };
 const VENDOR = {
   nightcap: 'Lo vende Nightcap, en Fortuna', saya: 'Lo vende Saya, en Cetus', glast: 'Lo vende Ergo Glast, en un repetidor', chipper: 'Lo vende Chipper, en el Campamento del Viajero',
   eleanor: 'Lo vende Eleanor, en Höllvania', hollvania: 'Se compra en Höllvania', otak: 'Lo vende Otak, en Deimos', ordis: 'Lo vende Ordis, en el repetidor Larunda', sanctum: 'Se compra en el Sanctum Anatomica, en Deimos',
   yonta: 'Lo vende Yonta, en el Zariman', acrithis: 'Lo vende Acrithis, en Duviri', cathedrale: 'Se compra en La Cathédrale', hunhow: 'Lo vende Hunhow', melica: 'Lo vende Melica', zorba: 'Lo vende Zorba',
   standing: 'Se compra con reputación de su facción',
 };
-const SPECIAL = { vault: 'En la bóveda: cómpralo a otro jugador', baro: "Lo trae Baro Ki'Teer de vez en cuando", lich: 'De un Lich de Kuva', sister: 'De una Hermana de Parvos', zaw: 'Se arma con Hok, en Cetus', other: 'No tengo el dato seguro: puede ser de un evento, una aventura o la tienda del juego' };
+const SPECIAL = { vault: 'En la bóveda: se consigue de otros jugadores, o con Varzia cuando lo traiga', baro: "Lo trae Baro Ki'Teer de vez en cuando", lich: 'De un Lich de Kuva', sister: 'De una Hermana de Parvos', zaw: 'Se arma con Hok, en Cetus', other: 'No tengo el dato seguro: puede ser de un evento, una aventura o la tienda del juego' };
 
-/** «Venus/Fossa (Assassination)» → «Fossa, Venus · Asesinato». En inglés se deja como viene. */
-function place(l) {
-  if (lang !== 'es') return l;
-  const [, where, type, rot] = /^(.*?)(?: \(([^)]+)\))?(?:, Rotation (\w))?$/.exec(l), [planet, node] = where.split('/');
-  const b = /^Level +(\d+) - (\d+) .*Bounty$/.exec(type || '');
-  return (node ? `${missionName(node)}, ${PLANET[planet] || planet}` : where) + (b ? ` · contrato de nivel ${b[1]} a ${b[2]}` : type ? ` · ${type === 'Steel Path' ? 'Camino de Acero' : missionName(type)}` : '') + (rot ? ` (rotación ${rot})` : '');
-}
-
-let ctx = null, all = [], catalog = null;
+let ctx = null, all = [], catalog = null, asked = null, extra = new Map();   // extra: Kitguns y K-Drives, solo si quitaste alguno en Maestría
+/** data/where.json, una sola vez (también lo usa Maestría). {} si no se pudo leer; la próxima vez se intenta de nuevo. */
+export const loadWhere = () => (asked ??= fetch('data/where.json').then(r => r.json()).catch(() => { asked = null; return {}; }));
 export async function indexNext(c) {
   catalog = c;
-  let where = ctx?.where;
-  try { where ??= await (await fetch('data/where.json')).json(); } catch { where = {}; }
+  const where = await loadWhere();
   if (catalog !== c) return;   // llegó otro catálogo mientras tanto
   ctx = { where, byId: new Map(c.items.map(i => [i.u, i])), relic: relicByName };
   all = c.items.map(i => analyze(i, ctx));
@@ -62,13 +56,14 @@ function how(a) {
 /** Para la ficha de un objeto: cómo se consigue. */
 export function howFor(u) { const a = all.find(x => x.i.u === u); return a ? how(a) : ''; }
 
+/** De dónde sale: market, dojo, mission… u other cuando los datos no lo dicen. */
+export const wayOf = u => all.find(x => x.i.u === u)?.way || null;
+
 const PAGE = 12;
 const nui = { n: PAGE, cat: 'all', way: 'all', tab: 'get' };
 
 /** Tu rango: el que escribiste, el de tu perfil de Warframe, o null si no se sabe. */
-const fromProfile = () => !Number.isInteger(store.setting('mr')) && account()?.mr != null;
-const myRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : account()?.mr ?? null);
-const gearXp = () => catalog.items.reduce((s, i) => s + (store.status(i.u) === 'owned' ? masteryPoints(i) : 0), 0);
+const fromProfile = () => saidRank() === null && account()?.mr != null;
 const opts = () => ({ status: u => store.status(u), rank: myRank(), hidden: store.next().hidden });
 
 /** La mejor recomendación, para Inicio (o la mejor de una categoría): {u, n, img, html} o null. */
@@ -89,13 +84,13 @@ function recRow(a, k) {
 
 function rankHtml() {
   const r = myRank();
-  return `<div class="nx-rank"><label><span>Mi rango de maestría</span> <select id="nx-rank"><option value="">${account()?.mr != null ? 'Según mi perfil' : 'Sin decir'}</option>${Array.from({ length: 36 }, (_, k) => `<option value="${k}" ${r === k && !fromProfile() ? 'selected' : ''}>${rankName(k)}</option>`).join('')}</select></label>
+  return `<div class="nx-rank"><label><span>Mi rango de maestría</span> <select id="nx-rank"><option value="">${account()?.mr != null ? 'Según mi perfil' : 'Sin decir'}</option>${Array.from({ length: MAX_RANK + 1 }, (_, k) => `<option value="${k}" ${r === k && !fromProfile() ? 'selected' : ''}>${rankName(k)}</option>`).join('')}</select></label>
     <span>${r == null ? 'Dilo y verás solo lo que ya puedes usar.' : fromProfile() ? 'Según tu perfil de Warframe. Ves solo lo que ya puedes usar.' : 'Ves solo lo que ya puedes usar.'}</span></div>`;
 }
 
 function pathHtml(recs) {
-  const said = myRank(), xp = said == null ? gearXp() : null, r = said ?? rankFromXp(xp), p = pathToNext(recs, r, xp);
-  if (!p.take.length) return '';
+  const said = myRank(), xp = said == null ? gearXp(catalog.items) : null, r = said ?? rankFromXp(xp), p = pathToNext(recs, r, xp);
+  if (!p.take.length || r >= MAX_RANK) return '';   // después de Legendario 5 no hay otro rango
   return `<section class="nx-path">${crest(r, 'sm')}<div class="nx-path-t"><h2>${`Para llegar a ${rankName(r + 1)}`}</h2>
     <p><span>${said == null ? `Por lo que marcaste, te faltan ${num(p.need)} puntos.` : `De ${rankName(r)} a ${rankName(r + 1)} son ${num(p.need)} puntos.`}</span> <span>${!p.enough ? 'Esto es lo que puedes conseguir ahora:' : p.take.length === 1 ? 'Llegas si subes esto a su rango máximo:' : `Llegas si subes estas ${p.take.length} cosas a su rango máximo:`}</span></p>
     <div class="nx-steps">${p.take.slice(0, 10).map(a => `<button class="nx-step" data-open="${esc(a.i.u)}">${pic(a.i)}<b data-no-tr>${esc(a.i.n)}</b> <small data-no-tr>+${num(a.pts)}</small></button>`).join('')}${p.take.length > 10 ? `<span class="nx-more">${`y ${p.take.length - 10} más`}</span>` : ''}</div></div>${crest(r + 1, 'sm goal')}</section>`;
@@ -119,7 +114,7 @@ function almostHtml() {
 }
 
 function hiddenHtml() {
-  const h = store.next().hidden.map(u => ctx.byId.get(u)).filter(Boolean);
+  const h = store.next().hidden.map(u => ctx.byId.get(u) || extra.get(u)).filter(Boolean);
   return h.length ? `<details class="nx-hidden"><summary>${`Las que quitaste · ${h.length}`}</summary><div class="chips">${h.map(i => `<button class="chip" data-unhide="${esc(i.u)}" title="Volver a verla">+ ${raw(i.n)}</button>`).join('')}</div></details>` : '';
 }
 
@@ -157,7 +152,7 @@ function levelHtml() {
   const a = account();
   if (!a?.at) return '<div class="empty">Conecta tu cuenta en Mi cuenta y aquí verás lo que tienes sin subir a su rango máximo.</div>';
   const l = catalog.items.filter(i => store.status(i.u) === 'owned')
-    .map(i => { const r = itemRank(i, a.xp?.[i.u]), m = maxRank(i); return { i, r, m, left: Math.round(masteryPoints(i) * (m - r) / m) }; })
+    .map(i => { const r = rankOf(i) || 0, m = maxRank(i); return { i, r, m, left: Math.round(masteryPoints(i) * (m - r) / m) }; })
     .filter(x => x.r < x.m).sort((x, y) => y.left - x.left || x.i.n.localeCompare(y.i.n));
   if (!l.length) return '<div class="empty">Todo lo que tienes ya está en su rango máximo.</div>';
   const sum = l.reduce((s, x) => s + x.left, 0);
@@ -187,6 +182,7 @@ function getHtml() {
 
 export function renderNext(el) {
   if (!ctx) { el.innerHTML = '<div class="empty">Cargando…</div>'; return; }
+  if (!extra.size && store.next().hidden.some(u => !ctx.byId.has(u))) loadCollection().then(d => { if (!d || extra.size) return; extra = new Map(modularList(d, lang === 'es').map(i => [i.u, i])); if (el.isConnected) renderNext(el); });
   const open = el.querySelector('.nx-hidden')?.open;
   const TABS = { get: ['Conseguir', getHtml, 'goals'], level: ['Súbelos', levelHtml, 'up'], trips: ['Un viaje, varias piezas', tripsHtml, 'world'], keep: ['No lo vendas', keepHtml, 'lock'], story: ['Historia', storyHtml, 'note'] };
   el.innerHTML = `<div class="chips nx-tabs" role="tablist">${Object.entries(TABS).map(([k, [l, , ico]]) => `<button class="chip ${nui.tab === k ? 'active' : ''}" role="tab" aria-selected="${nui.tab === k}" data-ntab="${k}">${icon(ico)} <span>${l}</span></button>`).join('')}</div>${TABS[nui.tab][1]()}`;

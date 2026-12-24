@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildMods, FORMAT } from '../app/js/catalog-core.js';
+import { applyDrops, buildMods, dropPlaces, FORMAT } from '../app/js/catalog-core.js';
 import { indexMods, findMod } from '../app/js/builds-core.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), json = n => JSON.parse(read(`app/data/${n}.json`));
@@ -45,4 +45,36 @@ test('todos tienen efecto por rango y texto en español; los 28 de Necramech tam
   assert.deepEqual(catalog.mods.filter(m => m.ty !== 'Necramech Mod' && !es.n[m.u]).map(m => m.n), []);
   assert.equal(es.n[mod('Intensify').u], 'Intensificación'); assert.equal(es.st[mod('Intensify').u], '+30% Fuerza de habilidad');
   for (const m of catalog.mods) if (stats[m.u]?.r?.length > 1) assert.ok(stats[m.u].r.length === m.r + 1, m.n);
+});
+/* ---------- qué reliquias salen hoy ---------- */
+const table = more => ({ missionRewards: { Void: { Hepit: { gameMode: 'Capture', rewards: [...Array.from({ length: 22 }, (_, k) => ({ itemName: `Lith Z${k} Relic`, rarity: 'Common', chance: 5 })), { itemName: '400 Endo', chance: 9 }] },
+  Ani: { gameMode: 'Survival', rewards: { A: [{ itemName: 'Lith Z0 Relic', rarity: 'Rare', chance: 7.692 }], B: [{ itemName: 'Lith Z0 Relic', rarity: 'Common', chance: 12 }], C: null } }, ...more } } });
+test('tablas de botín: cada reliquia con sus lugares, el mejor primero; una tabla dañada no se usa', () => {
+  const by = dropPlaces(table());
+  assert.equal(Object.keys(by).length, 22);
+  assert.deepEqual(by['Lith Z0'], [{ l: 'Void/Ani (Survival), Rotation B', c: 12, r: 'Common' }, { l: 'Void/Hepit (Capture)', c: 5, r: 'Common' }]);
+  for (const x of [null, {}, { missionRewards: { Void: { A: { rewards: [{ itemName: 'Lith A1 Relic', chance: 3 }] } } } }, 'x']) assert.equal(dropPlaces(x), null);
+});
+test('las tablas mandan: una reliquia sale de la bóveda, otra entra, y el prime y sus piezas van de acuerdo', () => {
+  const w = u => ({ u, n: u, ra: 'R', c: [2, 4, 6, 10] }), rel = (n, v, ...us) => ({ n, e: n.split(' ')[0], v, r: us.map(w), loc: [] }), prime = (n, u) => ({ n, prime: true, vault: false, parts: [{ u, n: 'x', d: [] }] });
+  const cat = { relics: [rel('Lith Z0', true, '/a'), rel('Lith Q9', false, '/b'), rel('Requiem I', false, '/c')], items: [prime('A Prime', '/a'), prime('B Prime', '/b')] };
+  applyDrops(cat, { t: 7, by: dropPlaces(table()) });
+  assert.deepEqual([cat.relics.map(r => r.v), cat.items.map(i => i.vault), cat.drops], [[false, true, false], [false, true], 7]);
+  assert.deepEqual(cat.items[0].parts[0].d, [{ l: 'Lith Z0 Relic', c: 10, r: 'Rare' }]);
+  assert.equal(applyDrops(cat, { by: null }), cat);
+});
+test('el catálogo incluido: lo que sale hoy tiene dónde, lo de la bóveda no, y cada prime dice lo mismo que sus reliquias', () => {
+  const farm = catalog.relics.filter(r => ['Lith', 'Meso', 'Neo', 'Axi'].includes(r.e)), now = farm.filter(r => !r.v), v = new Map(catalog.relics.map(r => [r.n, r.v]));
+  assert.ok(catalog.drops > 1.79e12 && now.length >= 40 && now.length < 90, `${now.length}`);
+  assert.deepEqual(farm.filter(r => r.v === !!r.loc.length).map(r => r.n), []);
+  for (const i of catalog.items.filter(i => i.prime)) {
+    const l = i.parts.filter(p => !p.res).flatMap(p => p.d).filter(d => / Relic$/.test(d.l)).map(d => v.get(d.l.replace(/ Relic$/, ''))); if (l.length) assert.equal(!!i.vault, l.every(Boolean), i.n);
+  }
+  assert.equal(!!catalog.items.find(i => i.n === 'Soma Prime').vault, false); assert.equal(catalog.items.find(i => i.n === 'Tiberon Prime').vault, true);
+});
+test('una pieza que es otra arma lleva el nombre del arma, no el interno', async () => {
+  globalThis.window ??= globalThis; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+  const { localizeCatalog } = await import('../app/js/catalog.js'), c = await localizeCatalog(json('catalog')), own = new Map(json('catalog').items.map(i => [i.u, i.n])), part = n => c.items.find(i => (i.en || i.n) === n).parts;
+  for (const [n, w] of [['Akbronco', 'Bronco'], ['War', 'Broken War'], ['Aklex Prime', 'Lex Prime']]) assert.ok(part(n).some(p => (p.en || p.n) === w), n);
+  assert.deepEqual(c.items.flatMap(i => i.parts.filter(p => own.has(p.u) && (p.en || p.n) !== own.get(p.u))), []);
 });

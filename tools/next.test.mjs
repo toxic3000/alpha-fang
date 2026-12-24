@@ -12,7 +12,7 @@ const all = items.map(i => core.analyze(i, { where, byId, relic: n => rel.get(n)
 const item = n => items.find(i => i.n === n), a = n => all.find(x => x.i.n === n);
 
 test('de dónde sale cada cosa', () => {
-  const want = { Hek: 'market', Ignis: 'dojo', Volt: 'dojo', Caustacyst: 'dojo', Rhino: 'mission', 'Prisma Gorgon': 'baro', 'Kuva Bramma': 'lich', 'Soma Prime': 'vault', 'Excalibur Prime': 'other', Balla: 'zaw', 'Tenet Envoy': 'sister', Limbo: 'quest', Baruuk: 'vendor', 'Vaykor Hek': 'vendor', Machete: 'other', Strun: 'other' };
+  const want = { Hek: 'market', Ignis: 'dojo', Volt: 'dojo', Caustacyst: 'dojo', Rhino: 'mission', 'Prisma Gorgon': 'baro', 'Kuva Bramma': 'lich', 'Tiberon Prime': 'vault', 'Soma Prime': 'relic', 'Excalibur Prime': 'other', Balla: 'zaw', 'Tenet Envoy': 'sister', Limbo: 'quest', Baruuk: 'vendor', 'Vaykor Hek': 'vendor', Machete: 'other', Strun: 'other' };
   for (const [n, w] of Object.entries(want)) assert.equal(a(n).way, w, n);
   assert.deepEqual(a('Rhino').places, ['Venus/Fossa (Assassination)']);
   assert.ok(a('Rhino').ways.has('market'));

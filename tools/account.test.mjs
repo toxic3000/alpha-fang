@@ -20,7 +20,8 @@ test('lee el perfil, aunque XPInfo cambie de lugar', () => {
   const prof = { Results: [{ DisplayName: 'Tenno\ue000', PlayerLevel: 14, Missions: [{ Tag: 'SolNode1' }, { Tag: 'SolNode2' }],
     LoadOutInventory: { XPInfo: [{ ItemType: '/Lotus/A', XP: 900000 }, { ItemType: '/Lotus/A', XP: 5 }, { ItemType: '/Lotus/B', XP: 0 }, { XP: 3 }] } }] };
   const p = readProfile(JSON.stringify(prof));
-  assert.deepEqual(p, { name: 'Tenno', mr: 14, xp: { '/Lotus/A': 900000 }, missions: 2, more: { nodes: { done: 2, steel: 0 } } });
+  assert.deepEqual(p, { name: 'Tenno', mr: 14, xp: { '/Lotus/A': 900000 }, missions: 2, more: { nodes: { done: 2, steel: 0, tags: p.more.nodes.tags, steelTags: [] } } });
+  assert.equal(p.more.nodes.tags.length, 2);
   const moved = readProfile({ Results: [{ Stats: { Deep: { XPInfo: [{ ItemType: '/Lotus/C', XP: 10 }] } } }] });
   assert.deepEqual(moved, { name: null, mr: null, xp: { '/Lotus/C': 10 }, missions: null, more: {} });
 });
@@ -74,7 +75,7 @@ test('lee lo demás del perfil: clan, sindicatos, intrínsecos, mapa y estadíst
   assert.deepEqual(m.syn, [{ tag: 'SteelMeridianSyndicate', standing: 132000, title: 5 }, { tag: 'CetusSyndicate', standing: 900, title: 2 }]);
   assert.deepEqual(m.intr.railjack, { engineering: 7, gunnery: 10, piloting: 0, tactical: 0, command: 0 });
   assert.equal(m.intr.drifter.combat, 4);
-  assert.deepEqual(m.nodes, { done: 2, steel: 1 });
+  assert.deepEqual([m.nodes.done, m.nodes.steel, m.nodes.tags.length, m.nodes.steelTags.length], [2, 1, 2, 1]);
   assert.equal(m.stats.secs, 7200.5); assert.equal(m.stats.kills, 15); assert.equal(m.stats.scans, 4); assert.equal(m.stats.headshots, 20);
   assert.deepEqual(m.stats.suits, [{ u: '/Lotus/Powersuits/Saryn/SarynPrime', n: 5000 }]);   // el Necramech no es un warframe
   assert.deepEqual(m.stats.weapons.map(w => w.u), ['/Lotus/Weapons/Tenno/Melee/Nikana', '/Lotus/Weapons/Tenno/Rifle/Braton']);

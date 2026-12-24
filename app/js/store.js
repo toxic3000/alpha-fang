@@ -1,6 +1,6 @@
 // Guardado local. Todo vive en esta PC; nada se envía a ningún servidor.
 import { DEFAULT_LOOK } from './themes.js';
-import { tidy, parseBackup } from './data-core.js';
+import { tidy, parseBackup, whole, fitRefined } from './data-core.js';
 import { createUndo } from './undo-core.js';
 
 import { noteGains } from './progress-core.js';
@@ -8,7 +8,11 @@ import { noteGains } from './progress-core.js';
 const KEY = 'alphafang.v1';
 
 // items[uniqueName] = { st: 'none'|'want'|'building'|'owned', parts: {partUnique: true}, start: ms, end: ms }
-const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], watch: [], prices: {}, routine: {}, next: {}, trial: {}, alarms: {} });
+// stock[pieza] = piezas sueltas (sin contar las marcadas en un objeto ni las de spare, que son las que vendes en Market)
+// leveled[objeto] = cuándo dijiste que ya lo subiste al máximo (leveled() de account.js dice si sigue valiendo)
+// mods[ruta] = mods y arcanos sin subir; mods['ruta@rango'] = los de ese rango (sin contar los de spare)
+// res[recurso] = cuánto tienes · relics[nombre] = total · relicRef[nombre] = [excepcionales, impecables, radiantes] de ese total
+const empty = () => ({ version: 1, items: {}, look: { ...DEFAULT_LOOK }, settings: {}, history: [], builds: [], spare: [], stock: {}, res: {}, mods: {}, leveled: {}, relicRef: {}, watch: [], prices: {}, routine: {}, next: {}, trial: {}, alarms: {} });
 
 // Si algo viene mal, lo dañado se guarda aparte y la app ofrece volver a un respaldo (backup.js).
 let problem = null;
@@ -105,11 +109,57 @@ export const store = {
     this.undo.note('relics', name);
     this.data.relics = { ...(this.data.relics || {}) };
     if (n > 0) this.data.relics[name] = n; else delete this.data.relics[name];
+    if (this.data.relicRef?.[name]) this.putRefined(name, this.data.relicRef[name]);   // si ya no caben, bajan las refinadas
     this.save();
+  },
+  putRefined(name, ref) {
+    this.undo.note('relicRef', name);
+    const fit = fitRefined(this.relicCount(name), ref), all = { ...this.data.relicRef };
+    if (fit) all[name] = fit; else delete all[name];
+    this.data.relicRef = all;
+  },
+  /** Cuántas tienes de cada refinamiento: [intactas, excepcionales, impecables, radiantes]. Lo que no se dijo cuenta como intacta. */
+  relicSplit(name) { const t = this.relicCount(name), r = this.data.relicRef?.[name] || [0, 0, 0]; return [Math.max(0, t - r[0] - r[1] - r[2]), ...r]; },
+  /** Cambia cuántas tienes de un refinamiento (0 a 3); el total se ajusta solo. */
+  setRelicRef(name, ref, n) {
+    const s = this.relicSplit(name); s[ref] = whole(n);
+    this.undo.note('relicRef', name);
+    this.data.relicRef = { ...this.data.relicRef, [name]: s.slice(1) };
+    this.setRelic(name, s[0] + s[1] + s[2] + s[3]);
+  },
+  /** Refinas n intactas: pasan a ref (1 a 3) y el total no cambia. Devuelve cuántas pasaron. */
+  refineRelic(name, ref, n = 1) {
+    const s = this.relicSplit(name), k = Math.min(whole(n), s[0]);
+    if (!k || !(ref >= 1 && ref <= 3)) return 0;
+    s[ref] += k; this.putRefined(name, s.slice(1)); this.save();
+    return k;
+  },
+  // Cantidades de inventario: box es 'stock' (piezas sueltas), 'res' (recursos) o 'mods' (mods y arcanos). Nunca bajan de 0. Devuelven cuánto quedó.
+  setQty(box, u, n) {
+    this.undo.note(box, u);
+    const all = { ...this.data[box] }, q = whole(n);
+    if (q) all[u] = q; else delete all[u];
+    this.data[box] = all; this.save();
+    return q;
+  },
+  addQty(box, u, d) { return this.setQty(box, u, (this.data[box]?.[u] || 0) + d); },
+  /**
+   * Usa piezas sueltas en un objeto: list = [{u, q}] (como lo da coverGoals en inventory-core.js).
+   * Las marca como conseguidas y las quita de lo suelto. Si no alcanza para una, esa no se toca. Devuelve cuántas marcó.
+   */
+  useStock(itemU, list) {
+    let n = 0;
+    for (const { u, q } of list) {
+      if (this.get(itemU).parts?.[u] || (this.data.stock?.[u] || 0) < q) continue;
+      this.addQty('stock', u, -q); this.togglePart(itemU, u); n++;
+    }
+    return n;
   },
   setting(k) { return this.data.settings?.[k]; },
   setSetting(k, v) { this.data.settings = { ...(this.data.settings || {}), [k]: v }; this.save(); },
   addHistory(entry) { this.undo.note('history'); this.data.history = [entry, ...(this.data.history || [])].slice(0, 300); this.save(); },
+  /** Anota algo en varias recompensas del historial. ts: Set de sus horas. */
+  tagHistory(ts, change) { this.undo.note('history'); this.data.history = (this.data.history || []).map(h => (ts.has(h.t) ? { ...h, ...change } : h)); this.save(); },
   removeHistory(t) { this.undo.note('history'); this.data.history = (this.data.history || []).filter(h => h.t !== t); this.save(); },
   note(u) { return this.data.notes?.[u] || ''; },
   setNote(u, text) {

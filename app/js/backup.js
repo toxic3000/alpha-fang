@@ -9,6 +9,7 @@ import { ask } from './ask.js';
 const tauri = window.__TAURI__;
 const LS = 'alphafang.backups', HASH = 'alphafang.bk.last';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const clockNow = () => { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('') + String(d.getMilliseconds()).padStart(3, '0'); };
 function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; }
 
 async function write(name, text) {
@@ -42,16 +43,18 @@ export async function autoBackup(force = false) {
 export const lastBackupAt = () => JSON.parse(localStorage.getItem(HASH) || '{}').t || null;
 
 const day = t => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
+/** Lo que trae un respaldo, en dos frases cortas. */
+const whatHas = s => [`objetos: ${s.owned}, metas: ${s.goals}, reliquias: ${s.relics}.`, `Inventario: piezas sueltas: ${s.pieces}, recursos distintos: ${s.res}, mods y arcanos: ${s.mods}, a la venta: ${s.spare}.`];
 /** Pregunta, enseñando qué trae y qué tienes ahora; guarda una copia de lo tuyo y lo reemplaza. false si dijiste que no. */
 export async function useBackup(text) {
-  const raw = parseBackup(text), a = summary(raw), b = summary(store.data);
+  const raw = parseBackup(text), a = summary(raw), b = summary(store.data), [a1, a2] = whatHas(a), [b1, b2] = whatHas(b);
   const yes = await ask({
     title: '¿Usar este respaldo?', yes: 'Usar el respaldo', no: 'Cancelar',
-    lines: [a.t ? `Es del ${day(a.t)}. Trae objetos: ${a.owned}, metas: ${a.goals}, reliquias: ${a.relics}.` : `Trae objetos: ${a.owned}, metas: ${a.goals}, reliquias: ${a.relics}.`,
-      `Ahora tienes objetos: ${b.owned}, metas: ${b.goals}, reliquias: ${b.relics}.`, 'Lo que tienes ahora se reemplaza, pero antes guardo una copia.'],
+    lines: [a.t ? `Es del ${day(a.t)}. Trae ${a1}` : `Trae ${a1}`, a2, `Ahora tienes ${b1}`, b2, 'Lo que tienes ahora se reemplaza, pero antes guardo una copia.'],
   });
   if (!yes) return false;
-  try { await write(`alpha-fang-${today()}-antes-de-restaurar.json`, store.export()); }
+  // Con la hora en el nombre: si restauras dos veces el mismo día, la copia de lo primero que tenías no se pisa.
+  try { await write(`alpha-fang-${today()}-${clockNow()}-antes-de-restaurar.json`, store.export()); }
   catch { throw new Error('No se pudo guardar una copia de lo que tienes, así que no cambié nada.'); }
   store.import(text);
   localStorage.removeItem(HASH);
@@ -71,14 +74,14 @@ export async function offerRecovery() {
   let found = null;
   try {
     for (const b of await listBackups()) {
-      try { const text = await read(b.n), s = summary(parseBackup(text)); if (s.owned || s.goals || s.relics) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
+      try { const text = await read(b.n), s = summary(parseBackup(text)); if (s.owned || s.goals || s.relics || s.pieces || s.res || s.mods || s.spare || s.leveled) { found = { text, s, t: s.t || b.t }; break; } } catch { /* ese no sirve: el siguiente */ }
     }
   } catch { /* sin carpeta de respaldos */ }
   const broken = p.kind === 'broken', title = broken ? 'Tus datos se dañaron' : 'No encuentro tus datos', aside = broken ? ['Guardé aparte una copia de lo dañado.'] : [];
   let yes = false;
   if (found) {
     yes = await ask({ title, yes: 'Sí, recuperarlos', no: p.lost ? 'Seguir con lo que hay' : 'Empezar de cero', lines: [
-      `Hay un respaldo del ${new Date(found.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}. Trae objetos: ${found.s.owned}, metas: ${found.s.goals}, reliquias: ${found.s.relics}.`, '¿Quieres volver a él?', ...aside] });
+      `Hay un respaldo del ${new Date(found.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}. Trae ${whatHas(found.s)[0]}`, whatHas(found.s)[1], '¿Quieres volver a él?', ...aside] });
   } else if (broken) await ask({ title, yes: 'Entendido', lines: [p.lost ? 'Quité lo que no servía y dejé lo demás.' : 'No encontré un respaldo que sirva, así que se empieza de cero.', ...aside] });
   store.problem = null;
   if (yes) { store.import(found.text); localStorage.removeItem(HASH); }

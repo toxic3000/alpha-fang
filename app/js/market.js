@@ -60,13 +60,15 @@ export async function slugFor(uniqueName, name) { await ensureIndex(); return sl
 /* ---------- precio de una variante ---------- */
 const PRICES = 'af.wfm.prices', FRESH = 10 * MIN;
 let quotes = cache.get(PRICES, 30 * DAY) || {};
-function keep(ref, q) {
+const MOST = 1000;   // caben los de todas las reliquias y piezas prime, con lugar para lo demás
+/** log false: una consulta de cientos (Planeador, Inventario) no llena tu historial con cosas que no sigues ni habías visto. */
+function keep(ref, q, log = true) {
   const p = { ...q, slug: ref, t: Date.now() };
   delete quotes[ref]; quotes[ref] = p;   // el último siempre al final
   const ks = Object.keys(quotes);
-  for (const k of ks.slice(0, Math.max(0, ks.length - 300))) delete quotes[k];
+  for (const k of ks.slice(0, Math.max(0, ks.length - MOST))) delete quotes[k];
   cache.set(PRICES, quotes);
-  recordPrice(ref, p);
+  if (log || watched(ref) || store.data.prices?.[ref]) recordPrice(ref, p);
   return p;
 }
 /** El último precio que se vio, aunque ya no sea reciente: {sell, buy, t…} o null. No consulta nada. */
@@ -75,14 +77,15 @@ export const lastQuote = ref => quotes[ref] || null;
 /**
  * Venta más baja de jugadores en línea y mejor oferta de compra, de una sola variante: la base (rango 0, intacta…)
  * o la que diga la ref («serration@10»). Nunca mezcla rangos ni subtipos. first: urgente, va antes que lo demás.
+ * log: false si se piden muchos de una vez (ver keep).
  */
-export async function priceOf(ref, fresh = false, alive, first) {
+export async function priceOf(ref, fresh = false, alive, first, { log = true } = {}) {
   const hit = quotes[ref];
   if (!fresh && hit && Date.now() - hit.t < FRESH) return hit;
   await ensureIndex();
   const it = itemOf(ref), v = core.parseRef(ref, it);
   const r = await ask(`v2/orders/item/${v.slug}/top${core.topQuery(it, v.rank, v.sub)}`, alive, first);
-  return keep(ref, core.quote(core.cleanOrders(r?.data), it, v.rank, v.sub));
+  return keep(ref, core.quote(core.cleanOrders(r?.data), it, v.rank, v.sub), log);
 }
 
 /* ---------- lo de la ficha: se guarda un rato en memoria ---------- */

@@ -45,6 +45,9 @@ export function nameIndex(items, extra = {}) {
   return { map, keys, base, twin, memo: new Map() };
 }
 
+/** Los objetos que se llaman exactamente así, o undefined. */
+export const exactItem = (ix, text) => ix.map.get(key(text));
+
 /** Busca un texto completo: {us, sure, k} o null. `us` trae más de uno si dos objetos se llaman igual. */
 export function lookup(ix, text) {
   if (ix.memo.has(text)) return ix.memo.get(text);
@@ -111,4 +114,72 @@ export function readList(ix, text) {
   }
   for (const u of sure) doubt.delete(u);
   return { sure, doubt, unknown: [...new Set(unknown)] };
+}
+
+/* ---------- piezas, reliquias y recursos con su cantidad (solo pegados) ---------- */
+// Aquí el nombre tiene que ser exacto: una letra de más cambiaría de reliquia (Lith A1, Lith A10).
+const flat = s => plain(s).replace(/&/g, 'and').replace(/(\d)[^a-z0-9]+(?=\d)/g, '$1_').replace(/[^a-z0-9_]+/g, '');   // «Lith A1 4» no es Lith A14
+const REF = [/\b(?:intactas?|intact)\b/, /\b(?:excepcional(?:es)?|exceptional)\b/, /\b(?:impecables?|flawless)\b/, /\b(?:radiantes?|radiant)\b/];
+const NUM = '(\\d{1,3}(?:[,. ]\\d{3})+|\\d+)', AFTER = new RegExp(`^(.*?\\S)(?:\\s*[×:=(\\[|\\t–-]\\s*x?\\s*|\\s*\\bx\\s*|\\s+)${NUM}\\s*(?:x|×)?[)\\]]?$`, 'i'), BEFORE = new RegExp(`^x?\\s*${NUM}\\s*(?:x\\b|×)?\\s+(\\D.*)$`, 'i');
+
+const RANK = /\b(?:rango|rank|nivel|r)\s*\.?\s*(\d{1,2})\b|\b(?:rango\s+|rank\s+)?max(?:imo)?\b/;   // «rango 10», «R5», «max»
+/** rows: filas de inventory-core.js. extra: {ruta: nombre en español}. Un nombre que es de dos cosas no se usa; si una es un mod, gana la otra. */
+export function amountIndex(rows, extra = {}) {
+  const map = new Map(), put = (n, r) => { const k = n && flat(n); if (k && !(r.k === 'mod' && map.has(k) && map.get(k)?.k !== 'mod')) map.set(k, map.has(k) && map.get(k) !== r ? null : r); };
+  for (const r of [...rows].sort((a, b) => (a.k === 'mod') - (b.k === 'mod'))) {
+    if (r.k === 'other') continue;
+    for (const n of new Set([r.n, r.en, r.alt, extra[r.u]])) { put(n, r); if (r.k === 'part' && n && !/blueprint|plano/i.test(n)) put(`${n} Blueprint`, r); }
+  }
+  return map;
+}
+/**
+ * Saca de lo pegado lo que va al Inventario. isItem(nombre): objetos del Arsenal, que se dejan para readList.
+ * → { list: [{ row, ref, q, given }], rest }   ref: refinamiento (0 a 3), rango del mod, o null · given: venía la cantidad · rest: lo que falta reconocer
+ */
+export function readAmounts(map, text, isItem = () => false) {
+  const got = new Map(), rest = [];
+  const one = (raw, q) => {
+    const low = plain(raw), ref = REF.findIndex(x => x.test(low));
+    for (const [s, k] of [[raw, null], [REF.reduce((t, x) => t.replace(x, ' '), low).replace(/\b(?:reliquias?|relics?)\b/g, ' '), ref < 0 ? null : ref]]) {
+      const row = map.get(flat(s)); if (!row || (k !== null && row.k !== 'relic')) continue;
+      return { row, ref: k, q };
+    }
+    const m = RANK.exec(low), row = m && map.get(flat(low.replace(RANK, ' '))), rank = m && (m[1] === undefined ? row?.max : +m[1]);
+    return row?.k === 'mod' && rank <= row.max ? { row, ref: rank, q } : null;
+  };
+  const take = cell => {
+    const s = cell.trim().replace(/^(?:[-*•·]\s*|\d+[.)]\s+)/, ''); if (!s) return false;
+    const a = AFTER.exec(s), b = BEFORE.exec(s), n = t => Number(t.replace(/\D/g, '')), tries = [[s, null], ...(a ? [[a[1], n(a[2])]] : []), ...(b ? [[b[2], n(b[1])]] : [])];
+    if (tries.some(([t]) => isItem(t))) return false;
+    for (const [t, q] of tries) {
+      const x = one(t, q); if (!x) continue;
+      const id = `${x.row.id}#${x.ref ?? ''}`, old = got.get(id);
+      if (old) { old.q += q ?? 1; old.given ||= q !== null; } else got.set(id, { row: x.row, ref: x.ref, q: q ?? 1, given: q !== null });
+      return true;
+    }
+    return false;
+  };
+  for (const row of String(text).slice(0, 200000).split(/[\r\n;]+/)) {
+    if (!row.trim() || take(row)) continue;
+    const cells = row.split(/[\t|]+|,(?!\d{3}(?!\d))/), left = cells.filter(c => !take(c));
+    rest.push(left.length === cells.length ? row : left.join('\n'));
+  }
+  // Si de una reliquia dijiste algún refinamiento, lo que va sin él son las intactas.
+  const list = [...got.values()], named = new Set(list.filter(x => x.ref !== null).map(x => x.row.id)), out = new Map();
+  for (const x of list) {
+    if (x.ref === null && named.has(x.row.id)) x.ref = 0;
+    const id = `${x.row.id}#${x.ref ?? ''}`, old = out.get(id);
+    if (old) { old.q += x.q; old.given ||= x.given; } else out.set(id, x);
+  }
+  return { list: [...out.values()], rest: rest.join('\n') };
+}
+/** Lo que hay anotado hoy de eso, contado igual que lo pegado: en total. */
+export const nowOf = ({ row, ref }) => (row.k === 'relic' && ref !== null ? row.split[ref] : row.k === 'mod' ? row.at.find(x => x.rank === (ref || 0))?.q || 0 : row.q);
+/**
+ * Lo que se propone al revisar. Sin cantidad en el texto no se cambia lo que ya anotaste: se deja igual y sin marcar.
+ * Si no había nada, se propone 1; en los recursos nunca, porque se cuentan por cientos.
+ */
+export function propose(x) {
+  const now = nowOf(x);
+  return x.given ? { ...x, on: true } : now ? { ...x, q: now, on: false } : { ...x, on: x.row.k !== 'res' };
 }

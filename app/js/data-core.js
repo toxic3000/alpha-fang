@@ -1,8 +1,21 @@
 // Tus datos: revisar que estén sanos antes de usarlos. Sin pantalla, para poder probarlo aparte.
-const OBJ = ['items', 'relics', 'settings', 'prices', 'routine', 'next', 'trial', 'alarms', 'look', 'notes'];
+const OBJ = ['items', 'relics', 'relicRef', 'stock', 'res', 'mods', 'leveled', 'settings', 'prices', 'routine', 'next', 'trial', 'alarms', 'look', 'notes'];
 const LIST = ['history', 'builds', 'spare', 'watch', 'sessions', 'gains', 'days', 'favs'];
 const STATES = ['none', 'want', 'building', 'owned'];
 const count = v => { const n = Math.floor(Number(v)); return n > 0 && n < 1e6 ? n : 1; };
+const MOST = 1e9;
+/** Una cantidad guardada: entero de 0 a mil millones. */
+export const whole = v => { const n = Math.floor(Number(v)); return n > 0 ? Math.min(n, MOST) : 0; };
+/**
+ * Reliquias refinadas dentro de un total: [excepcionales, impecables, radiantes]. Las intactas son el resto.
+ * Si el total baja y ya no caben, salen primero las menos refinadas. null: ninguna refinada.
+ */
+export function fitRefined(total, ref) {
+  const r = [0, 1, 2].map(k => whole(ref?.[k]));
+  let over = r[0] + r[1] + r[2] - whole(total);
+  for (let k = 0; k < 3 && over > 0; k++) { const x = Math.min(over, r[k]); r[k] -= x; over -= x; }
+  return r.some(Boolean) ? r : null;
+}
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 
 /** Deja solo lo que se puede usar. lost: cuántas cosas venían dañadas. */
@@ -25,6 +38,19 @@ export function tidy(raw) {
   const relics = {};
   for (const [n, q] of Object.entries(data.relics)) if (Number.isFinite(q) && q > 0) relics[n] = q; else lost++;
   data.relics = relics;
+  const refs = {};
+  for (const [n, r] of Object.entries(data.relicRef)) { const ok = Array.isArray(r) && fitRefined(relics[n], r); if (ok) refs[n] = ok; else lost++; }
+  data.relicRef = refs;
+  // Piezas sueltas, recursos y mods: {ruta del juego: cantidad} (en los mods, la ruta puede traer su rango: «ruta@10»).
+  for (const k of ['stock', 'res', 'mods']) {
+    const ok = {};
+    for (const [u, q] of Object.entries(data[k])) if (typeof q === 'number' && whole(q)) ok[u] = whole(q); else lost++;
+    data[k] = ok;
+  }
+  // Lo que dijiste que ya subiste al máximo: {ruta: cuándo}.
+  const up = {};
+  for (const [u, t] of Object.entries(data.leveled)) if (Number.isFinite(t) && t > 0) up[u] = t; else lost++;
+  data.leveled = up;
   // Listas de Market: cada una es de un objeto, con nombre e imagen de texto y cantidad entera.
   for (const k of ['watch', 'spare']) {
     const ok = data[k].filter(x => typeof x.slug === 'string' && x.slug);
@@ -43,11 +69,13 @@ export function parseBackup(text) {
   return raw;
 }
 
-/** Qué trae: cuándo se hizo y cuánto hay. */
+/** Qué trae: cuándo se hizo y cuánto hay (pieces: piezas sueltas; res: clases de recursos; mods: mods y arcanos; spare: lo que tienes a la venta; leveled: lo que marcaste como subido). */
 export function summary(raw) {
   const { data } = tidy(raw), st = Object.values(data.items).map(s => s.st);
-  return { t: Date.parse(raw.exported) || 0, owned: st.filter(s => s === 'owned').length, goals: st.filter(s => s === 'want' || s === 'building').length, relics: Object.values(data.relics).reduce((a, n) => a + n, 0) };
+  return { t: Date.parse(raw.exported) || 0, owned: st.filter(s => s === 'owned').length, goals: st.filter(s => s === 'want' || s === 'building').length, relics: Object.values(data.relics).reduce((a, n) => a + n, 0),
+    pieces: Object.values(data.stock).reduce((a, n) => a + n, 0), res: Object.keys(data.res).length, mods: Object.values(data.mods).reduce((a, n) => a + n, 0),
+    spare: data.spare.reduce((a, x) => a + x.q, 0), leveled: Object.keys(data.leveled).length };
 }
 
 /** ¿No hay nada tuyo todavía? Un respaldo así no sirve y podría tapar uno bueno. */
-export const isBlank = d => !Object.keys(d.items || {}).length && !Object.keys(d.relics || {}).length && !d.builds?.length && !d.rivens?.length && !d.history?.length && !d.routine?.mine?.length;
+export const isBlank = d => !Object.keys(d.items || {}).length && !Object.keys(d.relics || {}).length && !Object.keys(d.stock || {}).length && !Object.keys(d.res || {}).length && !Object.keys(d.mods || {}).length && !Object.keys(d.leveled || {}).length && !d.spare?.length && !d.builds?.length && !d.rivens?.length && !d.history?.length && !d.routine?.mine?.length;

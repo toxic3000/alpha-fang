@@ -1,0 +1,130 @@
+/* Ficha de un objeto (js/sheet.js). Todo va bajo #drawer: así manda sobre lo que otras hojas dicen del cajón.
+   Ancha (desde 860 px): a la izquierda la imagen y lo que marcas; a la derecha, las secciones. Cada lado se desliza solo.
+   Angosta (900×600 o letra grande): una columna, portada compacta y las pestañas fijas arriba. */
+.sheet-dim { position: fixed; inset: 0; z-index: 4; background: rgb(2 3 8 / .66); }
+.sheet-dim[hidden], :root.mini .sheet-dim { display: none; }
+#drawer { width: min(1180px, calc(100% - 40px)); padding: 0; overflow: hidden; container: sheet / inline-size; }
+#drawer .drawer-close { top: 10px; right: 14px; width: 36px; height: 36px; z-index: 6; }
+#drawer-body { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+#sh-name:focus { outline: none; }   /* recibe el foco al abrir para que se lea el nombre; no es un botón */
+#drawer .sh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- portada ---------- */
+#drawer .d-cover { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 4px 20px; align-items: center; margin: 0; padding: 16px 64px 16px 24px; }
+#drawer .d-hero { height: 140px; margin: 0; } #drawer .d-hero img { max-height: 132px; max-width: 96%; }
+#drawer .d-name { margin: 0; }
+#drawer .sh-steps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; } #drawer .sh-steps .btn { background-color: var(--surface); } #drawer .sh-steps small { color: var(--muted-strong); font-size: 13px; font-variant-numeric: tabular-nums; }
+#drawer .sh-back { grid-column: 1 / -1; justify-self: start; max-width: 100%; margin-bottom: 8px; background-color: var(--surface); }
+#drawer .sh-facts { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
+#drawer .sh-facts li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; } #drawer .sh-facts em { color: var(--muted-strong); font-style: normal; }
+#drawer .sh-facts .ic { width: 16px; height: 16px; vertical-align: 0; color: var(--accent-text); --ico2: var(--accent2); }
+#drawer .sh-do { display: grid; gap: 12px; padding: 16px 24px; }
+#drawer .sh-do > * { margin: 0; } #drawer .d-fav { justify-self: start; min-height: 36px; }
+#drawer .price { gap: 8px 12px; } #drawer .sh-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 0 100%; }
+#drawer .price [data-dwatch] { flex: none; margin: 0; } #drawer .price a { margin: 0; padding: 6px 0; font-size: 13px; }
+
+/* ---------- pestañas ---------- */
+#drawer .sh-tabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 4px; padding: 8px 60px 0 20px; border-bottom: 1px solid var(--edge); background: var(--bg2); }
+#drawer .sh-tabs button { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: var(--muted-strong); font-weight: 600; white-space: nowrap; cursor: pointer; }
+#drawer .sh-tabs button:hover, #drawer .sh-tabs [aria-selected=true] { color: var(--text); }
+#drawer .sh-tabs [aria-selected=true]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px; background: var(--accent-text); }
+#drawer .sh-tabs button:focus-visible { outline-offset: -3px; }
+#drawer .sh-tabs .ic { width: 16px; height: 16px; vertical-align: 0; } #drawer .sh-tabs [aria-selected=true] .ic { color: var(--accent-text); --ico2: var(--accent2); }
+#drawer .sh-tabs small { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--surface2); color: var(--text); font-size: 12px; text-align: center; }
+#drawer .sh-panel { padding: 20px 24px 32px; } #drawer .sh-panel > :first-child { margin-top: 0; }
+
+/* ---------- piezas comunes ---------- */
+#drawer .sh-panel h3 { margin: 0; font: 700 16px/1.25 var(--display); color: var(--text); }
+#drawer .sh-panel h2 { color: var(--muted-strong); }
+#drawer .sh-p { margin-bottom: 16px; } #drawer .sh-p > h3 { margin-bottom: 12px; }
+#drawer .sh-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; } #drawer .sh-of { color: var(--muted-strong); font-size: 13px; }
+#drawer .sh-note { margin: 4px 0 8px; color: var(--muted-strong); font-size: 13px; }
+#drawer .sh-row { display: flex; gap: 8px; margin-top: 16px; } #drawer .sh-row.center { justify-content: center; }
+#drawer .sh-foot { display: grid; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted-strong); font-size: 13px; }
+#drawer button.link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+#drawer button.link .era { width: 18px; height: 18px; }
+#drawer .sh-mini { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) * .7); corner-shape: var(--cut); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+#drawer .sh-mini:hover { border-color: var(--accent); } #drawer .sh-mini img { width: 32px; height: 32px; object-fit: contain; } #drawer .sh-mini .era { width: 20px; height: 20px; }
+#drawer .sh-mini small { color: var(--muted-strong); font-size: 12px; } #drawer .sh-vers, #drawer .sh-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#drawer details > summary { width: fit-content; min-height: 32px; padding: 6px 0; color: var(--accent2-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* ---------- lo mejor ahora ---------- */
+#drawer .sh-best { margin-bottom: 16px; } #drawer .sh-best > h3 { margin-bottom: 12px; }
+#drawer .sh-way { display: grid; gap: 8px; justify-items: start; } #drawer .sh-way + .sh-way { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+#drawer .sh-way p, #drawer .sh-buy, #drawer .sh-cmpset { display: flex; align-items: flex-start; gap: 8px; margin: 0; line-height: 1.5; }
+#drawer .sh-wmain p { display: block; margin-top: 6px; } #drawer .sh-wmain { display: flex; align-items: center; gap: 16px; } #drawer .sh-wmain .ring { --size: 72px; }
+#drawer :is(.sh-way, .sh-buy, .sh-cmpset) p > .ic, #drawer :is(.sh-buy, .sh-cmpset) > .ic { margin-top: 2px; width: 18px; height: 18px; vertical-align: 0; color: var(--accent-text); --ico2: var(--accent2); }
+#drawer .sh-wt { font: 700 17px/1.35 var(--display); } #drawer .sh-ref { color: var(--muted-strong); font-size: 14px; font-weight: 400; }
+#drawer .sh-buy { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); } #drawer h3 + .sh-buy { margin-top: 0; padding-top: 0; border: 0; } #drawer .sh-buy small { color: var(--muted-strong); font-size: 13px; }
+
+/* ---------- piezas del objeto ---------- */
+#drawer .sh-pcs { display: grid; gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; } #drawer .sh-sub { margin: 0 0 12px; font-size: 14px; }
+#drawer .sh-pcs.few { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
+#drawer .sh-pc { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); } #drawer .sh-pc.got { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); }
+#drawer .sh-pc .part { border-color: transparent; background: none; } #drawer .sh-pc .part:hover { border-color: var(--accent); }
+#drawer .sh-src { padding: 0 16px 12px; } #drawer .sh-have { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; color: var(--muted-strong); font-size: 13px; }
+#drawer .sh-have label { display: inline-flex; align-items: center; gap: 8px; }
+#drawer .sh-have input { width: 108px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--muted); border-radius: 8px; background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
+#drawer .sh-have [data-enough] { color: var(--text); } #drawer .sh-have .counter span { color: var(--text); } #drawer .counter button:disabled { opacity: .45; cursor: default; }
+#drawer .sh-pl { display: grid; margin: 4px 0; padding: 0; list-style: none; font-size: 13px; }
+#drawer .sh-pl li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--border); } #drawer .sh-pl li:first-child { border-top: 0; }
+#drawer .sh-pl b { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#drawer .sh-end { display: grid; gap: 0 24px; } #drawer .sh-end .d-desc, #drawer .sh-end .d-note { margin: 0; }
+
+/* ---------- tablas ---------- */
+#drawer .sh-scroll { overflow-x: auto; }
+#drawer .sh-t { position: relative; width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+#drawer .sh-t th, #drawer .sh-t td { padding: 8px; border-top: 1px solid var(--border); text-align: right; vertical-align: top; } #drawer .sh-t :is(th, td):first-child { padding-left: 0; text-align: left; font-weight: 400; }
+#drawer .sh-t thead th { border-top: 0; color: var(--muted-strong); font-size: 12px; font-weight: 600; }
+#drawer .sh-t small { display: block; margin-top: 2px; color: var(--muted-strong); font-size: 12px; } #drawer .sh-t td b { white-space: nowrap; }
+#drawer .sh-t .mine > * { background: var(--a-soft); } #drawer .sh-t .mine .link { color: var(--text); } #drawer .sh-t .mine > :first-child { padding-left: 8px; }
+#drawer .sh-rel td b { font-weight: 400; } #drawer .sh-rel .top b { font-weight: 700; } #drawer .sh-rel th[scope=row] { min-width: 150px; }
+#drawer .sh-ds { display: inline-flex; gap: 4px; margin-left: 6px; } #drawer .sh-tip { display: flex; align-items: center; gap: 5px; } #drawer .sh-tip .ic { width: 14px; height: 14px; vertical-align: 0; }
+#drawer .sh-mk td, #drawer .sh-mk th { vertical-align: middle; } #drawer .sh-cmpset { margin-top: 12px; font-weight: 600; }
+
+/* ---------- estadísticas ---------- */
+#drawer :is(.sh-stats, .sh-dmg) { margin: 0; padding: 0; list-style: none; }
+#drawer .sh-stats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); } #drawer .sh-stats li:first-child { border-top: 0; }
+#drawer .sh-st small { display: block; color: var(--muted-strong); font-size: 13px; }
+#drawer .sh-val { display: flex; align-items: flex-end; gap: 14px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } #drawer .sh-val small { display: block; color: var(--muted-strong); font-size: 12px; }
+#drawer .sh-val b { font: 700 20px/1.2 var(--display); } #drawer .sh-r0 { color: var(--muted-strong); }
+#drawer .sh-cmp { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 12px; align-items: center; } #drawer .sh-cmp:empty { display: none; } #drawer .sh-cmp small { font-size: 13px; }
+#drawer .sh-bar { position: relative; display: block; height: 10px; border: 1px solid var(--muted); border-radius: 99px; corner-shape: bevel; background: var(--surface2); overflow: hidden; }
+#drawer .sh-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transform: scaleX(var(--v, 0)); transform-origin: 0 50%; }
+#drawer .sh-bar:not(.flat)::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; background: var(--text); box-shadow: 0 0 0 1px var(--bg2); }
+#drawer .sh-tr { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted-strong); } #drawer .sh-tr b { color: var(--text); }
+#drawer .sh-dmg li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 110px; gap: 12px; align-items: center; min-height: 32px; font-variant-numeric: tabular-nums; } #drawer .sh-dmg li > :last-child { text-align: right; }
+
+/* ---------- habilidades ---------- */
+#drawer .sh-abs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } #drawer .sh-pas p { margin: 0; line-height: 1.55; }
+#drawer .sh-ab { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; } #drawer .sh-ab p { max-width: 68ch; margin: 6px 0 0; line-height: 1.55; }
+#drawer .sh-abi { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--edge); border-radius: var(--radius); corner-shape: var(--cut); background: #11152a; color: #e9ecf8; }   /* los dibujos del juego son blancos: fondo oscuro en todos los temas */
+#drawer .sh-abi img { width: 44px; height: 44px; object-fit: contain; } #drawer .sh-abi .ic { width: 26px; height: 26px; } #drawer .sh-abi:has(img:not([style*="hidden"])) .ic { display: none; }
+#drawer .sh-vals { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none; } #drawer .sh-vals small { display: block; color: var(--muted-strong); font-size: 12px; } #drawer .sh-vals b { font-variant-numeric: tabular-nums; }
+
+/* ---------- builds ---------- */
+#drawer .sh-bds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+#drawer .sh-bd { display: grid; gap: 8px; width: 100%; height: 100%; align-content: start; color: var(--text); font: inherit; text-align: left; cursor: pointer; } #drawer .sh-bd:hover { border-color: var(--accent); }
+#drawer .sh-bd > b { font: 700 16px/1.25 var(--display); overflow-wrap: anywhere; } #drawer .sh-bd small { color: var(--muted-strong); font-size: 13px; }
+#drawer .sh-mods { display: flex; gap: 4px; min-height: 44px; } #drawer .sh-mods img { width: 32px; height: 44px; object-fit: cover; border-radius: 4px; }
+
+/* ---------- ancha: dos lados ---------- */
+@container sheet (min-width: 860px) {
+  #drawer-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); overflow: hidden; }
+  #drawer .sh-side { overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--border); }
+  #drawer .sh-main { overflow-y: auto; overscroll-behavior: contain; }
+  #drawer .d-cover { grid-template-columns: minmax(0, 1fr); padding: 20px 24px 16px; } #drawer .d-hero { height: 240px; } #drawer .d-hero img { max-height: 232px; }
+  #drawer .d-cover .d-name { font-size: 28px; }
+  #drawer .st-btn { flex-direction: column; gap: 4px; }
+  #drawer .sh-tabs { padding-top: 12px; }
+  #drawer .sh-stats li { grid-template-columns: minmax(0, 1fr) 150px minmax(200px, 38%); } #drawer .sh-cmp { grid-column: 3; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #drawer .sh-stats li .sh-val { justify-content: flex-end; }
+  #drawer .sh-end { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+/* ---------- angosta ---------- */
+@container sheet (max-width: 700px) {
+  #drawer .sh-tabs { gap: 0; padding-left: 12px; } #drawer .sh-tabs button { padding-inline: 10px; } #drawer .sh-tabs .ic { display: none; }
+  #drawer .d-cover { grid-template-columns: 112px minmax(0, 1fr); padding-left: 16px; } #drawer .d-hero { height: 112px; } #drawer .d-hero img { max-height: 108px; } #drawer .d-cover .d-name { font-size: 22px; }
+  #drawer .sh-do { padding: 12px 16px; } #drawer .sh-panel { padding: 16px 16px 24px; }
+  #drawer .sh-t th, #drawer .sh-t td { padding-inline: 5px; } #drawer .sh-dmg li { grid-template-columns: 110px minmax(0, 1fr) 96px; }
+}

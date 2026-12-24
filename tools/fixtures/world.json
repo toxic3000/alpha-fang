@@ -570,6 +570,12 @@
   "location": "Maroo's Bazaar (Mars)",
   "inventory": [
    {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T1VoidProjectionSevagothHydroidVaultABronze",
+    "item": "T1 Void Projection Sevagoth Hydroid Vault A Bronze",
+    "ducats": null,
+    "credits": 1
+   },
+   {
     "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVSevagothPrimeSinglePack",
     "item": "M P V Sevagoth Prime Single Pack",
     "ducats": 6,

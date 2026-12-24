@@ -1,6 +1,6 @@
 // Inicio: resumen del día y qué conviene hacer hoy, con tus metas y el mundo en vivo.
 import { store } from './store.js';
-import { world, ends, missionName, freshCycles } from './world.js';
+import { world, ends, missionName, nodeName, place, freshCycles } from './world.js';
 import { neededParts, usefulChance, rewardTarget } from './relics.js';
 import { shoppingList, whereText } from './shopping.js';
 import { priceHistory } from './market.js';
@@ -12,6 +12,7 @@ import { askHtml } from './session.js';
 import { current } from './session.js';
 import { game } from './game.js';
 import { reader } from './relics-rewards.js';
+import { invTips } from './inventory.js';
 import { locale } from './i18n.js';
 import { account, homeHero, topFrame } from './account.js';
 import { waitLeft } from './account-core.js';
@@ -79,7 +80,7 @@ export function todayTips(catalog) {
       const goal = relicFor(r, need);
       tips.push({ ico: 'relics', jump: 'relics', img: r.img,
         title: `Abre tu ${r.n} (${Math.round(c)} % para tus metas)`,
-        sub: `Fisura ${r.e} ahora: ${esc(missionName(f.missionType))} en ${esc(f.node)}, termina en ${ends(f.expiry)}${goal ? ` · puede salir ${esc(goal.n)}` : ''}`, html: true });
+        sub: `Fisura ${r.e} ahora: ${esc(missionName(f.missionType))} en ${esc(nodeName(f.node))}, termina en ${ends(f.expiry)}${goal ? ` · puede salir ${esc(goal.n)}` : ''}`, html: true });
       if (shown.size >= 2) break;
     }
     if (mine.length && !shown.size) tips.push({ ico: 'relics', jump: 'world', img: mine[0].r.img,
@@ -90,17 +91,21 @@ export function todayTips(catalog) {
       const farm = rels.filter(x => !x.r.v && x.r.loc?.length).sort((a, b) => b.c - a.c)[0];
       if (farm) tips.push({ ico: 'relics', jump: 'relics', img: farm.r.img,
         title: `Consigue la reliquia ${farm.r.n} (${Math.round(farm.c)} % para tus metas)`,
-        sub: `Sale en ${farm.r.loc[0].l} (${farm.r.loc[0].c} %)` });
+        sub: `Sale en ${place(farm.r.loc[0].l)} (${farm.r.loc[0].c} %)` });
     }
     // 4. Piezas que se consiguen en misiones (no en reliquias).
     const shop = shoppingList(catalog);
-    const m = shop.rows.mission[0];
+    const m = shop.rows.mission.find(x => need.has(x.p.u));
     if (m) tips.push({ ico: 'arsenal', jump: 'goals', img: m.i.img, title: `Busca ${m.p.fn}`, sub: whereText(m.src) || 'Revisa dónde cae en su ficha.' });
-    const res = shop.rows.resource[0];
-    if (res && tips.length < 5) tips.push({ ico: 'arsenal', jump: 'goals', img: res.p.img, title: `Junta ${res.p.n} ×${num(res.q)}`, sub: `Para ${[...new Set(res.for.map(x => x.i.n))].join(', ')}` });
+    const have = r => store.data.res?.[r.p.u] || 0, res = shop.rows.resource.find(r => have(r) < r.q);   // sin lo que ya anotaste en Inventario
+    if (res && tips.length < 5) tips.push({ ico: 'arsenal', jump: 'goals', img: res.p.img, title: `Junta ${res.p.n} ×${num(res.q - have(res))}`, sub: `Para ${[...new Set(res.for.map(x => x.i.n))].join(', ')}` });
   } else if (goals.some(i => store.status(i.u) === 'want')) {
     tips.push({ ico: 'foundry', jump: 'goals', title: 'Ya tienes todas las piezas de tus metas', sub: 'Ve a Mis metas y empieza a construir en la fundición.' });
   }
+  // Tu inventario: piezas sueltas que una meta pide y lo que ninguna necesita.
+  const inv = invTips(), n = inv.cover.length;
+  if (n) tips.push({ ico: 'inventory', jump: 'inventory:parts', hot: true, img: inv.cover[0].i.img, title: n === 1 ? `Ya tienes piezas para ${inv.cover[0].i.n}` : `Ya tienes piezas para ${n} de tus metas`, sub: 'Están sueltas en tu Inventario: apártalas con un toque.' });
+  else if (inv.loose) tips.push({ ico: 'inventory', jump: 'inventory:free', title: inv.loose === 1 ? 'Te sobra 1 pieza suelta' : `Te sobran ${num(inv.loose)} piezas sueltas`, sub: 'Mira en Inventario cuáles vender y cuáles cambiar por ducados.' });
 
   // Lo más fácil de conseguir de lo que no has marcado.
   const top = topNext();

@@ -2,7 +2,7 @@
 import { store } from './store.js';
 import { profileGet, openWf, wfLogin, onWfId } from './net.js';
 import { findId, readProfile, waitLeft, changes, outside, pathName } from './account-core.js';
-import { rankName, itemRank, maxRank } from './mastery.js';
+import { rankName, itemRank, maxRank, masteryPoints } from './mastery.js';
 import { locale, t } from './i18n.js';
 import { ask } from './ask.js';
 import { icon } from './icons.js';
@@ -17,6 +17,15 @@ let el = null, catalog = null, hooks = {}, busy = false, msg = null, waiting = f
 export const indexAccount = c => { catalog = c; };
 /** Tu cuenta, si la conectaste: {id, at, name, mr, xp, missions, tried, ok}. */
 export const account = () => (store.data.account?.id ? store.data.account : null);
+/** Dijiste que ya lo subiste al máximo y sigue valiendo: un perfil más nuevo que la marca ya dice la verdad. */
+export const leveled = u => Number(store.data.leveled?.[u]) > (account()?.at || 0);
+/** Tu rango en un objeto: el máximo si lo marcaste, el de tu perfil, o null si no se sabe. */
+export const rankOf = i => (leveled(i.u) ? maxRank(i) : account()?.xp?.[i.u] ? itemRank(i, account().xp[i.u]) : null);
+/** Tu rango de maestría: el que escribiste (Qué sigue o Maestría), el de tu perfil, o null. */
+export const saidRank = () => (Number.isInteger(store.setting('mr')) ? store.setting('mr') : null);
+export const myRank = () => saidRank() ?? account()?.mr ?? null;
+/** Sin perfil: los puntos de lo que tienes o marcaste como subido, suponiendo que está al máximo. */
+export const gearXp = items => items.reduce((s, i) => s + (store.status(i.u) === 'owned' || leveled(i.u) ? masteryPoints(i) : 0), 0);
 
 const ERR = {
   id: 'Eso no parece un ID de cuenta. Es un código de 24 letras y números.',
@@ -35,8 +44,8 @@ function use(p) {
   const before = account()?.at ? account().xp : null, byU = new Map(catalog.items.map(i => [i.u, i]));
   // La primera vez no hay con qué comparar; después, lo que subiste desde la última vez.
   const news = before ? { t: now, ...changes(before, xp, (u, x) => itemRank(byU.get(u), x), u => maxRank(byU.get(u))) } : account()?.news;
-  const out = outside(p.xp, known);   // lo que subiste y no está en el Arsenal (Necramechs, K-Drives…): solo se cuenta
-  save({ tried: now, ok: true, at: now, name: p.name, mr: p.mr, missions: p.missions, xp, news, more: { ...(p.more || {}), out } });
+  const out = outside(p.xp, known), outXp = Object.fromEntries(Object.values(out).flat().map(u => [u, p.xp[u]]));   // lo que subiste y no está en el Arsenal (K-Drives, Kitguns, Plexus…), con su experiencia: Maestría suma sus puntos
+  save({ tried: now, ok: true, at: now, name: p.name, mr: p.mr, missions: p.missions, xp, news, more: { ...(p.more || {}), out, outXp } });
   hooks.toast(news?.t === store.data.account.at && news.up.length ? `Subiste ${news.up.length} desde la última vez` : 'Tu perfil está al día');
 }
 
@@ -105,13 +114,13 @@ function gotId(id) {
   render(); fetchNow();
 }
 
-/** Lo que hay en tu perfil, contado sobre el Arsenal: con experiencia y dominado (rango máximo). */
-function tally(a) {
-  const byU = new Map(catalog.items.map(i => [i.u, i])), leveled = [], mastered = [];
-  for (const [u, x] of Object.entries(a.xp || {})) {
-    const i = byU.get(u); if (!i) continue;
+/** Lo que hay en tu perfil, contado sobre el Arsenal: con experiencia y dominado (rango máximo o marcado por ti). */
+function tally() {
+  const leveled = [], mastered = [];
+  for (const i of catalog.items) {
+    const r = rankOf(i); if (r === null) continue;
     leveled.push(i);
-    if (itemRank(i, x) >= maxRank(i)) mastered.push(i);
+    if (r >= maxRank(i)) mastered.push(i);
   }
   return { leveled, mastered };
 }
@@ -127,7 +136,7 @@ export function topFrame(a) {
 }
 
 function cardHtml(a) {
-  const left = waitLeft(a, Date.now()), { leveled, mastered } = tally(a), n = leveled.length, m = mastered.length, fav = topFrame(a);
+  const left = waitLeft(a, Date.now()), { leveled, mastered } = tally(), n = leveled.length, m = mastered.length, fav = topFrame(a);
   const stat = (ico, v, label) => `<div class="ac-stat">${icon(ico)}<b>${num(v)}</b><span>${label}</span></div>`;
   return `<div class="ac-hero ac-card">
     ${crest(a.at ? a.mr : null)}
@@ -139,6 +148,7 @@ function cardHtml(a) {
     <div class="ac-act">
       <button class="btn" data-acget ${left || busy ? 'disabled' : ''}>${busy ? 'Trayendo…' : a.at ? 'Actualizar' : 'Traer mi perfil'}</button>
       ${left && !busy ? `<small>${`Se puede pedir otra vez ${hours(left)}`}</small>` : ''}
+      ${a.at ? '<button class="btn ghost small" data-goto="mastery">Mi camino al siguiente rango</button>' : ''}
       <button class="btn ghost small" data-acout>Desconectar</button>
     </div>
   </div>`;
@@ -147,7 +157,7 @@ function cardHtml(a) {
 /** Una tarjeta por categoría: tu cosa con más experiencia, cuántas dominaste y cuántas vas subiendo. */
 function catsHtml(a) {
   if (!a?.at) return '';
-  const { leveled, mastered } = tally(a), done = new Set(mastered.map(i => i.u));
+  const { leveled, mastered } = tally(), done = new Set(mastered.map(i => i.u));
   const cards = Object.entries(catalog.categories).map(([c, label]) => {
     const total = catalog.items.filter(i => i.c === c).length; if (!total) return '';
     const mine = leveled.filter(i => i.c === c), m = mine.filter(i => done.has(i.u)).length, up = mine.length - m;
@@ -219,7 +229,7 @@ function moreHtml(a) {
   if (m.nodes || kinds.length) parts.push(`<section class="ac-more"><h2>Más allá del Arsenal</h2><div class="ac-nums">
       ${m.nodes ? big('world', num(m.nodes.done), 'misiones del mapa terminadas', m.nodes.steel ? `<span>${`${num(m.nodes.steel)} en Camino de Acero`}</span>` : '') : ''}
       ${kinds.map(([k, l]) => big('collection', num(l.length), KIND[k]?.[l.length === 1 ? 0 : 1] || k, `<span>${'con experiencia'}</span>`)).join('')}</div>
-      ${kinds.length ? '<p class="hint">Estas cosas cuentan para tu maestría, pero Alfa Fang todavía no las tiene en el Arsenal.</p>' : ''}</section>`);
+      ${kinds.length ? '<p class="hint">Estas cosas cuentan para tu maestría. No están en el Arsenal; en Maestría se suman las que se reconocen.</p>' : ''}</section>`);
   return parts.join('');
 }
 
@@ -277,14 +287,14 @@ export function homeHero() {
         <p>Tu rango real y todo lo que subiste de nivel, en un clic. Sin darle tu contraseña a Alfa Fang.</p></div>
       <button class="btn big" data-jump="account" data-login>Iniciar sesión con Warframe</button></div>`;
   if (!a.at) return '';
-  const { leveled, mastered } = tally(a), done = new Set(mastered.map(i => i.u));
+  const { leveled, mastered } = tally(), done = new Set(mastered.map(i => i.u));
   // las que están más cerca de dominarse
   const close = leveled.filter(i => !done.has(i.u)).map(i => [i, itemRank(i, a.xp[i.u]) / maxRank(i)]).sort((p, q) => q[1] - p[1]).slice(0, 5).map(p => p[0]);
   return `<div class="ac-hero h-hero">
     ${crest(a.mr)}
     <div class="ac-who"><small>${esc(a.name || 'Tu cuenta')}</small><h2>${a.mr != null ? rankName(a.mr) : 'Rango sin dato'}</h2>
       <p><span>${`${num(mastered.length)} dominadas`}</span> · <span>${`${num(leveled.length - mastered.length)} subiendo`}</span></p>
-      <button class="btn ghost small" data-jump="account">Ver mi cuenta</button></div>
+      <button class="btn ghost small" data-jump="account">Ver mi cuenta</button> <button class="btn ghost small" data-jump="mastery">Ver mi maestría</button></div>
     ${close.length ? `<div class="h-close"><small>Casi dominadas</small>${tiles(close, 5, i => `<em>${`${itemRank(i, a.xp[i.u])} / ${maxRank(i)}`}</em>`)}</div>` : ''}
   </div>`;
 }

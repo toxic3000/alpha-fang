@@ -9,6 +9,7 @@ import { eraIcon } from './art.js';
 const IMG = 'https://cdn.warframestat.us/img/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => n.toLocaleString(locale());
+const loose = u => store.data.stock?.[u] || 0, have = u => store.data.res?.[u] || 0;   // lo anotado en el Inventario
 
 const GROUPS = [
   ['relic', 'Reliquias del Vacío', 'Ábrelas en fisuras. Primero las que se consiguen hoy.'],
@@ -74,13 +75,13 @@ export function renderShopping(el, catalog) {
       <input type="checkbox" data-shop="${esc(i.u)}" data-part="${esc(p.u)}">
       ${thumb(p.img)}
       <span class="shop-name"><b>${esc(p.fn)}</b>${p.q > 1 ? ` ×${p.q}` : ''}
-        <small>${src.g === 'relic' ? eraIcon(src.where[0].rel?.e) : ''}${esc(whereText(src))}${src.vaulted ? ' · <em>todas en la bóveda: búscala en el market</em>' : ''}</small></span>
+        <small>${src.g === 'relic' ? eraIcon(src.where[0].rel?.e) : ''}${esc(whereText(src))}${src.vaulted ? ' · <em>todas en la bóveda: búscala en el market</em>' : ''}${loose(p.u) >= (p.q || 1) ? `<em class="need">Ya la tienes suelta: apártala en Inventario</em>` : ''}</small></span>
     </label>`;
   const res = r => `
     <label class="shop-row">
       <input type="checkbox" data-res="${esc(r.p.u)}">
       ${thumb(r.p.img)}
-      <span class="shop-name"><b>${esc(r.p.n)}</b> ×${num(r.q)}<small>Para ${esc([...new Set(r.for.map(f => f.i.n))].join(', '))}</small></span>
+      <span class="shop-name"><b>${esc(r.p.n)}</b> ×${num(r.q)}<small>Para ${esc([...new Set(r.for.map(f => f.i.n))].join(', '))}${have(r.p.u) ? ` · <em class="need">${have(r.p.u) >= r.q ? 'Ya te alcanza' : `Te faltan ${num(r.q - have(r.p.u))}`}</em>` : ''}</small></span>
     </label>`;
   el.innerHTML = `
     <div class="shop-head">
