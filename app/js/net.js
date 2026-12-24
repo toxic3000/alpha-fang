@@ -102,11 +102,24 @@ export function onWfId(fn, closed) {
   if (isDesktop) { tauri.event.listen('wf-id', e => fn(e.payload)); tauri.event.listen('wf-login-closed', () => closed?.()); }
 }
 
-/** Abre un objeto en warframe.market, o la portada si no hay objeto: en el programa, con tu navegador; en el navegador, en otra pestaña. */
+/** Lee las cartas de Riven que se ven en Warframe con una captura, solo cuando tú lo pides. Lo entiende riven-read.js. */
+export async function rivenOcr() {
+  if (window.__fakeRivenOcr) return window.__fakeRivenOcr;   // pruebas en el navegador
+  if (isDesktop) return tauri.core.invoke('riven_ocr');
+  throw new Error('El OCR solo funciona en el programa.');
+}
+export const canReadRiven = () => isDesktop || !!window.__fakeRivenOcr;
+/** Enciende el atajo de teclado para leer un Riven («Ctrl+Alt+R»); con '' lo apaga. Al oprimirlo llega «af-riven-key». */
+export async function rivenKey(combo) { if (window.__fakeRivenKey) return window.__fakeRivenKey(combo); if (isDesktop) return tauri.core.invoke('riven_key', { combo }); }
+export const canRivenKey = () => isDesktop || !!window.__fakeRivenKey;
+
+/** Abre en warframe.market un objeto («mag_prime_set»), un anuncio («auction/…»), una búsqueda de Rivens («auctions/search?…») o, sin nada, la portada.
+    En el programa, con tu navegador; en el navegador, en otra pestaña. Las reglas son las de market_url en src-tauri/src/main.rs. */
 export function openMarket(ref) {
   const slug = String(ref || '').split('@')[0];   // «serration@10» también es la página de serration
   if (isDesktop) return tauri.core.invoke('open_market', { slug });
-  window.open('https://warframe.market/' + (slug ? 'items/' + encodeURIComponent(slug) : ''), '_blank', 'noopener');
+  const page = /^auction\/[0-9a-f]{24}$/.test(slug) || /^auctions\/search\?type=riven&weapon_url_name=[\w()&=,/-]+$/.test(slug);
+  window.open('https://warframe.market/' + (page ? slug : slug ? 'items/' + encodeURIComponent(slug) : ''), '_blank', 'noopener');
 }
 
 export async function askNotifyPermission() {

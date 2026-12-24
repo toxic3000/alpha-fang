@@ -114,6 +114,27 @@ export const recentOrders = (fresh, alive) => remember('recent', 2 * MIN, fresh,
   return { list: core.cleanOrders(raw), mins: ts.length ? Math.max(1, Math.round((Math.max(...ts) - Math.min(...ts)) / MIN)) : null };
 });
 
+/* ---------- anuncios de Rivens ---------- */
+const ADS = 'wfm.rivens.1', ADS_MAX = 24;
+let adsBook = null;
+/**
+ * Una búsqueda de Rivens (path de searchSteps, en riven-core.js) por la misma fila. → { data, t, old }
+ * old: no se pudo consultar y es lo último guardado. Sin nada guardado, falla. Se guardan las últimas 24 búsquedas.
+ */
+export async function rivenAds(path, { alive, fresh = false } = {}) {
+  adsBook ||= (await kvGet(ADS).catch(() => null)) || {};
+  const hit = Object.hasOwn(adsBook, path) ? adsBook[path] : null;
+  if (!fresh && hit && Date.now() - hit.t < 5 * MIN) return { ...hit, old: false };
+  try {
+    const data = await ask(path, alive);
+    if (!Array.isArray(data?.payload?.auctions)) throw new Error('respuesta rara de warframe.market');
+    delete adsBook[path]; adsBook[path] = { data, t: Date.now() };
+    for (const k of Object.keys(adsBook).slice(0, -ADS_MAX)) delete adsBook[k];
+    kvSet(ADS, adsBook).catch(() => { /* sin IndexedDB: solo en memoria */ });
+    return { ...adsBook[path], old: false };
+  } catch (e) { if (e?.message === core.GONE || !hit) throw e; return { ...hit, old: true }; }
+}
+
 /* Historial de precios que vas viendo: un punto cada 15 min (o cuando cambia), 60 por objeto, 300 objetos.
    Si hay que hacer lugar, se va primero lo que ni sigues ni tienes de sobra. */
 const GAP = 15 * MIN;

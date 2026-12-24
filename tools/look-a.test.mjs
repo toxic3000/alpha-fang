@@ -43,4 +43,8 @@ for (const t of THEMES) {
   need(a2, over(muted, s2, .2), 3, `${t.id} hexágono`); need(a, over(muted, s2, .2), 3, `${t.id} hexágono completo`);
   need(muted, s2, 3, `${t.id} barra de la semana anterior`);
 }
+/* ---------- nombres y contadores que no se aplastan ---------- */
+{ const a = fs.readFileSync(new URL('../app/css/look-a.css', import.meta.url), 'utf8'), m = fs.readFileSync(new URL('../app/css/market.css', import.meta.url), 'utf8');
+  assert.match(a, /\.h-close \.ac-tile \{ grid-template-columns: minmax\(0, 1fr\)/, '«Casi dominadas»: la columna no crece con la imagen'); assert.match(a, /\.h-close \.ac-tile \.a-pic \{ width: 56px/, 'le gana a los 84 px de .ac-tile .a-pic');
+  assert.match(a, /#routine \.rt-row:has\(> \.rt-step\) \{[^}]*flex-wrap: wrap/); assert.match(m, /\.mk-card \.mk-hp \{ display: grid;/); }
 console.log(`look-a: todo bien (${THEMES.length} temas; el par más justo: ${low[1]})`);

@@ -1,4 +1,4 @@
-// Cartas de mod y miniaturas del tablero de builds. Solo arma texto para innerHTML: sin estado, sin guardar nada y con pruebas.
+// Cartas de mod y miniaturas del tablero de builds. Arma texto para innerHTML y calcula dónde va la carta grande: sin estado, sin guardar nada y con pruebas.
 // Todo lo que llega de fuera se escapa aquí. Los nombres y efectos llevan data-no-tr: ya vienen en el idioma de la app.
 import { icon, polIcon, rarity, rarityKey } from './icons.js';
 import { polMatch } from './builds-core.js';
@@ -55,7 +55,7 @@ export function modCard(m, s, effect, focus = false) {
 }
 /** Lo de adentro de una ranura con mod. */
 export function slotFace(m, { cost, fit, rank, pol, effect }) {
-  return `${art(m)}<span class="bm-top">${pol}${costHtml(cost, fit, m.pol)}</span><span class="bm-b"><b class="bm-n" data-no-tr>${esc(m.n)}</b>${fxHtml(effect)}</span><span class="bm-foot">${rarity(m.ra)}${pips(rank, m.r)}</span>`;
+  return `${art(m)}<span class="bm-top">${pol}${costHtml(cost, fit, m.pol)}</span><span class="bm-b"><b class="bm-n" data-no-tr>${esc(m.n)}</b><span class="bm-fxs">${fxHtml(effect)}</span></span><span class="bm-foot">${rarity(m.ra)}${pips(rank, m.r)}</span>`;
 }
 /** Carta grande, al pasar el ratón o enfocar. */
 export function bigCard(m, { cost, fit, rank, effect, why = '', set = null, more = '' }) {
@@ -65,6 +65,19 @@ export function bigCard(m, { cost, fit, rank, effect, why = '', set = null, more
       ${set ? `<span class="bm-set"><span>Conjunto de ${set.size}</span> <span data-no-tr>${esc(set.n)}</span></span>` : ''}</span>
     <span class="bm-foot">${rarity(m.ra)}<span class="bm-rk">Rango ${rank} de ${m.r}</span></span>${pips(rank, m.r)}
     ${tell ? `<span class="bm-tell" data-fit="${fit}">${icon(FIT[fit][0])}<span>${tell}</span></span>` : ''}${why ? `<span class="bm-tell" data-fit="clash">${icon('warn')}<span>${esc(why)}</span></span>` : ''}${more}</div>`;
+}
+/**
+ * Dónde va la carta grande de una ranura. a: la ranura; w y h: lo que mide la carta; W y H: la ventana; near: lo que no debe tapar.
+ * Prueba a la derecha, a la izquierda, abajo, arriba y a los lados de todo el grupo; gana donde tape menos y, si empatan, lo más cerca.
+ */
+export function placePeek(a, w, h, W, H, near = [], gap = 8) {
+  const fitX = x => Math.round(Math.max(8, Math.min(x, W - w - 8))), fitY = y => Math.round(Math.max(8, Math.min(y, H - h - 8)));
+  const all = [a, ...near], L = Math.min(...all.map(r => r.left)), R = Math.max(...all.map(r => r.right)), T = Math.min(...all.map(r => r.top)), B = Math.max(...all.map(r => r.bottom));
+  const at = [[a.right + gap, a.top], [a.left - w - gap, a.top], [a.left, a.bottom + gap], [a.left, a.top - h - gap], [L - w - gap, a.top], [R + gap, a.top], [a.left, B + gap], [a.left, T - h - gap]];
+  const hit = (r, x, y) => Math.max(0, Math.min(r.right, x + w) - Math.max(r.left, x)) * Math.max(0, Math.min(r.bottom, y + h) - Math.max(r.top, y));
+  const far = (x, y) => Math.max(0, x - a.right, a.left - x - w) + Math.max(0, y - a.bottom, a.top - y - h);
+  return at.map(([x, y]) => [fitX(x), fitY(y)]).map(([x, y]) => ({ x, y, cost: hit(a, x, y) * 50 + near.reduce((n, r) => n + hit(r, x, y), 0), far: far(x, y) }))
+    .reduce((m, c) => (c.cost < m.cost || (c.cost === m.cost && c.far < m.far) ? c : m));
 }
 /** El tablero en chico para «Tus builds»: arriba lo especial y abajo las ranuras normales. slots: [{ kind, m }] */
 export function miniBoard(slots) {

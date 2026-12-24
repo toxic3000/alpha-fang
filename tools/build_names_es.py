@@ -18,10 +18,21 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 PLANO = '{} (plano)'
+NUM = re.compile(r'\d+(?:[.,]\d+)*')
 
 
 def clean(s: str) -> str:
     return re.sub(r'<[^>]+>', '', s or '').strip()
+
+
+def same_numbers(st: str, en: str) -> str:
+    """El texto en español con los números del catálogo. es.json trae Maglev y Quick Thinking con los de su copia de principiante;
+    el catálogo ya los trae corregidos (WIKI_FIX en build_catalog.py). Solo si hay los mismos números y en el mismo orden."""
+    a, b = ([n.replace(',', '.') for n in NUM.findall(x)] for x in (st, en or ''))
+    if sorted(a) == sorted(b) or len(a) != len(b):
+        return st
+    left = iter(NUM.findall(en))
+    return NUM.sub(lambda _: next(left), st)
 
 
 def main(es_path: Path, catalog_path: Path, out: Path):
@@ -80,7 +91,7 @@ def main(es_path: Path, catalog_path: Path, out: Path):
         if ls:
             st = ' · '.join(clean(s) for s in ls[-1].get('stats', []))
             if st:
-                stats[m['u']] = st
+                stats[m['u']] = same_numbers(st, m['st'])
 
     short = {en: c.most_common(1)[0][0] for en, c in votes.items()}
     out.write_text(json.dumps({'n': names, 'p': short, 'd': descs, 'st': stats}, ensure_ascii=False, separators=(',', ':')), encoding='utf8')

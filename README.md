@@ -28,6 +28,15 @@ Tu contraseña la escribes en la página de Warframe, no en Alfa Fang: la app no
 
 Lee el registro que escribe el juego (EE.log), los píxeles de la ventana de Warframe si lo permites y, si conectas tu cuenta, tu perfil público. No toca el juego, su memoria ni tu cuenta. Tus datos se quedan en tu PC; tu ID solo se envía a los servidores de Warframe.
 
+## Versión 1.7.0 — Rivens
+
+- Sección nueva: tus Rivens con letra por estadística, dónde cayó la tirada y calificación total (estimación).
+- Lee la carta de la pantalla del juego y te la muestra para confirmarla antes de usarla.
+- Al ciclar, compara el anterior con el nuevo y dice con cuál conviene quedarte y por qué.
+- Por arma: qué estadísticas buscar y qué malas casi no estorban.
+- Anuncios parecidos en Warframe Market, con un rango de precio.
+- Atajo de teclado opcional para leer un Riven; viene apagado.
+
 ## Versión 1.6.0 — Builds completas
 
 - Arcanos, fragmentos de Archon y Helminth en el tablero.

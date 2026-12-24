@@ -56,6 +56,7 @@
 /* ---------- fondo: cielo y geometría del vacío ---------- */
 .stars { overflow: hidden; contain: strict; }
 .stars::after { inset: -520px 0 0 -650px; background-size: 650px 520px; transform: none; }
+.shell { overflow: clip; }   /* el dibujo de abajo se asoma por la esquina: sin recorte, la página se podía correr a la derecha (14vh) y hacia abajo */
 .shell::before { content: ""; position: absolute; z-index: -1; right: -14vh; bottom: -26vh; width: 96vh; height: 96vh; pointer-events: none; opacity: .075;
   background: linear-gradient(135deg, var(--accent2), var(--accent)); mask: url(../img/void.svg) center / contain no-repeat; }
 :root.light .shell::before { opacity: .13; }
@@ -149,7 +150,8 @@ h2 { color: var(--muted-strong); }
 .theme { transition: transform var(--speed) var(--ease); }
 .d-hero { position: relative; isolation: isolate; height: 224px; }
 .d-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .6; background: linear-gradient(135deg, var(--accent2), var(--accent)); mask: url(../img/plinth.svg) center / contain no-repeat; }
-.drawer { border-left-color: var(--edge); background: color-mix(in oklab, var(--bg2) 98%, transparent); backdrop-filter: none; transition: transform calc(var(--speed) * 1.4) var(--ease); }
+.drawer { border-left-color: var(--edge); background: color-mix(in oklab, var(--bg2) 98%, transparent); backdrop-filter: none; transition: transform calc(var(--speed) * 1.4) var(--ease), visibility 0s linear calc(var(--speed) * 1.4); }
+.drawer.open { transition: transform calc(var(--speed) * 1.4) var(--ease); }   /* al cerrar, se esconde cuando ya salió */
 .drawer::before { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 220px; background: linear-gradient(180deg, var(--accent), transparent); }
 .d-desc, .drops, .relic-loc { color: var(--muted-strong); }
 dialog.reward { border-color: var(--edge); }

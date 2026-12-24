@@ -24,6 +24,7 @@ import { loadCatalog, checkForUpdate, localizeCatalog, hay } from './catalog.js'
 import { rui, indexRelics, renderRelics, relicByName } from './relics.js';
 import { renderShopping, shoppingText, markResource } from './shopping.js';
 import { indexBuilds, renderBuilds, bindBuilds, undoName } from './builds.js';
+import { indexRivens, renderRivens, bindRivens, openRivens, readScreen } from './rivens.js';
 import { resetOcrIndex } from './ocr-match.js';
 import { reader, startReader, stopReader, scanScreen, scanMission, renderSeen, seen, sureReward, obviousPick, openRewardPicker, searchRewards, recordReward, undoReward, renderHistory, rewardNotify, resetRewardIndex, mission, rehearse, endRehearsal } from './relics-rewards.js';
 import { locale, startI18n, LANGS, lang, setLang } from './i18n.js';
@@ -98,6 +99,7 @@ function useCatalog(c) {
   indexWorld(catalog);
   indexCollect(catalog);
   indexBuilds(catalog);
+  indexRivens(catalog);
   indexAlarms(catalog);
   indexFinder(catalog);
   indexSession(catalog);
@@ -332,6 +334,7 @@ async function loadPrices(i) {
 }
 
 function closeDrawer() {
+  if (ui.open && $('#drawer').contains(document.activeElement)) document.querySelector(`.view.active [data-u="${CSS.escape(ui.open)}"]`)?.focus({ preventScroll: true });   // el foco vuelve a lo que abriste
   ui.open = null;
   $('#drawer').classList.remove('open');
   $('#drawer').setAttribute('aria-hidden', 'true');
@@ -363,6 +366,7 @@ function refresh() {
   if (ui.view === 'world') { renderWorld($('#world')); renderAlarms($('#alarms')); }
   if (ui.view === 'relics') renderRelics($('#relics'));
   if (ui.view === 'builds') renderBuilds($('#builds'));
+  if (ui.view === 'rivens') renderRivens($('#rivens'));
   if (ui.view === 'settings') renderBackups($('#backups'));
   if (ui.view === 'market') renderMarket($('#market'), catalog);
   if (ui.open && document.activeElement?.id !== 'd-note') openDrawer(ui.open);   // no te interrumpe si estás escribiendo
@@ -600,6 +604,7 @@ function bind() {
   bindTrial($('#trial'), { mini: () => toggleMini(true), toast, refresh, collect: openCollect, reader: eeToggle, rehearse: id => { if (rehearse(catalog, id) && id === 'mission') toast('Ensayo enviado: mira el aviso de Windows'); },
   });
   bindBuilds($('#builds'), { toast, undo: doUndo });
+  bindRivens($('#rivens'), { toast, go: view => document.querySelector(`.nav-btn[data-view="${view}"]`).click() });
   // ---------- Market ----------
   // Enlaces a warframe.market: en el programa se abren en tu navegador.
   document.addEventListener('click', e => {
@@ -665,6 +670,7 @@ function bind() {
     relic: n => { rui.q = n; rui.era = 'all'; rui.avail = rui.mine = rui.useful = false; $('#rq').value = n; goTo('relics'); },
     alarms: () => { goTo('world'); worldTab('alarms'); },
     home: showHome,
+    rivens: tab => openRivens({ tab }),
     before: e => { if (isMini() && !e.act) toggleMini(false); },
     actions: () => [
       alarmsPaused() ? { t: 'Reanudar los avisos', run: () => { pauseAlarms(0); toast('Avisos encendidos'); } } : { t: 'Pausar los avisos 1 hora', run: () => { pauseAlarms(1); toast('Avisos en pausa por 1 hora'); } },
@@ -674,6 +680,7 @@ function bind() {
       { t: 'Deshacer lo último', hay: 'undo', run: doUndo },
       { t: 'Revisar que todo esté bien', hay: 'revision checkup', run: async () => { await toggleMini(false); goTo('settings'); $('#review-h').scrollIntoView(); runReview(); } },
       { t: 'Ayuda: si algo no sale', hay: 'ayuda help problemas', run: async () => { await toggleMini(false); goTo('trial'); $('#trial-help').scrollIntoView(); } },
+      { t: 'Leer un Riven de la pantalla', hay: 'riven ocr scan leer calificar grade', ico: 'scan', run: async () => { await toggleMini(false); openRivens({ tab: 'check' }); readScreen(); } },
       { t: 'Abrir la Carga rápida', run: async () => { await toggleMini(false); openCollect(); } },
     ].map(a => ({ act: true, ico: 'next', ...a })),
   });

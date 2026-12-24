@@ -4,6 +4,7 @@
 use tauri_plugin_notification::NotificationExt;
 
 mod eelog;
+mod hotkey;
 mod login;
 mod window;
 #[cfg(windows)]
@@ -19,7 +20,7 @@ fn get(url: &str, secs: u64) -> Result<String, String> {
     agent(secs)?.get(url)
         .set("Accept", "application/json")
         .set("Platform", "pc")
-        .set("User-Agent", "AlfaFang/1.6.0")
+        .set("User-Agent", "AlfaFang/1.7.0")
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
@@ -97,7 +98,7 @@ async fn profile_get(id: String) -> Result<String, String> {
     if let Ok(f) = std::env::var("ALPHAFANG_PROFILE_FILE") { return std::fs::read_to_string(f).map_err(|_| "noprofile".to_string()); }
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.warframe.com/cdn/getProfileViewingData.php?playerId={}", id.to_ascii_lowercase());
-        match agent(25)?.get(&url).set("User-Agent", "AlfaFang/1.6.0").call() {
+        match agent(25)?.get(&url).set("User-Agent", "AlfaFang/1.7.0").call() {
             Ok(r) => {
                 use std::io::Read;
                 let mut s = String::new();
@@ -200,6 +201,12 @@ async fn world_get() -> Result<String, String> {
 /// La página de un objeto (letras, números, _ y -) o, sin objeto, la portada. Nunca otra dirección.
 fn market_url(slug: &str) -> Option<String> {
     if slug.is_empty() { return Some("https://warframe.market/".into()); }
+    // Un anuncio de Riven («auction/» y su número) o una búsqueda de Rivens, con las mismas reglas que la consulta.
+    if let Some(id) = slug.strip_prefix("auction/") {
+        let ok = id.len() == 24 && id.chars().all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c));
+        return ok.then(|| format!("https://warframe.market/{slug}"));
+    }
+    if slug.starts_with("auctions/search?") { return wfm_path_ok(&format!("v1/{slug}")).then(|| format!("https://warframe.market/{slug}")); }
     let ok = wfm_slug(slug) && !slug.chars().any(|c| c.is_ascii_uppercase());
     ok.then(|| format!("https://warframe.market/items/{slug}"))
 }
@@ -273,6 +280,16 @@ async fn names_ocr() -> Result<Vec<(String, f32, f32, f32, f32)>, String> {
     { Err("solo en Windows".into()) }
 }
 
+/// Lee la carta de un Riven (o las dos de la pantalla de ciclar): una sola captura de la ventana de Warframe, cuando la persona lo pide.
+/// Devuelve dos lecturas de la misma captura; app/js/riven-read.js las compara y dice qué quedó dudoso.
+#[tauri::command]
+async fn riven_ocr() -> Result<Vec<Vec<(String, f32, f32, f32, f32)>>, String> {
+    #[cfg(windows)]
+    { tauri::async_runtime::spawn_blocking(ocr::read_riven).await.map_err(|e| e.to_string())? }
+    #[cfg(not(windows))]
+    { Err("solo en Windows".into()) }
+}
+
 /// Revisión previa a jugar: (¿existe EE.log?, qué impide ver el juego o "", tamaño de la ventana, idioma del OCR).
 /// Con `look` toma además una captura de prueba, que no se guarda.
 #[tauri::command]
@@ -312,7 +329,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .setup(|app| { window::start(app.handle()); Ok(()) })
         .on_window_event(window::on_event)
-        .invoke_handler(tauri::generate_handler![wfm_get, world_get, profile_get, open_wf, login::wf_login, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
+        .invoke_handler(tauri::generate_handler![wfm_get, world_get, profile_get, open_wf, login::wf_login, notify, copy_text, eelog_poll, open_market, backup_write, backup_list, backup_read, backup_open, reward_ocr, names_ocr, riven_ocr, hotkey::riven_key, game_check, window::win_prefs, window::set_win_pref, window::tray_labels, window::set_mini, window::set_zoom])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Alfa Fang");
 }

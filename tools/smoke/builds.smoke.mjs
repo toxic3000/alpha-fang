@@ -85,6 +85,13 @@ export default async ({ window, document, lang, state, go, click, type, key, wai
   await click(`[data-menu="${at}"]`); await click('#bd-menu [data-k="off"]'); assert.equal(names('sm-rhino')[at], '');
   face(8).dispatchEvent(new window.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); await wait(360); assert.ok(!$('#bd-peek').hidden && $('#bd-peek .bm-fx') && $('#bd-peek .bm-tell, #bd-peek .bm-rk')); check();
 
+  /* la carta grande no sale sola: ni con el foco que pone el programa ni con el ratón quieto tras un clic */
+  const big = () => !$('#bd-peek').hidden, mouse = (k, x) => face(8).dispatchEvent(new window.PointerEvent(k, { bubbles: true, pointerType: 'mouse', clientX: x, clientY: 7 }));
+  $('#mod-q').focus(); await wait(); assert.ok(!big()); face(8).focus(); await wait(); assert.ok(!big(), 'salió con el foco del programa');
+  await key('ArrowLeft'); await key('ArrowRight'); assert.equal(document.activeElement, face(8)); assert.ok(big(), 'con las flechas sí sale'); await key('Escape', {}, face(8)); assert.ok(!big());
+  document.activeElement.blur(); mouse('pointerdown', 7); mouse('pointerup', 7); mouse('pointerover', 7); await wait(360); assert.ok(!big(), 'salió con el ratón quieto'); mouse('pointermove', 9); await wait(360); assert.ok(big()); $('#mod-q').focus(); await wait(); assert.ok(!big());
+  await click('#build-back'); $('[data-build="sm-rhino"]').focus(); await click('[data-build="sm-rhino"]'); await wait(360); assert.ok(document.activeElement.dataset.face === '0' && !big(), 'al abrir una build salió la carta grande');
+
   /* nombre, capacidad y rango del equipo */
   $('#build-name').focus(); await type('#build-name', 'Rhino <b>1</b>'); assert.equal(b('sm-rhino').name, 'Rhino <b>1</b>');
   const c0 = cap(); await click('#build-boost'); assert.equal(b('sm-rhino').boost, false); assert.notEqual(cap(), c0); await click('#build-boost');

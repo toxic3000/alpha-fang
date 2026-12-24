@@ -73,7 +73,7 @@ for (const f of fs.readdirSync(new URL('img/sec/', app))) { const s = fs.readFil
 
 /* ---------- movimiento: solo transform y opacity; nada eterno ---------- */
 for (const [, body] of css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]|\{[^{}]*\})*)\}/g)) for (const [, p] of body.matchAll(/([\w-]+):/g)) assert.ok(['opacity', 'transform'].includes(p), 'keyframe con ' + p);
-for (const [, v] of css.matchAll(/[ {]transition(?:-property)?: ([^;}]+)/g)) for (const part of v.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '').split(',')) assert.match(part.trim(), /^(transform|opacity|none)\b/, 'transición: ' + v);
+for (const [, v] of css.matchAll(/[ {]transition(?:-property)?: ([^;}]+)/g)) for (const part of v.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '').split(',')) assert.match(part.trim(), /^(transform|opacity|none)\b|^visibility 0s\b/, 'transición: ' + v);
 for (const [f, s] of sheets) assert.ok(!/infinite/.test(s), f + '.css: algo se mueve para siempre');
 assert.match(css, /:root\.fx-full\.away \.stars::after \{ animation-play-state: paused; \}/);
 assert.ok(!/:(?:is|has|not)\([^()]*(?:\([^()]*\)[^()]*)*::/.test(css), ':is() no admite pseudo-elementos: esa parte se ignora');
@@ -87,6 +87,10 @@ assert.match(css, /\.search input:focus-visible \{ outline: 2px solid var\(--acc
 assert.ok(!/<kbd/.test(html.slice(html.indexOf('class="quick"'), html.indexOf('</nav>'))), 'con «Ctrl K» dentro del botón, «Versión mini» se corta');
 assert.match(css.slice(css.lastIndexOf('@media (max-width: 760px)')), /\.view-head::before, \.view-head:has\(> \.sec-t ~ \*\)::before \{ opacity: \.15; \}/);
 
+/* ---------- nada deja la página más ancha que la ventana ---------- */
+assert.match(css, /^\.shell \{ overflow: clip; \}/m, 'el dibujo del fondo (right: -14vh) ensancha la página');
+{ const a = sheets.find(([f]) => f === 'app')[1]; assert.match(a, /\.drawer \{[^}]*visibility: hidden/); assert.match(a, /\.drawer\.open \{[^}]*visibility: visible/); }
+assert.notEqual(icon('fit'), icon('forma')); assert.match(fs.readFileSync(new URL('js/builds.js', app), 'utf8'), /id="build-fix"[^>]*>\$\{icon\('fit'\)\}/);
 /* ---------- niveles ---------- */
 assert.equal(fxLevel(DEFAULT_LOOK, false), 'full'); assert.equal(fxLevel(DEFAULT_LOOK, true), 'off');
 assert.equal(fxLevel({ ...DEFAULT_LOOK, motion: false }, false), 'off');              // guardado por una versión anterior

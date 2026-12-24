@@ -34,6 +34,11 @@ test('lo guardado con el nombre de una copia se sigue encontrando', () => {
   for (const [u, n] of [['Warframe/Expert/AvatarAbilityStrengthModExpert', 'Intensify'], ['Rifle/Expert/WeaponFireIterationsModExpert', 'Split Chamber'], ['Melee/WeaponMeleeDamageOnHeavyKillMod', 'Pressure Point'], ['Nemesis/AvatarSentientArmourMod', 'Adaptation'],
     ['Melee/Expert/WeaponMeleeChannelingEfficiencyModExpert', 'Reflex Coil'], ['Rifle/Expert/WeaponStatusChanceModExpert', 'Rifle Aptitude'], ['Pistol/Expert/WeaponStatusChanceModExpert', 'Sure Shot'], ['Warframe/Intermediate/AvatarKnockdownResistanceModIntermediate', 'Sure Footed']]) assert.equal(findMod(byU, M + u)?.n, n, u);
 });
+test('el efecto en español lleva los mismos números que el del catálogo', () => {
+  const num = s => (s.match(/\d+(?:[.,]\d+)*/g) || []).map(n => n.replace(/,(?=\d{3}\b)/g, '').replace(',', '.')).sort().join(), odd = catalog.mods.filter(m => es.st[m.u] && num(es.st[m.u]) !== num(m.st)).map(m => m.n);
+  assert.deepEqual(odd, ['Precision Intensify']);   // «4th» se dice «cuarta»
+  assert.equal(es.st[mod('Maglev').u], '+30% deslizamiento · -30% fricción'); assert.match(es.st[mod('Quick Thinking').u], /\+240 % de eficiencia/);
+});
 test('todos tienen efecto por rango y texto en español; los 28 de Necramech también', () => {
   assert.equal(catalog.mods.filter(m => m.ty === 'Necramech Mod').length, 28);
   assert.deepEqual(catalog.mods.filter(m => m.st && !es.st[m.u]).map(m => m.n), []);

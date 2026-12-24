@@ -23,7 +23,7 @@
         <img src="img/fang.svg" alt="" class="brand-logo">
         <div>
           <div class="brand-name">Alfa Fang</div>
-          <div class="brand-ver">v1.6.0</div>
+          <div class="brand-ver">v1.7.0</div>
         </div>
       </div>
       <div class="quick">
@@ -40,6 +40,7 @@
         <button class="nav-btn" data-view="goals"><span class="ico">◎</span>Mis metas<span class="pill" id="badge-goals"></span></button>
         <button class="nav-btn" data-view="market"><span class="ico">◇</span>Market</button>
         <button class="nav-btn" data-view="builds"><span class="ico">⚙</span>Builds</button>
+        <button class="nav-btn" data-view="rivens"><span class="ico"></span>Rivens</button>
         <button class="nav-btn" data-view="foundry"><span class="ico">⧗</span>Fundición<span class="pill" id="badge-foundry"></span></button>
         <button class="nav-btn" data-view="trial"><span class="ico">✓</span>Prueba</button>
         <button class="nav-btn" data-view="settings"><span class="ico">✦</span>Apariencia</button>
@@ -167,6 +168,12 @@
         <div id="builds"></div>
       </section>
 
+      <!-- Rivens -->
+      <section class="view" id="view-rivens">
+        <header class="view-head"><div class="sec-t"><h1>Rivens</h1><p class="hint">Califica los tuyos, decide con cuál quedarte al ciclar y mira cuánto piden por uno parecido.</p></div></header>
+        <div id="rivens"></div>
+      </section>
+
       <!-- Fundición -->
       <section class="view" id="view-foundry">
         <header class="view-head"><div class="sec-t"><h1>Fundición</h1><p class="hint">Cuando empieces algo en el juego, pulsa «Empezar en fundición» en su ficha. Aquí ves cuánto falta.</p></div></header>
@@ -233,6 +240,12 @@
           (como una captura de la ventana de Warframe en ese momento; la imagen no se guarda ni sale de tu PC). Te recomienda una y, si solo una es de tus metas, la marca sola cuando termina el tiempo para elegir.</p>
         <p class="hint">Al terminar una misión también lee la pantalla de fin de misión y marca solas las piezas que te faltaban.</p>
         <label class="field check"><input type="checkbox" id="ocr-on"> Leer la pantalla de recompensas</label></section>
+
+        <section class="af-panel set wide"><h2><i data-ico="rivens"></i>Lector de Rivens</h2>
+        <p class="hint">Cuando tú lo pides, Alfa Fang toma una sola captura de la ventana de Warframe y lee los Rivens que se ven. La imagen no se guarda ni sale de tu PC, y no toca el juego.</p>
+        <label class="field check"><input type="checkbox" id="riven-key-on"> Leer el Riven con un atajo de teclado, sin salir del juego</label>
+        <div class="field-row"><label class="field"><span>Atajo</span><select id="riven-key"></select></label></div>
+        <p class="hint small" id="riven-key-note" role="status"></p></section>
 
         <section class="af-panel set wide"><h2 id="review-h"><i data-ico="trial"></i>Revisión</h2>
         <div id="review"></div></section>

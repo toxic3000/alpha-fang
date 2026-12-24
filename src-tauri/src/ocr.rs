@@ -1,10 +1,10 @@
-//! Lee la pantalla de recompensas de fisura con el OCR que trae Windows.
+//! Lee con el OCR que trae Windows la pantalla de recompensas de fisura, los nombres de una cuadrícula y la carta de un Riven.
 //! Solo mira los píxeles de la ventana de Warframe en ese momento (como una captura de pantalla):
 //! no toca el juego, su memoria ni sus archivos. La imagen no se guarda ni sale de la PC.
 use windows::core::w;
 use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap};
 use windows::Media::Ocr::OcrEngine;
-use windows::Storage::Streams::DataWriter;
+use windows::Storage::Streams::{Buffer, DataReader, DataWriter};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetAncestor, GetClientRect, GetWindowThreadProcessId, IsIconic, SetWindowDisplayAffinity, WindowFromPoint, GA_ROOT, WDA_EXCLUDEFROMCAPTURE, WDA_NONE};
@@ -105,6 +105,16 @@ fn bitmap_from_file(path: &str) -> windows::core::Result<SoftwareBitmap> {
     SoftwareBitmap::ConvertWithAlpha(&bmp, BitmapPixelFormat::Bgra8, BitmapAlphaMode::Ignore)
 }
 
+/// Los píxeles de una imagen ya abierta.
+fn bgra_of(bmp: &SoftwareBitmap) -> windows::core::Result<(i32, i32, Vec<u8>)> {
+    let (w, h) = (bmp.PixelWidth()?, bmp.PixelHeight()?);
+    let mut px = vec![0u8; (w * h * 4) as usize];
+    let buf = Buffer::Create(px.len() as u32)?;
+    bmp.CopyToBuffer(&buf)?;
+    DataReader::FromBuffer(&buf)?.ReadBytes(&mut px)?;
+    Ok((w, h, px))
+}
+
 /// Todo lo que se lee en la ventana, para la carga rápida de la colección. Las cuadrículas traen varios nombres
 /// a la misma altura y el OCR los junta en una línea: aquí se separan donde hay un hueco grande.
 pub fn read_names() -> Result<Vec<Line>, String> { read(true) }
@@ -118,9 +128,51 @@ fn read(split: bool) -> Result<Vec<Line>, String> {
         Ok(p) => bitmap_from_file(&p).map_err(|e| e.to_string())?,
         Err(_) => { let (w, h, buf) = capture_warframe()?; bitmap_from_bgra(w, h, &buf).map_err(|e| e.to_string())? }
     };
+    recognize(&bmp, split)
+}
+
+/// La ventana de Warframe para leer un Riven: dos lecturas de la misma captura, tal cual y ampliada en blanco y negro.
+/// La página compara las dos: donde no coinciden, el dato queda marcado como dudoso.
+pub fn read_riven() -> Result<Vec<Vec<Line>>, String> {
+    unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
+    let (w, h, buf) = match std::env::var("ALPHAFANG_OCR_IMAGE") {
+        Ok(p) => bitmap_from_file(&p).and_then(|b| bgra_of(&b)).map_err(|e| e.to_string())?,
+        Err(_) => capture_warframe()?,
+    };
+    let max = OcrEngine::MaxImageDimension().unwrap_or(2600) as i32;
+    if w.max(h) > max { return Err("ventana demasiado grande para el OCR".into()); }
+    let see = |w: i32, h: i32, px: &[u8]| recognize(&bitmap_from_bgra(w, h, px).map_err(|e| e.to_string())?, true);
+    let first = see(w, h, &buf)?;
+    let k = if h <= 1600 && w.max(h) * 2 <= max { 2 } else { 1 };   // en 4K la letra ya es grande
+    let second = see(w * k, h * k, &ink(w, h, &buf, k))?;
+    Ok(vec![first, second])
+}
+
+/// Copia en grises, invertida (letra oscura en fondo claro) y ampliada k veces con suavizado: al OCR le cuesta la letra chica y clara.
+fn ink(w: i32, h: i32, bgra: &[u8], k: i32) -> Vec<u8> {
+    let (w, h, k) = (w as usize, h as usize, k as usize);
+    let gray: Vec<u32> = bgra.chunks_exact(4).map(|p| 255 - (p[0] as u32 * 29 + p[1] as u32 * 150 + p[2] as u32 * 77) / 256).collect();
+    let mut out = Vec::with_capacity(w * h * k * k * 4);
+    for y in 0..h * k {
+        let (y0, fy) = (y / k, (y % k) as u32);
+        let y1 = (y0 + 1).min(h - 1);
+        for x in 0..w * k {
+            let (x0, fx, n) = (x / k, (x % k) as u32, k as u32);
+            let x1 = (x0 + 1).min(w - 1);
+            let top = gray[y0 * w + x0] * (n - fx) + gray[y0 * w + x1] * fx;
+            let low = gray[y1 * w + x0] * (n - fx) + gray[y1 * w + x1] * fx;
+            let v = ((top * (n - fy) + low * fy) / (n * n)) as u8;
+            out.extend_from_slice(&[v, v, v, 255]);
+        }
+    }
+    out
+}
+
+/// Lo que se lee en una imagen, línea por línea.
+fn recognize(bmp: &SoftwareBitmap, split: bool) -> Result<Vec<Line>, String> {
     let (w, h) = (bmp.PixelWidth().map_err(|e| e.to_string())? as f32, bmp.PixelHeight().map_err(|e| e.to_string())? as f32);
     let engine = OcrEngine::TryCreateFromUserProfileLanguages().map_err(|_| "Windows no tiene OCR para tu idioma".to_string())?;
-    let res = engine.RecognizeAsync(&bmp).map_err(|e| e.to_string())?.join().map_err(|e| e.to_string())?;
+    let res = engine.RecognizeAsync(bmp).map_err(|e| e.to_string())?.join().map_err(|e| e.to_string())?;
     let mut out = vec![];
     for line in res.Lines().map_err(|e| e.to_string())? {
         let empty = || (String::new(), f32::MAX, f32::MAX, 0f32, 0f32);
@@ -151,5 +203,27 @@ mod tests {
     fn imagen() {
         if std::env::var("ALPHAFANG_OCR_IMAGE").is_err() { return; }
         for (t, x, y, w, h) in super::read_names().unwrap() { println!("LINEA\t{t}\t{x}\t{y}\t{w}\t{h}"); }
+    }
+    #[test]
+    fn tinta() {
+        let px = [[0u8, 0, 0, 255], [255, 255, 255, 255]].concat();
+        let g = |k| super::ink(2, 1, &px, k).chunks_exact(4).map(|p| p[0]).collect::<Vec<_>>();
+        assert_eq!(g(1), [255, 0]);
+        assert_eq!(g(2), [255, 127, 0, 0, 255, 127, 0, 0]);
+    }
+    /// Lee cada imagen de la carpeta ALPHAFANG_OCR_DIR como si fuera la ventana del juego y escribe ahí lecturas.json
+    /// (lo usa tools/riven_cards.py; sin esa variable no hace nada). No captura la pantalla.
+    #[test]
+    fn rivens() {
+        let Ok(dir) = std::env::var("ALPHAFANG_OCR_DIR") else { return };
+        let mut all = serde_json::Map::new();
+        let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
+        files.sort();
+        for f in files {
+            std::env::set_var("ALPHAFANG_OCR_IMAGE", f.to_str().unwrap().replace('/', "\\"));
+            all.insert(f.file_stem().unwrap().to_str().unwrap().into(), serde_json::json!(super::read_riven().unwrap()));
+        }
+        std::env::remove_var("ALPHAFANG_OCR_IMAGE");
+        std::fs::write(std::path::Path::new(&dir).join("lecturas.json"), serde_json::Value::Object(all).to_string()).unwrap();
     }
 }

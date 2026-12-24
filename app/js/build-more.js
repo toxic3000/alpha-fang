@@ -10,9 +10,12 @@ import { effectAt, esc } from './build-card.js';
 import { makeData, buildStats, setCount } from './build-stats.js';
 import { shareRefs, encodeBuild, readCode, shareText, compareBuilds, comparable, helBlock } from './build-share.js';
 import * as x from './build-extra.js';
+import { loadGameData } from './game-data.js';
+import { makeRivens, score } from './riven-core.js';
+import { gradeHtml } from './riven-view.js';
 import { compareHtml, shareHtml, pasteHtml, pastePreview, statRows } from './build-compare.js';
 
-const FILES = ['stats', 'modstats', 'arcanes', 'rivens', 'abilities', 'shards', 'helminth'], TABS = { mods: 'Mods', arcanes: 'Arcanos', shards: 'Fragmentos', helminth: 'Helminth', stats: 'Números' };
+const TABS = { mods: 'Mods', arcanes: 'Arcanos', shards: 'Fragmentos', helminth: 'Helminth', stats: 'Números' };
 const isFrame = item => item.c === 'warframes' && item.t !== 'Necramech', canRiven = item => ['primary', 'secondary', 'melee'].includes(item.c);
 const whoOf = item => (item.en || item.n).replace(/ (Prime|Umbra)$/, '');
 
@@ -25,7 +28,7 @@ export function createMore(h) {
   let raw = null, D = null, refs = null, colors = null, fam = null, imgs = null, of = null, asked = null, failed = false;
   function load() {
     return asked ??= (async () => {
-      try { raw = Object.fromEntries(await Promise.all(FILES.map(async f => [f, await (await fetch(`data/${f}.json`)).json()]))); failed = false; }
+      try { raw = await loadGameData(); failed = false; }
       catch { failed = true; asked = null; }
       h.ready();
     })();
@@ -276,6 +279,7 @@ export function createMore(h) {
     }
     if (dlg.k === 'paste') { box.innerHTML = pasteHtml(dlg.text); if (dlg.text) readPaste(); }
   }
+  let R = null;   // riven-core.js con estos mismos datos
   const rivenById = id => cur()?.b.rivens?.[id] || library().find(r => r.id === id)?.riven || null;
   function openRiven(id = null) {
     const c = cur(); if (!ready()) return h.toast('Los datos de los Rivens todavía se están cargando.');
@@ -286,6 +290,10 @@ export function createMore(h) {
   function rivenCard() {
     const { item } = cur(), d = dlg.draft, ok = y => y.k && Number.isFinite(x.numOf(y.v)) ? { k: y.k, v: x.numOf(y.v) } : null;
     set($('#rv-card'), x.rivenPreview(d.name.trim() || 'Riven', d.pol, d.rank, linesOf({ pos: d.pos.map(ok).filter(Boolean), neg: ok(d.neg) }, item, 8)));
+    // Su calificación en cuanto los datos están completos. La polaridad no cambia la nota: no se espera por ella.
+    const r = x.checkRiven({ ...d, pol: d.pol || x.RIVEN_POLS[0] }, attrsOf(item), fam.get(item.u)), room = $('#bd-dlg [data-room="riven-rate"]');
+    if (R?.D !== D) R = makeRivens({ ...raw, catalog: h.ctx().catalog }, D);
+    room.hidden = !r.ok; set(room, r.ok ? gradeHtml(score(r.riven, item, R), r.riven, R, { short: true }) : '');
   }
   function saveRiven(put) {
     const c = cur(), r = x.checkRiven(dlg.draft, attrsOf(c.item), fam.get(c.item.u));

@@ -144,9 +144,9 @@ input[type=checkbox] { accent-color: var(--accent); }
   position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); z-index: 5;
   background: color-mix(in oklab, var(--bg2) 92%, transparent); backdrop-filter: blur(18px);
   border-left: 1px solid var(--border); box-shadow: -20px 0 60px -20px #000;
-  transform: translateX(105%); transition: transform calc(var(--speed) * 1.5) ease; overflow-y: auto; padding: 24px;
+  transform: translateX(105%); visibility: hidden; overflow-y: auto; padding: 24px;   /* cerrado no recibe el foco; su movimiento está en look.css */
 }
-.drawer.open { transform: none; }
+.drawer.open { transform: none; visibility: visible; }
 .drawer-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
 .d-hero { display: grid; place-items: center; height: 200px; margin: 10px 0 14px; border-radius: var(--radius);
   background: radial-gradient(circle at 50% 55%, color-mix(in oklab, var(--accent2) 30%, transparent), transparent 65%); }

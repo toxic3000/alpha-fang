@@ -23,7 +23,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), APP = path.join(HERE, '..', 'app'), FIX = path.join(HERE, 'fixtures');
-const LANGS = ['es', 'en'], STATES = ['vacio', 'ejemplo', 'sinred'], LIMIT = 240000;   // a prioridad baja y con la mitad de los núcleos, una combinación tarda unos 100 s
+const LANGS = ['es', 'en'], STATES = ['vacio', 'ejemplo', 'sinred'], LIMIT = 360000;   // a prioridad baja y con la mitad de los núcleos, las seis a la vez tardan unos 200 s
 const args = process.argv.slice(2), child = args[0] === '--hijo', only = args.find(a => a.startsWith('--solo='))?.slice(7);
 const BAD = /\bundefined\b|\bNaN\b|\[object \w+\]|Invalid Date/;
 const json = f => JSON.parse(fs.readFileSync(f, 'utf8'));

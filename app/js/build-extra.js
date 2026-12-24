@@ -239,9 +239,9 @@ export const rivenDraft = (r, attrs) => { const k8 = ((r?.rank ?? 8) + 1) / 9, b
   return { name: r?.name || '', pol: r?.pol || '', rank: r?.rank ?? 8, pos: [0, 1, 2].map(i => back(r?.pos[i], true)), neg: back(r?.neg, false) }; };
 /** «165», «+165 %», «x1,45»: como sea que lo copies del juego. */
 export const numOf = v => (String(v).trim() ? Number(String(v).replace(',', '.').replace(/−/g, '-').replace(/[%×x+\s]/gi, '')) : NaN);
-/** Revisa lo que escribiste. Los números se escriben como se ven a su rango y se guardan a rango 8. → { ok, riven, errs: [{ at, why }] } */
+/** Revisa lo que escribiste. Los números se escriben como se ven a su rango y se guardan a rango 8. → { ok, riven, errs: [{ at, why, top: rebasa lo posible }] } */
 export function checkRiven(d, attrs, weapon) {
-  const errs = [], seen = new Set(), k8 = 9 / (d.rank + 1), bad = (at, why) => { errs.push({ at, why }); return []; };
+  const errs = [], seen = new Set(), k8 = 9 / (d.rank + 1), bad = (at, why, more) => { errs.push({ at, why, ...more }); return []; };
   const one = (x, at, good) => {
     const sign = { '-': -1, '−': -1, '+': 1 }[String(x.v).trim()[0]];
     if (!x.k && !String(x.v).trim()) return [];
@@ -252,7 +252,7 @@ export function checkRiven(d, attrs, weapon) {
     // Un signo al revés es el renglón equivocado: «-50» no se guarda como +50. En retroceso, lo bueno es el menos.
     if (sign && sign !== (good ? 1 : -1) * (a.lowerIsBetter ? -1 : 1)) return bad(at, good ? 'Con ese signo es una estadística negativa: va en el último renglón.' : 'Con ese signo es una estadística buena: va en los renglones de arriba.');
     if (a.unit === 'multiply' && Math.abs(v) < 5 && (good ? v < 1 : v > 1)) return bad(at, good ? 'Escríbelo como sale en el juego, por ejemplo 1.45.' : 'Escríbelo como sale en el juego, por ejemplo 0.55.');
-    const raw = rawOf(a, v) * k8; if (raw > Math.abs(a.base) * TOP) return bad(at, 'Ese número es más alto de lo que puede dar un Riven.');
+    const raw = rawOf(a, v) * k8; if (raw > Math.abs(a.base) * TOP) return bad(at, 'Ese número es más alto de lo que puede dar un Riven.', { top: true });
     return [{ k: a.slug, v: near(showOf(a, raw, good)) }];
   };
   const pos = d.pos.flatMap((x, i) => one(x, i, true)), neg = one(d.neg, 3, false)[0] || null;

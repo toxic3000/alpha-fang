@@ -12,7 +12,7 @@ import { catIcon } from './art.js';
 import { plain } from './finder-core.js';
 import { createMore } from './build-more.js';
 import { icoCompare, icoShare } from './build-compare.js';
-import { IMG, esc, vh, effectAt, modCard, cardTop, cardNote, slotFace, bigCard, miniBoard, costHtml, fitOf, fxHtml, rarAttr } from './build-card.js';
+import { IMG, esc, vh, effectAt, modCard, cardTop, cardNote, slotFace, bigCard, miniBoard, costHtml, fitOf, fxHtml, rarAttr, placePeek } from './build-card.js';
 
 export { fits, freshSlots, formaCount } from './builds-core.js';
 export const BUILD_CATS = ['warframes', 'primary', 'secondary', 'melee'];
@@ -40,6 +40,18 @@ export function newBuild(item) {
   return b;
 }
 export function updateBuild(id, fn) { save(all().map(b => (b.id === id ? { ...fn(structuredClone(b)), at: Date.now() } : b))); }
+/** Cambiaste un Riven tuyo en la sección Rivens: se cambia también en las builds que lo llevan. */
+export function syncRiven(id, riven) { if (all().some(b => b.rivens?.[id])) save(all().map(b => (b.rivens?.[id] ? core.withRiven(b, id, riven) : b))); }
+/** Pone uno de tus Rivens en esa build: en lugar del que tenga o en su primera ranura libre. → { ok, why } */
+export async function putRiven(id, rid) {
+  await more.load(); if (!more.ready()) return { ok: false, why: 'No se pudieron leer los datos de los Rivens. Cierra y abre la app.' };
+  const item = ctx.items.get(getBuild(id)?.u); if (!item) return { ok: false, why: 'Su equipo no está en el catálogo de ahora. La build sigue guardada.' };
+  const u = core.RIVEN + rid, b = more.with(core.normalizeBuild(getBuild(id), item, ctx.byU), u); if (b.slots.some(s => s.mod === u)) return { ok: true };
+  const had = b.slots.findIndex(s => core.isRiven(s.mod)), i = had >= 0 ? had : b.slots.findIndex(s => s.kind === 'mod' && !s.mod);
+  if (i < 0) return { ok: false, why: 'Esa build no tiene ranuras libres. Quítale un mod y vuelve a intentarlo.' };
+  const r = core.place(had >= 0 ? core.remove(b, had).b : b, item, i, u, ctx.byU); if (!r.ok) return { ok: false, why: r.why };
+  updateBuild(id, () => r.b); return { ok: true };
+}
 export function deleteBuild(id) { save(all().filter(b => b.id !== id)); }
 export function duplicateBuild(id) {
   const b = getBuild(id); if (!b) return null;
@@ -269,7 +281,7 @@ function drawBoard({ b, item }) {
       <div class="bd-tools"><label class="bd-boost" title="Duplica la capacidad"><input type="checkbox" id="build-boost"><span>${item.c === 'warframes' ? 'Reactor' : 'Catalizador'}</span></label>
         <span class="bd-forma" id="bd-forma"></span>
         <button class="btn ghost small" type="button" id="build-undo" title="Deshacer (Ctrl+Z)">${icon('undo')}<span class="bd-lbl">Deshacer</span></button>
-        <button class="btn small" type="button" id="build-fix" aria-haspopup="dialog">${icon('forma')}<span>Acomodar</span></button></div>
+        <button class="btn small" type="button" id="build-fix" aria-haspopup="dialog">${icon('fit')}<span>Acomodar</span></button></div>
     </div>
     <div class="bd-board">
       <section class="bd-obj" aria-label="Equipo"${item.prime ? ' data-prime' : ''}>${pic(item, 'bd-obj-pic')}
@@ -284,7 +296,7 @@ function drawBoard({ b, item }) {
       <div class="bd-out" id="bd-out" hidden></div><div class="bd-out" id="bd-arc-out" hidden></div>
       <div class="bd-tabrow"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Qué poner"></div>
         <p class="bd-tip" id="bd-tip"></p>
-        <p class="bd-tip bd-hint" aria-hidden="true"><kbd>Espacio</kbd><span>llevar el mod</span><kbd>Supr</kbd><span>quitarlo</span><kbd>0-9</kbd><span>rango</span><kbd>Menú</kbd><span>Forma</span></p></div>
+        <p class="bd-tip bd-hint" aria-hidden="true"><span><kbd>Espacio</kbd><span>llevar el mod</span></span><span><kbd>Supr</kbd><span>quitarlo</span></span><span><kbd>0-9</kbd><span>rango</span></span><span><kbd>Menú</kbd><span>Forma</span></span></p></div>
       <div class="bd-pane" id="bd-p-mods" role="tabpanel" aria-labelledby="bd-t-mods">
       <div class="bd-filters"><div class="bd-in">${icon('search')}<input id="mod-q" type="search" placeholder="Buscar mod o efecto…" aria-label="Buscar mod o efecto" autocomplete="off"></div>
         <select data-f="rar" aria-label="Rareza">${opts([['', 'Rareza'], ...['common', 'uncommon', 'rare', 'legendary'].map(r => [r, RAR_NAMES[r]])], '')}</select>
@@ -477,14 +489,24 @@ function beside(el, anchor, gap = 8) {
 
 /* ---------- carta grande ---------- */
 let peekTimer, peekOf = null;
+// Solo sale si tú llegas: con el ratón en movimiento o con las teclas de moverse. moving: la tecla de moverse que se está atendiendo ·
+// rest: dónde quedó el puntero al hacer clic; si lo que cambia es la pantalla bajo un ratón quieto, no cuenta
+let moving = false, rest = null;
+/** Junto a lo que mira. Si es algo del tablero, donde tape menos ranuras. */
+function putPeek(box, el) {
+  const zone = el.closest('.bd-top, .bd-slots'); if (!zone) return beside(box, el);
+  const near = [...$$('.bd-slot'), ...$$('.bd-top .gx, .bd-top .gs')].filter(x => x !== el && !x.contains(el)).map(x => x.getBoundingClientRect());
+  const at = placePeek((el.closest('.bd-slot') || el).getBoundingClientRect(), box.offsetWidth, box.offsetHeight, innerWidth, innerHeight, near);
+  box.style.left = at.x + 'px'; box.style.top = at.y + 'px';
+}
 function showPeek(el) {
   const c = cur(); if (!c || menu || drag?.on) return;
   const i = el.dataset.face, s = i !== undefined ? c.b.slots[i] : null, m = find(s ? s.mod : el.dataset.mod), box = $('#bd-peek');
   if (!box) return;
-  if (!m) { const html = more.peek(el); if (!html) return; set(box, html); box.hidden = false; peekOf = el; return beside(box, el); }
+  if (!m) { const html = more.peek(el); if (!html) return; set(box, html); box.hidden = false; peekOf = el; return putPeek(box, el); }
   const x = s ? null : list.find(o => o.m.u === m.u) || (m.riven && { s: plan({ m, kinds: ['mod'] }, { ...c, left: leftNow(), mods: c.b.slots.map(o => find(o.mod)) }) }), rank = core.rankAt(s || {}, m), bad = s && core.problems(c.b, c.item, ctx.byU).find(p => p.i === +i);
   set(box, bigCard(m, { cost: s ? slotCost(s) : x?.s.cost ?? 0, fit: s ? fitOf(s.pol, m) : x?.s.fit || 'flat', rank, effect: effect(m, rank), why: bad?.why || x?.s.why || (x?.s.state === 'over' ? `Te pasarías por ${-x.s.after} de capacidad.` : ''), set: setOf(m), more: s ? '' : more.diffsHtml(el) }));
-  box.hidden = false; peekOf = el; beside(box, el);
+  box.hidden = false; peekOf = el; putPeek(box, el);
 }
 function hidePeek() { clearTimeout(peekTimer); peekOf = null; const b = $('#bd-peek'); if (b) b.hidden = true; }
 
@@ -693,14 +715,21 @@ export function bindBuilds(el, h) {
     }
   });
   // la carta grande: con el ratón espera un momento; con el teclado sale enseguida
-  el.addEventListener('pointerover', e => {
-    if (e.pointerType === 'touch' || drag) return;
+  document.addEventListener('keydown', e => { moving = /^(Tab|Arrow(Left|Right|Up|Down)|Home|End)$/.test(e.key); if (moving) setTimeout(() => { moving = false; }); }, true);
+  for (const k of ['pointerdown', 'pointerup']) document.addEventListener(k, e => { rest = { x: e.clientX, y: e.clientY }; }, true);
+  const over = e => {
+    if (e.pointerType === 'touch' || drag || (rest && rest.x === e.clientX && rest.y === e.clientY)) return;
+    rest = null;
     const on = e.target.closest?.(LOOK);
     if (on === peekOf && on) return;
     hidePeek(); more.hover(on?.matches(TRY) ? on : null); if (on) peekTimer = setTimeout(() => showPeek(on), 320);
-  });
+  };
+  el.addEventListener('pointerover', over);
+  el.addEventListener('pointermove', e => { if (rest) over(e); });   // tras un clic, cuenta desde que se mueve de verdad
   el.addEventListener('pointerleave', () => { hidePeek(); more.hover(null); });
-  el.addEventListener('focusin', e => { const on = e.target.closest?.(LOOK), keys = on?.matches(':focus-visible'); if (keys && on.matches(TRY)) { more.preview(on); on.setAttribute('aria-describedby', 'bd-pvt'); } else if (!on?.matches(TRY)) more.hover(null); if (keys) showPeek(on); else if (!e.target.closest?.('#bd-peek')) hidePeek(); });
+  el.addEventListener('focusin', e => { const on = e.target.closest?.(LOOK), keys = on?.matches(':focus-visible'); if (keys && on.matches(TRY)) { more.preview(on); on.setAttribute('aria-describedby', 'bd-pvt'); } else if (!on?.matches(TRY)) more.hover(null);
+    // el foco que pone el programa no la abre; si ya estaba abierta en esa ranura (cambiaste el rango), se pone al día
+    if (keys && (moving || (peekOf?.dataset.face !== undefined && peekOf.dataset.face === on.dataset.face))) showPeek(on); else if (!e.target.closest?.('#bd-peek')) hidePeek(); });
   document.addEventListener('pointerdown', e => { if (menu && !e.target.closest?.('#bd-menu, [data-menu], #build-fix')) closeMenu(); }, true);
 
   el.addEventListener('pointerdown', e => {

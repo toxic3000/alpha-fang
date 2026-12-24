@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { effectAt, modCard, costHtml, pips, slotFace, bigCard, miniBoard } from '../app/js/build-card.js';
+import { effectAt, modCard, costHtml, pips, slotFace, bigCard, miniBoard, placePeek } from '../app/js/build-card.js';
 import { THEMES } from '../app/js/themes.js';
 
 const app = new URL('../app/', import.meta.url), read = f => fs.readFileSync(new URL(f, app), 'utf8'), json = f => JSON.parse(read(f));
@@ -63,6 +63,25 @@ test('la carta lleva imagen perezosa, rareza con forma y nombre, polaridad y ran
 test('nada de lo que viene de los datos se cuela como HTML', () => {
   const bad = '"><img src=x onerror=1>', m = { u: bad, n: bad, en: bad + 1, st: bad, img: bad, pol: bad, ra: bad, d: 4, r: 1 };
   for (const h of [modCard(m, { cost: 1, fit: 'flat', state: 'no', note: bad }, { text: bad }), slotFace(m, { cost: 1, fit: 'match', rank: 0, pol: '', effect: { text: bad } }), bigCard(m, { cost: 1, fit: 'clash', rank: 0, effect: { text: bad }, why: bad, set: { n: bad, size: 2 } }), miniBoard([{ kind: bad, m }])]) assert.ok(!h.includes('<img src=x'), h);
+});
+
+test('la carta grande no tapa las ranuras vecinas si hay sitio, y nunca se sale de la ventana', () => {
+  const box = (x, y, w, h) => ({ left: x, top: y, right: x + w, bottom: y + h }), hit = (r, p, w, h) => Math.max(0, Math.min(r.right, p.x + w) - Math.max(r.left, p.x)) * Math.max(0, Math.min(r.bottom, p.y + h) - Math.max(r.top, p.y));
+  const board = (x, y, w, h, rows) => Array.from({ length: rows * 4 }, (_, i) => box(x + (i % 4) * (w + 8), y + Math.floor(i / 4) * (h + 8), w, h));
+  for (const [W, H, all, clear] of [[1280, 820, board(573, 125, 166, 106, 3), true], [1920, 1040, board(686, 82, 298, 150, 3), true], [1181, 660, board(536, 125, 155, 68, 3), true], [900, 600, board(252, 235, 151, 68, 2), false]]) for (const a of all) {
+    const near = all.filter(r => r !== a), p = placePeek(a, 270, 345, W, H, near);
+    assert.ok(p.x >= 8 && p.y >= 8 && p.x + 270 <= W - 8 && p.y + 345 <= H - 8, `${W}: fuera de la ventana`); assert.equal(hit(a, p, 270, 345), 0, `${W}: tapa su propia ranura`);
+    if (clear) assert.equal(near.reduce((n, r) => n + hit(r, p, 270, 345), 0), 0, `${W}: tapa una vecina`);
+  }
+  assert.deepEqual([placePeek(box(100, 100, 50, 50), 200, 200, 1000, 800)].map(p => [p.x, p.y]), [[158, 100]], 'con sitio, a la derecha');
+});
+test('la ranura: rango en bloques con ancho propio, efecto por renglones enteros y palomita fuera del nombre', () => {
+  const m = mod('Serration'), h = slotFace(m, { cost: 14, fit: 'flat', rank: 4, pol: '', effect: { text: 'x' } });
+  assert.match(h, /class="bm-foot">.*aria-label="Rango 4 de 10"/); assert.equal(h.match(/<i class="on"/g).length, 4); assert.match(h, /<span class="bm-fxs"><span class="bm-fx">/);
+  const css = read('css/builds.css');
+  assert.match(css, /\.bm-pips i \{ flex: 0 1 auto; width: 8px;/, 'solo con flex-basis, los bloques de la ranura miden 0');
+  assert.match(css, /\.bm-fxs \{[^}]*container: efecto \/ size/); assert.match(css, /@container efecto \(min-height: 15\.5px\)[^\n]*text-overflow: ellipsis/);
+  assert.match(css, /\.bd-drop \{[^}]*place-items: end/); assert.match(css, /max-width: 130px\) and \(max-height: 95\.9px\) \{[^@]*\.af-rar \{ position: static/);
 });
 
 /* contraste: rojo de aviso, grises y bordes sobre los fondos del tablero */

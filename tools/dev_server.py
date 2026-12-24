@@ -45,6 +45,12 @@ def wfm_ok(path):
     return need <= seen
 
 
+def riven_ocr(case):
+    """Como el comando riven_ocr de Rust, con lecturas guardadas (tools/riven_cards.py). case: una de las claves del archivo."""
+    cases = json.loads((Path(__file__).resolve().parent / "fixtures" / "riven-ocr.json").read_text(encoding="utf8"))
+    return cases.get(case or "es-ciclo", {}).get("ocr", [])
+
+
 def classify(line):
     """Lo mismo que src-tauri/src/eelog.rs (ahí está qué significa cada evento)."""
     line = line.rstrip()
@@ -99,6 +105,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith("/eelog"):
             q = self.path.partition("offset=")[2]
             body = json.dumps(eelog_poll(int(q) if q.isdigit() else None)).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.startswith("/riven-ocr"):
+            body = json.dumps(riven_ocr(self.path.partition("caso=")[2])).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))

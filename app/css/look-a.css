@@ -66,8 +66,9 @@
 .h-hero { margin: 0 0 14px; padding: 14px 20px; gap: 14px 20px; border-color: var(--border); background: radial-gradient(ellipse 60% 140% at 0% 50%, var(--a-soft), transparent 70%), var(--panel); }
 .h-invite { border-color: var(--accent); }
 .h-invite .ac-who > p { margin: 0; } .h-invite .ac-who h2 { margin-bottom: 4px; }
-.h-close .ac-tile { padding: 8px 6px; }
-.h-close .a-pic { width: 56px; height: 56px; }
+.h-close .ac-tiles { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
+.h-close .ac-tile { grid-template-columns: minmax(0, 1fr); padding: 8px 6px; } .h-close .ac-tile > span:not(.a-pic) { max-width: 100%; overflow-wrap: break-word; }
+.h-close .ac-tile .a-pic { width: 56px; height: 56px; }
 
 /* datos grandes */
 .h-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 14px; }
@@ -139,6 +140,11 @@
 .rt-x { display: grid; place-items: center; opacity: 1; color: var(--muted); } .rt-x:hover, .rt-x:focus-visible { color: var(--text); }
 .rt-x .ic { width: 15px; height: 15px; }
 .rt-step .btn { min-width: 30px; padding: 3px 6px; }
+/* con contador: si no cabe junto al texto, baja a su propio renglón, alineado con él; quitar la tarea se queda a la derecha */
+#routine .rt-row:has(> .rt-step) { position: relative; flex-wrap: wrap; gap: 0; padding-right: 42px; }
+#routine .rt-row:has(> .rt-step) > label { flex: 1 1 250px; }
+#routine .rt-row > .rt-step { margin: 2px 0 10px 96px; }
+#routine .rt-row:has(> .rt-step) > .rt-x { position: absolute; right: 8px; top: 50%; margin: 0; translate: 0 -50%; }
 .rt-add input { border-color: var(--muted); }
 
 /* ---------- Qué sigue ---------- */
