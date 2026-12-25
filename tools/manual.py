@@ -89,20 +89,20 @@ ol.pasos li::before { content: counter(p); position: absolute; left: 0; top: 0; 
 .nota { background: #eef2fc; border-color: #ccd8f5; } .nota .tit { color: #2f4ea8; }
 .importante { background: #fcefee; border-color: #f0c9c5; } .importante .tit { color: #a3261c; }
 figure { margin: 0 0 4.5mm; break-inside: avoid; text-align: center; }
-figure img { max-width: 100%; max-height: 80mm; margin: 0 auto; border-radius: 2mm; border: 1px solid #1d2240; box-shadow: 0 1.5mm 4mm rgba(10,14,40,.18); display: block; }
+figure img { max-width: 100%; max-height: 74mm; margin: 0 auto; border-radius: 2mm; border: 1px solid #1d2240; box-shadow: 0 1.5mm 4mm rgba(10,14,40,.18); display: block; }
 figure.media img { max-width: 72%; } figure.chica img { max-width: 52%; }
 .dos figure img { max-height: none; width: 100%; }
 figcaption { font-size: 8.6pt; color: var(--gris); margin-top: 2mm; }
 .dos { display: grid; grid-template-columns: 52% 1fr; gap: 5mm; align-items: start; margin: 0 0 4mm; break-inside: avoid; }
 .dos.der { grid-template-columns: 1fr 52%; } .dos.der figure { order: 2; }
 .dos figure { margin: 0; }
-table.teclas { border-collapse: collapse; width: 100%; margin: 0 0 4mm; }
+table.teclas { break-inside: avoid; border-collapse: collapse; width: 100%; margin: 0 0 4mm; }
 table.teclas td { padding: 1.1mm 2mm; border-bottom: 1px solid var(--linea); vertical-align: top; }
 table.teclas td:first-child { width: 36mm; white-space: nowrap; }
-.faq { margin: 0 0 3.5mm; break-inside: avoid; } .faq > b { display: block; margin-bottom: .6mm; }
+.faq { line-height: 1.44; margin: 0 0 2.4mm; break-inside: avoid; } .faq > b { display: block; margin-bottom: .6mm; }
 .faq > span { color: var(--gris); }
 .enlace { display: flex; gap: 5mm; align-items: center; background: var(--noche); color: #eceefa; border-radius: 3mm;
-          padding: 5mm 6mm; margin: 2mm 0 4mm; break-inside: avoid; }
+          padding: 3.5mm 6mm; margin: 2mm 0 3mm; break-inside: avoid; }
 .enlace div > b { color: var(--oro); font-size: 12.5pt; display: block; } .enlace div > span { font-size: 9.6pt; color: #c9cde3; }
 .enlace img { width: 16mm; height: 16mm; }
 .enlace a { color: #9fc0ff; }
